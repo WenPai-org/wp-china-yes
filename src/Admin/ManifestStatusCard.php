@@ -181,7 +181,13 @@ final class ManifestStatusCard {
 			return __( '主渠道（updates.wenpai.net）', 'wp-china-yes' );
 		}
 		if ( 'secondary' === $source ) {
-			return __( '备用渠道（对象存储镜像）', 'wp-china-yes' );
+			return __( '备用渠道（status.admincdn.com）', 'wp-china-yes' );
+		}
+		if ( 'backup_wenpai' === $source ) {
+			return __( '容灾备用渠道（status.wenpai.com.cn）', 'wp-china-yes' );
+		}
+		if ( 'backup_feibisi' === $source ) {
+			return __( '容灾备用渠道（status.feibisi.com.cn）', 'wp-china-yes' );
 		}
 		return __( '本地最近有效缓存', 'wp-china-yes' );
 	}

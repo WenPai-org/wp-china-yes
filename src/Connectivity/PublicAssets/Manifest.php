@@ -22,14 +22,29 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Manifest {
 
-	public const OPTION_KEY           = 'wpcy_mirror_manifest';
-	public const CRON_HOOK            = 'wpcy_mirror_manifest_sync';
-	public const CRON_SCHEDULE        = 'wpcy_10min';
-	public const PRIMARY_URL          = 'https://updates.wenpai.net/wpcy/mirror-manifest.json';
-	public const SECONDARY_URL        = 'https://admincdn.oss-cn-hangzhou.aliyuncs.com/wpcy/mirror-manifest.json';
-	public const LKG_MAX_AGE_SECONDS  = 604800; // 7 days.
-	public const BACKOFF_BASE_SECONDS = 120;
-	public const BACKOFF_MAX_SECONDS  = 3600;
+	public const OPTION_KEY            = 'wpcy_mirror_manifest';
+	public const CRON_HOOK             = 'wpcy_mirror_manifest_sync';
+	public const CRON_SCHEDULE         = 'wpcy_10min';
+	public const PRIMARY_URL           = 'https://updates.wenpai.net/wpcy/mirror-manifest.json';
+	public const SECONDARY_URL         = 'https://status.admincdn.com/wpcy/mirror-manifest.json';
+	public const BACKUP_WENPAI_URL     = 'https://status.wenpai.com.cn/wpcy/mirror-manifest.json';
+	public const BACKUP_FEIBISI_URL    = 'https://status.feibisi.com.cn/wpcy/mirror-manifest.json';
+	public const ENDPOINT_TIMEOUT_SECS = 4;
+	public const LKG_MAX_AGE_SECONDS   = 604800; // 7 days.
+	public const BACKOFF_BASE_SECONDS  = 120;
+	public const BACKOFF_MAX_SECONDS   = 3600;
+
+	/**
+	 * Ordered default multi-endpoint failover list for signed mirror-manifest.json.
+	 *
+	 * @var array<string, string>
+	 */
+	public const DEFAULT_ENDPOINTS = array(
+		'primary'        => self::PRIMARY_URL,
+		'secondary'      => self::SECONDARY_URL,
+		'backup_wenpai'  => self::BACKUP_WENPAI_URL,
+		'backup_feibisi' => self::BACKUP_FEIBISI_URL,
+	);
 
 	/**
 	 * Mapping from AssetMap keys to manifest class identifiers.
@@ -152,18 +167,7 @@ class Manifest {
 			);
 		}
 
-		$primary_url   = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpcy_mirror_manifest_primary_url', self::PRIMARY_URL ) : self::PRIMARY_URL;
-		$secondary_url = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpcy_mirror_manifest_secondary_url', self::SECONDARY_URL ) : self::SECONDARY_URL;
-		$channels      = array_filter(
-			array(
-				'primary'   => $primary_url,
-				'secondary' => $secondary_url,
-			),
-			static function ( string $u ): bool {
-				return '' !== $u;
-			}
-		);
-
+		$channels  = $this->resolve_endpoints();
 		$last_code = 'fetch_failed';
 		foreach ( $channels as $source_name => $url ) {
 			$headers = array( 'Accept' => 'application/json' );
@@ -468,6 +472,48 @@ class Manifest {
 	}
 
 	/**
+	 * Build ordered failover endpoint map while preserving legacy primary/secondary filters.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @return array<string, string>
+	 */
+	public function resolve_endpoints(): array {
+		$primary_url   = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpcy_mirror_manifest_primary_url', self::PRIMARY_URL ) : self::PRIMARY_URL;
+		$secondary_url = function_exists( 'apply_filters' ) ? (string) apply_filters( 'wpcy_mirror_manifest_secondary_url', self::SECONDARY_URL ) : self::SECONDARY_URL;
+
+		$endpoints = array(
+			'primary'        => $primary_url,
+			'secondary'      => $secondary_url,
+			'backup_wenpai'  => self::BACKUP_WENPAI_URL,
+			'backup_feibisi' => self::BACKUP_FEIBISI_URL,
+		);
+
+		if ( function_exists( 'apply_filters' ) ) {
+			$filtered = apply_filters( 'wpcy_mirror_manifest_endpoints', $endpoints );
+			if ( is_array( $filtered ) ) {
+				$endpoints = $filtered;
+			}
+		}
+
+		$ordered = array();
+		$seen    = array();
+		foreach ( $endpoints as $name => $url ) {
+			if ( ! is_string( $url ) ) {
+				continue;
+			}
+			$clean = trim( $url );
+			if ( '' === $clean || isset( $seen[ $clean ] ) ) {
+				continue;
+			}
+			$seen[ $clean ]            = true;
+			$ordered[ (string) $name ] = $clean;
+		}
+
+		return $ordered;
+	}
+
+	/**
 	 * Fetch manifest URL via WP HTTP API or test callback.
 	 *
 	 * @param string                $url     Target URL.
@@ -494,10 +540,14 @@ class Manifest {
 				'etag'   => '',
 			);
 		}
+		$timeout = self::ENDPOINT_TIMEOUT_SECS;
+		if ( function_exists( 'apply_filters' ) ) {
+			$timeout = max( 1, min( 15, (int) apply_filters( 'wpcy_mirror_manifest_timeout', self::ENDPOINT_TIMEOUT_SECS ) ) );
+		}
 		$resp = wp_remote_get(
 			$url,
 			array(
-				'timeout' => 8,
+				'timeout' => $timeout,
 				'headers' => $headers,
 			)
 		);

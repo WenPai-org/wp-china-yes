@@ -930,4 +930,126 @@ class ManifestRoutingTest extends TestCase {
 			$manifest->resolve_url( 'https://code.jquery.com/jquery-3.7.1.min.js', 'code', $health_down )
 		);
 	}
+
+	/**
+	 * Ordered 4-endpoint failover list matches the C2 resilience specification and enforces Ed25519 on every hop.
+	 */
+	public function test_multi_endpoint_ordered_failover_enforces_ed25519_on_all_endpoints(): void {
+		$signed   = $this->signed_fixture( array( 'issuedAt' => '2026-11-26T08:00:00Z' ) );
+		$tampered = str_replace( '"version":2026112601', '"version":2026112699', $signed['raw'] );
+		$state    = array();
+		$visited  = array();
+
+		$manifest = new Manifest(
+			new MapConfig( array() ),
+			new CachePurger(),
+			$signed['keyring'],
+			static function ( string $url ) use ( &$visited, $signed, $tampered ) {
+				$visited[] = $url;
+				if ( Manifest::PRIMARY_URL === $url ) {
+					return array(
+						'status' => 503,
+						'body'   => '',
+						'etag'   => '',
+					);
+				}
+				if ( Manifest::SECONDARY_URL === $url ) {
+					return array(
+						'status' => 0,
+						'body'   => '',
+						'etag'   => '',
+					);
+				}
+				if ( Manifest::BACKUP_WENPAI_URL === $url ) {
+					// Tampered payload on backup endpoint MUST be rejected by Ed25519 verifier and fall through.
+					return array(
+						'status' => 200,
+						'body'   => $tampered,
+						'etag'   => '"bad-sig"',
+					);
+				}
+				if ( Manifest::BACKUP_FEIBISI_URL === $url ) {
+					return array(
+						'status' => 200,
+						'body'   => $signed['raw'],
+						'etag'   => '"ok-feibisi"',
+					);
+				}
+				return array(
+					'status' => 404,
+					'body'   => '',
+					'etag'   => '',
+				);
+			},
+			static function () use ( &$state ) {
+				return $state;
+			},
+			static function ( array $new_state ) use ( &$state ) {
+				$state = $new_state;
+			}
+		);
+
+		$this->assertSame(
+			array(
+				'primary'        => 'https://updates.wenpai.net/wpcy/mirror-manifest.json',
+				'secondary'      => 'https://status.admincdn.com/wpcy/mirror-manifest.json',
+				'backup_wenpai'  => 'https://status.wenpai.com.cn/wpcy/mirror-manifest.json',
+				'backup_feibisi' => 'https://status.feibisi.com.cn/wpcy/mirror-manifest.json',
+			),
+			$manifest->resolve_endpoints()
+		);
+
+		$res = $manifest->sync( false, '2026-11-26T08:05:00Z' );
+		$this->assertTrue( $res['ok'] );
+		$this->assertSame( 'updated', $res['status'] );
+		$this->assertSame(
+			array(
+				'https://updates.wenpai.net/wpcy/mirror-manifest.json',
+				'https://status.admincdn.com/wpcy/mirror-manifest.json',
+				'https://status.wenpai.com.cn/wpcy/mirror-manifest.json',
+				'https://status.feibisi.com.cn/wpcy/mirror-manifest.json',
+			),
+			$visited
+		);
+
+		$snap = $manifest->status_snapshot();
+		$this->assertSame( 'backup_feibisi', $snap['active_source'] );
+		$this->assertSame( 'https://status.feibisi.com.cn/wpcy/mirror-manifest.json', $snap['source_url'] );
+	}
+
+	/**
+	 * When every failover endpoint returns an invalid Ed25519 signature, sync fails closed.
+	 */
+	public function test_multi_endpoint_all_invalid_signatures_fail_closed(): void {
+		$signed   = $this->signed_fixture( array( 'issuedAt' => '2026-11-26T08:00:00Z' ) );
+		$tampered = str_replace( '"version":2026112601', '"version":2026112699', $signed['raw'] );
+		$state    = array();
+		$visited  = array();
+
+		$manifest = new Manifest(
+			new MapConfig( array() ),
+			new CachePurger(),
+			$signed['keyring'],
+			static function ( string $url ) use ( &$visited, $tampered ) {
+				$visited[] = $url;
+				return array(
+					'status' => 200,
+					'body'   => $tampered,
+					'etag'   => '',
+				);
+			},
+			static function () use ( &$state ) {
+				return $state;
+			},
+			static function ( array $new_state ) use ( &$state ) {
+				$state = $new_state;
+			}
+		);
+
+		$res = $manifest->sync( false, '2026-11-26T08:05:00Z' );
+		$this->assertFalse( $res['ok'] );
+		$this->assertSame( 'invalid_signature', $res['code'] );
+		$this->assertCount( 4, $visited );
+		$this->assertFalse( $manifest->status_snapshot()['has_manifest'] );
+	}
 }
