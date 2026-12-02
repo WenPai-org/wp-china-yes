@@ -101,10 +101,25 @@ final class Plugin {
 		self::maybe_migrate_from_legacy();
 		self::load_textdomain();
 		self::load_cli();
+		self::register_self_updater();
 
 		$plugin = self::create();
 		$plugin->register_lifecycle_hooks();
 		$plugin->run();
+	}
+
+	/**
+	 * Register lightweight self-updater for Update URI: https://updates.wenpai.net.
+	 *
+	 * @since 4.0.0
+	 */
+	private static function register_self_updater(): void {
+		$plugin_file = SelfUpdater::DEFAULT_PLUGIN_FILE;
+		if ( defined( 'CHINA_YES_PLUGIN_FILE' ) && function_exists( 'plugin_basename' ) ) {
+			$plugin_file = plugin_basename( CHINA_YES_PLUGIN_FILE );
+		}
+		$version = defined( 'CHINA_YES_VERSION' ) ? (string) CHINA_YES_VERSION : '0.0.0';
+		new SelfUpdater( $plugin_file, $version );
 	}
 
 	/**
