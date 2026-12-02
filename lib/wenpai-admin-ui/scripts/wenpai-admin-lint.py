@@ -283,7 +283,7 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
     css_dir = root / "css"
     php_dir = root / "php"
     css_files = sorted(css_dir.glob("*.css")) if css_dir.is_dir() else []
-    php_files = sorted(php_dir.glob("*.php")) if php_dir.is_dir() else []
+    php_files = sorted(php_dir.rglob("*.php")) if php_dir.is_dir() else []
 
     banned_css = (
         (":root", "token on :root"),
@@ -320,6 +320,8 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
     handle_ok = False
     class_guard = 0
     class_decl = 0
+    trait_guard = 0
+    trait_decl = 0
     for f in php_files:
         text = f.read_text(errors="replace")
         if "wenpai-admin-ui" in text and "STYLE_HANDLE" in text:
@@ -328,6 +330,10 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
             class_decl += 1
             if "class_exists" in text:
                 class_guard += 1
+        if "trait Wenpai_Admin_" in text:
+            trait_decl += 1
+            if "trait_exists" in text:
+                trait_guard += 1
         if "function wenpai_admin_ui_register" in text and "function_exists" not in text:
             findings.append({"file": str(f), "kind": "PHP", "why": "register without function_exists"})
 
@@ -337,6 +343,14 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
                 "file": str(php_dir),
                 "kind": "PHP",
                 "why": f"class_exists missing ({class_guard}/{class_decl})",
+            }
+        )
+    if trait_decl and trait_guard < trait_decl:
+        findings.append(
+            {
+                "file": str(php_dir),
+                "kind": "PHP",
+                "why": f"trait_exists missing ({trait_guard}/{trait_decl})",
             }
         )
     if php_files and not handle_ok:
@@ -629,6 +643,16 @@ BANNED_COPY_SUBSTR = (
     "版本化责任",
     "本版不做",
     "不负责",
+    "killSwitch",
+    "Ed25519",
+    "keyId",
+    "example.com",
+    "example.org",
+    "dry_run",
+    "immutable_pkg",
+    "dynamic_css",
+    "Quorum",
+    "Vantages",
 )
 BANNED_COPY_RE = (
     (re.compile(r"插件不(?:切|下载|请求|上传|提供|支持|负责|做|改|承担|兼容)"), "capability disclaimer"),
