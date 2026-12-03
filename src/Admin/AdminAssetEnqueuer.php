@@ -33,6 +33,16 @@ final class AdminAssetEnqueuer {
 	);
 
 	/**
+	 * Optional helper modules loaded immediately before their core module.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CORE_MODULE_HELPERS = array(
+		'overview' => 'overview-helpers',
+		'diagnose' => 'diagnose-helpers',
+	);
+
+	/**
 	 * Feature scripts loaded after `wpcy-admin`.
 	 *
 	 * @var list<string>
@@ -42,6 +52,15 @@ final class AdminAssetEnqueuer {
 		'apps',
 		'providers',
 		'manifest-ui',
+	);
+
+	/**
+	 * Optional helper scripts loaded immediately before their feature module.
+	 *
+	 * @var array<string, string>
+	 */
+	private const FEATURE_MODULE_HELPERS = array(
+		'apps' => 'apps-helpers',
 	);
 
 	/**
@@ -101,6 +120,22 @@ final class AdminAssetEnqueuer {
 			}
 			$handle = AdminModule::HANDLE . '-' . $sub;
 			$deps   = 'core' === $sub ? array( 'wenpai-admin-ui' ) : array( $core_handle );
+			if ( isset( self::CORE_MODULE_HELPERS[ $sub ] ) ) {
+				$helper_sub  = self::CORE_MODULE_HELPERS[ $sub ];
+				$helper_rel  = 'assets/js/wpcy-admin-' . $helper_sub . '.js';
+				$helper_path = CHINA_YES_PLUGIN_PATH . $helper_rel;
+				if ( is_readable( $helper_path ) ) {
+					$helper_handle = AdminModule::HANDLE . '-' . $helper_sub;
+					wp_enqueue_script(
+						$helper_handle,
+						CHINA_YES_PLUGIN_URL . $helper_rel,
+						$deps,
+						CHINA_YES_VERSION . '-' . (int) filemtime( $helper_path ),
+						true
+					);
+					$deps[] = $helper_handle;
+				}
+			}
 			wp_enqueue_script(
 				$handle,
 				CHINA_YES_PLUGIN_URL . $sub_rel,
@@ -142,10 +177,26 @@ final class AdminAssetEnqueuer {
 		foreach ( self::FEATURE_MODULES as $mod ) {
 			$mod_file = 'assets/js/wpcy-' . $mod . '.js';
 			if ( is_readable( CHINA_YES_PLUGIN_PATH . $mod_file ) ) {
+				$mod_deps = array( AdminModule::HANDLE );
+				if ( isset( self::FEATURE_MODULE_HELPERS[ $mod ] ) ) {
+					$helper_mod  = self::FEATURE_MODULE_HELPERS[ $mod ];
+					$helper_file = 'assets/js/wpcy-' . $helper_mod . '.js';
+					if ( is_readable( CHINA_YES_PLUGIN_PATH . $helper_file ) ) {
+						$helper_handle = AdminModule::HANDLE . '-' . $helper_mod;
+						wp_enqueue_script(
+							$helper_handle,
+							CHINA_YES_PLUGIN_URL . $helper_file,
+							array( AdminModule::HANDLE ),
+							CHINA_YES_VERSION,
+							true
+						);
+						$mod_deps[] = $helper_handle;
+					}
+				}
 				wp_enqueue_script(
 					AdminModule::HANDLE . '-' . $mod,
 					CHINA_YES_PLUGIN_URL . $mod_file,
-					array( AdminModule::HANDLE ),
+					$mod_deps,
 					CHINA_YES_VERSION,
 					true
 				);
