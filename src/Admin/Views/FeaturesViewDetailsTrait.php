@@ -1,0 +1,156 @@
+<?php
+/**
+ * WPCY Features screen and feature module detail views (`?page=wpcy-features`).
+ *
+ * @package WenPai\ChinaYes
+ * @since   4.0.0
+ */
+
+declare(strict_types=1);
+
+namespace WenPai\ChinaYes\Admin\Views;
+
+use WenPai\ChinaYes\Admin\NoticeControl\NoticeCenter;
+use WenPai\ChinaYes\Admin\NoticeControl\PromoRules;
+use WenPai\ChinaYes\Admin\WhiteLabel;
+
+trait FeaturesViewDetailsTrait {
+	/**
+	 * Feature module detail: Admin/Frontend Locale Separation (`?page=wpcy-features&module=locale`).
+	 *
+	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @param bool                 $locked   Whether subsite settings are locked.
+	 */
+	private static function render_feature_locale( array $settings, bool $locked ): void {
+		$back_url      = KitUi::page_url( 'wpcy-features' );
+		$conn          = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
+		$locale_follow = ! isset( $conn['admin_locale_follow'] ) || (bool) $conn['admin_locale_follow'];
+		$profile_url   = KitUi::wp_admin_link( 'profile.php' );
+
+		\Wenpai_Admin_Shell::subpage_head(
+			array(
+				'title'      => __( '前后台语言分离', 'wp-china-yes' ),
+				'back_url'   => $back_url,
+				'back_label' => __( '返回功能列表', 'wp-china-yes' ),
+				'lede'       => __( '前台保持访客语言，管理后台按当前管理员偏好独立显示。', 'wp-china-yes' ),
+			)
+		);
+		echo '<div class="wenpai-stack" data-wpcy-screen="feature-locale">';
+
+		echo '<form id="wpcy-settings-form" class="wenpai-stack" data-wpcy-network="0">';
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '后台语言策略', 'wp-china-yes' ),
+				'tile'  => false,
+			)
+		);
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'map',
+				'state'        => $locale_follow ? 'ok' : '',
+				'title'        => __( '后台语言跟随当前管理员', 'wp-china-yes' ),
+				'desc'         => __( '站点设为外语时，管理员在「个人资料」选择简体中文即可中文管理后台。', 'wp-china-yes' ),
+				'control_html' => KitUi::toggle_control( 'admin_locale_follow', $locale_follow, $locked ),
+			)
+		);
+		\Wenpai_Admin_UI::card_foot(
+			array(
+				'start'   => true,
+				'meta'    => __( '前台页面与搜索引擎语言标记保持站点原始设置。', 'wp-china-yes' ),
+				'actions' => array(
+					array(
+						'label'   => __( '设置个人资料语言', 'wp-china-yes' ),
+						'href'    => $profile_url,
+						'variant' => 'secondary',
+						'size'    => 'sm',
+					),
+				),
+			)
+		);
+		\Wenpai_Admin_UI::card_close();
+		echo '</form>';
+		echo '</div>';
+	}
+
+	/**
+	 * Feature module detail: Admin Noise & Notice Governance (`?page=wpcy-features&module=noise`).
+	 *
+	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @param bool                 $locked   Whether subsite settings are locked.
+	 */
+	private static function render_feature_noise( array $settings, bool $locked ): void {
+		$back_url    = KitUi::page_url( 'wpcy-features' );
+		$profile     = (string) ( $settings['profile'] ?? 'domestic' );
+		$conn        = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
+		$mirror      = KitUi::conn_mirror( $conn );
+		$avatar      = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
+		$heartbeat   = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
+		$feeds       = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
+		$scope       = KitUi::conn_scope( $settings, $conn );
+		$notice_ctrl = ! isset( $settings['modules']['notice_control'] ) || (bool) $settings['modules']['notice_control'];
+		$hide_promo  = ! isset( $settings['admin']['hide_promo'] ) || (bool) $settings['admin']['hide_promo'];
+
+		$aside_html = '';
+		if ( ! $locked ) {
+			$aside_html = \Wenpai_Admin_UI::button_html(
+				array(
+					'label'   => __( '保存设置', 'wp-china-yes' ),
+					'type'    => 'submit',
+					'variant' => 'primary',
+					'form'    => 'wpcy-settings-form',
+				)
+			);
+		}
+
+		\Wenpai_Admin_Shell::subpage_head(
+			array(
+				'title'      => __( '后台减噪与通知治理', 'wp-china-yes' ),
+				'back_url'   => $back_url,
+				'back_label' => __( '返回功能列表', 'wp-china-yes' ),
+				'lede'       => __( '收纳插件通知横幅，减少拖慢后台的轮询与外部请求。', 'wp-china-yes' ),
+				'aside_html' => $aside_html,
+			)
+		);
+		echo '<div class="wenpai-stack" data-wpcy-screen="feature-noise">';
+
+		echo '<form id="wpcy-settings-form" class="wenpai-stack" data-wpcy-network="0">';
+		echo '<input type="hidden" name="profile" value="' . esc_attr( $profile ) . '">';
+		echo '<input type="hidden" name="wporg_mirror" value="' . esc_attr( $mirror ) . '">';
+		echo '<input type="hidden" name="public_assets_scope" value="' . esc_attr( $scope ) . '">';
+		echo '<input type="hidden" name="avatar_source" value="' . esc_attr( $avatar ) . '">';
+		echo '<input type="hidden" name="noise_form" value="1">';
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '通知收纳与请求减负', 'wp-china-yes' ),
+				'tile'  => false,
+			)
+		);
+		$promo_count = count( PromoRules::active_selectors() );
+		$native_hub  = NoticeCenter::has_native_notification_center();
+		$drawer_desc = $native_hub
+			? __( '已检测到新版 WordPress 原生通知中心，叶子自动退让不重复收纳', 'wp-china-yes' )
+			: __( '将第三方插件的非关键提示收纳到顶部工具栏「通知」抽屉，始终保留系统更新、错误与安全告警，并自动兼容新版 WordPress 通知中心', 'wp-china-yes' );
+		$promo_desc  = sprintf(
+			/* translators: %d: count of curated built-in promo rules */
+			__( '使用内置精选规则（当前 %d 条）隐藏主流插件常驻升级广告条与评分横幅，零远程拉取、零额外请求', 'wp-china-yes' ),
+			$promo_count
+		);
+
+		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside field_row_* helpers.
+		echo KitUi::field_row_checkbox( 'notice_control', __( '后台通知集中收纳', 'wp-china-yes' ), $drawer_desc, $notice_ctrl, $locked );
+		echo KitUi::field_row_checkbox( 'hide_promo', __( '隐藏第三方营销横幅', 'wp-china-yes' ), $promo_desc, $hide_promo, $locked );
+		echo KitUi::field_row_checkbox( 'heartbeat', __( '降低后台心跳频率', 'wp-china-yes' ), __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒', 'wp-china-yes' ), $heartbeat, $locked );
+		echo KitUi::field_row_checkbox( 'dashboard_feeds', __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ), __( '跳过后台首页对海外官方新闻与活动接口的同步请求', 'wp-china-yes' ), $feeds, $locked );
+		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+		\Wenpai_Admin_UI::card_close();
+		if ( ! $locked ) {
+			\Wenpai_Admin_UI::savebar(
+				array(
+					'submit_label' => __( '保存设置', 'wp-china-yes' ),
+				)
+			);
+		}
+		echo '</form>';
+		echo '</div>';
+	}
+}
