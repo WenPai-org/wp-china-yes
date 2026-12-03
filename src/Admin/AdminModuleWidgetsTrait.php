@@ -275,55 +275,6 @@ trait AdminModuleWidgetsTrait {
 	}
 
 	/**
-	 * User meta for Hero collapse (OV-10).
-	 *
-	 * @since 4.0.0
-	 */
-	public function register_user_meta(): void {
-		if ( ! function_exists( 'register_meta' ) ) {
-			return;
-		}
-
-		register_meta(
-			'user',
-			'wpcy_overview_hero_collapsed',
-			array(
-				'type'              => 'boolean',
-				'single'            => true,
-				'show_in_rest'      => true,
-				'default'           => false,
-				'auth_callback'     => static function ( $allowed, $meta_key, $object_id ) {
-					unset( $allowed, $meta_key );
-
-					return current_user_can( 'edit_user', (int) $object_id );
-				},
-				'sanitize_callback' => static function ( $value ) {
-					return (bool) $value;
-				},
-			)
-		);
-
-		register_meta(
-			'user',
-			'wpcy_settings_view',
-			array(
-				'type'              => 'string',
-				'single'            => true,
-				'show_in_rest'      => true,
-				'default'           => 'simple',
-				'auth_callback'     => static function ( $allowed, $meta_key, $object_id ) {
-					unset( $allowed, $meta_key );
-
-					return current_user_can( 'edit_user', (int) $object_id );
-				},
-				'sanitize_callback' => static function ( $value ) {
-					return 'advanced' === $value ? 'advanced' : 'simple';
-				},
-			)
-		);
-	}
-
-	/**
 	 * Site context for host bridge init. No roles, no email.
 	 *
 	 * @since 4.0.0
