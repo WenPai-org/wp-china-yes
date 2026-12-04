@@ -214,6 +214,30 @@ final class DiagnoseView {
 				)
 			);
 		}
+		if ( ! empty( $audit['slow_resource_ruleset'] ) && is_array( $audit['slow_resource_ruleset'] ) ) {
+			$sr = $audit['slow_resource_ruleset'];
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => (string) ( $sr['icon'] ?? 'globe' ),
+					'title'        => (string) ( $sr['label'] ?? '' ),
+					'desc'         => (string) ( $sr['detail'] ?? '' ),
+					'pill'         => array(
+						'text'  => (string) ( $sr['pill'] ?? '' ),
+						'state' => (string) ( $sr['status'] ?? 'mute' ),
+					),
+					'control_html' => \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '外链体检 ↗', 'wp-china-yes' ),
+							'href'    => (string) ( $sr['auditor_url'] ?? '' ),
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					),
+					'attrs'        => array( 'data-wpcy-audit-item' => 'slow_resource_ruleset' ),
+				)
+			);
+		}
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'meta'    => $fix_count > 0

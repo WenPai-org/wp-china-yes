@@ -321,13 +321,14 @@ final class HealthAudit {
 		}
 
 		return array(
-			'score'          => $score,
-			'status'         => $overall,
-			'profile'        => $profile,
-			'recovery_mode'  => $recovery,
-			'fixable_count'  => $fix_count,
-			'avg_latency_ms' => $avg_ms,
-			'items'          => $items,
+			'score'                 => $score,
+			'status'                => $overall,
+			'profile'               => $profile,
+			'recovery_mode'         => $recovery,
+			'fixable_count'         => $fix_count,
+			'avg_latency_ms'        => $avg_ms,
+			'items'                 => $items,
+			'slow_resource_ruleset' => SlowResourceAudit::summarize(),
 		);
 	}
 

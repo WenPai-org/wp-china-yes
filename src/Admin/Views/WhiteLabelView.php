@@ -106,7 +106,7 @@ final class WhiteLabelView {
 				array(
 					'icon'         => 'sparkle',
 					'title'        => __( '当前站点尚未关联白标授权', 'wp-china-yes' ),
-					'desc'         => __( '面向建站服务商与企业交付，支持 72 小时离线缓存保护。', 'wp-china-yes' ),
+					'desc'         => __( '面向建站服务商与企业交付，支持 72 小时离线缓存保护，包含 adminCDN 云端慢资源实时规则与 OSV 供应链安全速报支持。', 'wp-china-yes' ),
 					'pill'         => array(
 						'text'  => __( '未授权', 'wp-china-yes' ),
 						'state' => 'mute',
