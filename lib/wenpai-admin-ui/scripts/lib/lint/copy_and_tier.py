@@ -1,0 +1,224 @@
+"""Copy bans, product tier checks, and prototype directory lint."""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from .css_rules import (
+    TOKENS_CSS,
+    WPCY_TOKENS_CSS,
+    _FALLBACK,
+    lint_inline_styles,
+    raw_colors,
+    spacing_scale,
+)
+from .kit_lint import (
+    CONSUMER_CSS_SKIP,
+    THIRD_PARTY_CSS,
+    iter_plugin_page_files,
+    iter_product_css,
+    lint_plugin_colors,
+    lint_plugin_helpers,
+    lint_plugin_pages,
+    lint_plugin_rules,
+    lint_plugin_spacing,
+    lint_plugin_vendor_floor,
+)
+
+TIERS_CANDIDATES = (
+    Path(__file__).resolve().parents[4] / "docs" / "design" / "wenpai-admin-ui" / "tiers.yml",
+    Path.home() / "Projects" / "linuxjoy" / "docs" / "design" / "wenpai-admin-ui" / "tiers.yml",
+)
+PAGE_FAILS = {
+    "kit page uses form-table",
+    "product still uses wpcy-app",
+    "B plugin vendored the PHP shell",
+    "D plugin loads the shell",
+    "C plugin uses wenpai blue",
+}
+BANNED_COPY_SUBSTR = (
+    "配额",
+    "遥测",
+    "隐私",
+    "上报",
+    "占位",
+    "暂无数据",
+    "生产可用",
+    "整体上",
+    "控制面",
+    "SoT",
+    "Task Board",
+    "joy board",
+    "observe-only",
+    "版本化责任",
+    "本版不做",
+    "不负责",
+    "killSwitch",
+    "Ed25519",
+    "keyId",
+    "example.com",
+    "example.org",
+    "dry_run",
+    "immutable_pkg",
+    "dynamic_css",
+    "Quorum",
+    "Vantages",
+)
+BANNED_COPY_RE = (
+    (re.compile(r"插件不(?:切|下载|请求|上传|提供|支持|负责|做|改|承担|兼容)"), "capability disclaimer"),
+    (re.compile(r"不提供.{0,8}(上传|切分|下载|转换)"), "capability disclaimer"),
+)
+COPY_I18N_FUNCS = (
+    "esc_html__",
+    "esc_attr__",
+    "esc_html_e",
+    "esc_attr_e",
+    "__",
+    "_e",
+    "_x",
+    "_ex",
+    "_n",
+    "_nx",
+)
+COPY_STRING_RE = re.compile(
+    r"(?:" + "|".join(COPY_I18N_FUNCS) + r")\(\s*'((?:[^'\\]|\\.)*)'"
+)
+COPY_BANNED_FILE = ".wenpai-copy-banned.txt"
+
+
+def plugin_copy_bans(plugin_root: Path) -> list[str]:
+    extra: list[str] = []
+    path = plugin_root / COPY_BANNED_FILE
+    if not path.is_file():
+        return extra
+    for line in path.read_text(errors="replace").splitlines():
+        text = line.split("#", 1)[0].strip()
+        if text:
+            extra.append(text)
+    return extra
+
+
+def product_sources(plugin_root: Path) -> list[Path]:
+    files = iter_plugin_page_files(plugin_root)
+    for path in sorted(plugin_root.glob("*.php")):
+        if path not in files:
+            files.append(path)
+    return files
+
+
+def lint_copy(plugin_root: Path) -> list[dict]:
+    banned = list(BANNED_COPY_SUBSTR) + plugin_copy_bans(plugin_root)
+    findings: list[dict] = []
+    for path in product_sources(plugin_root):
+        if path.suffix != ".php":
+            continue
+        text = path.read_text(errors="replace")
+        for match in COPY_STRING_RE.finditer(text):
+            string = match.group(1)
+            for needle in banned:
+                if needle in string:
+                    findings.append(
+                        {
+                            "file": str(path),
+                            "kind": "COPY",
+                            "why": f"banned copy: {needle}",
+                            "needle": string[:80],
+                        }
+                    )
+                    break
+            else:
+                for pattern, why in BANNED_COPY_RE:
+                    if pattern.search(string):
+                        findings.append(
+                            {
+                                "file": str(path),
+                                "kind": "COPY",
+                                "why": f"banned copy pattern: {why}",
+                                "needle": string[:80],
+                            }
+                        )
+                        break
+    return findings
+
+
+def load_tiers() -> dict[str, str]:
+    out: dict[str, str] = {}
+    tiers_path = next((p for p in TIERS_CANDIDATES if p.is_file()), None)
+    if tiers_path is None:
+        return out
+    for line in tiers_path.read_text(errors="replace").splitlines():
+        text = line.split("#", 1)[0].strip()
+        if not text or ":" not in text:
+            continue
+        name, tier = (part.strip() for part in text.split(":", 1))
+        if tier in {"A", "B", "C", "D"}:
+            out[name] = tier
+    return out
+
+
+def color_files(plugin_root: Path) -> list[Path]:
+    skip_dirs = {"node_modules", "vendor", ".git", "dist"}
+    found: list[Path] = []
+    for path in plugin_root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in {".css", ".scss", ".php"}:
+            continue
+        if skip_dirs.intersection(path.parts):
+            continue
+        found.append(path)
+    return found
+
+
+def lint_tier(plugin_root: Path, tier: str) -> list[dict]:
+    findings: list[dict] = []
+    if tier == "C":
+        for path in color_files(plugin_root):
+            text = path.read_text(errors="replace").lower()
+            if "3858e9" in text:
+                findings.append({"file": str(path), "kind": "CSS", "why": "C plugin uses wenpai blue"})
+        return findings
+    if tier == "B":
+        shell = plugin_root / "lib" / "wenpai-admin-ui" / "php"
+        if shell.is_dir():
+            findings.append({"file": str(shell), "kind": "PHP", "why": "B plugin vendored the PHP shell"})
+        for path in product_sources(plugin_root):
+            text = path.read_text(errors="replace")
+            if "Wenpai_Admin_Shell" in text or "wenpai_admin_ui" in text:
+                findings.append({"file": str(path), "kind": "PHP" if path.suffix == ".php" else "JS", "why": "B plugin vendored the PHP shell"})
+        return findings
+    if tier != "D":
+        return findings
+    needles = ("wenpai-app", "wenpai_admin_ui", "Wenpai_Admin_Shell")
+    for path in product_sources(plugin_root):
+        text = path.read_text(errors="replace")
+        if any(needle in text for needle in needles):
+            findings.append({"file": str(path), "kind": "PHP" if path.suffix == ".php" else "JS", "why": "D plugin loads the shell"})
+    return findings
+
+
+def lint_prototype_dir(proto_dir: Path) -> tuple[list[dict], str | None, int]:
+    """Lint a standalone prototype HTML directory (without requiring vendored kit)."""
+    if not proto_dir.is_dir():
+        return [], f"missing directory {proto_dir}", 0
+    htmls = sorted(p for p in proto_dir.rglob("*.html") if p.is_file())
+    if not htmls:
+        return [], "0 prototype html", 0
+    findings: list[dict] = []
+    for p in htmls:
+        t = p.read_text(errors="replace")
+        rel = p.relative_to(proto_dir).as_posix()
+        if "wenpai-admin.css" in t:
+            if TOKENS_CSS not in t:
+                findings.append({"file": rel, "kind": "HTML", "why": f"prototype missing {TOKENS_CSS}"})
+            elif t.index(TOKENS_CSS) > t.index("wenpai-admin.css"):
+                findings.append({"file": rel, "kind": "HTML", "why": f"{TOKENS_CSS} must load before wenpai-admin.css"})
+            if "wenpai-admin-wp.css" not in t:
+                findings.append({"file": rel, "kind": "HTML", "why": "prototype missing wenpai-admin-wp.css"})
+            elif t.index("wenpai-admin-wp.css") < t.index("wenpai-admin.css"):
+                findings.append({"file": rel, "kind": "HTML", "why": "overlay before surface css"})
+            if "wenpai-ui-page" not in t:
+                findings.append({"file": rel, "kind": "HTML", "why": "prototype body missing wenpai-ui-page"})
+        for ln in inline_styles(t):
+            findings.append({"file": f"{rel}:{ln}", "kind": "HTML", "rule": INLINE_RULE, "why": "inline style attribute in prototype; use a kit class"})
+    return findings, None, len(htmls)
+
+
