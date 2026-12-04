@@ -61,6 +61,13 @@ final class PublicAssetsModule implements ConditionalModule {
 	private ?BrowserFallbackLoader $browser_loader;
 
 	/**
+	 * Optional signed slow-resource ruleset client for low-frequency WP-Cron sync.
+	 *
+	 * @var SlowResourceRuleset|null
+	 */
+	private ?SlowResourceRuleset $slow_ruleset;
+
+	/**
 	 * Whether this request already counted one rewrite.
 	 *
 	 * @var bool
@@ -77,19 +84,22 @@ final class PublicAssetsModule implements ConditionalModule {
 	 * @param MirrorHealth               $health         Node health.
 	 * @param Manifest|null              $manifest       Optional signed manifest manager.
 	 * @param BrowserFallbackLoader|null $browser_loader Optional browser SDK injector.
+	 * @param SlowResourceRuleset|null   $slow_ruleset   Optional signed slow-resource ruleset client.
 	 */
 	public function __construct(
 		Config $config,
 		AssetMap $map,
 		MirrorHealth $health,
 		?Manifest $manifest = null,
-		?BrowserFallbackLoader $browser_loader = null
+		?BrowserFallbackLoader $browser_loader = null,
+		?SlowResourceRuleset $slow_ruleset = null
 	) {
 		$this->config         = $config;
 		$this->map            = $map;
 		$this->health         = $health;
 		$this->manifest       = $manifest;
 		$this->browser_loader = $browser_loader;
+		$this->slow_ruleset   = $slow_ruleset;
 	}
 
 	/**
@@ -159,6 +169,7 @@ final class PublicAssetsModule implements ConditionalModule {
 	public function register(): void {
 		add_filter( 'style_loader_src', array( $this, 'rewrite' ), 999 );
 		add_filter( 'script_loader_src', array( $this, 'rewrite' ), 999 );
+		$this->register_slow_ruleset_cron();
 
 		if ( null !== $this->browser_loader && Environment::FRONTEND === Scope::current() ) {
 			$this->browser_loader->register( new Environment( Environment::FRONTEND, true ) );
@@ -351,5 +362,31 @@ final class PublicAssetsModule implements ConditionalModule {
 
 		echo '<script>window._wpemojiSettings={"baseUrl":"' . $base_dir . '72x72/","ext":".png","svgUrl":"' . $base_dir . 'svg/","svgExt":".svg","source":{"concatemoji":"' . $concat . '"}};'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- base_dir is a static literal and concat already passed through esc_url when available.
 		echo '</script>' . "\n";
+	}
+
+	/**
+	 * Register low-frequency WP-Cron hook for signed slow-resource ruleset sync.
+	 *
+	 * Never executes outbound HTTP during frontend or admin page rendering.
+	 *
+	 * @since 4.1.0
+	 */
+	private function register_slow_ruleset_cron(): void {
+		if ( function_exists( 'add_action' ) ) {
+			add_action( SlowResourceRuleset::CRON_HOOK, array( $this, 'sync_slow_resource_ruleset' ) );
+		}
+		if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_event' ) && ! wp_next_scheduled( SlowResourceRuleset::CRON_HOOK ) ) {
+			wp_schedule_event( time() + 3600, SlowResourceRuleset::CRON_SCHEDULE, SlowResourceRuleset::CRON_HOOK );
+		}
+	}
+
+	/**
+	 * WP-Cron callback: sync signed slow-resource ruleset silently in background.
+	 *
+	 * @since 4.1.0
+	 */
+	public function sync_slow_resource_ruleset(): void {
+		$client = null !== $this->slow_ruleset ? $this->slow_ruleset : new SlowResourceRuleset();
+		$client->run_cron_sync();
 	}
 }

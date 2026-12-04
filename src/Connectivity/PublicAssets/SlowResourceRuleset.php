@@ -20,6 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SlowResourceRuleset {
 
 	public const OPTION_KEY               = 'wpcy_slow_resource_ruleset';
+	public const CRON_HOOK                = 'wpcy_slow_resource_ruleset_sync';
+	public const CRON_SCHEDULE            = 'daily';
 	public const SCHEMA                   = 'admincdn.wp-slow-resources-ruleset/v1';
 	public const PRIMARY_URL              = 'https://updates.wenpai.net/wpcy/wp-slow-resources-ruleset.json';
 	public const SECONDARY_URL            = 'https://status.admincdn.com/wpcy/wp-slow-resources-ruleset.json';
@@ -48,11 +50,21 @@ final class SlowResourceRuleset {
 	/** @return array<string, array<string, string>> */
 	public static function static_baseline(): array {
 		return array(
-			'fonts.googleapis.com' => array( 'target' => 'fonts.admincdn.com', 'category' => 'fonts', 'action' => 'rewrite' ),
-			'fonts.gstatic.com'    => array( 'target' => 'fonts.admincdn.com', 'category' => 'fonts', 'action' => 'rewrite' ),
-			'ajax.googleapis.com'  => array( 'target' => 'ajax.admincdn.com', 'category' => 'libraries', 'action' => 'rewrite' ),
+			'fonts.googleapis.com' => array( 'target' => 'googlefonts.admincdn.com', 'category' => 'fonts', 'action' => 'rewrite' ),
+			'fonts.gstatic.com'    => array( 'target' => 'gstatic.admincdn.com', 'category' => 'fonts', 'action' => 'rewrite' ),
+			'ajax.googleapis.com'  => array( 'target' => 'googleajax.admincdn.com', 'category' => 'libraries', 'action' => 'rewrite' ),
 			'cdnjs.cloudflare.com' => array( 'target' => 'cdnjs.admincdn.com', 'category' => 'libraries', 'action' => 'rewrite' ),
+			'cdn.jsdelivr.net'     => array( 'target' => 'jsd.admincdn.com', 'category' => 'libraries', 'action' => 'rewrite' ),
 		);
+	}
+
+	/** Run low-frequency background sync; swallow errors to keep LKG/baseline intact. */
+	public function run_cron_sync(): void {
+		try {
+			$this->sync( false );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+		}
 	}
 
 	/** @param array<mixed> $rules */
