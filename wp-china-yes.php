@@ -39,15 +39,77 @@ if ( file_exists( CHINA_YES_PLUGIN_PATH . 'lib/wenpai-admin-ui/php/load.php' ) )
 	require_once CHINA_YES_PLUGIN_PATH . 'lib/wenpai-admin-ui/php/load.php';
 }
 
-if ( file_exists( CHINA_YES_PLUGIN_PATH . 'vendor/autoload.php' ) ) {
-	require_once CHINA_YES_PLUGIN_PATH . 'vendor/autoload.php';
-	\WenPai\ChinaYes\Core\Plugin::boot();
-	return;
+if ( ! function_exists( 'wpcy_register_fallback_autoloader' ) ) {
+	/**
+	 * Register a zero-dependency PSR-4 autoloader for WenPai\ChinaYes\* -> src/.
+	 *
+	 * Used when vendor/autoload.php is absent (e.g. source install or vendor-free ZIP).
+	 *
+	 * @return void
+	 */
+	function wpcy_register_fallback_autoloader(): void {
+		static $registered = false;
+		if ( $registered ) {
+			return;
+		}
+		$registered = true;
+
+		$base_real = realpath( __DIR__ . '/src' );
+		if ( false === $base_real ) {
+			return;
+		}
+		$base_prefix = rtrim( $base_real, DIRECTORY_SEPARATOR ) . DIRECTORY_SEPARATOR;
+
+		spl_autoload_register(
+			static function ( string $class_name ) use ( $base_prefix ): void {
+				$ns_prefix = 'WenPai\\ChinaYes\\';
+				$ns_len    = strlen( $ns_prefix );
+				if ( 0 !== strncmp( $class_name, $ns_prefix, $ns_len ) ) {
+					return;
+				}
+
+				$relative = substr( $class_name, $ns_len );
+				if (
+					'' === $relative
+					|| false !== strpos( $relative, '..' )
+					|| false !== strpos( $relative, '/' )
+					|| false !== strpos( $relative, "\0" )
+				) {
+					return;
+				}
+
+				$candidate = $base_prefix . str_replace( '\\', DIRECTORY_SEPARATOR, $relative ) . '.php';
+				$real_file = realpath( $candidate );
+				if (
+					false === $real_file
+					|| 0 !== strpos( $real_file, $base_prefix )
+					|| ! is_readable( $real_file )
+				) {
+					return;
+				}
+
+				require_once $real_file;
+			}
+		);
+	}
 }
 
-add_action(
-	'admin_notices',
-	function () {
-		echo '<div class="notice notice-error"><p>WPCY.COM: Composer autoloader not found. Please run "composer install".</p></div>';
+if ( is_readable( CHINA_YES_PLUGIN_PATH . 'vendor/autoload.php' ) ) {
+	require_once CHINA_YES_PLUGIN_PATH . 'vendor/autoload.php';
+} else {
+	wpcy_register_fallback_autoloader();
+}
+
+if ( ! defined( 'CHINA_YES_SKIP_BOOT' ) || ! CHINA_YES_SKIP_BOOT ) {
+	if ( class_exists( '\\WenPai\\ChinaYes\\Core\\Plugin' ) ) {
+		\WenPai\ChinaYes\Core\Plugin::boot();
+		return;
 	}
-);
+
+	add_action(
+		'admin_notices',
+		static function (): void {
+			echo '<div class="notice notice-error"><p>WPCY.COM: Autoloader failed to load plugin core classes.</p></div>';
+		}
+	);
+}
