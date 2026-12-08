@@ -50,7 +50,7 @@ trait ChallengeFlowTestTrait {
 	 *
 	 * @return void
 	 */
-	protected function setUp(): void {
+	protected function setUp(): void { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- PHPUnit TestCase lifecycle hook.
 		parent::setUp();
 		RestStore::reset();
 		OptionStore::reset();

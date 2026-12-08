@@ -41,7 +41,7 @@ trait PermissionsHarnessTrait {
 	 *
 	 * @return void
 	 */
-	protected function setUp(): void {
+	protected function setUp(): void { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- PHPUnit TestCase lifecycle hook.
 		parent::setUp();
 		RestStore::reset();
 		OptionStore::reset();
@@ -54,7 +54,7 @@ trait PermissionsHarnessTrait {
 	 *
 	 * @return void
 	 */
-	protected function tearDown(): void {
+	protected function tearDown(): void { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- PHPUnit TestCase lifecycle hook.
 		$_POST = array();
 		parent::tearDown();
 	}

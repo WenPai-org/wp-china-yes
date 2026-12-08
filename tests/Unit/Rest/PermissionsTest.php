@@ -296,5 +296,4 @@ class PermissionsTest extends TestCase {
 		$this->assertSame( Checker::RESULT_OK, $data['targets'][0]['result'] );
 		$this->assertNull( $data['targets'][0]['suggestion'] );
 	}
-
 }

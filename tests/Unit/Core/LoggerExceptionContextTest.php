@@ -17,6 +17,9 @@ use WenPai\ChinaYes\Core\Environment;
 use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Core\ModuleRegistry;
 
+/**
+ * Unit tests for Logger exception context handling.
+ */
 class LoggerExceptionContextTest extends TestCase {
 	use LoggerExceptionContextTrait;
 
@@ -159,7 +162,7 @@ class LoggerExceptionContextTest extends TestCase {
 		$logged = $this->logged();
 
 		$this->assertStringNotContainsString( "\0", $logged );
-		$this->assertSame( 1, preg_match( '/\[RuntimeException: before after @ tests\/Unit\/Core\/LoggerExceptionContextTest\.php:\d+\]$/m', $logged ), $logged );
+		$this->assertSame( 1, preg_match( '/\[RuntimeException: before after @ tests\/Unit\/Core\/LoggerExceptionContextTrait\.php:\d+\]$/m', $logged ), $logged );
 	}
 
 	/**
@@ -312,7 +315,7 @@ class LoggerExceptionContextTest extends TestCase {
 		$this->assertCount( 4, $lines );
 		foreach ( $lines as $line ) {
 			$this->assertLessThan( 500, strlen( $line ), $line );
-			$this->assertStringContainsString( '… @ tests/Unit/Core/LoggerExceptionContextTest.php:', $line );
+			$this->assertStringContainsString( '… @ tests/Unit/Core/LoggerExceptionContextTrait.php:', $line );
 		}
 	}
 

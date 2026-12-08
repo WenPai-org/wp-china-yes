@@ -120,7 +120,7 @@ final class SelfUpdater {
 	 * @param array<string, mixed>|false|object $update      Existing update payload.
 	 * @param array<string, mixed>              $plugin_data Plugin header data.
 	 * @param string                            $plugin_file Plugin basename being checked.
-	 * @param list<string>                      $locales     Installed locales.
+	 * @param array<int, string>                $locales     Installed locales.
 	 * @return array<string, mixed>|false|object
 	 */
 	public function check_update( $update, array $plugin_data, string $plugin_file, array $locales ) {

@@ -29,7 +29,7 @@ trait ManifestRoutingTestTrait {
 	/**
 	 * Reset hook and scope stubs.
 	 */
-	protected function setUp(): void {
+	protected function setUp(): void { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- PHPUnit TestCase lifecycle hook.
 		parent::setUp();
 		HookStore::reset();
 		ScopeHarness::reset();

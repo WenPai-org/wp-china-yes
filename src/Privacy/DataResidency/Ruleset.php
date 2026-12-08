@@ -58,7 +58,7 @@ final class Ruleset {
 			'host'  => 'wpcy.com',
 			'match' => 'suffix',
 		),
-		// 历史过渡域：仅作 cravatar.cn -> cravatar.com 历史 301 重定向兼容保护，勿用于新资产生成。
+		// 历史过渡域：仅作 cravatar.cn -> cravatar.com 历史 301 重定向兼容保护，勿用于新资产生成.
 		array(
 			'host'  => 'cravatar.cn',
 			'match' => 'suffix',

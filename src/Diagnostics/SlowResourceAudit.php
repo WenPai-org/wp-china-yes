@@ -41,25 +41,29 @@ final class SlowResourceAudit {
 		$count    = (int) $st['rule_count'];
 
 		$pill = $is_cloud
-			? sprintf( /* translators: %d: ruleset version */ self::t( '云端签名 v%d' ), $version )
-			: self::t( '内置静态基线' );
+			? sprintf(
+				/* translators: %d: ruleset version */
+				function_exists( '__' ) ? __( '云端签名 v%d', 'wp-china-yes' ) : '云端签名 v%d',
+				$version
+			)
+			: ( function_exists( '__' ) ? __( '内置静态基线', 'wp-china-yes' ) : '内置静态基线' );
 
 		$detail = $is_cloud
 			? sprintf(
 				/* translators: 1: ruleset version, 2: rule count */
-				self::t( '已启用 Ed25519 签名云端慢资源规则 v%1$d（共 %2$d 条域名规则），可按需前往外链体检工具查看详细分析。' ),
+				function_exists( '__' ) ? __( '已启用云端签名慢资源规则 v%1$d（共 %2$d 条域名规则），可按需前往外链体检工具查看详细分析。', 'wp-china-yes' ) : '已启用云端签名慢资源规则 v%1$d（共 %2$d 条域名规则），可按需前往外链体检工具查看详细分析。',
 				$version,
 				$count
 			)
 			: sprintf(
 				/* translators: %d: rule count */
-				self::t( '当前使用内置静态基线（共 %d 条公共域名规则），无需授权即可运行，可按需使用外链体检工具排查慢资源。' ),
+				function_exists( '__' ) ? __( '当前使用内置静态基线（共 %d 条公共域名规则），无需授权即可运行，可按需使用外链体检工具排查慢资源。', 'wp-china-yes' ) : '当前使用内置静态基线（共 %d 条公共域名规则），无需授权即可运行，可按需使用外链体检工具排查慢资源。',
 				$count
 			);
 
 		return array(
 			'id'          => 'slow_resource_ruleset',
-			'label'       => self::t( '慢资源识别规则' ),
+			'label'       => function_exists( '__' ) ? __( '慢资源识别规则', 'wp-china-yes' ) : '慢资源识别规则',
 			'icon'        => 'globe',
 			'status'      => $is_cloud ? 'ok' : 'mute',
 			'pill'        => $pill,
@@ -71,12 +75,5 @@ final class SlowResourceAudit {
 			'fixable'     => false,
 			'weight'      => 0,
 		);
-	}
-
-	/**
-	 * Translate string safely when WordPress i18n functions are unavailable in CLI tests.
-	 */
-	private static function t( string $text ): string {
-		return function_exists( '__' ) ? (string) __( $text, 'wp-china-yes' ) : $text;
 	}
 }

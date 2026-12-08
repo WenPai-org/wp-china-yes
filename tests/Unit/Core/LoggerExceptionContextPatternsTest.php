@@ -17,6 +17,9 @@ use WenPai\ChinaYes\Core\Environment;
 use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Core\ModuleRegistry;
 
+/**
+ * Pattern masking unit tests for Logger exception context handling.
+ */
 class LoggerExceptionContextPatternsTest extends TestCase {
 	use LoggerExceptionContextTrait;
 

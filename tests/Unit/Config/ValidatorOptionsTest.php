@@ -15,6 +15,9 @@ use PHPUnit\Framework\TestCase;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Config\Validator;
 
+/**
+ * Additional option sanitization unit tests for Config Validator.
+ */
 class ValidatorOptionsTest extends TestCase {
 	use ValidatorTestTrait;
 

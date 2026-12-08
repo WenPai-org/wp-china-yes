@@ -229,7 +229,8 @@ class ManifestRoutingTest extends TestCase {
 		);
 		$manifest->sync( false, '2026-11-26T08:01:00Z' );
 
-		// Modify npm class state to down while keeping stored_at recent.
+		// Modify npm class state to down while keeping stored_at recent relative to wall-clock time().
+		$state['stored_at']                                     = time();
 		$state['manifest']['classes']['npm']['state']           = 'down';
 		$state['manifest']['classes']['npm']['clientFallbacks'] = array(
 			'https://cdn.jsdelivr.net/npm/{pkg}@{ver}/{file}', // Overseas origin must be skipped.
@@ -331,6 +332,7 @@ class ManifestRoutingTest extends TestCase {
 			}
 		);
 		$manifest->sync( false, '2026-11-26T08:01:00Z' );
+		$state['stored_at'] = time();
 
 		$config = new MapConfig(
 			array(

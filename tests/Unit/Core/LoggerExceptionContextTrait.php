@@ -34,7 +34,7 @@ trait LoggerExceptionContextTrait {
 	 *
 	 * @return void
 	 */
-	protected function setUp(): void {
+	protected function setUp(): void { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- PHPUnit TestCase lifecycle hook.
 		parent::setUp();
 		$file = tempnam( sys_get_temp_dir(), 'wpcy-logger-' );
 		$this->assertIsString( $file );
@@ -48,7 +48,7 @@ trait LoggerExceptionContextTrait {
 	 *
 	 * @return void
 	 */
-	protected function tearDown(): void {
+	protected function tearDown(): void { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- PHPUnit TestCase lifecycle hook.
 		if ( is_string( $this->previous ) ) {
 			// phpcs:ignore WordPress.PHP.IniSet.Risky -- restore error_log sink.
 			ini_set( 'error_log', $this->previous );

@@ -270,5 +270,4 @@ class SettingsNetworkAuthzExtendedTest extends TestCase {
 		$this->assertSame( 7, $network['data_residency']['ruleset_version'] );
 		$this->assertArrayNotHasKey( 'announcements', $network );
 	}
-
 }

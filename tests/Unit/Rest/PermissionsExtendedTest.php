@@ -334,5 +334,4 @@ class PermissionsExtendedTest extends TestCase {
 
 		$this->assertArrayHasKey( RestError::HEADER, $out->get_headers() );
 	}
-
 }

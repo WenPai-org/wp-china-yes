@@ -17,6 +17,9 @@ use WenPai\ChinaYes\Core\Environment;
 use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Core\ModuleRegistry;
 
+/**
+ * Edge-case scrubbing unit tests for Logger exception context handling.
+ */
 class LoggerExceptionContextEdgeCasesTest extends TestCase {
 	use LoggerExceptionContextTrait;
 

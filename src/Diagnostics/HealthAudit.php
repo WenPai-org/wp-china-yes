@@ -43,7 +43,8 @@ final class HealthAudit {
 	 *         detail: string,
 	 *         fixable: bool,
 	 *         weight: int
-	 *     }>
+	 *     }>,
+	 *     slow_resource_ruleset: array<string, mixed>
 	 * }
 	 */
 	public static function evaluate( array $settings, array $probes = array() ): array {

@@ -284,5 +284,4 @@ class SettingsNetworkAuthzTest extends TestCase {
 		$this->assertArrayNotHasKey( 'profile_confirmed_at', $overrides );
 		$this->assertNull( ( new Repository() )->get( 'profile_confirmed_at' ) );
 	}
-
 }

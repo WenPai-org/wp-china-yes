@@ -15,6 +15,9 @@ use PHPUnit\Framework\TestCase;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Config\Validator;
 
+/**
+ * Unit tests for Config Validator.
+ */
 class ValidatorTest extends TestCase {
 	use ValidatorTestTrait;
 

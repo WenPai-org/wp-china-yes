@@ -32,7 +32,7 @@ trait FixturesTestHarnessTrait {
 	 *
 	 * @return void
 	 */
-	protected function setUp(): void {
+	protected function setUp(): void { // phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- PHPUnit TestCase lifecycle hook.
 		parent::setUp();
 		OptionStore::reset();
 		$this->fixtures = dirname( __DIR__, 2 ) . '/fixtures/legacy-options';

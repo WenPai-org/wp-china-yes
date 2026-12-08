@@ -214,7 +214,7 @@ final class DiagnoseView {
 				)
 			);
 		}
-		if ( ! empty( $audit['slow_resource_ruleset'] ) && is_array( $audit['slow_resource_ruleset'] ) ) {
+		if ( ! empty( $audit['slow_resource_ruleset'] ) ) {
 			$sr = $audit['slow_resource_ruleset'];
 			\Wenpai_Admin_UI::row(
 				array(

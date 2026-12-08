@@ -17,6 +17,9 @@ use WenPai\ChinaYes\Core\Environment;
 use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Core\ModuleRegistry;
 
+/**
+ * Path redaction unit tests for Logger exception context handling.
+ */
 class LoggerExceptionContextPathsTest extends TestCase {
 	use LoggerExceptionContextTrait;
 
