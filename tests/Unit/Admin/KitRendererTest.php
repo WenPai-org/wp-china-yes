@@ -40,14 +40,15 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '茶馆动态', $overview );
 		$this->assertStringContainsString( '精选推荐', $overview );
 		$this->assertStringNotContainsString( 'data-wenpai-ad-dismiss', $overview );
-		$this->assertStringContainsString( '快捷工具', $overview );
+		$this->assertStringContainsString( '快捷应用', $overview );
 		$this->assertStringContainsString( '文派组件', $overview );
 		$this->assertStringContainsString( 'wenpai-icon-grid--5', $overview );
 		$this->assertStringNotContainsString( 'wenpai-icon-box__badge', $overview );
 		$this->assertStringContainsString( 'data-wpcy-suite-slug="wpavatar"', $overview );
 		$this->assertStringContainsString( 'data-wpcy-suite-slug="wpfonts"', $overview );
-		$this->assertStringContainsString( '工具箱预留位', $overview );
-		$this->assertStringContainsString( '工具预留', $overview );
+		$this->assertStringContainsString( '全部应用', $overview );
+		$this->assertStringContainsString( '常用工具', $overview );
+		$this->assertStringNotContainsString( '工具预留', $overview );
 		$this->assertStringContainsString( 'data-wpcy-sug-row="sug.feeds"', $overview );
 		$this->assertStringContainsString( 'data-wpcy-sug-row="sug.passport"', $overview );
 		$this->assertStringContainsString( 'wpcy-features', $overview );
@@ -106,6 +107,13 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '赛博论坛（Cyberforums）', $partners );
 		$this->assertStringNotContainsString( '薇晓朵支付宝', $partners );
 
+		$services_apps = $this->render_page( 'wpcy-services', array(), array( 'section' => 'apps' ) );
+		$this->assertStringContainsString( '文派数聚轻便应用', $services_apps );
+		$this->assertStringContainsString( 'adminCDN 外链体检', $services_apps );
+		$this->assertStringContainsString( '云端轻便工具箱', $services_apps );
+		$this->assertStringContainsString( 'data-wpcy-apps-section="1"', $services_apps );
+		$this->assertStringNotContainsString( 'style="', $services_apps );
+
 		$diagnose = $this->render_page( 'wpcy-diagnose' );
 		$this->assertStringContainsString( 'data-wpcy-screen="diagnose"', $diagnose );
 		$this->assertStringContainsString( '国内化体检与一键修复', $diagnose );
@@ -114,6 +122,7 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '连通性测速', $diagnose );
 		$this->assertStringContainsString( '安全自检', $diagnose );
 		$this->assertStringContainsString( '组件与冲突', $diagnose );
+		$this->assertStringContainsString( '常用工具', $diagnose );
 
 		$diagnose_net = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'network' ) );
 		$this->assertStringContainsString( '服务器出站连通性', $diagnose_net );
@@ -130,6 +139,14 @@ class KitRendererTest extends TestCase {
 		$diagnose_env = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'env' ) );
 		$this->assertStringContainsString( '组件互联与冲突检测', $diagnose_env );
 		$this->assertStringContainsString( '未检测到同类改写或失效镜像冲突', $diagnose_env );
+
+		$diagnose_tools = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'tools' ) );
+		$this->assertStringContainsString( '缓存与站点维护', $diagnose_tools );
+		$this->assertStringContainsString( 'data-wpcy-tool="flush-updates"', $diagnose_tools );
+		$this->assertStringContainsString( 'data-wpcy-tool="clear-transients"', $diagnose_tools );
+		$this->assertStringContainsString( 'data-wpcy-tool="toggle-maintenance"', $diagnose_tools );
+		$this->assertStringContainsString( 'data-wpcy-tool="site-snapshot"', $diagnose_tools );
+		$this->assertStringNotContainsString( 'style="', $diagnose_tools );
 
 		$wizard = $this->render_page( 'wpcy-onboarding' );
 		$this->assertStringContainsString( 'data-wpcy-screen="wizard"', $wizard );

@@ -11,6 +11,7 @@
 	const makePill = kit.makePill;
 	const notify = kit.notify;
 	const showToast = kit.showToast;
+	const copyTextToClipboard = kit.copyTextToClipboard;
 	const updateStatusListRow = kit.updateStatusListRow;
 	const helpers = window.__wpcyAdminDiagnoseHelpers;
 	if (!helpers) return;
@@ -353,6 +354,117 @@
 				});
 			});
 		}
+
+		document.querySelectorAll('[data-wpcy-tool]').forEach(function (toolBtn) {
+			toolBtn.addEventListener('click', function () {
+				const kind = toolBtn.getAttribute('data-wpcy-tool');
+				if (kind === 'toggle-maintenance' && toolBtn.hasAttribute('data-wenpai-confirm') && !toolBtn.hasAttribute('data-wenpai-confirm-bypass')) {
+					return;
+				}
+				toolBtn.disabled = true;
+				toolBtn.classList.add('is-busy');
+
+				if (kind === 'flush-updates') {
+					Promise.all([
+						api('/tools/catalog/refresh', { method: 'POST' }).catch(function () {}),
+						api('/diagnostics/run', { method: 'POST' })
+					]).then(function () {
+						showToast('更新、目录与镜像检测缓存已刷新', 'ok');
+					}).catch(function (err) {
+						showToast((err && err.message) || '刷新缓存失败，请稍后重试', 'bad');
+					}).finally(function () {
+						toolBtn.disabled = false;
+						toolBtn.classList.remove('is-busy');
+					});
+				} else if (kind === 'clear-transients') {
+					api('/tools/clear-transients', { method: 'POST' }).then(function (res) {
+						const deleted = res && typeof res.deleted === 'number' ? res.deleted : 0;
+						showToast(
+							deleted > 0
+								? ('已清理 ' + deleted + ' 条过期瞬态缓存并刷新对象缓存')
+								: '未发现过期瞬态缓存，已刷新对象缓存',
+							'ok'
+						);
+					}).catch(function (err) {
+						showToast((err && err.message) || '清理瞬态缓存失败，请稍后重试', 'bad');
+					}).finally(function () {
+						toolBtn.disabled = false;
+						toolBtn.classList.remove('is-busy');
+					});
+				} else if (kind === 'reset-fallback') {
+					api('/diagnostics/run', { method: 'POST' }).then(function () {
+						showToast('回退锁定已重置并完成重测', 'ok');
+					}).catch(function (err) {
+						showToast((err && err.message) || '重置回退失败，请稍后重试', 'bad');
+					}).finally(function () {
+						toolBtn.disabled = false;
+						toolBtn.classList.remove('is-busy');
+					});
+				} else if (kind === 'toggle-maintenance') {
+					const nextOn = toolBtn.getAttribute('data-wpcy-maint-state') !== '1';
+					api('/tools/maintenance', { method: 'POST', body: { enabled: nextOn } }).then(function (res) {
+						const active = !!(res && res.enabled);
+						toolBtn.setAttribute('data-wpcy-maint-state', active ? '1' : '0');
+						toolBtn.textContent = active ? '关闭维护' : '开启维护';
+						toolBtn.classList.toggle('btn-secondary', active);
+						toolBtn.classList.toggle('btn-danger', !active);
+						if (active) {
+							toolBtn.removeAttribute('data-wenpai-confirm');
+							toolBtn.removeAttribute('data-wenpai-confirm-title');
+							toolBtn.removeAttribute('data-wenpai-confirm-ok');
+							toolBtn.removeAttribute('data-wenpai-confirm-primary');
+						} else {
+							toolBtn.setAttribute('data-wenpai-confirm', '开启后，未登录的前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。确定现在开启？');
+							toolBtn.setAttribute('data-wenpai-confirm-title', '开启前台维护模式');
+							toolBtn.setAttribute('data-wenpai-confirm-ok', '开启维护');
+							toolBtn.setAttribute('data-wenpai-confirm-primary', '1');
+						}
+						const row = toolBtn.closest('[data-wpcy-maint-row]');
+						const pill = row && row.querySelector('[data-wpcy-maint-pill]');
+						if (pill) {
+							pill.className = 'pill ' + (active ? 'warn' : 'mute');
+							pill.textContent = active ? '维护中' : '未开启';
+						}
+						const ico = row && row.querySelector('.wenpai-row-ico');
+						if (ico) {
+							ico.classList.toggle('warn', active);
+						}
+						showToast(
+							active
+								? '已开启前台维护模式（管理员后台不受影响）'
+								: '已关闭维护模式，前台恢复正常访问',
+							'ok'
+						);
+					}).catch(function (err) {
+						showToast((err && err.message) || '切换维护模式失败，请稍后重试', 'bad');
+					}).finally(function () {
+						toolBtn.disabled = false;
+						toolBtn.classList.remove('is-busy');
+					});
+				} else if (kind === 'site-snapshot') {
+					api('/tools/snapshot').then(function (res) {
+						const text = (res && res.text) ? String(res.text) : '';
+						if (!text) {
+							throw new Error('环境快照生成为空');
+						}
+						return copyTextToClipboard(text).then(function () {
+							showToast(
+								'已复制环境快照（WP ' + (res.wp_version || '-') + ' / PHP ' + (res.php_version || '-') + ' / ' + (res.active_plugins || 0) + ' 款插件）',
+								'ok'
+							);
+						});
+					}).catch(function (err) {
+						showToast((err && err.message) || '复制环境快照失败，请稍后重试', 'bad');
+					}).finally(function () {
+						toolBtn.disabled = false;
+						toolBtn.classList.remove('is-busy');
+					});
+				} else {
+					toolBtn.disabled = false;
+					toolBtn.classList.remove('is-busy');
+				}
+			});
+		});
 
 		document.querySelectorAll('[data-wpcy-bundle-install]').forEach(function (bundleBtn) {
 			bundleBtn.addEventListener('click', function () {

@@ -10,79 +10,56 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
-use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 use WenPai\ChinaYes\Services\Catalog\PublicCatalog;
 
 trait OverviewWidgetsToolsTrait {
 	/**
-	 * Build 5x2 icon-box items for Overview quick actions & reserved WenPai Toolbox slots.
+	 * Build 5x2 icon-box items for Overview quick apps & WenPai Shuju shortcuts.
+	 *
+	 * Low-level site maintenance actions live in Diagnose -> `section=tools`.
 	 *
 	 * @param array<string, mixed> $wl      Resolved WhiteLabel state.
 	 * @param string               $svc_url Services URL.
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function overview_quick_tools( array $wl, string $svc_url ): array {
-		$maint_on    = MaintenanceModule::is_enabled();
-		$maint_attrs = array(
-			'data-wpcy-quick'       => 'toggle-maintenance',
-			'data-wpcy-maint-state' => $maint_on ? '1' : '0',
-		);
-		if ( ! $maint_on ) {
-			$maint_attrs['data-wenpai-confirm']         = __( '开启后，未登录的前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。确定现在开启？', 'wp-china-yes' );
-			$maint_attrs['data-wenpai-confirm-title']   = __( '开启前台维护模式', 'wp-china-yes' );
-			$maint_attrs['data-wenpai-confirm-ok']      = __( '开启', 'wp-china-yes' );
-			$maint_attrs['data-wenpai-confirm-primary'] = '1';
-		}
-
-		$items = array(
+		$hide_eco = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
+		$apps_url = KitUi::page_url( 'wpcy-services', false, array( 'section' => 'apps' ) );
+		$diag_url = static function ( string $section ): string {
+			return KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => $section ) );
+		};
+		$items    = array(
 			array(
-				'label' => __( '刷新缓存', 'wp-china-yes' ),
-				'icon'  => 'refresh',
-				'attrs' => array( 'data-wpcy-quick' => 'flush-updates' ),
-			),
-			array(
-				'label' => __( '重置回退', 'wp-china-yes' ),
+				'label' => __( '安全自检', 'wp-china-yes' ),
 				'icon'  => 'shield-check',
-				'attrs' => array( 'data-wpcy-quick' => 'reset-fallback' ),
-			),
-			array(
-				'label' => __( '可达自检', 'wp-china-yes' ),
-				'icon'  => 'search',
-				'attrs' => array( 'data-wpcy-quick' => 'scan-outbound' ),
-			),
-			array(
-				'label' => __( '复制诊断', 'wp-china-yes' ),
-				'icon'  => 'copy',
-				'attrs' => array( 'data-wpcy-quick' => 'copy-report' ),
-			),
-			array(
-				'label' => __( '清瞬态缓存', 'wp-china-yes' ),
-				'icon'  => 'flash',
-				'title' => __( '清理已过期的瞬态缓存并刷新对象缓存', 'wp-china-yes' ),
-				'attrs' => array( 'data-wpcy-quick' => 'clear-transients' ),
-			),
-			array(
-				'label' => $maint_on ? __( '维护中', 'wp-china-yes' ) : __( '维护模式', 'wp-china-yes' ),
-				'icon'  => 'tools',
-				'state' => $maint_on ? 'warn' : '',
-				'title' => $maint_on
-					? __( '前台维护模式已开启，点击关闭并恢复正常访问', 'wp-china-yes' )
-					: __( '临时向前台访客展示维护提示，管理员后台不受影响', 'wp-china-yes' ),
-				'attrs' => $maint_attrs,
-			),
-			array(
-				'label' => __( '环境快照', 'wp-china-yes' ),
-				'icon'  => 'server',
-				'title' => __( '复制脱敏的 WordPress / PHP / 节点探测环境快照', 'wp-china-yes' ),
-				'attrs' => array( 'data-wpcy-quick' => 'site-snapshot' ),
+				'title' => __( '运行时 PHP 周期、核心完整性与依赖漏洞离线自检', 'wp-china-yes' ),
+				'href'  => $diag_url( 'security' ),
 			),
 			array(
 				'label' => __( '国内化体检', 'wp-china-yes' ),
-				'icon'  => 'shield-check',
+				'icon'  => 'check',
 				'title' => __( '查看国内化体检评分并一键修复优化项', 'wp-china-yes' ),
-				'href'  => KitUi::page_url( 'wpcy-diagnose' ) . '#wpcy-audit',
+				'href'  => $diag_url( 'audit' ) . '#wpcy-audit',
+			),
+			array(
+				'label' => __( '连通测速', 'wp-china-yes' ),
+				'icon'  => 'flash',
+				'title' => __( '服务器出站与浏览器双端节点测速', 'wp-china-yes' ),
+				'href'  => $diag_url( 'network' ),
+			),
+			array(
+				'label' => __( '冲突检测', 'wp-china-yes' ),
+				'icon'  => 'plug',
+				'title' => __( '排查同类加速插件冲突与生态组件协同状态', 'wp-china-yes' ),
+				'href'  => $diag_url( 'env' ),
+			),
+			array(
+				'label' => __( '常用工具', 'wp-china-yes' ),
+				'icon'  => 'tools',
+				'title' => __( '刷新缓存、清理瞬态、前台维护模式与脱敏环境快照', 'wp-china-yes' ),
+				'href'  => $diag_url( 'tools' ),
 			),
 		);
 
@@ -116,29 +93,56 @@ trait OverviewWidgetsToolsTrait {
 			}
 		}
 
-		$hide_eco  = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
-		$pad_cap   = $hide_eco ? 10 : 9;
-		$max_extra = max( 0, $pad_cap - count( $items ) );
-		foreach ( array_slice( $extra, 0, $max_extra ) as $slot ) {
+		$shuju_apps = array();
+		if ( ! $hide_eco ) {
+			$shuju_apps = array(
+				array(
+					'label'  => __( '外链体检', 'wp-china-yes' ),
+					'icon'   => 'link',
+					'title'  => __( 'adminCDN 外部慢资源与阻断排查工具', 'wp-china-yes' ),
+					'href'   => 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=overview',
+					'target' => '_blank',
+				),
+				array(
+					'label'  => __( '数聚 API', 'wp-china-yes' ),
+					'icon'   => 'server',
+					'title'  => __( '文派数聚开源静态镜像与 WordPress 开放数据接口', 'wp-china-yes' ),
+					'href'   => 'https://data.wenpai.net/?utm_source=wpcy_plugin&utm_medium=overview',
+					'target' => '_blank',
+				),
+				array(
+					'label'  => __( '中文沙箱', 'wp-china-yes' ),
+					'icon'   => 'layout',
+					'title'  => __( '浏览器内一键体验 WordPress 中文在线沙箱', 'wp-china-yes' ),
+					'href'   => 'https://play.wenpai.net/?utm_source=wpcy_plugin&utm_medium=overview',
+					'target' => '_blank',
+				),
+				array(
+					'label'  => __( '矢量图标', 'wp-china-yes' ),
+					'icon'   => 'sparkle',
+					'title'  => __( '墨图爱可免费开源矢量图标检索与 SVG 复制', 'wp-china-yes' ),
+					'href'   => 'https://icons.motucloud.com/?utm_source=wpcy_plugin&utm_medium=overview',
+					'target' => '_blank',
+				),
+			);
+		}
+
+		$pad_cap    = $hide_eco ? 10 : 9;
+		$candidates = array_merge( $extra, $shuju_apps );
+		$max_extra  = max( 0, $pad_cap - count( $items ) );
+		foreach ( array_slice( $candidates, 0, $max_extra ) as $slot ) {
 			if ( is_array( $slot ) && ! empty( $slot['label'] ) ) {
 				$items[] = $slot;
 			}
 		}
 
-		for ( $cur = count( $items ); $cur < $pad_cap; ++$cur ) {
-			$items[] = array(
-				'label'  => __( '工具预留', 'wp-china-yes' ),
-				'icon'   => 'add',
-				'dashed' => true,
-				'attrs'  => array( 'data-wpcy-quick' => 'reserved-slot' ),
-			);
-		}
 		if ( count( $items ) < 10 && ! $hide_eco ) {
 			$items[] = array(
-				'label'  => __( '生态目录', 'wp-china-yes' ),
-				'icon'   => 'link',
+				'label'  => __( '全部应用', 'wp-china-yes' ),
+				'icon'   => 'add',
 				'dashed' => true,
-				'href'   => $svc_url,
+				'title'  => __( '查看全部文派数聚轻便应用与云端小工具', 'wp-china-yes' ),
+				'href'   => '' !== $apps_url ? $apps_url : $svc_url,
 			);
 		}
 

@@ -107,7 +107,7 @@ final class AppsView {
 			return;
 		}
 
-		echo '<p id="wpcy-apps-heading" role="status" aria-live="polite" class="meta" data-wpcy-apps-live="1">' . esc_html__( '绑定站点后自动同步文派云端签名的轻便运维与内容小工具，并在概览页快捷工具区点亮入口。', 'wp-china-yes' ) . '</p>';
+		echo '<p id="wpcy-apps-heading" role="status" aria-live="polite" class="meta" data-wpcy-apps-live="1">' . esc_html__( '绑定站点后自动同步文派云端签名的轻便运维与内容小工具，并在概览页快捷应用区点亮入口。', 'wp-china-yes' ) . '</p>';
 		echo '<div data-wpcy-apps-grid="1"></div>';
 	}
 }

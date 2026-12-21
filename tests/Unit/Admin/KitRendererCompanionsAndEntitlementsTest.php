@@ -104,24 +104,34 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 	}
 
 	/**
-	 * Overview Quick Tools grid includes the three built-in M0 tools plus two reserved slots.
+	 * Overview Quick Apps grid lists real WenPai Shuju & diagnostic shortcuts,
+	 * while Diagnose -> `section=tools` hosts site maintenance actions and live maintenance state.
 	 */
 	public function test_overview_renders_built_in_quick_tools_and_maintenance_badge(): void {
 		\WenPai\ChinaYes\Admin\MaintenanceModule::set_enabled( false );
 		$html = $this->render_page( 'wpcy' );
-		$this->assertStringContainsString( 'data-wpcy-quick="clear-transients"', $html );
-		$this->assertStringContainsString( '清瞬态缓存', $html );
-		$this->assertStringContainsString( 'data-wpcy-quick="toggle-maintenance"', $html );
-		$this->assertStringContainsString( '维护模式', $html );
-		$this->assertStringContainsString( 'data-wpcy-quick="site-snapshot"', $html );
-		$this->assertStringContainsString( '环境快照', $html );
+		$this->assertStringContainsString( '快捷应用', $html );
+		$this->assertStringContainsString( '安全自检', $html );
 		$this->assertStringContainsString( '国内化体检', $html );
-		$this->assertSame( 1, substr_count( $html, 'data-wpcy-quick="reserved-slot"' ) );
+		$this->assertStringContainsString( '常用工具', $html );
+		$this->assertStringContainsString( '外链体检', $html );
+		$this->assertStringContainsString( '数聚 API', $html );
+		$this->assertStringContainsString( '全部应用', $html );
+		$this->assertSame( 0, substr_count( $html, 'data-wpcy-quick="reserved-slot"' ) );
+
+		$tools_html = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'tools' ) );
+		$this->assertStringContainsString( 'data-wpcy-tool="clear-transients"', $tools_html );
+		$this->assertStringContainsString( '清理过期瞬态缓存', $tools_html );
+		$this->assertStringContainsString( 'data-wpcy-tool="toggle-maintenance"', $tools_html );
+		$this->assertStringContainsString( 'data-wpcy-maint-state="0"', $tools_html );
+		$this->assertStringContainsString( 'data-wpcy-tool="site-snapshot"', $tools_html );
+		$this->assertStringContainsString( '脱敏环境快照', $tools_html );
 
 		\WenPai\ChinaYes\Admin\MaintenanceModule::set_enabled( true );
-		$active_html = $this->render_page( 'wpcy' );
+		$active_html = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'tools' ) );
 		$this->assertStringContainsString( '维护中', $active_html );
-		$this->assertStringContainsString( 'wenpai-icon-box__dot is-warn', $active_html );
+		$this->assertStringContainsString( '关闭维护', $active_html );
+		$this->assertStringContainsString( 'data-wpcy-maint-state="1"', $active_html );
 		\WenPai\ChinaYes\Admin\MaintenanceModule::set_enabled( false );
 	}
 

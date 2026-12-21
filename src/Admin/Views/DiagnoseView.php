@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\ManifestStatusCard;
 use WenPai\ChinaYes\Admin\ProbeSnapshot;
 use WenPai\ChinaYes\Admin\WhiteLabel;
@@ -238,7 +239,7 @@ final class DiagnoseView {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only section routing.
 		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( (string) $_GET['section'] ) ) : 'audit';
-		if ( ! in_array( $section, array( 'audit', 'network', 'security', 'env' ), true ) ) {
+		if ( ! in_array( $section, array( 'audit', 'network', 'security', 'env', 'tools' ), true ) ) {
 			$section = 'audit';
 		}
 
@@ -298,6 +299,11 @@ final class DiagnoseView {
 						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'env' ) ),
 						'badge' => $conflict_count > 0 ? $conflict_count : 0,
 					),
+					array(
+						'id'    => 'tools',
+						'label' => __( '常用工具', 'wp-china-yes' ),
+						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'tools' ) ),
+					),
 				),
 			)
 		);
@@ -310,6 +316,8 @@ final class DiagnoseView {
 			self::render_network_section();
 		} elseif ( 'security' === $section ) {
 			self::render_security_section( $settings, $sec_snapshot );
+		} elseif ( 'tools' === $section ) {
+			self::render_tools_section( $locked );
 		} else {
 			\Wenpai_Admin_UI::card_open(
 				array(
@@ -645,6 +653,158 @@ final class DiagnoseView {
 			\Wenpai_Admin_UI::card_close();
 		}
 		echo '</div>';
+	}
+
+	/**
+	 * Render the Site Maintenance Tools sub-section (`section=tools`).
+	 *
+	 * Consolidates low-level site maintenance actions moved out of Overview.
+	 *
+	 * @param bool $locked Whether subsite settings are network-locked.
+	 */
+	private static function render_tools_section( bool $locked ): void {
+		$maint_on    = MaintenanceModule::is_enabled();
+		$maint_attrs = array(
+			'data-wpcy-tool'        => 'toggle-maintenance',
+			'data-wpcy-maint-state' => $maint_on ? '1' : '0',
+		);
+		if ( ! $maint_on ) {
+			$maint_attrs['data-wenpai-confirm']         = __( '开启后，未登录的前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。确定现在开启？', 'wp-china-yes' );
+			$maint_attrs['data-wenpai-confirm-title']   = __( '开启前台维护模式', 'wp-china-yes' );
+			$maint_attrs['data-wenpai-confirm-ok']      = __( '开启维护', 'wp-china-yes' );
+			$maint_attrs['data-wenpai-confirm-primary'] = '1';
+		}
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '缓存与站点维护', 'wp-china-yes' ),
+				'tile'  => false,
+				'attrs' => array( 'data-wpcy-tools-card' => '1' ),
+			)
+		);
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'refresh',
+				'title'        => __( '刷新更新与目录缓存', 'wp-china-yes' ),
+				'tip'          => __( '清除 WordPress 更新检查缓存、文派目录缓存并重新探测核心加速节点。', 'wp-china-yes' ),
+				'control_html' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'    => __( '立即刷新', 'wp-china-yes' ),
+						'type'     => 'button',
+						'variant'  => 'secondary',
+						'size'     => 'sm',
+						'disabled' => $locked,
+						'attrs'    => array( 'data-wpcy-tool' => 'flush-updates' ),
+					)
+				),
+			)
+		);
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'flash',
+				'title'        => __( '清理过期瞬态缓存', 'wp-china-yes' ),
+				'tip'          => __( '删除数据库中已过期的 transient 缓存条目，并刷新当前对象缓存。', 'wp-china-yes' ),
+				'control_html' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'    => __( '清理瞬态', 'wp-china-yes' ),
+						'type'     => 'button',
+						'variant'  => 'secondary',
+						'size'     => 'sm',
+						'disabled' => $locked,
+						'attrs'    => array( 'data-wpcy-tool' => 'clear-transients' ),
+					)
+				),
+			)
+		);
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'shield-check',
+				'title'        => __( '重置镜像回退锁定', 'wp-china-yes' ),
+				'tip'          => __( '立即解除因网络临时波动触发的镜像回退锁定，并重新检测镜像连通性。', 'wp-china-yes' ),
+				'control_html' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'    => __( '重置并重测', 'wp-china-yes' ),
+						'type'     => 'button',
+						'variant'  => 'secondary',
+						'size'     => 'sm',
+						'disabled' => $locked,
+						'attrs'    => array( 'data-wpcy-tool' => 'reset-fallback' ),
+					)
+				),
+			)
+		);
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'tools',
+				'state'        => $maint_on ? 'warn' : '',
+				'title'        => __( '前台维护模式', 'wp-china-yes' ),
+				'tip'          => __( '开启后未登录前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。', 'wp-china-yes' ),
+				'pill'         => array(
+					'text'  => $maint_on ? __( '维护中', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+					'state' => $maint_on ? 'warn' : 'mute',
+					'attrs' => array( 'data-wpcy-maint-pill' => '1' ),
+				),
+				'control_html' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'    => $maint_on ? __( '关闭维护', 'wp-china-yes' ) : __( '开启维护', 'wp-china-yes' ),
+						'type'     => 'button',
+						'variant'  => $maint_on ? 'secondary' : 'danger',
+						'size'     => 'sm',
+						'disabled' => $locked,
+						'attrs'    => $maint_attrs,
+					)
+				),
+				'attrs'        => array( 'data-wpcy-maint-row' => '1' ),
+			)
+		);
+
+		\Wenpai_Admin_UI::card_close();
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '环境快照与诊断导出', 'wp-china-yes' ),
+				'tile'  => false,
+			)
+		);
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'server',
+				'title'        => __( '脱敏环境快照', 'wp-china-yes' ),
+				'tip'          => __( '生成 WordPress、PHP、已启用插件数与核心节点探测的脱敏文本，自动排除站点密钥与敏感配置。', 'wp-china-yes' ),
+				'control_html' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '复制快照', 'wp-china-yes' ),
+						'type'    => 'button',
+						'variant' => 'secondary',
+						'size'    => 'sm',
+						'attrs'   => array( 'data-wpcy-tool' => 'site-snapshot' ),
+					)
+				),
+			)
+		);
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'help',
+				'title'        => __( '全站文派插件诊断汇总', 'wp-china-yes' ),
+				'tip'          => __( '在帮助与支持页查看所有已安装文派系列插件的版本与状态汇总。', 'wp-china-yes' ),
+				'control_html' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '查看汇总', 'wp-china-yes' ),
+						'href'    => KitUi::page_url( 'wpcy', false, array( 'view' => 'help' ) ) . '#wenpai-diagnostics',
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				),
+			)
+		);
+
+		\Wenpai_Admin_UI::card_close();
 	}
 
 	/**

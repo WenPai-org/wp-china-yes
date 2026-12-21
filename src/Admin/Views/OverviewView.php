@@ -355,7 +355,7 @@ final class OverviewView {
 						array(
 							'tag'   => __( '茶馆', 'wp-china-yes' ),
 							'tone'  => 'accent',
-							'title' => __( '正在同步文派茶馆动态（read.wptea.com）…', 'wp-china-yes' ),
+							'title' => __( '正在同步文派茶馆动态…', 'wp-china-yes' ),
 						),
 					),
 				)
@@ -381,33 +381,34 @@ final class OverviewView {
 		}
 		\Wenpai_Admin_UI::card_close();
 
-		// Row 4: Reversed Split — Left 20rem Cloud / White-Label Agency Promo Slot (never closed on Overview) + Right 1fr 5x2 Quick Tools / WenPai Components Switcher.
+		// Row 4: Reversed Split: Left 20rem Cloud / White-Label Agency Promo Slot (never closed on Overview) + Right 1fr 5x2 Quick Apps / WenPai Components Switcher.
 		$ad_args   = OverviewWidgets::overview_ad_slot_args( $wl, $svc_url );
 		$split_r4  = null === $ad_args ? 'wenpai-split wenpai-split--reverse wenpai-split--equal is-single' : 'wenpai-split wenpai-split--reverse wenpai-split--equal';
 		$hide_eco  = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
-		$foot_acts = array();
-		if ( ! $hide_eco ) {
-			$foot_acts[] = array(
-				'label'   => __( '文派生态目录', 'wp-china-yes' ),
-				'href'    => $svc_url,
+		$apps_url  = KitUi::page_url( 'wpcy-services', false, array( 'section' => 'apps' ) );
+		$tools_url = KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'tools' ) );
+		$foot_acts = array(
+			array(
+				'label'   => $hide_eco ? __( '常用工具', 'wp-china-yes' ) : __( '全部应用', 'wp-china-yes' ),
+				'href'    => $hide_eco ? $tools_url : $apps_url,
 				'variant' => 'ghost',
 				'size'    => 'sm',
-			);
-		}
+			),
+		);
 
 		$tools_head_ctl = $hide_eco
-			? '<span class="meta">' . esc_html__( '工具箱预留位', 'wp-china-yes' ) . '</span>'
+			? '<span class="meta">' . esc_html__( '快捷入口', 'wp-china-yes' ) . '</span>'
 			: \Wenpai_Admin_UI::view_tabs_html(
 				array(
 					'group'      => 'wpcy-tools',
-					'aria_label' => __( '快捷工具与文派组件切换', 'wp-china-yes' ),
+					'aria_label' => __( '快捷应用与文派组件切换', 'wp-china-yes' ),
 					'items'      => array(
 						array(
 							'id'         => 'quick',
-							'label'      => __( '快捷工具', 'wp-china-yes' ),
+							'label'      => __( '快捷应用', 'wp-china-yes' ),
 							'active'     => true,
-							'card_title' => __( '快捷工具', 'wp-china-yes' ),
-							'foot_meta'  => __( '内建维护动作 · 工具箱预留位', 'wp-china-yes' ),
+							'card_title' => __( '快捷应用', 'wp-china-yes' ),
+							'foot_meta'  => __( '文派数聚与轻便应用 · 维护工具已收纳至诊断页', 'wp-china-yes' ),
 						),
 						array(
 							'id'         => 'suite',
@@ -426,7 +427,7 @@ final class OverviewView {
 
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title'             => __( '快捷工具', 'wp-china-yes' ),
+				'title'             => __( '快捷应用', 'wp-china-yes' ),
 				'tile'              => false,
 				'class'             => 'wenpai-card--equal',
 				'head_control_html' => $tools_head_ctl,
@@ -469,7 +470,9 @@ final class OverviewView {
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'start'   => true,
-				'meta'    => __( '内建维护动作 · 工具箱预留位', 'wp-china-yes' ),
+				'meta'    => $hide_eco
+					? __( '站点诊断与维护快捷入口', 'wp-china-yes' )
+					: __( '文派数聚与轻便应用 · 维护工具已收纳至诊断页', 'wp-china-yes' ),
 				'actions' => $foot_acts,
 			)
 		);

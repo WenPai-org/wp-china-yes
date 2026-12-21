@@ -35,7 +35,7 @@ final class ServicesView {
 		$raw_app = isset( $_GET['app'] ) ? (string) wp_unslash( $_GET['app'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by regex below.
 		$app_id  = (string) preg_replace( '/[^a-zA-Z0-9_.-]/', '', $raw_app );
 		if ( '' !== $app_id ) {
-			AppsView::render_host( $app_id, KitUi::page_url( 'wpcy-services' ) );
+			AppsView::render_host( $app_id, KitUi::page_url( 'wpcy-services', false, array( 'section' => 'apps' ) ) );
 			return;
 		}
 
@@ -98,7 +98,7 @@ final class ServicesView {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only section routing.
 		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( (string) $_GET['section'] ) ) : 'ecosystem';
-		if ( $hide_unlinked || ! in_array( $section, array( 'ecosystem', 'partners', 'bundles' ), true ) ) {
+		if ( $hide_unlinked || ! in_array( $section, array( 'ecosystem', 'partners', 'bundles', 'apps' ), true ) ) {
 			$section = 'ecosystem';
 		}
 
@@ -135,6 +135,11 @@ final class ServicesView {
 							'label' => __( '场景装机包', 'wp-china-yes' ),
 							'href'  => KitUi::page_url( 'wpcy-services', false, array( 'section' => 'bundles' ) ),
 						),
+						array(
+							'id'    => 'apps',
+							'label' => __( '轻便应用', 'wp-china-yes' ),
+							'href'  => KitUi::page_url( 'wpcy-services', false, array( 'section' => 'apps' ) ),
+						),
 					),
 				)
 			);
@@ -157,6 +162,12 @@ final class ServicesView {
 
 		if ( 'bundles' === $section ) {
 			self::render_scenario_bundles_card( $profile, $plugin_states );
+			echo '</div>';
+			return;
+		}
+
+		if ( 'apps' === $section ) {
+			self::render_apps_section( $wl );
 			echo '</div>';
 			return;
 		}
@@ -331,21 +342,116 @@ final class ServicesView {
 			\Wenpai_Admin_UI::card_close();
 		}
 
-		if ( KitUi::is_site_bound() ) {
-			AppsView::render_services_card( $wl, KitUi::page_url( 'wpcy-services' ) );
-		} elseif ( ! $hide_unlinked ) {
-			ob_start();
-			AppsView::render_services_body( $wl );
-			$apps_body_html = (string) ob_get_clean();
+		echo '</div>';
+	}
 
-			\Wenpai_Admin_UI::disclosure(
+	/**
+	 * Render the Lightweight Apps sub-section (`section=apps`): WenPai Shuju free apps + cloud mini-app sandbox.
+	 *
+	 * @param array<string, mixed> $wl Resolved WhiteLabel state.
+	 */
+	private static function render_apps_section( array $wl ): void {
+		$apps_base = KitUi::page_url( 'wpcy-services', false, array( 'section' => 'apps' ) );
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '文派数聚轻便应用', 'wp-china-yes' ),
+				'tile'  => false,
+				'attrs' => array( 'data-wpcy-shuju-apps' => '1' ),
+			)
+		);
+
+		$shuju_items = array(
+			array(
+				'icon'       => 'shield-check',
+				'title'      => __( '运行时与安全自检', 'wp-china-yes' ),
+				'tip'        => __( '基于文派数聚静态安全规则，在本地离线核验 PHP 生命周期、WordPress 核心文件完整性与常见依赖漏洞，无需上传站点清单。', 'wp-china-yes' ),
+				'pill_text'  => __( '本地离线', 'wp-china-yes' ),
+				'pill_state' => 'ok',
+				'btn_label'  => __( '立即自检', 'wp-china-yes' ),
+				'href'       => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'security' ) ),
+				'variant'    => 'secondary',
+				'target'     => '',
+			),
+			array(
+				'icon'       => 'link',
+				'title'      => __( 'adminCDN 外链体检', 'wp-china-yes' ),
+				'tip'        => __( '检测任意网页中的海外慢资源、失联脚本与字体外链，并给出国内镜像替代建议。', 'wp-china-yes' ),
+				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
+				'pill_state' => 'mute',
+				'btn_label'  => __( '打开工具', 'wp-china-yes' ),
+				'href'       => 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=services_apps',
+				'variant'    => 'ghost',
+				'target'     => '_blank',
+			),
+			array(
+				'icon'       => 'server',
+				'title'      => __( '文派数聚开放数据', 'wp-china-yes' ),
+				'tip'        => __( '提供 WordPress 版本、中文语言包、PHP 生命周期与安全摘要等公开静态数据接口。', 'wp-china-yes' ),
+				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
+				'pill_state' => 'mute',
+				'btn_label'  => __( '访问数聚', 'wp-china-yes' ),
+				'href'       => 'https://data.wenpai.net/?utm_source=wpcy_plugin&utm_medium=services_apps',
+				'variant'    => 'ghost',
+				'target'     => '_blank',
+			),
+			array(
+				'icon'       => 'layout',
+				'title'      => __( 'WordPress 中文在线沙箱', 'wp-china-yes' ),
+				'tip'        => __( '在浏览器内一键启动隔离的 WordPress 测试站点，用于零风险试用主题与插件。', 'wp-china-yes' ),
+				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
+				'pill_state' => 'mute',
+				'btn_label'  => __( '打开沙箱', 'wp-china-yes' ),
+				'href'       => 'https://play.wenpai.net/?utm_source=wpcy_plugin&utm_medium=services_apps',
+				'variant'    => 'ghost',
+				'target'     => '_blank',
+			),
+			array(
+				'icon'       => 'sparkle',
+				'title'      => __( '墨图爱可矢量图标库', 'wp-china-yes' ),
+				'tip'        => __( '免费检索开源 SVG 矢量图标，支持一键复制代码或按品牌配色导出。', 'wp-china-yes' ),
+				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
+				'pill_state' => 'mute',
+				'btn_label'  => __( '浏览图标', 'wp-china-yes' ),
+				'href'       => 'https://icons.motucloud.com/?utm_source=wpcy_plugin&utm_medium=services_apps',
+				'variant'    => 'ghost',
+				'target'     => '_blank',
+			),
+		);
+
+		foreach ( $shuju_items as $item ) {
+			$btn_args = array(
+				'label'   => $item['btn_label'],
+				'href'    => $item['href'],
+				'variant' => $item['variant'],
+				'size'    => 'sm',
+			);
+			if ( '' !== $item['target'] ) {
+				$btn_args['target'] = $item['target'];
+			}
+			\Wenpai_Admin_UI::row(
 				array(
-					'icon'         => 'sparkle',
-					'title'        => __( '轻便工具箱', 'wp-china-yes' ),
-					'desc'         => __( '绑定文派通行证后自动同步云端运维与内容小工具', 'wp-china-yes' ),
-					'body_html'    => $apps_body_html,
-					'note'         => __( '商业扩展授权与更新源已独立至顶栏「通行证」页管理', 'wp-china-yes' ),
-					'control_html' => \Wenpai_Admin_UI::button_html(
+					'icon'         => $item['icon'],
+					'title'        => $item['title'],
+					'tip'          => $item['tip'],
+					'pill'         => array(
+						'text'  => $item['pill_text'],
+						'state' => $item['pill_state'],
+					),
+					'control_html' => \Wenpai_Admin_UI::button_html( $btn_args ),
+				)
+			);
+		}
+		\Wenpai_Admin_UI::card_close();
+
+		if ( KitUi::is_site_bound() ) {
+			AppsView::render_services_card( $wl, $apps_base );
+		} else {
+			\Wenpai_Admin_UI::card_open(
+				array(
+					'title'             => __( '云端轻便工具箱', 'wp-china-yes' ),
+					'tile'              => false,
+					'head_control_html' => \Wenpai_Admin_UI::button_html(
 						array(
 							'label'   => __( '打开通行证', 'wp-china-yes' ),
 							'href'    => KitUi::page_url( 'wpcy-licenses' ),
@@ -353,14 +459,21 @@ final class ServicesView {
 							'size'    => 'sm',
 						)
 					),
-					'attrs'        => array(
+					'attrs'             => array(
 						'data-wpcy-apps-section' => '1',
-						'data-wpcy-services-url' => KitUi::page_url( 'wpcy-services' ),
+						'data-wpcy-services-url' => $apps_base,
 					),
 				)
 			);
+			echo '<div class="wenpai-card__body">';
+			AppsView::render_services_body( $wl );
+			echo '</div>';
+			\Wenpai_Admin_UI::card_foot(
+				array(
+					'meta' => __( '商业扩展授权与更新源已独立至顶栏「通行证」页管理', 'wp-china-yes' ),
+				)
+			);
+			\Wenpai_Admin_UI::card_close();
 		}
-
-		echo '</div>';
 	}
 }
