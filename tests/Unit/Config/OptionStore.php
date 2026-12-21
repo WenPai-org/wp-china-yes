@@ -23,6 +23,13 @@ final class OptionStore {
 	public static $options = array();
 
 	/**
+	 * Recorded autoload flags from update_option() calls, keyed by option name.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public static $autoloads = array();
+
+	/**
 	 * Network options keyed by name.
 	 *
 	 * @var array<string, mixed>
@@ -88,6 +95,7 @@ final class OptionStore {
 	 */
 	public static function reset(): void {
 		self::$options      = array();
+		self::$autoloads    = array();
 		self::$site_options = array();
 		self::$multisite    = false;
 		self::$on_update    = null;

@@ -330,10 +330,13 @@ if ( ! function_exists( 'wp_verify_nonce' ) ) {
 	 * @return int|false
 	 */
 	function wp_verify_nonce( $nonce, $action ) {
-		if ( 'wp_rest' !== $action ) {
-			return false;
+		if ( 'wp_rest' === $action ) {
+			return ! empty( RestStore::$nonces[ (string) $nonce ] ) ? 1 : false;
 		}
-		return ! empty( RestStore::$nonces[ (string) $nonce ] ) ? 1 : false;
+		if ( isset( RestStore::$admin_nonces[ (string) $action ] ) && RestStore::$admin_nonces[ (string) $action ] === (string) $nonce ) {
+			return 1;
+		}
+		return false;
 	}
 }
 

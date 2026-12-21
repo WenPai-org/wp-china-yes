@@ -1,6 +1,6 @@
 <?php
 /**
- * Encrypt binding credentials with wp_salt('auth') and sodium secretbox.
+ * Encrypt binding credentials with WordPress auth salt and sodium secretbox.
  *
  * @package WenPai\ChinaYes
  * @since   4.0.0
@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Services\SiteBinding;
 
+use WenPai\ChinaYes\Providers\SecretBox;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -17,25 +19,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Seals plaintext credentials as Base64 for wpcy_site_identity.binding.credential.
  *
- * Algorithm: SHA-256 of wp_salt('auth') as the
- * secretbox key; nonce prepended to ciphertext. Plaintext is never logged.
+ * Algorithm: SHA-256 of resolved WordPress auth salt (`wp_salt('auth')` or `wp-config.php`
+ * `AUTH_KEY`/`AUTH_SALT`/`SECURE_AUTH_*` constants before `pluggable.php` loads) as the
+ * secretbox key; fails closed (`null`) in production if no key material exists.
  */
 final class CredentialStore {
 
 	/**
-	 * Seal a credential. Returns Base64(nonce || ciphertext).
+	 * Seal a credential. Returns Base64(nonce || ciphertext), or null when sodium/key is unavailable.
 	 *
 	 * @since 4.0.0
 	 *
 	 * @param string $plaintext Secret from the license server. Never logged.
-	 * @return string|null Null when sodium is unavailable or sealing fails.
+	 * @return string|null Null when sodium or auth key material is unavailable.
 	 */
 	public function seal( string $plaintext ) {
 		if ( ! function_exists( 'sodium_crypto_secretbox' ) ) {
 			return null;
 		}
 
-		$key   = $this->key();
+		$key = $this->key();
+		if ( null === $key ) {
+			return null;
+		}
+
 		$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 		$box   = sodium_crypto_secretbox( $plaintext, $nonce, $key );
 
@@ -43,7 +50,7 @@ final class CredentialStore {
 	}
 
 	/**
-	 * Open a stored credential. Returns null on failure. Never logs plaintext.
+	 * Open a stored credential. Returns null on failure or missing key material. Never logs plaintext.
 	 *
 	 * @since 4.0.0
 	 *
@@ -52,6 +59,11 @@ final class CredentialStore {
 	 */
 	public function open( string $stored ) {
 		if ( ! function_exists( 'sodium_crypto_secretbox_open' ) ) {
+			return null;
+		}
+
+		$key = $this->key();
+		if ( null === $key ) {
 			return null;
 		}
 
@@ -67,20 +79,24 @@ final class CredentialStore {
 
 		$nonce = substr( $raw, 0, $nonce_size );
 		$box   = substr( $raw, $nonce_size );
-		$plain = sodium_crypto_secretbox_open( $box, $nonce, $this->key() );
+		$plain = sodium_crypto_secretbox_open( $box, $nonce, $key );
 
 		return is_string( $plain ) ? $plain : null;
 	}
 
 	/**
-	 * Key from wp_salt('auth'). KDF rounds remain 待定（M0 / security.md）.
+	 * Binary 32-byte key from `SecretBox::resolve_auth_salt()`, or null when fail-closed.
 	 *
 	 * @since 4.0.0
 	 *
-	 * @return string Binary 32-byte key.
+	 * @return string|null Binary 32-byte key or null.
 	 */
-	private function key(): string {
-		$salt = function_exists( 'wp_salt' ) ? (string) wp_salt( 'auth' ) : 'wpcy-test-salt';
+	private function key(): ?string {
+		$salt = SecretBox::resolve_auth_salt();
+		if ( null === $salt ) {
+			return null;
+		}
+
 		return hash( 'sha256', $salt, true );
 	}
 }

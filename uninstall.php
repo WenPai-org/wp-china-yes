@@ -135,12 +135,25 @@ function wpcy_uninstall_mirror_manifest(): void {
 	}
 }
 
+/**
+ * Delete sealed per-service provisioning credentials and cached wallet status.
+ *
+ * @since 4.1.0
+ *
+ * @return void
+ */
+function wpcy_uninstall_service_provisioning(): void {
+	delete_option( 'wpcy_service_credentials' );
+	delete_option( 'wpcy_wallet_status' );
+}
+
 wpcy_uninstall_providers();
 wpcy_uninstall_onboarding();
 wpcy_uninstall_announcements_dismissed();
 wpcy_uninstall_apps_index_negative();
 wpcy_uninstall_signed_caches();
 wpcy_uninstall_mirror_manifest();
+wpcy_uninstall_service_provisioning();
 
 if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) ) {
 	$wpcy_sites = get_sites(
@@ -157,6 +170,7 @@ if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'ge
 		wpcy_uninstall_apps_index_negative();
 		wpcy_uninstall_signed_caches();
 		wpcy_uninstall_mirror_manifest();
+		wpcy_uninstall_service_provisioning();
 		restore_current_blog();
 	}
 }

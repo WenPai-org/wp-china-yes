@@ -42,6 +42,7 @@ use WenPai\ChinaYes\Providers\UpdateBridge;
 use WenPai\ChinaYes\Rest\RestModule;
 use WenPai\ChinaYes\Services\Catalog\CatalogModule;
 use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
+use WenPai\ChinaYes\Services\SiteBinding\ServiceProvisioningModule;
 use WenPai\ChinaYes\Services\SiteBinding\SiteBindingModule;
 use WenPai\ChinaYes\Stats\Counters;
 use WenPai\ChinaYes\Stats\Events;
@@ -270,6 +271,7 @@ final class Plugin {
 		$container->set( 'diagnostics.checker', $checker );
 		$registry->add( new DiagnosticsModule( $config, $checker, new SiteHealth( $checker ), $manifest ) );
 		$registry->add( new SiteBindingModule( $config, $logger ) );
+		$registry->add( new ServiceProvisioningModule( $config, $logger ) );
 		$entitlements = new EntitlementsModule( $config, $logger );
 		$registry->add( new AppsModule( null, null, new CachedEntitlements( $entitlements ), null, $logger ) );
 		$registry->add( new RestModule( $config, $checker, null, $counters, $events, $manifest ) );

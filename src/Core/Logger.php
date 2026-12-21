@@ -86,7 +86,7 @@ final class Logger {
 		}
 
 		$suffix          = $this->scrubber->exception_suffix( $context['exception'] ?? null );
-		$message         = $this->scrubber->redact_query_secrets( $message );
+		$message         = $this->scrubber->mask_log_text( $message );
 		$context         = $this->redact( $context );
 		$this->records[] = array(
 			'level'   => $level,
@@ -129,15 +129,51 @@ final class Logger {
 	 * @return array<string, mixed>
 	 */
 	private function redact( array $context ): array {
-		$out = array();
+		$out          = array();
+		$star_keys    = array(
+			'license_key',
+			'api_key',
+			'card_code',
+			'service_token',
+			'site_credential',
+			'site_grant_token',
+			'sealed_token',
+			'secret',
+			'client_secret',
+			'code_verifier',
+			'challenge_token',
+		);
+		$dropped_keys = array(
+			'password',
+			'passwd',
+			'pwd',
+			'credential',
+			'token',
+			'authorization',
+			'email',
+			'auth',
+			'ip',
+			'cookie',
+		);
 
 		foreach ( $context as $key => $value ) {
-			if ( in_array( $key, array( 'license_key', 'api_key' ), true ) ) {
+			$lower_key = strtolower( (string) $key );
+
+			if ( '' !== $lower_key && in_array( $lower_key, $star_keys, true ) ) {
 				$out[ $key ] = '***';
 				continue;
 			}
 
-			if ( in_array( $key, array( 'password', 'credential', 'token', 'authorization', 'email', 'auth', 'ip', 'cookie' ), true ) ) {
+			if ( 'code' === $lower_key ) {
+				if ( is_string( $value ) && 1 === preg_match( '/^wpcy_[a-z0-9_]+$/', $value ) ) {
+					$out[ $key ] = $value;
+				} else {
+					$out[ $key ] = '***';
+				}
+				continue;
+			}
+
+			if ( '' !== $lower_key && in_array( $lower_key, $dropped_keys, true ) ) {
 				continue;
 			}
 
@@ -146,7 +182,7 @@ final class Logger {
 				continue;
 			}
 
-			if ( 'url' === $key && is_string( $value ) ) {
+			if ( 'url' === $lower_key && is_string( $value ) ) {
 				$out[ $key ] = $this->redact_url( $this->scrubber->redact_query_secrets( $value ) );
 				continue;
 			}
@@ -157,7 +193,7 @@ final class Logger {
 			}
 
 			if ( is_string( $value ) ) {
-				$out[ $key ] = $this->scrubber->redact_query_secrets( $value );
+				$out[ $key ] = $this->scrubber->mask_log_text( $value );
 				continue;
 			}
 

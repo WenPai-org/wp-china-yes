@@ -154,6 +154,7 @@ function wpcy_proto_render( string $page, array $settings_override = array(), ar
 	\WenPai\ChinaYes\Admin\KitRenderer::render( $page, $payload );
 	$html = (string) ob_get_clean();
 	$_GET = $prev_get;
+	$html = str_replace( 'PHP ' . PHP_VERSION, 'PHP 8.4', $html );
 	return $html;
 }
 

@@ -344,7 +344,10 @@ trait RepositoryInternalsTrait {
 		if ( ! function_exists( 'sodium_crypto_secretbox' ) ) {
 			return null;
 		}
-		$key   = $this->credential_key();
+		$key = $this->credential_key();
+		if ( null === $key ) {
+			return null;
+		}
 		$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 		$box   = sodium_crypto_secretbox( $plaintext, $nonce, $key );
 		return base64_encode( $nonce . $box ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- sodium ciphertext encoding required by spec §4.
@@ -360,6 +363,10 @@ trait RepositoryInternalsTrait {
 		if ( ! function_exists( 'sodium_crypto_secretbox_open' ) ) {
 			return null;
 		}
+		$key = $this->credential_key();
+		if ( null === $key ) {
+			return null;
+		}
 		$raw = base64_decode( $stored, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- inverse of encrypt().
 		if ( ! is_string( $raw ) ) {
 			return null;
@@ -370,17 +377,20 @@ trait RepositoryInternalsTrait {
 		}
 		$nonce = substr( $raw, 0, $nonce_size );
 		$box   = substr( $raw, $nonce_size );
-		$plain = sodium_crypto_secretbox_open( $box, $nonce, $this->credential_key() );
+		$plain = sodium_crypto_secretbox_open( $box, $nonce, $key );
 		return is_string( $plain ) ? $plain : null;
 	}
 
 	/**
-	 * Key from wp_salt('auth'). KDF rounds: 待定（M0 / security.md M1）.
+	 * Key from resolved WordPress auth salt (fail-closed without hardcoded production fallback).
 	 *
-	 * @return string
+	 * @return string|null
 	 */
-	private function credential_key(): string {
-		$salt = function_exists( 'wp_salt' ) ? (string) wp_salt( 'auth' ) : 'wpcy-test-salt';
+	private function credential_key(): ?string {
+		$salt = \WenPai\ChinaYes\Providers\SecretBox::resolve_auth_salt();
+		if ( null === $salt ) {
+			return null;
+		}
 		return hash( 'sha256', $salt, true );
 	}
 

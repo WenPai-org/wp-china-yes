@@ -40,7 +40,6 @@ if ( ! function_exists( 'update_option' ) ) {
 	 * @return bool
 	 */
 	function update_option( $key, $value, $autoload = null ) {
-		unset( $autoload );
 		if ( array_key_exists( $key, OptionStore::$options ) && OptionStore::unchanged( OptionStore::$options[ $key ], $value ) ) {
 			return false;
 		}
@@ -50,7 +49,8 @@ if ( ! function_exists( 'update_option' ) ) {
 		if ( is_callable( OptionStore::$on_update ) ) {
 			( OptionStore::$on_update )( $key, $value );
 		}
-		OptionStore::$options[ $key ] = $value;
+		OptionStore::$options[ $key ]   = $value;
+		OptionStore::$autoloads[ $key ] = $autoload;
 		return true;
 	}
 }

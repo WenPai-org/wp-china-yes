@@ -52,6 +52,7 @@ final class AdminAssetEnqueuer {
 		'apps',
 		'providers',
 		'manifest-ui',
+		'wallet',
 	);
 
 	/**
