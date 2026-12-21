@@ -58,6 +58,8 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( 'data-wpcy-screen="settings"', $settings );
 		$this->assertStringContainsString( 'wenpai-measure-wide', $settings );
 		$this->assertStringContainsString( 'WordPress.org 镜像与中文语言包', $settings );
+		$this->assertStringContainsString( 'data-wpcy-apply-preset="1"', $settings );
+		$this->assertStringContainsString( '应用当前场景推荐', $settings );
 		$this->assertStringContainsString( 'admin_group_suite_menus', $settings );
 		$this->assertStringNotContainsString( 'style="', $settings );
 
@@ -101,7 +103,8 @@ class KitRendererTest extends TestCase {
 		$partners = $this->render_page( 'wpcy-services', array(), array( 'section' => 'partners' ) );
 		$this->assertStringContainsString( '生态伙伴插件', $partners );
 		$this->assertStringContainsString( '菲邮 SMTP（feiMail）', $partners );
-		$this->assertStringContainsString( '赛博论坛连接器（Cyberforums）', $partners );
+		$this->assertStringContainsString( '赛博论坛（Cyberforums）', $partners );
+		$this->assertStringNotContainsString( '薇晓朵支付宝', $partners );
 
 		$diagnose = $this->render_page( 'wpcy-diagnose' );
 		$this->assertStringContainsString( 'data-wpcy-screen="diagnose"', $diagnose );

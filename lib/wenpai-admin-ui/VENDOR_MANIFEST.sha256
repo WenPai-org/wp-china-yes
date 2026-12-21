@@ -1,6 +1,6 @@
 # kit-version: 0.15.0
 # kit-ref: v0.15.0
-# kit-commit: 740822ecf7a5ea776d313c5a15c212cf49d0e410
+# kit-commit: b89dc6fdcb03e3a317bd97b6d20a6c9db63553b8
 4172d0a9b12eaab638e4a098d59560b2dc388f4d86889596084a86d2b56f065b  LICENSE
 feac541b6036a5dc9f435d79e0d41fb51ef3f8f76cec156896b0bf4ba70e5635  NOTICE
 f8405a7330c287028d470c3ee3506f878f1ad85ed79c1d1adc19df2ff7398915  VERSION
@@ -23,7 +23,7 @@ a8d9d8a13891bb1d5118d0b2af6ea73843c46104c770575515e17c4a7157dee2  php/class-wenp
 5d86ad826b5a1ef0944395f6e17f0fcc5b08fe57ef8b5a133944be6cf3b68f30  php/class-wenpai-admin-shell.php
 980152a5e9bacd87c11f028de8978b394147f178f5f4830f6a3332dad8cd76fa  php/class-wenpai-admin-tools.php
 199207df4fd75a81be9d93dad84e1450422d4c63ec9990106da58dd1c684f58c  php/class-wenpai-admin-ui.php
-5fa49facaf53a1c1daa76bd52744b442a7b7584b91c1aa405d23b8b3afafa6b1  php/data/ecosystem-catalog.php
+61442ad6af6bf10f762629ce8e87512adfc6df794f530fd22002fa972e568a4c  php/data/ecosystem-catalog.php
 64a1c3a4955a55a5e1766354cf6f8b35f400d0dc7415ec68fb79cee57de715c7  php/load.php
 89571040cd6e5a3ad7331f0db81631bce9ac649f6050e63cf0a59c02dc3f7fa0  php/traits/trait-wenpai-admin-capability-helpers.php
 bece8290f7a3e8c0d7be02fbe2f2de6d87473863690116af72b5e5600698fb93  php/traits/trait-wenpai-admin-collection-helpers.php
@@ -44,7 +44,7 @@ f3dffc2f2da8f0f5417a46e1343a45557b38af138a397467b86a7ce9bf73350a  php/traits/tra
 e77759ffc237aa24be9b8707a861ce484e6d6508e5b1ec78c990b7fbc4a6f7d1  php/traits/trait-wenpai-admin-settings-widgets.php
 a878cd9e1526db5e753501bfc625de136dfdfc225b123357f22da35f50b891ea  php/traits/trait-wenpai-admin-shell-feedback.php
 b4f4d8631fccfedef3459d02db91e03c3bc733069a929112f79cb77d61a22be9  php/traits/trait-wenpai-admin-tools-cards.php
-53e28ddee65672b9b2041d9d69337781a6c3d8a58606c2334457d02c366854ea  php/traits/trait-wenpai-admin-ui-affiliated.php
+125864a835062cad8e89a43c30367003c04a1a011f26aa2ee1db385159003dd9  php/traits/trait-wenpai-admin-ui-affiliated.php
 f467ed59a1de9b82f2f1a592c1e7f9e0bdc915c41d68d1db38ef65c2f0fcc973  php/traits/trait-wenpai-admin-ui-core-helpers.php
 2583e7f384d1e1c45f8fb329152c17c5464f5645ed89c9065539fce1444b6387  php/traits/trait-wenpai-admin-ui-data-helpers.php
 03c3acd0ad9e58960a1594cb892b1fd5da17dff25103a714e1a38c72e7bf06ed  php/traits/trait-wenpai-admin-ui-data.php
@@ -62,12 +62,12 @@ f4b4c92479cb91a3f939fe548977a8ff12e042e5645cdee28557d5f1cd113d38  php/traits/tra
 e75b7813d3d0f480fcf407b18363564f45a5b689564d5d3b2048c78a23a7a4bd  php/traits/trait-wenpai-admin-ui-widgets.php
 f05e461b7b8e2736fe2497113d81563f5970e57f7164e66ec38a462039f37930  phpcs.xml.dist
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  scripts/lib/__init__.py
-2738064b74d7bf32341230e65de476e0ae5ed915639eb627af7dd1eb0ecf2a85  scripts/lib/__pycache__/__init__.cpython-313.pyc
+7e3d89b278080d346fff1c42d0f70d7de89953b1f724e22ab32de0b6ce299b76  scripts/lib/__pycache__/__init__.cpython-313.pyc
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  scripts/lib/lint/__init__.py
-8edfa20fd0232cb012f23be6ae989037a3ca316dfa2b5e22ae677ff24206e40a  scripts/lib/lint/__pycache__/__init__.cpython-313.pyc
-f1316f0beff3e72bc98603d815fda7d63a794d0f6665d55d13bb04a046557257  scripts/lib/lint/__pycache__/copy_and_tier.cpython-313.pyc
-759ad4704b03c14546ac001883ea50b85ab2690be1ed1374fb13b41df26c531d  scripts/lib/lint/__pycache__/css_rules.cpython-313.pyc
-b9e8519556bbf9258f00c41e1273de0b8c5c59da8a6e91f847de2bdffa9133e4  scripts/lib/lint/__pycache__/kit_lint.cpython-313.pyc
+557a184602fefd1eb9b2c97c3d784e6a2bf045c388c7b29dcad2845535580eeb  scripts/lib/lint/__pycache__/__init__.cpython-313.pyc
+f20933a0f1cdfac159550905e533afaede47539111dc5f4050b516944cb7c160  scripts/lib/lint/__pycache__/copy_and_tier.cpython-313.pyc
+7d158b71f5eef09151722b46650fd30c19c9526bec53ee10632043e7eb515666  scripts/lib/lint/__pycache__/css_rules.cpython-313.pyc
+51a8c5b6a61d57d39b0a238862699a167b192d783cb3c725142bd0543a3526bf  scripts/lib/lint/__pycache__/kit_lint.cpython-313.pyc
 7d908cb721fec6ff744c905c368f687701d1d1d2aec7ce432fdc9d8b8d1d4b90  scripts/lib/lint/copy_and_tier.py
 e09d470bba2cdb4863a58190711ed0021ff3089597c76f0e102b5ec4efbc5e9a  scripts/lib/lint/css_rules.py
 abecb80955904333702d0a5959a1f8bbd819a0450d778d3557854cf16e03c7d1  scripts/lib/lint/kit_lint.py

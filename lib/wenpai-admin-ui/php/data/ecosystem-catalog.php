@@ -371,7 +371,7 @@ return array(
 		),
 		'cyberforums-connect' => array(
 			'slug'             => 'cyberforums-connect',
-			'label'            => '赛博论坛连接器（Cyberforums）',
+			'label'            => '赛博论坛（Cyberforums）',
 			'group'            => 'partner',
 			'partner'          => '赛博论坛',
 			'category'         => 'community',
@@ -380,7 +380,7 @@ return array(
 			'icon'             => 'link',
 			'menu_slug'        => 'cyberforums-connect',
 			'url'              => 'https://meta.cyberforums.com',
-			'default_desc'     => 'WordPress 与 Discourse 社区讨论同步、话题嵌入与身份桥接。',
+			'default_desc'     => '高级连接器让 WordPress 与 Discourse 社区同步、话题嵌入与身份桥接。',
 			'detect_files'     => array( 'cyberforums-connect/cyberforums-connect.php' ),
 			'detect_classes'   => array( 'CyberForums_Connect' ),
 			'detect_constants' => array( 'CYBERFORUMS_CONNECT_VERSION' ),

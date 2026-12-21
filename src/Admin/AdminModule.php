@@ -144,7 +144,9 @@ final class AdminModule implements Module {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_news_widget' ), 20 );
 		add_action( 'init', array( $this, 'register_user_meta' ) );
+		add_filter( 'parent_file', array( $this, 'highlight_parent_menu_for_grouped' ) );
 		add_filter( 'submenu_file', array( $this, 'highlight_parent_submenu_for_tabs' ) );
+		add_action( 'in_admin_header', array( SuiteMenuHelper::class, 'restore_pagenow' ), 1 );
 		add_filter( 'wenpai_admin_ui_suite_parent_slug', array( $this, 'filter_suite_parent_slug' ), 10, 2 );
 		add_filter( 'wenpai_admin_menu_naming_mode', array( $this, 'filter_menu_naming_mode' ) );
 		add_filter( 'wenpai_site_region_profile', array( $this, 'filter_site_region_profile' ) );
@@ -374,8 +376,19 @@ final class AdminModule implements Module {
 	}
 
 	/**
-	 * Keep the first submenu entry (`wpcy`) highlighted when viewing WPCY's internal tabs
-	 * while companion plugins are grouped into the submenu.
+	 * Keep the target WenPai hub expanded in the WP sidebar when viewing a grouped companion page.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param mixed $parent_file Current parent file.
+	 * @return mixed
+	 */
+	public function highlight_parent_menu_for_grouped( $parent_file ) {
+		return SuiteMenuHelper::filter_parent_file( $this->current_page(), $parent_file );
+	}
+
+	/**
+	 * Keep the first submenu entry (`wpcy`) or grouped companion entry highlighted in the WP sidebar.
 	 *
 	 * @since 4.0.0
 	 *
@@ -383,10 +396,11 @@ final class AdminModule implements Module {
 	 * @return mixed
 	 */
 	public function highlight_parent_submenu_for_tabs( $submenu_file ) {
-		if ( in_array( $this->current_page(), array( 'wpcy-connect', 'wpcy-features', 'wpcy-services', 'wpcy-licenses', 'wpcy-diagnose' ), true ) ) {
+		$page = $this->current_page();
+		if ( in_array( $page, array( 'wpcy-connect', 'wpcy-features', 'wpcy-services', 'wpcy-licenses', 'wpcy-diagnose' ), true ) ) {
 			return self::SLUG;
 		}
-		return $submenu_file;
+		return SuiteMenuHelper::filter_submenu_file( $page, $submenu_file );
 	}
 
 	/**

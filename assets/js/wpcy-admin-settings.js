@@ -93,6 +93,27 @@
 			});
 		});
 
+		const applyPresetBtn = form ? form.querySelector('[data-wpcy-apply-preset="1"]') : null;
+		if (applyPresetBtn) {
+			applyPresetBtn.addEventListener('click', function () {
+				const checkedProfile = form.querySelector('input[name="profile"]:checked');
+				const prof = checkedProfile ? checkedProfile.value : 'domestic';
+				const labels = { domestic: '国内站', crossborder: '跨境站', mixed: '混合站' };
+				applyPresetBtn.disabled = true;
+				applyPresetBtn.classList.add('is-busy');
+				api(settingsEndpoint(isNetwork), { method: 'PUT', body: { profile: prof, apply_defaults: true } })
+					.then(function () {
+						showToast('已应用「' + (labels[prof] || prof) + '」推荐设置，正在刷新…', 'ok');
+						setTimeout(function () { window.location.reload(); }, 350);
+					})
+					.catch(function (err) {
+						applyPresetBtn.disabled = false;
+						applyPresetBtn.classList.remove('is-busy');
+						notify('bad', (err && err.message) || '应用推荐设置失败，请稍后重试。');
+					});
+			});
+		}
+
 		const wlToggleEl = form ? form.querySelector('[data-wpcy-wl-toggle]') : null;
 		const wlFieldsEl = form ? form.querySelector('[data-wpcy-wl-fields]') : null;
 		if (wlToggleEl && wlFieldsEl) {

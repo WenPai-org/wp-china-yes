@@ -99,10 +99,22 @@ final class SettingsView {
 		echo '</div>';
 		\Wenpai_Admin_UI::card_close();
 
-		\Wenpai_Admin_UI::card_open();
-		\Wenpai_Admin_UI::section_title(
+		$preset_btn = ! $locked
+			? \Wenpai_Admin_UI::button_html(
+				array(
+					'label'   => __( '应用当前场景推荐', 'wp-china-yes' ),
+					'type'    => 'button',
+					'variant' => 'ghost',
+					'size'    => 'sm',
+					'attrs'   => array( 'data-wpcy-apply-preset' => '1' ),
+				)
+			)
+			: '';
+		\Wenpai_Admin_UI::card_open(
 			array(
-				'title' => __( '核心加速', 'wp-china-yes' ),
+				'title'             => __( '核心加速', 'wp-china-yes' ),
+				'tile'              => false,
+				'head_control_html' => $preset_btn,
 			)
 		);
 		\Wenpai_Admin_UI::row(
@@ -222,7 +234,7 @@ final class SettingsView {
 				array(
 					'icon'         => 'equalizer',
 					'title'        => sprintf( /* translators: %s: left sidebar parent menu name */ __( '将文派系列插件收纳到「%s」菜单下', 'wp-china-yes' ), $suite_lbl ),
-					'tip'          => __( '开启后左侧菜单名称变为「文派」，收纳已启用的文派系列插件并自动省略子菜单中的「文派」前缀；未安装其他文派插件时保持单入口。', 'wp-china-yes' ),
+					'tip'          => __( '开启后按三核规则整理左侧菜单并自动清理原位置残留：基础与运维插件收纳至「文派」，字体与图库收纳至「笔笙」，小蜜蜂等 AI 协同收纳至「心思」（未安装笔笙或心思时自动归入「文派」）。', 'wp-china-yes' ),
 					'control_html' => KitUi::toggle_control( 'admin_group_suite_menus', $group_menus, $locked ),
 				)
 			);

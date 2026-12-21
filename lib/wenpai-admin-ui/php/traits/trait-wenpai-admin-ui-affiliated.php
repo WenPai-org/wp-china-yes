@@ -46,11 +46,29 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 			}
 
 			$is_shop = class_exists( 'WooCommerce', false )
+				|| class_exists( 'Easy_Digital_Downloads', false )
+				|| class_exists( 'SureCart', false )
+				|| class_exists( 'FluentCart\\App\\App', false )
 				|| self::affiliated_plugin_is_active(
 					array(
-						'detect_files'     => array( 'woocommerce/woocommerce.php' ),
-						'detect_classes'   => array( 'WooCommerce' ),
-						'detect_constants' => array( 'WC_VERSION' ),
+						'detect_files'     => array(
+							'woocommerce/woocommerce.php',
+							'easy-digital-downloads/easy-digital-downloads.php',
+							'easy-digital-downloads-pro/easy-digital-downloads.php',
+							'surecart/surecart.php',
+							'fluent-cart/fluent-cart.php',
+							'bigcommerce/bigcommerce.php',
+							'wp-e-commerce/wp-shopping-cart.php',
+						),
+						'detect_classes'   => array(
+							'WooCommerce',
+							'Easy_Digital_Downloads',
+							'SureCart',
+							'FluentCart\\App\\App',
+							'BigCommerce\\Plugin',
+							'WP_eCommerce',
+						),
+						'detect_constants' => array( 'WC_VERSION', 'EDD_VERSION', 'SURECART_PLUGIN_FILE', 'FLUENTCART_VERSION' ),
 					)
 				);
 
@@ -410,26 +428,35 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 				return '';
 			}
 
+			$ctx      = self::site_context();
+			$is_shop  = ! empty( $ctx['is_shop'] );
 			$featured = array();
 			$others   = array();
 			foreach ( $all as $item ) {
+				$reqs          = isset( $item['requires_plugins'] ) && is_array( $item['requires_plugins'] ) ? $item['requires_plugins'] : array();
+				$is_shop_entry = 'shop' === (string) ( $item['category'] ?? '' ) || in_array( 'woocommerce', $reqs, true );
+				if ( $is_shop_entry && ! $is_shop && empty( $item['active'] ) && array() === $only ) {
+					continue;
+				}
 				if ( ! empty( $item['active'] ) || ! empty( $item['recommended'] ) || array() !== $only ) {
 					$featured[] = $item;
 				} else {
 					$others[] = $item;
 				}
 			}
+			if ( array() === $featured && array() === $others ) {
+				return '';
+			}
 			if ( array() === $featured ) {
 				$featured = array_slice( $others, 0, 2 );
 				$others   = array_slice( $others, 2 );
 			}
 
-			$ctx       = self::site_context();
 			$card_args = self::build_plugin_card_args( $title, $icon, $args );
 			if ( empty( $card_args['sub'] ) && ! $hide_uninstalled ) {
-				$card_args['sub'] = ! empty( $ctx['is_shop'] )
+				$card_args['sub'] = $is_shop
 					? '已按当前电商站点场景优先推荐支付、账户与通知组件'
-					: '按当前站点场景推荐事务邮件与社区配套，更多电商组件可展开浏览';
+					: '按当前站点场景推荐事务邮件与社区配套组件';
 			}
 
 			$html = self::card_open_html( $card_args );

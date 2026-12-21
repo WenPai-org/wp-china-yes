@@ -220,7 +220,214 @@ final class SuiteMenuHelper {
 	}
 
 	/**
-	 * Return `wpcy` as parent menu slug for WenPai companion plugins when suite menu grouping is enabled.
+	 * Flagship top-level hubs that keep their own top-level sidebar menu even when grouping is on.
+	 *
+	 * @var list<string>
+	 */
+	private const STANDALONE_HUBS = array(
+		'bisheng',
+		'wpmind',
+	);
+
+	/**
+	 * Visual & design plugins grouped under Bisheng when Bisheng is active (fallback: wpcy).
+	 *
+	 * @var list<string>
+	 */
+	private const BISHENG_CHILDREN = array(
+		'wpfonts',
+		'wpphoto',
+	);
+
+	/**
+	 * AI & MCP companion plugins grouped under WPMind when WPMind is active (fallback: wpcy).
+	 *
+	 * @var list<string>
+	 */
+	private const WPMIND_CHILDREN = array(
+		'wpbee',
+	);
+
+	/**
+	 * Options-general.php submenu slugs copied into a WenPai hub, queued for safe pruning on admin_head.
+	 *
+	 * @var array<string, string> Map of slug => target hub slug.
+	 */
+	private static array $moved_from_options = array();
+
+	/**
+	 * Top-level menu slugs copied into a WenPai hub, queued for safe pruning on admin_head.
+	 *
+	 * @var array<string, string> Map of slug => target hub slug.
+	 */
+	private static array $moved_from_top = array();
+
+	/**
+	 * Grouped child slug => array{parent: string, target: string} for sidebar highlight.
+	 *
+	 * @var array<string, array{parent: string, target: string}>
+	 */
+	private static array $grouped_routes = array();
+
+	/**
+	 * Saved original `$GLOBALS['pagenow']` when temporarily overridden during `menu-header.php`.
+	 *
+	 * @var string
+	 */
+	private static string $saved_pagenow = '';
+
+	/**
+	 * Reset in-memory menu routing state (for unit tests).
+	 */
+	public static function reset_menu_state(): void {
+		self::$moved_from_options = array();
+		self::$moved_from_top     = array();
+		self::$grouped_routes     = array();
+		self::$saved_pagenow      = '';
+	}
+
+	/**
+	 * Check whether a top-level admin menu slug is currently registered in `$GLOBALS['menu']`.
+	 *
+	 * @param string $hub_slug Top-level menu slug (`bisheng`, `wpmind`, `wpcy`).
+	 */
+	private static function has_top_menu( string $hub_slug ): bool {
+		if ( ! isset( $GLOBALS['menu'] ) || ! is_array( $GLOBALS['menu'] ) ) {
+			return false;
+		}
+		foreach ( $GLOBALS['menu'] as $item ) {
+			if ( is_array( $item ) && isset( $item[2] ) && $hub_slug === (string) $item[2] ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Resolve which of the three WenPai hubs (`wpcy`, `bisheng`, `wpmind`) owns a given plugin slug.
+	 *
+	 * Returns `''` for flagship standalone hubs (`bisheng`, `wpmind`, `wpcy`) so they are never
+	 * swallowed into another menu. Falls back to `wpcy` when `bisheng` or `wpmind` is not installed.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param string $slug Plugin menu slug.
+	 * @return string Hub slug (`wpcy`, `bisheng`, `wpmind`) or `''` if standalone.
+	 */
+	public static function target_hub_for_slug( string $slug ): string {
+		$clean = sanitize_key( $slug );
+		if ( '' === $clean || AdminModule::SLUG === $clean || 0 === strpos( $clean, AdminModule::SLUG . '-' ) ) {
+			return '';
+		}
+		if ( in_array( $clean, self::STANDALONE_HUBS, true ) ) {
+			return '';
+		}
+		if ( in_array( $clean, self::BISHENG_CHILDREN, true ) ) {
+			return self::has_top_menu( 'bisheng' ) ? 'bisheng' : AdminModule::SLUG;
+		}
+		if ( in_array( $clean, self::WPMIND_CHILDREN, true ) ) {
+			return self::has_top_menu( 'wpmind' ) ? 'wpmind' : AdminModule::SLUG;
+		}
+		return AdminModule::SLUG;
+	}
+
+	/**
+	 * Resolve active sidebar `parent_file` when viewing a grouped companion page.
+	 *
+	 * Temporarily neutralizes `$GLOBALS['self']` and `$GLOBALS['pagenow']` during `menu-header.php`
+	 * so WordPress `get_admin_page_parent()` does not reset `$parent_file` back to `options-general.php`.
+	 * `restore_pagenow()` restores `$GLOBALS['pagenow']` on `in_admin_header` before page content renders.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param string $page        Current `?page=` slug.
+	 * @param mixed  $parent_file Default WordPress parent_file.
+	 * @return mixed
+	 */
+	public static function filter_parent_file( string $page, $parent_file ) {
+		if ( '' !== $page && isset( self::$grouped_routes[ $page ] ) ) {
+			$adm_file = sprintf( '%s.php', 'admin' );
+			if ( isset( $GLOBALS['self'] ) && 'options-general.php' === $GLOBALS['self'] ) {
+				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- prevents menu-header.php from double-opening Settings when page is grouped under WenPai hub.
+				$GLOBALS['self'] = $adm_file;
+			}
+			if ( isset( $GLOBALS['pagenow'] ) && 'options-general.php' === $GLOBALS['pagenow'] ) {
+				self::$saved_pagenow = (string) $GLOBALS['pagenow'];
+				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- prevents get_admin_page_parent() from resetting parent_file during sidebar render; restored on in_admin_header.
+				$GLOBALS['pagenow'] = $adm_file;
+			}
+			return self::$grouped_routes[ $page ]['parent'];
+		}
+		return $parent_file;
+	}
+
+	/**
+	 * Restore `$GLOBALS['pagenow']` immediately after `menu-header.php` finishes rendering the sidebar.
+	 *
+	 * @since 4.1.0
+	 */
+	public static function restore_pagenow(): void {
+		if ( '' !== self::$saved_pagenow ) {
+			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restores pagenow saved during sidebar highlight.
+			$GLOBALS['pagenow']  = self::$saved_pagenow;
+			self::$saved_pagenow = '';
+		}
+	}
+
+	/**
+	 * Resolve active sidebar `submenu_file` when viewing a grouped companion page.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param string $page         Current `?page=` slug.
+	 * @param mixed  $submenu_file Default WordPress submenu_file.
+	 * @return mixed
+	 */
+	public static function filter_submenu_file( string $page, $submenu_file ) {
+		if ( '' !== $page && isset( self::$grouped_routes[ $page ] ) ) {
+			return self::$grouped_routes[ $page ]['target'];
+		}
+		return $submenu_file;
+	}
+
+	/**
+	 * Ensure `$GLOBALS['submenu'][$hub]` exists and starts with the hub's own primary entry
+	 * before appending child plugin shortcuts under a standalone hub (`bisheng` / `wpmind`).
+	 *
+	 * @param string $hub Top-level hub slug.
+	 */
+	private static function ensure_hub_submenu( string $hub ): void {
+		if ( ! isset( $GLOBALS['menu'] ) || ! is_array( $GLOBALS['menu'] ) ) {
+			return;
+		}
+		$hub_top = null;
+		foreach ( $GLOBALS['menu'] as $top_item ) {
+			if ( is_array( $top_item ) && isset( $top_item[0], $top_item[1], $top_item[2] ) && $hub === (string) $top_item[2] ) {
+				$hub_top = array( (string) $top_item[0], (string) $top_item[1], $hub );
+				break;
+			}
+		}
+		if ( null === $hub_top ) {
+			return;
+		}
+		if ( ! isset( $GLOBALS['submenu'][ $hub ] ) || ! is_array( $GLOBALS['submenu'][ $hub ] ) || array() === $GLOBALS['submenu'][ $hub ] ) {
+			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- initializes hub submenu with its own entry before appending grouped children.
+			$GLOBALS['submenu'][ $hub ] = array( $hub_top );
+			return;
+		}
+		foreach ( $GLOBALS['submenu'][ $hub ] as $entry ) {
+			if ( is_array( $entry ) && isset( $entry[2] ) && $hub === (string) $entry[2] ) {
+				return;
+			}
+		}
+		// Prepend hub's own entry when a child (e.g. wpbee) registered before the hub (e.g. wpmind).
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- ensures hub's own entry sits first in its submenu.
+		array_unshift( $GLOBALS['submenu'][ $hub ], $hub_top );
+	}
+
+	/**
+	 * Return target hub slug (`wpcy`, `bisheng`, or `wpmind`) for WenPai companion plugins
+	 * when suite menu grouping is enabled; standalone hubs (`bisheng`, `wpmind`) keep top-level.
 	 *
 	 * @param Repository $repository  Settings access.
 	 * @param bool       $in_network  Whether inside network admin.
@@ -236,12 +443,27 @@ final class SuiteMenuHelper {
 			return is_string( $parent_slug ) ? $parent_slug : '';
 		}
 		$settings = $repository->all();
-		$grouped  = ! empty( $settings['admin']['group_suite_menus'] );
-		return $grouped ? AdminModule::SLUG : ( is_string( $parent_slug ) ? $parent_slug : '' );
+		if ( empty( $settings['admin']['group_suite_menus'] ) ) {
+			return is_string( $parent_slug ) ? $parent_slug : '';
+		}
+		if ( in_array( $clean, self::STANDALONE_HUBS, true ) ) {
+			return is_string( $parent_slug ) ? $parent_slug : '';
+		}
+		// Defer Bisheng/WPMind children to admin_menu:999 if their target hub has not registered
+		// yet (e.g. wpbee loads alphabetically before wpmind), so WordPress hooknames never 404.
+		if ( in_array( $clean, self::BISHENG_CHILDREN, true ) && ! self::has_top_menu( 'bisheng' ) && ConflictDetector::is_companion_active( 'bisheng' ) ) {
+			return is_string( $parent_slug ) ? $parent_slug : '';
+		}
+		if ( in_array( $clean, self::WPMIND_CHILDREN, true ) && ! self::has_top_menu( 'wpmind' ) && ConflictDetector::is_companion_active( 'wpmind' ) ) {
+			return is_string( $parent_slug ) ? $parent_slug : '';
+		}
+		$hub = self::target_hub_for_slug( $clean );
+		return '' !== $hub ? $hub : ( is_string( $parent_slug ) ? $parent_slug : '' );
 	}
 
 	/**
-	 * Append submenu shortcuts under 文派叶子 for active companion plugins not yet using kit 0.12.2+ menu hook.
+	 * Route legacy/top-level companion plugins into the three WenPai hubs (`wpcy`, `bisheng`, `wpmind`),
+	 * recording original positions so `collapse_internal_submenus()` prunes leftovers safely on `admin_head`.
 	 *
 	 * @param Repository $repository Settings access.
 	 * @param bool       $in_network Whether inside network admin.
@@ -258,12 +480,21 @@ final class SuiteMenuHelper {
 			return;
 		}
 
-		$existing = array();
-		foreach ( $GLOBALS['submenu'][ AdminModule::SLUG ] as $entry ) {
-			if ( is_array( $entry ) && isset( $entry[2] ) ) {
-				$existing[ (string) $entry[2] ] = true;
+		$existing_by_hub = array();
+		$get_existing    = static function ( string $hub ) use ( &$existing_by_hub ): array {
+			if ( ! isset( $existing_by_hub[ $hub ] ) ) {
+				$map = array();
+				if ( isset( $GLOBALS['submenu'][ $hub ] ) && is_array( $GLOBALS['submenu'][ $hub ] ) ) {
+					foreach ( $GLOBALS['submenu'][ $hub ] as $entry ) {
+						if ( is_array( $entry ) && isset( $entry[2] ) ) {
+							$map[ (string) $entry[2] ] = true;
+						}
+					}
+				}
+				$existing_by_hub[ $hub ] = $map;
 			}
-		}
+			return $existing_by_hub[ $hub ];
+		};
 
 		$suite_slugs = self::suite_slugs();
 		if ( isset( $GLOBALS['submenu']['options-general.php'] ) && is_array( $GLOBALS['submenu']['options-general.php'] ) ) {
@@ -275,13 +506,23 @@ final class SuiteMenuHelper {
 				if ( ! in_array( $item_slug, $suite_slugs, true ) ) {
 					continue;
 				}
-				$target = 'options-general.php?page=' . $item_slug;
-				if ( isset( $existing[ $item_slug ] ) || isset( $existing[ $target ] ) ) {
+				$hub = self::target_hub_for_slug( $item_slug );
+				if ( '' === $hub ) {
 					continue;
 				}
-				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- appending opt-in suite shortcut to own submenu.
-				$GLOBALS['submenu'][ AdminModule::SLUG ][] = array( (string) $item[0], (string) $item[1], $target );
-				$existing[ $target ]                       = true;
+				self::ensure_hub_submenu( $hub );
+				$existing = $get_existing( $hub );
+				$target   = 'options-general.php?page=' . $item_slug;
+				if ( ! isset( $existing[ $item_slug ] ) && ! isset( $existing[ $target ] ) ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- appending opt-in suite shortcut to target hub submenu.
+					$GLOBALS['submenu'][ $hub ][]       = array( (string) $item[0], (string) $item[1], $target );
+					$existing_by_hub[ $hub ][ $target ] = true;
+				}
+				self::$moved_from_options[ $item_slug ] = $hub;
+				self::$grouped_routes[ $item_slug ]     = array(
+					'parent' => $hub,
+					'target' => $target,
+				);
 			}
 		}
 
@@ -296,20 +537,39 @@ final class SuiteMenuHelper {
 				if ( ! in_array( $top_slug, $suite_slugs, true ) ) {
 					continue;
 				}
-				$target = $adm_entry . $top_slug;
-				if ( ! isset( $existing[ $top_slug ] ) && ! isset( $existing[ $target ] ) ) {
-					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- appending opt-in suite shortcut to own submenu.
-					$GLOBALS['submenu'][ AdminModule::SLUG ][] = array( (string) $top_item[0], (string) $top_item[1], $target );
-					$existing[ $target ]                       = true;
+				$hub = self::target_hub_for_slug( $top_slug );
+				if ( '' === $hub || $hub === $top_slug ) {
+					continue;
 				}
+				self::ensure_hub_submenu( $hub );
+				$existing = $get_existing( $hub );
+				$target   = $adm_entry . $top_slug;
+				if ( ! isset( $existing[ $top_slug ] ) && ! isset( $existing[ $target ] ) ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- appending opt-in suite shortcut to target hub submenu.
+					$GLOBALS['submenu'][ $hub ][]       = array( (string) $top_item[0], (string) $top_item[1], $target );
+					$existing_by_hub[ $hub ][ $target ] = true;
+				}
+				self::$moved_from_top[ $top_slug ] = $hub;
+				self::$grouped_routes[ $top_slug ] = array(
+					'parent' => $hub,
+					'target' => $target,
+				);
+			}
+		}
+
+		// Ensure standalone hubs that already received children via filter_suite_parent_slug
+		// (e.g. wpbee registering before wpmind alphabetically) start with their own primary entry.
+		foreach ( self::STANDALONE_HUBS as $hub_slug ) {
+			if ( isset( $GLOBALS['submenu'][ $hub_slug ] ) && is_array( $GLOBALS['submenu'][ $hub_slug ] ) && array() !== $GLOBALS['submenu'][ $hub_slug ] ) {
+				self::ensure_hub_submenu( $hub_slug );
 			}
 		}
 	}
 
 	/**
 	 * Hide WPCY's own horizontal-tab pages from the WP left sidebar after access checks pass,
-	 * collapse the submenu unless companion WenPai plugins are grouped under it, and apply
-	 * brand vs functional sidebar naming across installed WenPai plugins.
+	 * prune leftover duplicate entries for grouped companions without causing 403s, and apply
+	 * brand vs functional sidebar naming across all three WenPai hubs.
 	 *
 	 * @param array<string, mixed> $settings Optional settings snapshot for naming mode resolution.
 	 */
@@ -336,25 +596,51 @@ final class SuiteMenuHelper {
 			}
 		}
 
+		// Safely prune leftover original sidebar items after WordPress access checks have already passed.
+		if ( array() !== self::$moved_from_options && isset( $GLOBALS['submenu']['options-general.php'] ) && is_array( $GLOBALS['submenu']['options-general.php'] ) ) {
+			foreach ( $GLOBALS['submenu']['options-general.php'] as $idx => $entry ) {
+				if ( is_array( $entry ) && isset( $entry[2] ) && isset( self::$moved_from_options[ (string) $entry[2] ] ) ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- removes visual duplicate under Settings after auth check passed.
+					unset( $GLOBALS['submenu']['options-general.php'][ $idx ] );
+				}
+			}
+		}
+		if ( array() !== self::$moved_from_top && isset( $GLOBALS['menu'] ) && is_array( $GLOBALS['menu'] ) ) {
+			foreach ( $GLOBALS['menu'] as $idx => $entry ) {
+				if ( is_array( $entry ) && isset( $entry[2] ) && isset( self::$moved_from_top[ (string) $entry[2] ] ) ) {
+					$old_slug = (string) $entry[2];
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- removes visual duplicate top-level menu after auth check passed.
+					unset( $GLOBALS['menu'][ $idx ] );
+					if ( isset( $GLOBALS['submenu'][ $old_slug ] ) ) {
+						// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- removes orphaned submenu of moved top-level plugin.
+						unset( $GLOBALS['submenu'][ $old_slug ] );
+					}
+				}
+			}
+		}
+
 		$wl      = WhiteLabel::resolve( $settings );
 		$mode    = self::resolve_naming_mode( $settings );
 		$grouped = ! empty( $settings['admin']['group_suite_menus'] );
 
-		if ( isset( $GLOBALS['submenu'][ AdminModule::SLUG ] ) && is_array( $GLOBALS['submenu'][ AdminModule::SLUG ] ) ) {
-			foreach ( $GLOBALS['submenu'][ AdminModule::SLUG ] as $idx => $entry ) {
+		foreach ( array( AdminModule::SLUG, 'bisheng', 'wpmind' ) as $hub_slug ) {
+			if ( ! isset( $GLOBALS['submenu'][ $hub_slug ] ) || ! is_array( $GLOBALS['submenu'][ $hub_slug ] ) ) {
+				continue;
+			}
+			foreach ( $GLOBALS['submenu'][ $hub_slug ] as $idx => $entry ) {
 				if ( ! is_array( $entry ) || ! isset( $entry[0], $entry[2] ) || ! is_string( $entry[0] ) ) {
 					continue;
 				}
 				$mapped = ! $wl['enabled'] ? self::menu_label_for_slug( (string) $entry[2], $mode ) : '';
 				if ( '' !== $mapped ) {
-					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode under grouped 文派 menu.
-					$GLOBALS['submenu'][ AdminModule::SLUG ][ $idx ][0] = $mapped;
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode under WenPai hubs.
+					$GLOBALS['submenu'][ $hub_slug ][ $idx ][0] = $mapped;
 					continue;
 				}
 				$short = self::strip_wenpai_prefix( $entry[0] );
 				if ( $short !== $entry[0] ) {
-					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- strips redundant brand prefix under grouped 文派 parent menu.
-					$GLOBALS['submenu'][ AdminModule::SLUG ][ $idx ][0] = $short;
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- strips redundant brand prefix under grouped parent menu.
+					$GLOBALS['submenu'][ $hub_slug ][ $idx ][0] = $short;
 				}
 			}
 		}

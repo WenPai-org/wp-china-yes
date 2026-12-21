@@ -262,7 +262,7 @@ final class FeaturesView {
 				'title'      => __( '资讯与公告源', 'wp-china-yes' ),
 				'back_url'   => $back_url,
 				'back_label' => __( '返回功能列表', 'wp-china-yes' ),
-				'lede'       => __( '管理概览页展示的社区动态与版本维护通知。', 'wp-china-yes' ),
+				'lede'       => '',
 				'aside_html' => $aside_html,
 			)
 		);
@@ -278,7 +278,7 @@ final class FeaturesView {
 				'icon'         => 'feedback',
 				'state'        => $news_enabled ? 'ok' : '',
 				'title'        => __( '启用资讯与公告推送', 'wp-china-yes' ),
-				'desc'         => __( '每日同步一次文派茶馆动态（read.wptea.com），默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
+				'desc'         => __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
 				'control_html' => KitUi::toggle_control( 'admin_news_enabled', $news_enabled, $locked ),
 			)
 		);
@@ -294,7 +294,7 @@ final class FeaturesView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'sparkle',
-					'title'        => __( '自定义 HTTPS 公告接口', 'wp-china-yes' ),
+					'title'        => __( '自定义公告推送接口', 'wp-china-yes' ),
 					'desc'         => __( '开通白标授权后，可将默认资讯源替换为团队自有的客户公告地址。', 'wp-china-yes' ),
 					'pill'         => array(
 						'text'  => __( '需授权', 'wp-china-yes' ),
