@@ -234,6 +234,42 @@ class AdminModuleTest extends TestCase {
 	}
 
 	/**
+	 * Grouped submenu entries copied by SuiteMenuHelper always include key 3 (page_title) so WP get_admin_page_title() never emits Undefined array key 3.
+	 */
+	public function test_append_legacy_suite_submenus_always_populates_page_title_key_three() {
+		\WenPai\ChinaYes\Admin\SuiteMenuHelper::reset_menu_state();
+		$repo = new Repository();
+		$repo->set( 'admin.group_suite_menus', true );
+
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- isolated menu fixtures for regression test.
+		$GLOBALS['menu'] = array(
+			array( '文派', 'manage_options', 'wpcy', '文派叶子' ),
+			array( '文派心思', 'manage_options', 'wpmind', '文派心思' ),
+			array( '小蜜蜂', 'manage_options', 'wpbee', '文派小蜜蜂' ),
+		);
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- isolated submenu fixtures for regression test.
+		$GLOBALS['submenu'] = array(
+			'wpcy'                => array(
+				array( '文派叶子', 'manage_options', 'wpcy', '文派叶子' ),
+			),
+			'options-general.php' => array(
+				array( '文派素格', 'manage_options', 'wpslug', '文派素格' ),
+			),
+		);
+
+		\WenPai\ChinaYes\Admin\SuiteMenuHelper::append_legacy_suite_submenus( $repo, false );
+
+		foreach ( array( 'wpcy', 'wpmind' ) as $hub ) {
+			$this->assertArrayHasKey( $hub, $GLOBALS['submenu'] );
+			foreach ( $GLOBALS['submenu'][ $hub ] as $entry ) {
+				$this->assertArrayHasKey( 3, $entry, 'Submenu entry missing page_title (key 3): ' . wp_json_encode( $entry ) );
+				$this->assertNotSame( '', (string) $entry[3] );
+			}
+		}
+		\WenPai\ChinaYes\Admin\SuiteMenuHelper::reset_menu_state();
+	}
+
+	/**
 	 * Admin footer attribution appears for administrators and stays hidden for non-admins or when White-Label is active.
 	 */
 	public function test_admin_footer_text_respects_capability_and_whitelabel() {

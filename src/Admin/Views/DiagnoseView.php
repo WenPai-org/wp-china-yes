@@ -824,7 +824,7 @@ final class DiagnoseView {
 					'icon'  => 'shield-check',
 					'state' => 'ok',
 					'title' => __( '未检测到同类改写或失效镜像冲突', 'wp-china-yes' ),
-					'desc'  => __( '当前站点未同时启用重复的镜像、字体或头像替换插件；与文派系列组件自动协同让渡。', 'wp-china-yes' ),
+					'tip'   => __( '当前站点未同时启用重复的镜像、字体或头像替换插件；与文派系列组件自动协同让渡。', 'wp-china-yes' ),
 					'pill'  => array(
 						'text'  => __( '环境正常', 'wp-china-yes' ),
 						'state' => 'ok',
@@ -870,7 +870,7 @@ final class DiagnoseView {
 					'icon'         => $syn_icon,
 					'state'        => 'ok',
 					'title'        => $syn['name'],
-					'desc'         => $syn['synergy'],
+					'tip'          => $syn['synergy'],
 					'pill'         => array(
 						'text'  => __( '协同接管', 'wp-china-yes' ),
 						'state' => 'ok',

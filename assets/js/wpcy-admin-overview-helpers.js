@@ -92,7 +92,8 @@
 			cell.classList.toggle('is-warn', !!isIssue);
 		}
 		if (val && okLabel) {
-			val.textContent = isIssue ? '探测波动 · 已自动回退' : okLabel;
+			const ssrOk = val.getAttribute('data-wpcy-ok-label') || okLabel;
+			val.textContent = isIssue ? '探测波动 · 已自动回退' : ssrOk;
 		}
 	}
 
@@ -119,9 +120,9 @@
 		const ava = byTarget['cravatar.com'] || byTarget['cn.cravatar.com'] || targets.find(function (t) { return t && /cravatar/i.test(t.target); });
 		if (tilesEl) {
 			const defs = [
-				{ key: 'wporg', item: wporg, okSub: '国内镜像', chOk: 'WenPai.org 国内源（免费）' },
-				{ key: 'cravatar', item: ava, okSub: '中国线路', chOk: '中国大陆节点（免费）' },
-				{ key: 'admincdn', item: pub, okSub: '前后台加速', chOk: 'adminCDN 前后台加速' }
+				{ key: 'wporg', item: wporg, okSub: '国内镜像', chOk: '文派开源国内源已接管' },
+				{ key: 'cravatar', item: ava, okSub: '中国线路', chOk: '初认头像中国节点已启用' },
+				{ key: 'admincdn', item: pub, okSub: '前后台加速', chOk: '萌芽加速前后台已启用' }
 			];
 			defs.forEach(function (d) {
 				if (!d.item) return;

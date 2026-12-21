@@ -67,7 +67,6 @@ BANNED_COPY_SUBSTR = (
     "文派素格",
     "文派桥接",
     "Git It Write",
-    "初认",
 )
 BANNED_COPY_RE = (
     (re.compile(r"插件不(?:切|下载|请求|上传|提供|支持|负责|做|改|承担|兼容)"), "capability disclaimer"),

@@ -41,6 +41,11 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '精选推荐', $overview );
 		$this->assertStringNotContainsString( 'data-wenpai-ad-dismiss', $overview );
 		$this->assertStringContainsString( '快捷应用', $overview );
+		$this->assertStringContainsString( '文派开源国内源已接管', $overview );
+		$this->assertStringContainsString( '萌芽加速前后台已启用', $overview );
+		$this->assertStringContainsString( '系统内置头像', $overview );
+		$this->assertStringContainsString( '初认头像中国节点已启用', $overview );
+		$this->assertStringContainsString( '译笺翻译前后台语言已分离', $overview );
 		$this->assertStringContainsString( '文派组件', $overview );
 		$this->assertStringContainsString( 'wenpai-icon-grid--5', $overview );
 		$this->assertStringNotContainsString( 'wenpai-icon-box__badge', $overview );

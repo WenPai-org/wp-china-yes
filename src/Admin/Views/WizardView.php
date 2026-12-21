@@ -70,31 +70,66 @@ final class WizardView {
 		\Wenpai_Admin_UI::card_open(
 			array(
 				'title'   => __( '欢迎使用文派叶子', 'wp-china-yes' ),
-				'sub'     => __( '请选择最符合本站服务器与访客分布的场景，系统将自动启用对应的推荐加速策略。', 'wp-china-yes' ),
+				'sub'     => __( '选择最符合本站服务器与访客分布的场景，系统将自动启用对应的推荐加速策略。', 'wp-china-yes' ),
 				'heading' => 1,
 				'tile'    => false,
 			)
 		);
 		echo '<div class="choice-cards">';
-		$scenes = KitUi::scene_descriptions();
+		$scenes     = KitUi::scene_descriptions();
+		$scene_meta = array(
+			'domestic'    => array(
+				'hint' => __( '推荐', 'wp-china-yes' ),
+				'caps' => __( '文派开源 · 萌芽加速 · 初认头像', 'wp-china-yes' ),
+			),
+			'crossborder' => array(
+				'hint' => '',
+				'caps' => __( '仅加速后台 · 前台保持海外直连', 'wp-china-yes' ),
+			),
+			'mixed'       => array(
+				'hint' => '',
+				'caps' => __( '更新与后台加速 · 线路可细分', 'wp-china-yes' ),
+			),
+		);
 		foreach ( $scenes as $key => $info ) {
 			$is_on = $profile === $key;
 			$cls   = $is_on ? 'choice is-on' : 'choice';
-			echo '<label class="' . esc_attr( $cls ) . '"><input type="radio" name="profile" value="' . esc_attr( $key ) . '"';
+			$meta  = $scene_meta[ $key ] ?? array(
+				'hint' => '',
+				'caps' => '',
+			);
+			echo '<label class="' . esc_attr( $cls ) . '"><span class="choice__top"><input type="radio" name="profile" value="' . esc_attr( $key ) . '"';
 			checked( $is_on );
-			echo '><span><span class="t">' . esc_html( $info[0] ) . '</span><span class="d">' . esc_html( $info[1] ) . '</span></span></label>';
+			echo '><span class="choice__body"><span class="choice__title"><span class="t">' . esc_html( $info[0] ) . '</span>';
+			if ( '' !== $meta['hint'] ) {
+				$hint_pill = \Wenpai_Admin_UI::pill_html(
+					array(
+						'text'  => $meta['hint'],
+						'state' => 'ok',
+					)
+				);
+				echo $hint_pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit pill_html.
+			}
+			echo '</span><span class="d">' . esc_html( $info[1] ) . '</span></span></span>';
+			if ( '' !== $meta['caps'] ) {
+				echo '<span class="choice__meta">' . esc_html( $meta['caps'] ) . '</span>';
+			}
+			echo '</label>';
 		}
 		echo '</div>';
 		\Wenpai_Admin_UI::card_foot(
 			array(
-				'actions' => array(
+				'start'     => true,
+				'meta_html' => \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '跳过向导', 'wp-china-yes' ),
 						'href'    => $home_url,
 						'variant' => 'ghost',
-					),
+					)
+				),
+				'actions'   => array(
 					array(
-						'label'   => __( '下一步：冲突检测', 'wp-china-yes' ),
+						'label'   => __( '下一步：环境检测', 'wp-china-yes' ),
 						'type'    => 'button',
 						'variant' => 'primary',
 						'attrs'   => array( 'data-wpcy-wiz-goto' => '1' ),
@@ -117,13 +152,16 @@ final class WizardView {
 		DiagnoseView::render_conflict_and_synergy_rows( $scan );
 		\Wenpai_Admin_UI::card_foot(
 			array(
-				'actions' => array(
+				'start'     => true,
+				'meta_html' => \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '上一步', 'wp-china-yes' ),
 						'type'    => 'button',
 						'variant' => 'ghost',
 						'attrs'   => array( 'data-wpcy-wiz-goto' => '0' ),
-					),
+					)
+				),
+				'actions'   => array(
 					$hide_eco
 						? array(
 							'label'   => __( '应用方案并进入概览', 'wp-china-yes' ),
@@ -147,7 +185,7 @@ final class WizardView {
 			\Wenpai_Admin_UI::card_open(
 				array(
 					'title'   => __( '装机组件推荐', 'wp-china-yes' ),
-					'sub'     => __( '精选常用免费组件，启用后与文派叶子自动协同接管；按需开启开关即可一键安装或启用。', 'wp-china-yes' ),
+					'sub'     => __( '精选常用开源组件，启用后与文派叶子自动协同接管；按需开启开关即可一键安装或启用。', 'wp-china-yes' ),
 					'heading' => 1,
 					'tile'    => false,
 				)
@@ -162,7 +200,7 @@ final class WizardView {
 							'icon'         => $starter['icon'],
 							'state'        => 'ok',
 							'title'        => $starter['name'],
-							'desc'         => $starter['short_desc'],
+							'tip'          => $starter['short_desc'],
 							'pill'         => array(
 								'text'  => __( '已启用', 'wp-china-yes' ),
 								'state' => 'ok',
@@ -194,7 +232,7 @@ final class WizardView {
 							'icon'         => $starter['icon'],
 							'state'        => $pstate['installed'] ? 'warn' : '',
 							'title'        => $starter['name'],
-							'desc'         => $starter['short_desc'],
+							'tip'          => $starter['short_desc'],
 							'pill'         => $pill,
 							'attrs'        => array( 'data-wpcy-starter-row' => $slug ),
 							'control_html' => KitUi::switch_control(

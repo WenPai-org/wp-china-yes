@@ -47,38 +47,69 @@ final class OverviewWidgets {
 		$pub_warn   = 'fallback' === $pub_res || 'down' === $pub_res;
 		$ava_warn   = 'fallback' === $ava_res || 'down' === $ava_res;
 
+		$wporg_ok_label = __( '文派开源国内源已接管', 'wp-china-yes' );
+		$pub_ok_map     = array(
+			'both'     => __( '萌芽加速前后台已启用', 'wp-china-yes' ),
+			'admin'    => __( '萌芽加速仅后台已启用', 'wp-china-yes' ),
+			'frontend' => __( '萌芽加速仅前台已启用', 'wp-china-yes' ),
+		);
+		$pub_ok_label   = $pub_ok_map[ $scope ] ?? $pub_ok_map['both'];
+		$ava_ok_label   = 'cravatar_global' === $avatar
+			? __( '初认头像国际节点已启用', 'wp-china-yes' )
+			: __( '初认头像中国节点已启用', 'wp-china-yes' );
+		$wpavatar_on    = ConflictDetector::is_companion_active( 'wpavatar' );
+
+		if ( $locale_follow && $noise_on ) {
+			$locale_val = __( '译笺翻译前后台语言已分离 · 已减噪', 'wp-china-yes' );
+		} elseif ( $locale_follow ) {
+			$locale_val = __( '译笺翻译前后台语言已分离', 'wp-china-yes' );
+		} elseif ( $noise_on ) {
+			$locale_val = __( '后台通知与心跳已减噪', 'wp-china-yes' );
+		} else {
+			$locale_val = __( '默认设置', 'wp-china-yes' );
+		}
+
 		return array(
 			array(
 				'label'       => __( 'WP.org 更新镜像', 'wp-china-yes' ),
-				'value'       => 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : ( $wporg_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : __( 'WenPai.org 国内源（免费）', 'wp-china-yes' ) ),
+				'value'       => 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : ( $wporg_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : $wporg_ok_label ),
 				'tone'        => $wporg_warn ? 'warn' : '',
 				'attrs'       => array( 'data-wpcy-channel' => 'wporg' ),
-				'value_attrs' => array( 'data-wpcy-channel-val' => 'wporg' ),
+				'value_attrs' => array(
+					'data-wpcy-channel-val' => 'wporg',
+					'data-wpcy-ok-label'    => 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : $wporg_ok_label,
+				),
 			),
 			array(
 				'label'       => __( '公共静态资源', 'wp-china-yes' ),
-				'value'       => 'off' === $scope ? __( '未启用', 'wp-china-yes' ) : ( $pub_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : __( 'adminCDN 前后台加速', 'wp-china-yes' ) ),
+				'value'       => 'off' === $scope ? __( '未启用', 'wp-china-yes' ) : ( $pub_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : $pub_ok_label ),
 				'tone'        => $pub_warn ? 'warn' : '',
 				'attrs'       => array( 'data-wpcy-channel' => 'admincdn' ),
-				'value_attrs' => array( 'data-wpcy-channel-val' => 'admincdn' ),
+				'value_attrs' => array(
+					'data-wpcy-channel-val' => 'admincdn',
+					'data-wpcy-ok-label'    => 'off' === $scope ? __( '未启用', 'wp-china-yes' ) : $pub_ok_label,
+				),
 			),
 			array(
-				'label'       => __( 'Cravatar 头像', 'wp-china-yes' ),
-				'value'       => ConflictDetector::is_companion_active( 'wpavatar' )
+				'label'       => __( '系统内置头像', 'wp-china-yes' ),
+				'value'       => $wpavatar_on
 					? __( '文派头像协同接管', 'wp-china-yes' )
-					: ( 'off' === $avatar ? __( '原始 Gravatar', 'wp-china-yes' ) : ( $ava_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : __( '中国大陆节点', 'wp-china-yes' ) ) ),
-				'tone'        => ( ! ConflictDetector::is_companion_active( 'wpavatar' ) && $ava_warn ) ? 'warn' : '',
+					: ( 'off' === $avatar ? __( '原始 Gravatar', 'wp-china-yes' ) : ( $ava_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : $ava_ok_label ) ),
+				'tone'        => ( ! $wpavatar_on && $ava_warn ) ? 'warn' : '',
 				'attrs'       => array( 'data-wpcy-channel' => 'cravatar' ),
-				'value_attrs' => ConflictDetector::is_companion_active( 'wpavatar' )
+				'value_attrs' => $wpavatar_on
 					? array(
 						'data-wpcy-channel-val' => 'cravatar',
 						'data-wpcy-takeover'    => '1',
 					)
-					: array( 'data-wpcy-channel-val' => 'cravatar' ),
+					: array(
+						'data-wpcy-channel-val' => 'cravatar',
+						'data-wpcy-ok-label'    => 'off' === $avatar ? __( '原始 Gravatar', 'wp-china-yes' ) : $ava_ok_label,
+					),
 			),
 			array(
 				'label' => __( '后台减噪与语言', 'wp-china-yes' ),
-				'value' => ( $locale_follow && $noise_on ) ? __( '语言分离 · 通知减噪', 'wp-china-yes' ) : ( $locale_follow ? __( '前后台语言分离', 'wp-china-yes' ) : __( '默认设置', 'wp-china-yes' ) ),
+				'value' => $locale_val,
 			),
 		);
 	}

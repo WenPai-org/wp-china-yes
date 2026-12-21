@@ -403,7 +403,10 @@ final class SuiteMenuHelper {
 		$hub_top = null;
 		foreach ( $GLOBALS['menu'] as $top_item ) {
 			if ( is_array( $top_item ) && isset( $top_item[0], $top_item[1], $top_item[2] ) && $hub === (string) $top_item[2] ) {
-				$hub_top = array( (string) $top_item[0], (string) $top_item[1], $hub );
+				$page_title = isset( $top_item[3] ) && is_string( $top_item[3] ) && '' !== $top_item[3]
+					? $top_item[3]
+					: (string) $top_item[0];
+				$hub_top    = array( (string) $top_item[0], (string) $top_item[1], $hub, $page_title );
 				break;
 			}
 		}
@@ -514,8 +517,11 @@ final class SuiteMenuHelper {
 				$existing = $get_existing( $hub );
 				$target   = 'options-general.php?page=' . $item_slug;
 				if ( ! isset( $existing[ $item_slug ] ) && ! isset( $existing[ $target ] ) ) {
+					$page_title = isset( $item[3] ) && is_string( $item[3] ) && '' !== $item[3]
+						? $item[3]
+						: (string) $item[0];
 					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- appending opt-in suite shortcut to target hub submenu.
-					$GLOBALS['submenu'][ $hub ][]       = array( (string) $item[0], (string) $item[1], $target );
+					$GLOBALS['submenu'][ $hub ][]       = array( (string) $item[0], (string) $item[1], $target, $page_title );
 					$existing_by_hub[ $hub ][ $target ] = true;
 				}
 				self::$moved_from_options[ $item_slug ] = $hub;
@@ -545,8 +551,11 @@ final class SuiteMenuHelper {
 				$existing = $get_existing( $hub );
 				$target   = $adm_entry . $top_slug;
 				if ( ! isset( $existing[ $top_slug ] ) && ! isset( $existing[ $target ] ) ) {
+					$page_title = isset( $top_item[3] ) && is_string( $top_item[3] ) && '' !== $top_item[3]
+						? $top_item[3]
+						: (string) $top_item[0];
 					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- appending opt-in suite shortcut to target hub submenu.
-					$GLOBALS['submenu'][ $hub ][]       = array( (string) $top_item[0], (string) $top_item[1], $target );
+					$GLOBALS['submenu'][ $hub ][]       = array( (string) $top_item[0], (string) $top_item[1], $target, $page_title );
 					$existing_by_hub[ $hub ][ $target ] = true;
 				}
 				self::$moved_from_top[ $top_slug ] = $hub;
