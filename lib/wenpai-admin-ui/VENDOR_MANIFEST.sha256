@@ -1,10 +1,11 @@
-# kit-version: 0.16.0
-# kit-ref: v0.16.0
-# kit-commit: 381fcd8180816c1d513c237190bdc603d9f85f5d
+# kit-version: 0.16.1
+# kit-ref: v0.16.1
+# kit-commit: 832c7c578c51446a590ae098aecf32417a18a2bc
 # core-version: 0.1.0
+# core-commit: 7bd38b7430725028cb95a3ee13f6535441bfa405
 4172d0a9b12eaab638e4a098d59560b2dc388f4d86889596084a86d2b56f065b  LICENSE
 feac541b6036a5dc9f435d79e0d41fb51ef3f8f76cec156896b0bf4ba70e5635  NOTICE
-aa037454b5e8320521a32b278a3f4aff05fc79009ab5503f5d4a1b9a33b38c47  VERSION
+e5450fc0d13e2cf93045cd5bce133d536637a2e7f2bb202d30b39eca8036e313  VERSION
 8af603a7525aa777151f8e79deb3d64260186099ff58f3af91a0d9d1282a92b8  assets/SHA256SUMS
 a2193311a3f90d923190aaef1ed1dd6c536fc1394942e8a897c48f5aaadd713b  assets/cravatar-mp.webp
 d0a384032ff6f8c8b900f8f56c28b20104b9578114c6423996f7b27cbbd4b521  core/ControlPlane/AgentControlState.php
@@ -54,7 +55,7 @@ b1c7a5186578de353d974f4e70f22be9858afb6503e9b1b070415d709eb70299  php/class-wenp
 980152a5e9bacd87c11f028de8978b394147f178f5f4830f6a3332dad8cd76fa  php/class-wenpai-admin-tools.php
 722374d2a3a52e22121e3b6a221a210b67c75e82738ce283ed2712b05cec158a  php/class-wenpai-admin-ui.php
 187b24a5e8addebe73a86799e9c00213a005186bcec12ad015dd75a638d10764  php/data/ecosystem-catalog.php
-67fa31a5ddc1cc24e9fe15334d35fd8dbe6b3f6cb21e6b0526432b13c1f7ba58  php/load.php
+25a10cb7d6d050c2ab5c25c368c5b131ee4accef264e6c711395b9b92dc3454e  php/load.php
 89571040cd6e5a3ad7331f0db81631bce9ac649f6050e63cf0a59c02dc3f7fa0  php/traits/trait-wenpai-admin-capability-helpers.php
 bece8290f7a3e8c0d7be02fbe2f2de6d87473863690116af72b5e5600698fb93  php/traits/trait-wenpai-admin-collection-helpers.php
 125067c4b6b92855ca93c55490ef312ea4d64f2b566081123ea3c3fda540816d  php/traits/trait-wenpai-admin-settings-ajax-pickers.php
