@@ -165,7 +165,7 @@ final class KitUi {
 					'id'        => 'features',
 					'label'     => __( '功能', 'wp-china-yes' ),
 					'url'       => $admin_url( 'wpcy-features' ),
-					'icon_html' => self::kit_icon( 'equalizer' ),
+					'icon_html' => self::kit_icon( 'layout' ),
 				),
 				array(
 					'id'        => 'services',

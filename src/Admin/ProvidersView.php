@@ -53,7 +53,7 @@ final class ProvidersView {
 			Presets::WEIXIAODUO_MALL,
 			'plug',
 			__( '薇晓朵商城', 'wp-china-yes' ),
-			__( '连接商城授权密钥后，已购商业主题与插件可通过国内更新通道自动接收升级。', 'wp-china-yes' ),
+			__( '连接商城授权密钥后，已购商业主题与插件可通过国内通道自动接收升级。', 'wp-china-yes' ),
 			$locked
 		);
 
@@ -61,7 +61,7 @@ final class ProvidersView {
 			Presets::WENPAI_MARKETPLACE,
 			'sparkle',
 			__( '文派集市', 'wp-china-yes' ),
-			__( '连接文派集市授权密钥后，已购文派商业插件与扩展可通过国内更新通道自动接收升级。', 'wp-china-yes' ),
+			__( '连接文派集市授权密钥后，已购商业插件与扩展可自动接收更新升级。', 'wp-china-yes' ),
 			$locked
 		);
 

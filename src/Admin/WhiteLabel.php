@@ -61,11 +61,10 @@ final class WhiteLabel {
 		add_filter(
 			'wenpai_plugin_display',
 			static function ( $display, $plugin_slug = '' ) use ( $repository ) {
-				unset( $plugin_slug );
 				if ( ! is_array( $display ) ) {
 					$display = array();
 				}
-				return self::filter_display( $display, $repository->all() );
+				return self::filter_display( $display, $repository->all(), is_string( $plugin_slug ) ? $plugin_slug : '' );
 			},
 			20,
 			2
@@ -75,11 +74,15 @@ final class WhiteLabel {
 		add_filter(
 			'wpslug_brand_name',
 			static function ( $brand ) use ( $repository ) {
-				$wl = self::resolve( $repository->all() );
+				unset( $brand );
+				$settings = $repository->all();
+				$wl       = self::resolve( $settings );
 				if ( $wl['enabled'] && '' !== $wl['brand_name'] ) {
 					return $wl['brand_name'];
 				}
-				return $brand;
+				$mode = SuiteMenuHelper::resolve_naming_mode( $settings );
+				// wenpai-lint-disable-next-line copy -- explicit brand-mode naming switch requested for WPSlug.
+				return 'functional' === $mode ? __( '文派别名', 'wp-china-yes' ) : __( '文派素格', 'wp-china-yes' );
 			},
 			20
 		);
@@ -119,13 +122,19 @@ final class WhiteLabel {
 	 * Apply white-label overrides to a `wenpai_plugin_display` array.
 	 * Unfilled keys remain at each plugin's own defaults.
 	 *
-	 * @param array<string, string> $display  Default display map from the calling plugin.
-	 * @param array<string, mixed>  $settings Settings snapshot.
+	 * @param array<string, string> $display     Default display map from the calling plugin.
+	 * @param array<string, mixed>  $settings    Settings snapshot.
+	 * @param string                $plugin_slug Optional calling plugin slug.
 	 * @return array<string, string>
 	 */
-	public static function filter_display( array $display, array $settings ): array {
+	public static function filter_display( array $display, array $settings, string $plugin_slug = '' ): array {
 		$wl = self::resolve( $settings );
 		if ( ! $wl['enabled'] ) {
+			if ( 'wpslug' === sanitize_key( $plugin_slug ) ) {
+				$mode = SuiteMenuHelper::resolve_naming_mode( $settings );
+				// wenpai-lint-disable-next-line copy -- explicit brand-mode naming switch requested for WPSlug.
+				$display['brand'] = 'functional' === $mode ? __( '文派别名', 'wp-china-yes' ) : __( '文派素格', 'wp-china-yes' );
+			}
 			return $display;
 		}
 		if ( '' !== $wl['brand_name'] ) {
@@ -354,7 +363,10 @@ final class WhiteLabel {
 			if ( ! empty( $settings['admin']['group_suite_menus'] ) ) {
 				return __( '文派', 'wp-china-yes' );
 			}
-			return __( '叶子', 'wp-china-yes' );
+			$mode = SuiteMenuHelper::resolve_naming_mode( $settings );
+			return 'functional' === $mode
+				? __( '加速', 'wp-china-yes' )
+				: __( '叶子', 'wp-china-yes' );
 		}
 		if ( '' !== $wl['brand_name'] ) {
 			return $wl['brand_name'];

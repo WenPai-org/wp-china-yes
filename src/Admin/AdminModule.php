@@ -146,10 +146,24 @@ final class AdminModule implements Module {
 		add_action( 'init', array( $this, 'register_user_meta' ) );
 		add_filter( 'submenu_file', array( $this, 'highlight_parent_submenu_for_tabs' ) );
 		add_filter( 'wenpai_admin_ui_suite_parent_slug', array( $this, 'filter_suite_parent_slug' ), 10, 2 );
+		add_filter( 'wenpai_admin_menu_naming_mode', array( $this, 'filter_menu_naming_mode' ) );
 		add_filter( 'wenpai_site_region_profile', array( $this, 'filter_site_region_profile' ) );
 		add_filter( 'admin_footer_text', array( $this, 'filter_admin_footer_text' ), 20 );
 		add_action( 'admin_init', array( $this, 'register_plugin_list_links' ), 5 );
 		WhiteLabel::register( $this->repository );
+	}
+
+	/**
+	 * Expose active sidebar naming mode (`brand` or `functional`) to companion plugins.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param mixed $mode Default naming mode passed through filter.
+	 * @return string
+	 */
+	public function filter_menu_naming_mode( $mode = 'brand' ): string {
+		unset( $mode );
+		return SuiteMenuHelper::resolve_naming_mode( $this->repository->all() );
 	}
 
 	/**
@@ -356,7 +370,7 @@ final class AdminModule implements Module {
 	 * @since 4.0.0
 	 */
 	public function collapse_internal_submenus(): void {
-		SuiteMenuHelper::collapse_internal_submenus();
+		SuiteMenuHelper::collapse_internal_submenus( $this->repository->all() );
 	}
 
 	/**

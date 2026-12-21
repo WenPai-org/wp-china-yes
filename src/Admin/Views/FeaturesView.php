@@ -104,7 +104,7 @@ final class FeaturesView {
 				'pill'   => $news_enabled ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
 				'metric' => ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
 					? __( '白标自定义公告源', 'wp-china-yes' )
-					: __( '默认源 read.wptea.com', 'wp-china-yes' ),
+					: __( '默认源来自 WPTEA', 'wp-china-yes' ),
 				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'news' ) ),
 				'toggle' => 'admin_news_enabled',
 			),
@@ -178,37 +178,57 @@ final class FeaturesView {
 			\Wenpai_Admin_UI::module_grid( array( 'items' => $grid_items ) );
 		}
 
-		if ( ! empty( $inactive_mods ) ) {
-			\Wenpai_Admin_UI::card_open(
+		$naming_mode = \WenPai\ChinaYes\Admin\SuiteMenuHelper::resolve_naming_mode( $settings );
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '更多内置功能', 'wp-china-yes' ),
+				'tile'  => false,
+			)
+		);
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'layout',
+				'title'        => __( '插件菜单名称风格', 'wp-china-yes' ),
+				'tip'          => __( '切换全站文派插件的菜单显示名称：品牌名称显示文派系列短名（如叶子、素格、心思、智储），功能名称直观标注用途（如加速、别名、智能、存储）。开启全套白标时以自定义品牌名为准。', 'wp-china-yes' ),
+				'control_html' => \Wenpai_Admin_UI::seg_radio_html(
+					array(
+						'name'     => 'admin_menu_naming_mode',
+						'value'    => $naming_mode,
+						'label'    => __( '插件菜单名称风格', 'wp-china-yes' ),
+						'disabled' => $locked,
+						'items'    => array(
+							'brand'      => __( '品牌名称', 'wp-china-yes' ),
+							'functional' => __( '功能名称', 'wp-china-yes' ),
+						),
+						'attrs'    => array( 'data-wpcy-naming-mode' => '1' ),
+					)
+				),
+			)
+		);
+		foreach ( $inactive_mods as $mod ) {
+			$is_gated = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
+			\Wenpai_Admin_UI::row(
 				array(
-					'title' => __( '更多内置功能', 'wp-china-yes' ),
-					'tile'  => false,
+					'icon'         => $mod['icon'],
+					'title'        => $mod['title'],
+					'desc'         => $mod['desc'],
+					'pill'         => array(
+						'text'  => $mod['pill'],
+						'state' => 'mute',
+					),
+					'control_html' => \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
+							'href'    => $mod['url'],
+							'variant' => $is_gated ? 'secondary' : 'ghost',
+							'size'    => 'sm',
+						)
+					),
 				)
 			);
-			foreach ( $inactive_mods as $mod ) {
-				$is_gated = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
-				\Wenpai_Admin_UI::row(
-					array(
-						'icon'         => $mod['icon'],
-						'title'        => $mod['title'],
-						'desc'         => $mod['desc'],
-						'pill'         => array(
-							'text'  => $mod['pill'],
-							'state' => 'mute',
-						),
-						'control_html' => \Wenpai_Admin_UI::button_html(
-							array(
-								'label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
-								'href'    => $mod['url'],
-								'variant' => $is_gated ? 'secondary' : 'ghost',
-								'size'    => 'sm',
-							)
-						),
-					)
-				);
-			}
-			\Wenpai_Admin_UI::card_close();
 		}
+		\Wenpai_Admin_UI::card_close();
 		echo '</div>';
 	}
 

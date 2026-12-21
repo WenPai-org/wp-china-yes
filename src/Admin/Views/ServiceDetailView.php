@@ -69,7 +69,7 @@ final class ServiceDetailView {
 			\Wenpai_Admin_UI::notice(
 				array(
 					'tone' => 'info',
-					'text' => __( '头像加速与本地头像能力当前已由文派头像（WPAvatar）协同接管，下方基础线路设置仅在停用文派头像后生效。', 'wp-china-yes' ),
+					'text' => __( '头像加速与本地头像能力当前已由文派头像协同接管，下方基础线路设置仅在停用文派头像后生效。', 'wp-china-yes' ),
 				)
 			);
 		}
@@ -106,7 +106,7 @@ final class ServiceDetailView {
 					__( 'WordPress.org 下载源', 'wp-china-yes' ),
 					__( '控制核心、插件、主题与中文翻译包的下载方式；国内镜像不可达时自动切换至官方源。', 'wp-china-yes' ),
 					array(
-						'auto' => __( '国内镜像（异常自动回退）', 'wp-china-yes' ),
+						'auto' => __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
 						'off'  => __( '直连 WordPress.org 官方源', 'wp-china-yes' ),
 					),
 					$mirror,
@@ -129,7 +129,7 @@ final class ServiceDetailView {
 						'icon'  => 'image',
 						'state' => 'off' === $mirror ? '' : 'ok',
 						'title' => __( '后台插件与主题商店预览图加速', 'wp-china-yes' ),
-						'desc'  => __( '后台在线浏览插件图标、横幅与主题截图时自动走国内静态镜像（ts / ps.wenpai.net）。', 'wp-china-yes' ),
+						'desc'  => __( '后台在线浏览插件图标、横幅与主题截图时自动走国内静态镜像。', 'wp-china-yes' ),
 						'pill'  => array(
 							'text'  => 'off' === $mirror ? __( '未开启', 'wp-china-yes' ) : __( '已开启', 'wp-china-yes' ),
 							'state' => 'off' === $mirror ? 'mute' : 'ok',
@@ -190,6 +190,10 @@ final class ServiceDetailView {
 
 		$can_install = ! function_exists( 'current_user_can' ) || current_user_can( 'install_plugins' );
 		$can_act     = ! function_exists( 'current_user_can' ) || current_user_can( 'activate_plugins' );
+		$clean_name  = (string) preg_replace( '/（[^）]+）$/u', '', $spec['plugin_name'] );
+		$row_icon    = ( '' !== $spec['plugin_slug'] && class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( $spec['plugin_slug'] ) )
+			? $spec['plugin_slug']
+			: 'wpcy';
 		if ( $plugin_state['active'] ) {
 			$ver_label    = '' !== $plugin_state['version'] ? ' v' . $plugin_state['version'] : '';
 			$admin_link   = ! empty( $report['action_url'] )
@@ -199,9 +203,9 @@ final class ServiceDetailView {
 			$active_desc  = ! empty( $report['summary'] ) ? $report['summary'] : $spec['takeover_desc'];
 			\Wenpai_Admin_UI::row(
 				array(
-					'icon'         => 'sparkle',
+					'icon'         => $row_icon,
 					'state'        => 'ok',
-					'title'        => $spec['plugin_name'] . $ver_label,
+					'title'        => $clean_name . $ver_label,
 					'desc'         => $active_desc,
 					'pill'         => array(
 						'text'  => ! empty( $report['pill'] ) ? $report['pill'] : __( '已安装并接管', 'wp-china-yes' ),
@@ -228,7 +232,7 @@ final class ServiceDetailView {
 						'size'    => 'sm',
 						'attrs'   => array(
 							'data-wpcy-provision-slug' => $spec['plugin_slug'],
-							'data-wpcy-provision-name' => $spec['plugin_name'],
+							'data-wpcy-provision-name' => $clean_name,
 						),
 					)
 				)
@@ -244,7 +248,7 @@ final class ServiceDetailView {
 				array(
 					'icon'         => 'plug',
 					'state'        => 'warn',
-					'title'        => $spec['plugin_name'],
+					'title'        => $clean_name,
 					'desc'         => $spec['plugin_pitch'],
 					'pill'         => array(
 						'text'  => __( '已安装未启用', 'wp-china-yes' ),
@@ -254,70 +258,77 @@ final class ServiceDetailView {
 				)
 			);
 		} elseif ( $can_install && $can_act && ConflictDetector::is_companion_installable( $spec['plugin_slug'] ) ) {
+			$actions_html = '<div class="wenpai-row wenpai-row--tight">'
+				. \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '查看插件页', 'wp-china-yes' ),
+						'href'    => $plugin_url,
+						'variant' => 'ghost',
+						'size'    => 'sm',
+						'target'  => '_blank',
+					)
+				)
+				. \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '一键安装并启用', 'wp-china-yes' ),
+						'type'    => 'button',
+						'variant' => 'primary',
+						'size'    => 'sm',
+						'attrs'   => array(
+							'data-wpcy-provision-slug' => $spec['plugin_slug'],
+							'data-wpcy-provision-name' => $clean_name,
+						),
+					)
+				)
+				. '</div>';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'download',
-					'title'        => $spec['plugin_name'],
+					'title'        => $clean_name,
 					'desc'         => $spec['plugin_pitch'],
 					'pill'         => array(
 						'text'  => __( '未安装', 'wp-china-yes' ),
 						'state' => 'mute',
 					),
-					'control_html' => \Wenpai_Admin_UI::button_html(
-						array(
-							'label'   => __( '查看插件页', 'wp-china-yes' ),
-							'href'    => $plugin_url,
-							'variant' => 'ghost',
-							'size'    => 'sm',
-							'target'  => '_blank',
-						)
-					) . ' ' . \Wenpai_Admin_UI::button_html(
-						array(
-							'label'   => __( '一键安装并启用', 'wp-china-yes' ),
-							'type'    => 'button',
-							'variant' => 'primary',
-							'size'    => 'sm',
-							'attrs'   => array(
-								'data-wpcy-provision-slug' => $spec['plugin_slug'],
-								'data-wpcy-provision-name' => $spec['plugin_name'],
-							),
-						)
-					),
+					'control_html' => $actions_html,
 				)
 			);
 		} else {
-			$upload_base = KitUi::wp_admin_link( 'plugin-install.php' );
-			$upload_url  = function_exists( 'add_query_arg' )
+			$upload_base  = KitUi::wp_admin_link( 'plugin-install.php' );
+			$upload_url   = function_exists( 'add_query_arg' )
 				? (string) add_query_arg( array( 'tab' => 'upload' ), $upload_base )
 				: $upload_base;
+			$actions_html = '<div class="wenpai-row wenpai-row--tight">'
+				. ( $can_install
+					? \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '上传安装包', 'wp-china-yes' ),
+							'href'    => $upload_url,
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					)
+					: '' )
+				. \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '官网获取', 'wp-china-yes' ),
+						'href'    => $plugin_url,
+						'variant' => 'secondary',
+						'size'    => 'sm',
+						'target'  => '_blank',
+					)
+				)
+				. '</div>';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'download',
-					'title'        => $spec['plugin_name'],
+					'title'        => $clean_name,
 					'desc'         => $spec['plugin_pitch'],
 					'pill'         => array(
 						'text'  => __( '未安装', 'wp-china-yes' ),
 						'state' => 'mute',
 					),
-					'control_html' => ( $can_install
-						? \Wenpai_Admin_UI::button_html(
-							array(
-								'label'   => __( '上传安装包', 'wp-china-yes' ),
-								'href'    => $upload_url,
-								'variant' => 'ghost',
-								'size'    => 'sm',
-							)
-						) . ' '
-						: '' )
-						. \Wenpai_Admin_UI::button_html(
-							array(
-								'label'   => __( '官网获取', 'wp-china-yes' ),
-								'href'    => $plugin_url,
-								'variant' => 'secondary',
-								'size'    => 'sm',
-								'target'  => '_blank',
-							)
-						),
+					'control_html' => $actions_html,
 				)
 			);
 		}

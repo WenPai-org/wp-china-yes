@@ -51,6 +51,136 @@ final class SuiteMenuHelper {
 	);
 
 	/**
+	 * Sidebar display labels for WenPai suite plugins in brand vs functional naming modes.
+	 *
+	 * @var array<string, array{brand: string, functional: string}>
+	 */
+	private const NAMING_MAP = array(
+		'wpcy'                 => array(
+			'brand'      => '叶子',
+			'functional' => '加速',
+		),
+		'wp-china-yes'         => array(
+			'brand'      => '叶子',
+			'functional' => '加速',
+		),
+		'wpslug'               => array(
+			'brand'      => '素格',
+			'functional' => '别名',
+		),
+		'wpmind'               => array(
+			'brand'      => '心思',
+			'functional' => '智能',
+		),
+		'bisheng'              => array(
+			'brand'      => '笔笙',
+			'functional' => '建站',
+		),
+		'wpbee'                => array(
+			'brand'      => '小蜜蜂',
+			'functional' => '运维',
+		),
+		'wpbridge'             => array(
+			'brand'      => '云桥',
+			'functional' => '更新',
+		),
+		'wpsss'                => array(
+			'brand'      => '智储',
+			'functional' => '存储',
+		),
+		'wp-chinese-converter' => array(
+			'brand'      => '译词',
+			'functional' => '简繁',
+		),
+		'wpfonts'              => array(
+			'brand'      => '字库',
+			'functional' => '字库',
+		),
+		'wpphoto'              => array(
+			'brand'      => '墨图',
+			'functional' => '图库',
+		),
+		'wpicp'                => array(
+			'brand'      => '备案',
+			'functional' => '备案',
+		),
+		'wpavatar'             => array(
+			'brand'      => '头像',
+			'functional' => '头像',
+		),
+		'wpavatar-settings'    => array(
+			'brand'      => '头像',
+			'functional' => '头像',
+		),
+		'wpcomments'           => array(
+			'brand'      => '评论',
+			'functional' => '评论',
+		),
+		'wpcomments-settings'  => array(
+			'brand'      => '评论',
+			'functional' => '评论',
+		),
+		'wpdocs'               => array(
+			'brand'      => '文档',
+			'functional' => '文档',
+		),
+		'wpcaptcha'            => array(
+			'brand'      => '验证',
+			'functional' => '验证',
+		),
+		'wpdate'               => array(
+			'brand'      => '日历',
+			'functional' => '日历',
+		),
+		'wpmaps'               => array(
+			'brand'      => '地图',
+			'functional' => '地图',
+		),
+	);
+
+	/**
+	 * Resolve effective menu naming mode (`brand` or `functional`) from settings.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @return string
+	 */
+	public static function resolve_naming_mode( array $settings ): string {
+		$raw = isset( $settings['admin'] ) && is_array( $settings['admin'] ) && isset( $settings['admin']['menu_naming_mode'] )
+			? (string) $settings['admin']['menu_naming_mode']
+			: 'brand';
+		return 'functional' === $raw ? 'functional' : 'brand';
+	}
+
+	/**
+	 * Resolve a WenPai plugin sidebar label for the requested naming mode.
+	 *
+	 * Accepts bare slugs (`wpslug`) or full submenu targets (`options-general.php?page=wpslug`).
+	 * Returns empty string when the slug is not a managed WenPai plugin.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param string $slug Menu slug or submenu URL target.
+	 * @param string $mode Naming mode (`brand` or `functional`).
+	 * @return string
+	 */
+	public static function menu_label_for_slug( string $slug, string $mode = 'brand' ): string {
+		$clean = trim( $slug );
+		if ( false !== strpos( $clean, 'page=' ) ) {
+			$parts = explode( 'page=', $clean, 2 );
+			$clean = explode( '&', $parts[1], 2 )[0];
+		}
+		$clean = sanitize_key( $clean );
+		if ( ! isset( self::NAMING_MAP[ $clean ] ) ) {
+			return '';
+		}
+		return 'functional' === $mode
+			? self::NAMING_MAP[ $clean ]['functional']
+			: self::NAMING_MAP[ $clean ]['brand'];
+	}
+
+	/**
 	 * Return all companion menu slugs eligible for opt-in submenu grouping under 文派叶子,
 	 * merging the shared kit SSOT (`ecosystem-catalog.php`) with legacy page slug aliases.
 	 *
@@ -178,40 +308,87 @@ final class SuiteMenuHelper {
 
 	/**
 	 * Hide WPCY's own horizontal-tab pages from the WP left sidebar after access checks pass,
-	 * and collapse the submenu completely unless companion WenPai plugins are grouped under it.
+	 * collapse the submenu unless companion WenPai plugins are grouped under it, and apply
+	 * brand vs functional sidebar naming across installed WenPai plugins.
+	 *
+	 * @param array<string, mixed> $settings Optional settings snapshot for naming mode resolution.
 	 */
-	public static function collapse_internal_submenus(): void {
+	public static function collapse_internal_submenus( array $settings = array() ): void {
 		$internal_tabs = array( 'wpcy-connect', 'wpcy-features', 'wpcy-services', 'wpcy-licenses', 'wpcy-diagnose', 'wpcy-onboarding' );
 		if ( function_exists( 'remove_submenu_page' ) ) {
 			foreach ( array( 'wpcy-connect', 'wpcy-features', 'wpcy-services', 'wpcy-licenses', 'wpcy-diagnose' ) as $tab_slug ) {
 				remove_submenu_page( AdminModule::SLUG, $tab_slug );
 			}
 		}
-		if ( ! isset( $GLOBALS['submenu'][ AdminModule::SLUG ] ) || ! is_array( $GLOBALS['submenu'][ AdminModule::SLUG ] ) ) {
-			return;
-		}
-		foreach ( $GLOBALS['submenu'][ AdminModule::SLUG ] as $idx => $entry ) {
-			if ( is_array( $entry ) && isset( $entry[2] ) && in_array( (string) $entry[2], $internal_tabs, true ) ) {
-				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- pruning own horizontal-tab slugs from sidebar submenu.
-				unset( $GLOBALS['submenu'][ AdminModule::SLUG ][ $idx ] );
+		if ( isset( $GLOBALS['submenu'][ AdminModule::SLUG ] ) && is_array( $GLOBALS['submenu'][ AdminModule::SLUG ] ) ) {
+			foreach ( $GLOBALS['submenu'][ AdminModule::SLUG ] as $idx => $entry ) {
+				if ( is_array( $entry ) && isset( $entry[2] ) && in_array( (string) $entry[2], $internal_tabs, true ) ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- pruning own horizontal-tab slugs from sidebar submenu.
+					unset( $GLOBALS['submenu'][ AdminModule::SLUG ][ $idx ] );
+				}
 			}
-		}
-		if ( 1 === count( $GLOBALS['submenu'][ AdminModule::SLUG ] ) ) {
-			$only = reset( $GLOBALS['submenu'][ AdminModule::SLUG ] );
-			if ( is_array( $only ) && isset( $only[2] ) && AdminModule::SLUG === (string) $only[2] ) {
-				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- mirrors wp-admin/includes/menu.php single-item submenu collapse so no empty dropdown renders.
-				unset( $GLOBALS['submenu'][ AdminModule::SLUG ] );
-				return;
+			if ( 1 === count( $GLOBALS['submenu'][ AdminModule::SLUG ] ) ) {
+				$only = reset( $GLOBALS['submenu'][ AdminModule::SLUG ] );
+				if ( is_array( $only ) && isset( $only[2] ) && AdminModule::SLUG === (string) $only[2] ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- mirrors wp-admin/includes/menu.php single-item submenu collapse so no empty dropdown renders.
+					unset( $GLOBALS['submenu'][ AdminModule::SLUG ] );
+				}
 			}
 		}
 
-		// When companion plugins are grouped under the top-level 「文派」 menu, strip redundant 「文派」 prefix from child labels.
-		foreach ( $GLOBALS['submenu'][ AdminModule::SLUG ] as $idx => $entry ) {
-			if ( is_array( $entry ) && isset( $entry[0] ) && is_string( $entry[0] ) ) {
+		$wl      = WhiteLabel::resolve( $settings );
+		$mode    = self::resolve_naming_mode( $settings );
+		$grouped = ! empty( $settings['admin']['group_suite_menus'] );
+
+		if ( isset( $GLOBALS['submenu'][ AdminModule::SLUG ] ) && is_array( $GLOBALS['submenu'][ AdminModule::SLUG ] ) ) {
+			foreach ( $GLOBALS['submenu'][ AdminModule::SLUG ] as $idx => $entry ) {
+				if ( ! is_array( $entry ) || ! isset( $entry[0], $entry[2] ) || ! is_string( $entry[0] ) ) {
+					continue;
+				}
+				$mapped = ! $wl['enabled'] ? self::menu_label_for_slug( (string) $entry[2], $mode ) : '';
+				if ( '' !== $mapped ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode under grouped 文派 menu.
+					$GLOBALS['submenu'][ AdminModule::SLUG ][ $idx ][0] = $mapped;
+					continue;
+				}
 				$short = self::strip_wenpai_prefix( $entry[0] );
 				if ( $short !== $entry[0] ) {
 					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- strips redundant brand prefix under grouped 文派 parent menu.
 					$GLOBALS['submenu'][ AdminModule::SLUG ][ $idx ][0] = $short;
+				}
+			}
+		}
+
+		if ( $wl['enabled'] ) {
+			return;
+		}
+
+		if ( isset( $GLOBALS['submenu']['options-general.php'] ) && is_array( $GLOBALS['submenu']['options-general.php'] ) ) {
+			foreach ( $GLOBALS['submenu']['options-general.php'] as $idx => $entry ) {
+				if ( ! is_array( $entry ) || ! isset( $entry[2] ) ) {
+					continue;
+				}
+				$mapped = self::menu_label_for_slug( (string) $entry[2], $mode );
+				if ( '' !== $mapped ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode to Settings submenus.
+					$GLOBALS['submenu']['options-general.php'][ $idx ][0] = $mapped;
+				}
+			}
+		}
+
+		if ( isset( $GLOBALS['menu'] ) && is_array( $GLOBALS['menu'] ) ) {
+			foreach ( $GLOBALS['menu'] as $idx => $entry ) {
+				if ( ! is_array( $entry ) || ! isset( $entry[2] ) ) {
+					continue;
+				}
+				$top_slug = (string) $entry[2];
+				if ( $grouped && AdminModule::SLUG === $top_slug ) {
+					continue;
+				}
+				$mapped = self::menu_label_for_slug( $top_slug, $mode );
+				if ( '' !== $mapped ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode to top-level WenPai menus.
+					$GLOBALS['menu'][ $idx ][0] = $mapped;
 				}
 			}
 		}

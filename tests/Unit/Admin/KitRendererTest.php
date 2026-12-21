@@ -67,6 +67,10 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( 'btn-ghost', $features );
 		$this->assertStringContainsString( '前后台语言分离', $features );
 		$this->assertStringContainsString( '资讯与公告源', $features );
+		$this->assertStringContainsString( '默认源来自 WPTEA', $features );
+		$this->assertStringContainsString( 'data-wpcy-naming-mode="1"', $features );
+		$this->assertStringContainsString( '品牌名称', $features );
+		$this->assertStringContainsString( '功能名称', $features );
 		$this->assertStringContainsString( '了解与开通', $features );
 		$this->assertStringNotContainsString( 'style="', $features );
 
@@ -96,11 +100,13 @@ class KitRendererTest extends TestCase {
 
 		$partners = $this->render_page( 'wpcy-services', array(), array( 'section' => 'partners' ) );
 		$this->assertStringContainsString( '生态伙伴插件', $partners );
-		$this->assertStringContainsString( '菲邮 SMTP（FeiMail）', $partners );
+		$this->assertStringContainsString( '菲邮 SMTP（feiMail）', $partners );
+		$this->assertStringContainsString( '赛博论坛连接器（Cyberforums）', $partners );
 
 		$diagnose = $this->render_page( 'wpcy-diagnose' );
 		$this->assertStringContainsString( 'data-wpcy-screen="diagnose"', $diagnose );
 		$this->assertStringContainsString( '国内化体检与一键修复', $diagnose );
+		$this->assertStringContainsString( 'adminCDN 智能慢资源识别', $diagnose );
 		$this->assertStringContainsString( '体检与修复', $diagnose );
 		$this->assertStringContainsString( '连通性测速', $diagnose );
 		$this->assertStringContainsString( '安全自检', $diagnose );

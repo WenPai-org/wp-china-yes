@@ -56,6 +56,7 @@ final class Defaults {
 				'hide_promo'        => true,
 				'news_enabled'      => true,
 				'group_suite_menus' => false,
+				'menu_naming_mode'  => 'brand',
 				'whitelabel'        => array(
 					'enabled'         => false,
 					'brand_name'      => '',

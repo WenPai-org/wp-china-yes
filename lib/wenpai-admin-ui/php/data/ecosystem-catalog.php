@@ -259,7 +259,7 @@ return array(
 	'partners' => array(
 		'feimail-smtp'        => array(
 			'slug'             => 'feimail-smtp',
-			'label'            => '菲邮 SMTP（FeiMail）',
+			'label'            => '菲邮 SMTP（feiMail）',
 			'group'            => 'partner',
 			'partner'          => '菲邮',
 			'category'         => 'ops',
@@ -371,7 +371,7 @@ return array(
 		),
 		'cyberforums-connect' => array(
 			'slug'             => 'cyberforums-connect',
-			'label'            => '赛博论坛连接器（CyberForums）',
+			'label'            => '赛博论坛连接器（Cyberforums）',
 			'group'            => 'partner',
 			'partner'          => '赛博论坛',
 			'category'         => 'community',

@@ -78,6 +78,21 @@
 			});
 		});
 
+		document.querySelectorAll('[data-wpcy-naming-mode="1"] input[type="radio"]').forEach(function (radio) {
+			radio.addEventListener('change', function () {
+				if (!radio.checked) return;
+				const mode = radio.value === 'functional' ? 'functional' : 'brand';
+				api(settingsEndpoint(isNetwork), { method: 'PUT', body: { admin: { menu_naming_mode: mode } } })
+					.then(function () {
+						showToast(mode === 'functional' ? '已切换为功能名称，正在刷新…' : '已切换为品牌名称，正在刷新…', 'ok');
+						setTimeout(function () { window.location.reload(); }, 350);
+					})
+					.catch(function (err) {
+						notify('bad', (err && err.message) || '切换菜单名称风格失败，请稍后重试。');
+					});
+			});
+		});
+
 		const wlToggleEl = form ? form.querySelector('[data-wpcy-wl-toggle]') : null;
 		const wlFieldsEl = form ? form.querySelector('[data-wpcy-wl-fields]') : null;
 		if (wlToggleEl && wlFieldsEl) {

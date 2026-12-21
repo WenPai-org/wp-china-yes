@@ -144,6 +144,7 @@ trait SchemaSectionsTrait {
 				'hide_promo'        => true,
 				'news_enabled'      => true,
 				'group_suite_menus' => false,
+				'menu_naming_mode'  => 'brand',
 				'whitelabel'        => array(
 					'enabled'         => false,
 					'brand_name'      => '',
@@ -174,6 +175,11 @@ trait SchemaSectionsTrait {
 				'group_suite_menus' => array(
 					'type'    => 'boolean',
 					'default' => false,
+				),
+				'menu_naming_mode'  => array(
+					'type'    => 'string',
+					'enum'    => array( 'brand', 'functional' ),
+					'default' => 'brand',
 				),
 				'whitelabel'        => array(
 					'type'                 => 'object',

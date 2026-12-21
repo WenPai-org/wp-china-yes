@@ -143,7 +143,7 @@ final class SettingsView {
 			__( 'WordPress.org 下载源', 'wp-china-yes' ),
 			'',
 			array(
-				'auto' => __( '国内镜像（异常自动回退）', 'wp-china-yes' ),
+				'auto' => __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
 				'off'  => __( '直连 WordPress.org 官方源', 'wp-china-yes' ),
 			),
 			$mirror,

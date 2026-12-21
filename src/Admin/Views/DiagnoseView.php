@@ -598,8 +598,8 @@ final class DiagnoseView {
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'meta'    => $hide_brand
-					? __( '全部校验在本地完成，仅拉取公开哈希数据文件，不上传站点插件或版本清单。', 'wp-china-yes' )
-					: __( '由文派数聚提供公开哈希数据本地核验（api.wpcy.com），不上传站点清单。', 'wp-china-yes' ),
+					? __( '全部校验在本地完成，仅拉取公开哈希数据文件，无需上传站点清单。', 'wp-china-yes' )
+					: __( '由文派数聚提供本地离线核验，无需上传站点清单。', 'wp-china-yes' ),
 				'actions' => array(
 					array(
 						'label'   => __( '重新自检', 'wp-china-yes' ),
@@ -701,9 +701,13 @@ final class DiagnoseView {
 		}
 
 		foreach ( $scan['synergies'] as $syn ) {
+			$syn_slug = $syn['slug'];
+			$syn_icon = ( '' !== $syn_slug && class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( $syn_slug ) )
+				? $syn_slug
+				: 'wpcy';
 			\Wenpai_Admin_UI::row(
 				array(
-					'icon'         => 'sparkle',
+					'icon'         => $syn_icon,
 					'state'        => 'ok',
 					'title'        => $syn['name'],
 					'desc'         => $syn['synergy'],
