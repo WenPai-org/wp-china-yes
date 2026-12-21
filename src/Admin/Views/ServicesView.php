@@ -122,7 +122,7 @@ final class ServicesView {
 					'items'   => array(
 						array(
 							'id'    => 'ecosystem',
-							'label' => __( '文派生态', 'wp-china-yes' ),
+							'label' => __( '文派开源', 'wp-china-yes' ),
 							'href'  => KitUi::page_url( 'wpcy-services', false, array( 'section' => 'ecosystem' ) ),
 						),
 						array(

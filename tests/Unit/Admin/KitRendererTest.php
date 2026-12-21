@@ -103,11 +103,20 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '国内化体检与一键修复', $diagnose );
 		$this->assertStringContainsString( '体检与修复', $diagnose );
 		$this->assertStringContainsString( '连通性测速', $diagnose );
+		$this->assertStringContainsString( '安全自检', $diagnose );
 		$this->assertStringContainsString( '组件与冲突', $diagnose );
 
 		$diagnose_net = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'network' ) );
 		$this->assertStringContainsString( '服务器出站连通性', $diagnose_net );
 		$this->assertStringContainsString( '当前浏览器连通性', $diagnose_net );
+
+		$diagnose_sec = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'security' ) );
+		$this->assertStringContainsString( '运行时与安全自检', $diagnose_sec );
+		$this->assertStringContainsString( 'data-wpcy-action="security-scan"', $diagnose_sec );
+		$this->assertStringContainsString( 'data-wpcy-security-item="php_eol"', $diagnose_sec );
+		$this->assertStringContainsString( 'data-wpcy-security-item="wp_integrity"', $diagnose_sec );
+		$this->assertStringContainsString( 'data-wpcy-security-item="pkg_vuln"', $diagnose_sec );
+		$this->assertStringNotContainsString( 'style="', $diagnose_sec );
 
 		$diagnose_env = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'env' ) );
 		$this->assertStringContainsString( '组件互联与冲突检测', $diagnose_env );

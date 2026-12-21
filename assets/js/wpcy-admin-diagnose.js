@@ -242,6 +242,118 @@
 			}
 		}
 
+		const secCard = document.querySelector('[data-wpcy-security-card]');
+		const secBtns = document.querySelectorAll('[data-wpcy-action="security-scan"]');
+		if (secCard && secBtns.length) {
+			const checkedEl = secCard.querySelector('[data-wpcy-security-checked]');
+			const findingsWrap = document.querySelector('[data-wpcy-security-findings]');
+
+			function renderSecuritySnapshot(snap) {
+				if (!snap || !Array.isArray(snap.items)) return;
+				if (checkedEl && snap.checked_at) {
+					checkedEl.textContent = '上次自检：' + snap.checked_at;
+				}
+				snap.items.forEach(function (it) {
+					const row = secCard.querySelector('[data-wpcy-security-item="' + it.id + '"]');
+					if (!row) return;
+					const right = row.querySelector('.r');
+					if (right) {
+						const valEl = right.querySelector('.meta');
+						if (valEl && typeof it.value === 'string') {
+							valEl.textContent = it.value;
+						}
+						const pill = right.querySelector('.pill');
+						if (pill) {
+							pill.className = 'pill ' + (it.state || 'mute');
+							pill.textContent = it.pill || '';
+						}
+					}
+					const tipPop = row.querySelector('.wenpai-tip__pop');
+					if (tipPop && typeof it.tip === 'string') {
+						tipPop.textContent = it.tip;
+					}
+				});
+				if (findingsWrap) {
+					const list = Array.isArray(snap.findings) ? snap.findings : [];
+					const secTab = document.querySelector('.wenpai-subnav a[href*="section=security"]');
+					if (secTab) {
+						let badge = secTab.querySelector('.wenpai-subnav__badge, .badge, .pill');
+						if (list.length > 0) {
+							if (!badge) {
+								badge = document.createElement('span');
+								badge.className = 'badge';
+								secTab.appendChild(badge);
+							}
+							badge.textContent = String(list.length);
+						} else if (badge) {
+							badge.remove();
+						}
+					}
+					findingsWrap.textContent = '';
+					if (list.length) {
+						const card = document.createElement('section');
+						card.className = 'card';
+						const head = document.createElement('div');
+						head.className = 'card-head';
+						const h = document.createElement('h2');
+						h.textContent = '待核查安全明细（' + list.length + ' 项）';
+						head.appendChild(h);
+						card.appendChild(head);
+						list.forEach(function (f) {
+							const row = document.createElement('div');
+							row.className = 'simple-row is-static';
+							const body = document.createElement('div');
+							const t = document.createElement('div');
+							t.className = 't';
+							t.textContent = f.target || '';
+							const d = document.createElement('div');
+							d.className = 'd';
+							d.textContent = f.summary || '';
+							body.appendChild(t);
+							body.appendChild(d);
+							const r = document.createElement('div');
+							r.className = 'r';
+							const p = makePill('bad', f.category === 'wp_integrity' ? '核心文件差异' : '依赖漏洞告警');
+							r.appendChild(p);
+							row.appendChild(body);
+							row.appendChild(r);
+							card.appendChild(row);
+						});
+						findingsWrap.appendChild(card);
+					}
+				}
+			}
+
+			secBtns.forEach(function (secBtn) {
+				secBtn.addEventListener('click', function () {
+					secBtns.forEach(function (b) {
+						b.classList.add('is-busy');
+						b.disabled = true;
+					});
+					api('/diagnostics/security/run', { method: 'POST' })
+						.then(function (snap) {
+							renderSecuritySnapshot(snap);
+							const cnt = snap && Array.isArray(snap.findings) ? snap.findings.length : 0;
+							showToast(
+								cnt > 0
+									? ('安全自检完成，发现 ' + cnt + ' 项待核查明细')
+									: '运行时与安全自检已完成，未发现异常',
+								cnt > 0 ? 'warn' : 'ok'
+							);
+						})
+						.catch(function (err) {
+							showToast((err && err.message) || '安全自检未能完成，请稍后重试', 'bad');
+						})
+						.finally(function () {
+							secBtns.forEach(function (b) {
+								b.classList.remove('is-busy');
+								b.disabled = false;
+							});
+						});
+				});
+			});
+		}
+
 		document.querySelectorAll('[data-wpcy-bundle-install]').forEach(function (bundleBtn) {
 			bundleBtn.addEventListener('click', function () {
 				const raw = String(bundleBtn.getAttribute('data-wpcy-bundle-install') || '');

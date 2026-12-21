@@ -16,6 +16,7 @@ use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\Checker;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 use WenPai\ChinaYes\Diagnostics\HealthAudit;
+use WenPai\ChinaYes\Diagnostics\SecurityIntel;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -237,19 +238,29 @@ final class DiagnoseView {
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only section routing.
 		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( (string) $_GET['section'] ) ) : 'audit';
-		if ( ! in_array( $section, array( 'audit', 'network', 'env' ), true ) ) {
+		if ( ! in_array( $section, array( 'audit', 'network', 'security', 'env' ), true ) ) {
 			$section = 'audit';
 		}
 
-		$scan           = ConflictDetector::scan();
-		$conflict_count = count( $scan['conflicts'] );
-		$head_cta       = '';
+		$scan                 = ConflictDetector::scan();
+		$conflict_count       = count( $scan['conflicts'] );
+		$sec_snapshot         = SecurityIntel::cached_snapshot();
+		$security_alert_count = count( $sec_snapshot['findings'] );
+		$head_cta             = '';
 		if ( 'network' === $section ) {
 			$head_cta = \Wenpai_Admin_UI::button_html(
 				array(
 					'label'   => __( '开始检测', 'wp-china-yes' ),
 					'variant' => 'primary',
 					'attrs'   => array( 'data-wpcy-action' => 'diagnose' ),
+				)
+			);
+		} elseif ( 'security' === $section ) {
+			$head_cta = \Wenpai_Admin_UI::button_html(
+				array(
+					'label'   => __( '运行安全自检', 'wp-china-yes' ),
+					'variant' => 'primary',
+					'attrs'   => array( 'data-wpcy-action' => 'security-scan' ),
 				)
 			);
 		}
@@ -276,6 +287,12 @@ final class DiagnoseView {
 						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'network' ) ),
 					),
 					array(
+						'id'    => 'security',
+						'label' => __( '安全自检', 'wp-china-yes' ),
+						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'security' ) ),
+						'badge' => $security_alert_count > 0 ? $security_alert_count : 0,
+					),
+					array(
 						'id'    => 'env',
 						'label' => __( '组件与冲突', 'wp-china-yes' ),
 						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'env' ) ),
@@ -291,6 +308,8 @@ final class DiagnoseView {
 			self::render_audit_section( $settings, $probes, $locked, $recovery );
 		} elseif ( 'network' === $section ) {
 			self::render_network_section();
+		} elseif ( 'security' === $section ) {
+			self::render_security_section( $settings, $sec_snapshot );
 		} else {
 			\Wenpai_Admin_UI::card_open(
 				array(
@@ -515,6 +534,117 @@ final class DiagnoseView {
 		\Wenpai_Admin_UI::card_close();
 
 		ManifestStatusCard::render();
+	}
+
+	/**
+	 * Render the zero-privacy Security Self-Check sub-section (`section=security`).
+	 *
+	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @param array<string, mixed> $snapshot Cached or baseline SecurityIntel snapshot.
+	 */
+	private static function render_security_section( array $settings, array $snapshot ): void {
+		$wl           = WhiteLabel::resolve( $settings );
+		$hide_brand   = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
+		$checked_at   = isset( $snapshot['checked_at'] ) && is_string( $snapshot['checked_at'] ) ? $snapshot['checked_at'] : '';
+		$checked_text = '' !== $checked_at
+			? sprintf( /* translators: %s: timestamp */ __( '上次自检：%s', 'wp-china-yes' ), $checked_at )
+			: __( '尚未执行在线核验', 'wp-china-yes' );
+
+		$items    = isset( $snapshot['items'] ) && is_array( $snapshot['items'] ) ? $snapshot['items'] : array();
+		$findings = isset( $snapshot['findings'] ) && is_array( $snapshot['findings'] ) ? $snapshot['findings'] : array();
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title'             => __( '运行时与安全自检', 'wp-china-yes' ),
+				'tile'              => false,
+				'head_control_html' => '<span class="meta" data-wpcy-security-checked="1">' . esc_html( $checked_text ) . '</span>',
+				'attrs'             => array(
+					'id'                      => 'wpcy-security',
+					'data-wpcy-security-card' => '1',
+				),
+			)
+		);
+
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+			$row_id   = (string) ( $item['id'] ?? '' );
+			$row_icon = (string) ( $item['icon'] ?? 'shield-check' );
+			if ( class_exists( '\Wenpai_Admin_Icons', false ) && ! \Wenpai_Admin_Icons::has( $row_icon ) ) {
+				$row_icon = 'shield-check';
+			}
+			$row_val   = (string) ( $item['value'] ?? '' );
+			$row_pill  = (string) ( $item['pill'] ?? '' );
+			$row_state = (string) ( $item['state'] ?? 'mute' );
+			$right     = '<span class="meta">' . esc_html( $row_val ) . '</span>'
+				. \Wenpai_Admin_UI::pill_html(
+					array(
+						'text'  => $row_pill,
+						'state' => $row_state,
+					)
+				);
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'       => $row_icon,
+					'title'      => (string) ( $item['label'] ?? '' ),
+					'tip'        => (string) ( $item['tip'] ?? '' ),
+					'right_html' => $right,
+					'attrs'      => array( 'data-wpcy-security-item' => $row_id ),
+				)
+			);
+		}
+
+		\Wenpai_Admin_UI::card_foot(
+			array(
+				'meta'    => $hide_brand
+					? __( '全部校验在本地完成，仅拉取公开哈希数据文件，不上传站点插件或版本清单。', 'wp-china-yes' )
+					: __( '由文派数聚提供公开哈希数据本地核验（api.wpcy.com），不上传站点清单。', 'wp-china-yes' ),
+				'actions' => array(
+					array(
+						'label'   => __( '重新自检', 'wp-china-yes' ),
+						'type'    => 'button',
+						'variant' => 'ghost',
+						'attrs'   => array( 'data-wpcy-action' => 'security-scan' ),
+					),
+				),
+			)
+		);
+		\Wenpai_Admin_UI::card_close();
+
+		echo '<div data-wpcy-security-findings="1">';
+		if ( array() !== $findings ) {
+			\Wenpai_Admin_UI::card_open(
+				array(
+					'title' => sprintf(
+						/* translators: %d: security finding count */
+						__( '待核查安全明细（%d 项）', 'wp-china-yes' ),
+						count( $findings )
+					),
+					'tile'  => false,
+				)
+			);
+			foreach ( $findings as $finding ) {
+				if ( ! is_array( $finding ) ) {
+					continue;
+				}
+				$cat = (string) ( $finding['category'] ?? '' );
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'  => 'wp_integrity' === $cat ? 'shield-check' : 'warn',
+						'state' => 'bad',
+						'title' => (string) ( $finding['target'] ?? '' ),
+						'desc'  => (string) ( $finding['summary'] ?? '' ),
+						'pill'  => array(
+							'text'  => 'wp_integrity' === $cat ? __( '核心文件差异', 'wp-china-yes' ) : __( '依赖漏洞告警', 'wp-china-yes' ),
+							'state' => 'bad',
+						),
+					)
+				);
+			}
+			\Wenpai_Admin_UI::card_close();
+		}
+		echo '</div>';
 	}
 
 	/**

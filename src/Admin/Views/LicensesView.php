@@ -88,7 +88,7 @@ final class LicensesView {
 			array(
 				'icon'         => 'shield-check',
 				'title'        => __( '全套品牌白标', 'wp-china-yes' ),
-				'desc'         => __( '面向客户交付站点，一次授权覆盖全站文派组件品牌与推荐位，包含 adminCDN 云端慢资源实时规则与 OSV 供应链安全速报支持。', 'wp-china-yes' ),
+				'desc'         => __( '面向客户交付站点，一次授权覆盖全站文派组件品牌与推荐位。', 'wp-china-yes' ),
 				'pill'         => array(
 					'text'  => ! empty( $wl['entitled'] ) ? __( '已授权', 'wp-china-yes' ) : __( '未开通', 'wp-china-yes' ),
 					'state' => ! empty( $wl['entitled'] ) ? 'ok' : 'mute',
@@ -106,7 +106,7 @@ final class LicensesView {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'link',
-				'title'        => __( '生态组件联动', 'wp-china-yes' ),
+				'title'        => __( '组件联动', 'wp-china-yes' ),
 				'desc'         => __( '向文派心思、文派智储、文派头像等已启用插件共享站点身份与云额度。', 'wp-china-yes' ),
 				'pill'         => array(
 					'text'  => $comp_count > 0

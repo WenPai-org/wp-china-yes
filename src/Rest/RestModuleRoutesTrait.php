@@ -101,6 +101,26 @@ trait RestModuleRoutesTrait {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/diagnostics/security',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $diagnostics, 'get_security' ),
+				'permission_callback' => array( Permissions::class, 'manage_options_read' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/diagnostics/security/run',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $diagnostics, 'run_security' ),
+				'permission_callback' => array( Permissions::class, 'manage_options_write' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/diagnostics/conflicts',
 			array(
 				'methods'             => 'GET',
