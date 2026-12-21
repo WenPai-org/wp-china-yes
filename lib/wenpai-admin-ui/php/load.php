@@ -105,6 +105,38 @@ if ( ! function_exists( 'wenpai_admin_ui_register' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wenpai_admin_ui_should_boot' ) ) {
+	/**
+	 * Lazy-load guard: skip requiring admin UI classes on normal frontend requests.
+	 *
+	 * Preserves offline CLI unit tests (where is_admin() is not defined) and supports
+	 * explicit frontend opt-in via the `wenpai_admin_ui_boot_on_frontend` filter.
+	 *
+	 * @since 0.16.0
+	 *
+	 * @return bool
+	 */
+	function wenpai_admin_ui_should_boot() {
+		if ( ! function_exists( 'is_admin' ) ) {
+			return true;
+		}
+		if ( is_admin() ) {
+			return true;
+		}
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+			return true;
+		}
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			return true;
+		}
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return true;
+		}
+		return function_exists( 'apply_filters' )
+			&& (bool) apply_filters( 'wenpai_admin_ui_boot_on_frontend', false );
+	}
+}
+
 if ( ! function_exists( 'wenpai_admin_ui_boot' ) ) {
 	/**
 	 * Order kit copies: highest VERSION first. Two copies with the same
@@ -128,6 +160,9 @@ if ( ! function_exists( 'wenpai_admin_ui_boot' ) ) {
 		if ( ! empty( $GLOBALS['wenpai_admin_ui_booted'] ) ) {
 			return;
 		}
+		if ( function_exists( 'wenpai_admin_ui_should_boot' ) && ! wenpai_admin_ui_should_boot() ) {
+			return;
+		}
 
 		$candidates = isset( $GLOBALS['wenpai_admin_ui_candidates'] ) && is_array( $GLOBALS['wenpai_admin_ui_candidates'] )
 			? $GLOBALS['wenpai_admin_ui_candidates']
@@ -142,6 +177,10 @@ if ( ! function_exists( 'wenpai_admin_ui_boot' ) ) {
 		$winner                            = $candidates[0];
 		$GLOBALS['wenpai_admin_ui_winner'] = $winner;
 		$GLOBALS['wenpai_admin_ui_booted'] = true;
+
+		if ( function_exists( 'wenpai_plugin_core_boot' ) ) {
+			wenpai_plugin_core_boot();
+		}
 
 		$dir   = $winner['dir'] . '/php/';
 		$files = array(
@@ -204,6 +243,12 @@ wenpai_admin_ui_register(
 	trim( (string) file_get_contents( dirname( __DIR__ ) . '/VERSION' ) ), // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local VERSION file shipped with the kit, not a remote URL; runs before WP_Filesystem is available.
 	dirname( __DIR__ )
 );
+
+$wenpai_admin_ui_bundled_core = dirname( __DIR__ ) . '/core/load.php';
+if ( is_readable( $wenpai_admin_ui_bundled_core ) ) {
+	require_once $wenpai_admin_ui_bundled_core;
+}
+unset( $wenpai_admin_ui_bundled_core );
 
 if ( ! function_exists( 'wenpai_admin_ui_complete' ) ) {
 	/**

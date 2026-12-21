@@ -247,6 +247,20 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		private $dev_audit_src = '';
 
 		/**
+		 * Owning plugin slug for control-plane write-gate scoping (0.16.0).
+		 *
+		 * @var string
+		 */
+		private $plugin_slug = '';
+
+		/**
+		 * Whether writes on this settings instance bypass control-plane write gating (0.16.0).
+		 *
+		 * @var bool
+		 */
+		private $control_exempt = false;
+
+		/**
 		 * Create and register a settings instance for one option.
 		 *
 		 * @param string $option Option name.
@@ -330,9 +344,11 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		 * @param array  $args   Optional args.
 		 */
 		private function __construct( $option, array $fields, array $args ) {
-			$this->option = $option;
-			$this->group  = isset( $args['group'] ) ? $args['group'] : $option . '_group';
-			$raw_scope    = isset( $args['scope'] ) && is_scalar( $args['scope'] ) ? (string) $args['scope'] : 'site';
+			$this->option         = $option;
+			$this->group          = isset( $args['group'] ) ? $args['group'] : $option . '_group';
+			$this->plugin_slug    = isset( $args['plugin_slug'] ) && is_scalar( $args['plugin_slug'] ) ? sanitize_key( (string) $args['plugin_slug'] ) : '';
+			$this->control_exempt = ! empty( $args['control_exempt'] );
+			$raw_scope            = isset( $args['scope'] ) && is_scalar( $args['scope'] ) ? (string) $args['scope'] : 'site';
 			if ( '' === $raw_scope || 'site' === $raw_scope ) {
 				$this->scope = 'site';
 			} elseif ( 'network' === $raw_scope ) {

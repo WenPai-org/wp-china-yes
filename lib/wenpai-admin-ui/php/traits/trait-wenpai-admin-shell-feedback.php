@@ -443,5 +443,38 @@ if ( ! trait_exists( 'Wenpai_Admin_Shell_Feedback', false ) ) {
 			$value = preg_replace( '/[\x00-\x1F\x7F]+/', ' ', $value );
 			return trim( (string) $value );
 		}
+
+		/**
+		 * Resolve optional control-mode state for Shell::open() without loading UI unless active.
+		 *
+		 * @param array  $args open() args.
+		 * @param string $slug Product slug.
+		 * @return array
+		 */
+		private static function resolve_shell_control_state( array $args, $slug ) {
+			$opt = array_key_exists( 'control_mode', $args ) ? $args['control_mode'] : 'auto';
+			if ( false === $opt ) {
+				return array();
+			}
+			$has_override = is_array( $opt );
+			$filtered     = ! $has_override && function_exists( 'apply_filters' )
+				? apply_filters( 'wenpai_agent_control_state', null, $slug ) // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared suite-wide control-plane state hook defined in ARCH-STD-2026-13.
+				: null;
+			$has_signal   = $has_override
+				|| is_array( $filtered )
+				|| class_exists( 'WenPai\\PluginCore\\ControlPlane\\AgentControlState', false )
+				|| defined( 'WENPAI_CONTROL_MODE' );
+			if ( ! $has_signal ) {
+				return array();
+			}
+			$ui_file = dirname( __DIR__ ) . '/class-wenpai-admin-ui.php';
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) && is_readable( $ui_file ) ) {
+				require_once $ui_file;
+			}
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'resolve_control_mode_state' ) ) {
+				return array();
+			}
+			return Wenpai_Admin_UI::resolve_control_mode_state( $slug, $has_override ? $opt : array() );
+		}
 	}
 }

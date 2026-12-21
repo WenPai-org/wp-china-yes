@@ -196,6 +196,14 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Network', false ) ) {
 			$this->form_error     = '';
 			$this->last_sanitized = null;
 
+			$gate = $this->check_control_write_gate( 'regular_write', false );
+			if ( function_exists( 'is_wp_error' ) && is_wp_error( $gate ) ) {
+				if ( function_exists( 'wp_die' ) ) {
+					wp_die( esc_html( (string) $gate->get_error_message() ), esc_html( (string) $gate->get_error_code() ), array( 'response' => 403 ) );
+				}
+				exit;
+			}
+
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified via check_admin_referer() above; sanitize() cleans every field below.
 			$raw   = isset( $_POST[ $this->option ] ) && is_array( $_POST[ $this->option ] ) ? wp_unslash( $_POST[ $this->option ] ) : array();
 			$clean = $this->sanitize( $raw );

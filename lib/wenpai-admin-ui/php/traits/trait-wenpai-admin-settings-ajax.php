@@ -56,11 +56,13 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Ajax', false ) ) {
 			$default_cap = 'network' === $this->scope ? 'manage_network_options' : 'manage_options';
 			$cap         = isset( $args['capability'] ) ? (string) $args['capability'] : $default_cap;
 			$nonce       = isset( $args['nonce'] ) ? (string) $args['nonce'] : (string) $action;
+			$exempt      = ! empty( $args['control_exempt'] );
+			$operation   = isset( $args['control_operation'] ) ? sanitize_key( (string) $args['control_operation'] ) : 'regular_write';
 			$self        = $this;
 			add_action(
 				'wp_ajax_' . $action,
-				function () use ( $self, $nonce, $handler, $cap ) {
-					$self->handle_ajax( $nonce, $handler, $cap );
+				function () use ( $self, $nonce, $handler, $cap, $exempt, $operation ) {
+					$self->handle_ajax( $nonce, $handler, $cap, $exempt, $operation );
 				}
 			);
 		}
@@ -68,13 +70,26 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Ajax', false ) ) {
 		/**
 		 * Run one AJAX action and send JSON. Public only for ajax_action().
 		 *
-		 * @param string   $nonce   Nonce action.
-		 * @param callable $handler Handler.
-		 * @param string   $cap     Capability.
+		 * @param string   $nonce          Nonce action.
+		 * @param callable $handler        Handler.
+		 * @param string   $cap            Capability.
+		 * @param bool     $control_exempt Bypass control-plane write gate when true.
+		 * @param string   $operation      Control-plane operation category.
 		 */
-		public function handle_ajax( $nonce, $handler, $cap ) {
+		public function handle_ajax( $nonce, $handler, $cap, $control_exempt = false, $operation = 'regular_write' ) {
 			if ( ! check_ajax_referer( $nonce, '_wpnonce', false ) || ! current_user_can( $cap ) ) {
 				wp_send_json_error( array( 'message' => $this->strings['action_denied'] ), 403 );
+			}
+			$gate = $this->check_control_write_gate( $operation, (bool) $control_exempt );
+			if ( function_exists( 'is_wp_error' ) && is_wp_error( $gate ) ) {
+				wp_send_json_error(
+					array(
+						'message' => (string) $gate->get_error_message(),
+						'code'    => (string) $gate->get_error_code(),
+					),
+					403
+				);
+				return;
 			}
 			$res = call_user_func( $handler, $this->posted_values(), $this );
 			$out = self::action_result( $res, $this->strings );

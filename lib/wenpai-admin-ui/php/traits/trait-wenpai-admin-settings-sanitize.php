@@ -38,10 +38,28 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Sanitize', false ) ) {
 				return $input;
 			}
 			$stored = $this->stored();
-			$clear  = isset( $input[ self::CLEAR_KEY ] ) && is_array( $input[ self::CLEAR_KEY ] )
+			if ( ! $this->importing ) {
+				$gate = $this->check_control_write_gate( 'regular_write', false );
+				if ( function_exists( 'is_wp_error' ) && is_wp_error( $gate ) ) {
+					$this->form_error = (string) $gate->get_error_message();
+					if ( function_exists( 'add_settings_error' ) ) {
+						add_settings_error( $this->option, (string) $gate->get_error_code(), $this->form_error, 'error' );
+					}
+					$kept = array();
+					foreach ( $this->fields as $id => $f ) {
+						if ( self::stores( $f ) ) {
+							$kept[ $id ] = $this->stored_field_value( $stored, $id, $f['default'] );
+						}
+					}
+					$kept                 = $this->with_schema( $this->pack_values( $kept ) );
+					$this->last_sanitized = $kept;
+					return $kept;
+				}
+			}
+			$clear = isset( $input[ self::CLEAR_KEY ] ) && is_array( $input[ self::CLEAR_KEY ] )
 				? array_map( 'strval', $input[ self::CLEAR_KEY ] )
 				: array();
-			$tab    = isset( $input[ self::TAB_KEY ] ) && is_scalar( $input[ self::TAB_KEY ] )
+			$tab   = isset( $input[ self::TAB_KEY ] ) && is_scalar( $input[ self::TAB_KEY ] )
 				? sanitize_key( (string) $input[ self::TAB_KEY ] )
 				: null;
 			if ( null !== $tab && ! $this->tab_nonce_ok( $tab, isset( $input[ self::TAB_NONCE_KEY ] ) ? $input[ self::TAB_NONCE_KEY ] : '' ) ) {
