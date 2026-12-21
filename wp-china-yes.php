@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: 文派叶子（WPCY.COM）
+ * Plugin Name: 文派叶子
  * Plugin URI: https://wpcy.com
- * Description: 文派开源生态基础设施插件，提供 WordPress 国内镜像加速、公共前端库与头像加速、菜单收纳与统一站点通行证。
+ * Description: 文派叶子（WPCY.COM）：文派开源生态基础设施插件，提供 WordPress 国内镜像加速、公共前端库与头像加速、菜单收纳与统一站点通行证。
  * Author: 文派开源
  * Author URI: https://wpcy.com
  * Version: 3.9.3

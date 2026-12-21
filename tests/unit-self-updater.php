@@ -73,10 +73,11 @@ function wpcy_assert( bool $cond, string $label ): void {
 	}
 }
 
-// 1. Plugin header checks (Update URI, Tested up to 7.2, Plugin Name preserved, wpcy_is_available present).
+// 1. Plugin header checks (Update URI, Tested up to 7.2, D-56 Plugin Name & Description, wpcy_is_available present).
 $main_file = file_get_contents( dirname( __DIR__ ) . '/wp-china-yes.php' );
 wpcy_assert( is_string( $main_file ), 'wp-china-yes.php readable' );
-wpcy_assert( false !== strpos( $main_file, 'Plugin Name: WPCY.COM' ), 'Plugin Name preserved as WPCY.COM' );
+wpcy_assert( false !== strpos( $main_file, "Plugin Name: 文派叶子\n" ), 'Plugin Name aligned to pure-Chinese 文派叶子 (D-56)' );
+wpcy_assert( false !== strpos( $main_file, 'Description: 文派叶子（WPCY.COM）：' ), 'Description starts with 文派叶子（WPCY.COM）： (D-56)' );
 wpcy_assert( false !== strpos( $main_file, 'Update URI: https://updates.wenpai.net' ), 'Update URI declared in plugin header' );
 wpcy_assert( false !== strpos( $main_file, 'Tested up to: 7.2' ), 'Tested up to aligned to 7.2' );
 wpcy_assert( false !== strpos( $main_file, 'function wpcy_is_available(): bool' ), 'wpcy_is_available() declared in wp-china-yes.php' );

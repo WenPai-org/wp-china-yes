@@ -295,7 +295,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		 * Register standardized WordPress Plugins list (`plugins.php`) action links and row meta links.
 		 *
 		 * Action links prepend 「设置」 (plus optional extra actions such as 「模板库」).
-		 * Row meta appends 「插件主页」 / 「使用文档」 / 「问题反馈」 while respecting white-label `hide_links`.
+		 * Row meta appends 「插件主页」 / 「文档」 (D-56: drops 「问题反馈」 from plugins.php) while respecting white-label `hide_links`.
 		 *
 		 * @since 0.15.0
 		 *
@@ -393,6 +393,10 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 						}
 					}
 
+					$docs_label = isset( $args['docs_label'] ) && is_scalar( $args['docs_label'] ) && '' !== trim( (string) $args['docs_label'] )
+						? trim( (string) $args['docs_label'] )
+						: '文档';
+
 					$meta_map = array(
 						array(
 							'url'   => $hide_links ? '' : ( ! empty( $display['homepage_url'] ) ? (string) $display['homepage_url'] : $defaults['homepage_url'] ),
@@ -400,11 +404,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 						),
 						array(
 							'url'   => ! empty( $display['docs_url'] ) ? (string) $display['docs_url'] : ( $hide_links ? '' : $defaults['docs_url'] ),
-							'label' => '使用文档',
-						),
-						array(
-							'url'   => ! empty( $display['feedback_url'] ) ? (string) $display['feedback_url'] : ( $hide_links ? '' : $defaults['feedback_url'] ),
-							'label' => '问题反馈',
+							'label' => $docs_label,
 						),
 					);
 
