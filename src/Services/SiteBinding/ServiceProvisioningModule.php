@@ -2,9 +2,10 @@
 /**
  * WPCY Passport identity, per-service token provisioning, and wallet redemption module.
  *
- * Implements the four canonical cross-plugin PHP hooks:
+ * Implements the five canonical cross-plugin PHP hooks:
  * `wenpai_site_identity`, `wenpai_service_credential`,
- * `wenpai_request_service_token`, and `wenpai_site_unbound`.
+ * `wenpai_request_service_token`, `wenpai_wallet_redeem_card`,
+ * and `wenpai_site_unbound`.
  *
  * @package WenPai\ChinaYes
  * @since   4.1.0
@@ -95,6 +96,13 @@ final class ServiceProvisioningModule implements Module {
 	private $logger;
 
 	/**
+	 * Whether `check_admin_referer` or `check_ajax_referer` verified a valid nonce during this request.
+	 *
+	 * @var bool
+	 */
+	private bool $referer_verified = false;
+
+	/**
 	 * Constructor. Does not register hooks and does not send HTTP.
 	 *
 	 * @since 4.1.0
@@ -140,7 +148,7 @@ final class ServiceProvisioningModule implements Module {
 	}
 
 	/**
-	 * Register the four canonical WPCY Passport & Service Provisioning hooks.
+	 * Register the canonical WPCY Passport, Service Provisioning, and Wallet Redemption hooks.
 	 *
 	 * @since 4.1.0
 	 */
@@ -148,10 +156,28 @@ final class ServiceProvisioningModule implements Module {
 		if ( function_exists( 'add_filter' ) ) {
 			add_filter( 'wenpai_site_identity', array( $this, 'filter_site_identity' ), 10, 1 );
 			add_filter( 'wenpai_service_credential', array( $this, 'filter_service_credential' ), 10, 2 );
-			add_filter( 'wenpai_request_service_token', array( $this, 'filter_request_service_token' ), 10, 3 );
+			add_filter( 'wenpai_request_service_token', array( $this, 'filter_request_service_token' ), 10, 4 );
+			add_filter( 'wenpai_wallet_redeem_card', array( $this, 'filter_wallet_redeem_card' ), 10, 3 );
 		}
 		if ( function_exists( 'add_action' ) ) {
 			add_action( 'wenpai_site_unbound', array( $this, 'on_site_unbound' ), 5, 1 );
+			add_action( 'check_admin_referer', array( $this, 'on_referer_checked' ), 10, 2 );
+			add_action( 'check_ajax_referer', array( $this, 'on_referer_checked' ), 10, 2 );
+		}
+	}
+
+	/**
+	 * Record successful WordPress core `check_admin_referer` / `check_ajax_referer` verification.
+	 *
+	 * @since 4.1.1
+	 *
+	 * @param mixed $action Nonce action name.
+	 * @param mixed $result Verification result (`1` or `2` when valid, `false` otherwise).
+	 */
+	public function on_referer_checked( $action = '', $result = false ): void {
+		unset( $action );
+		if ( false !== $result && null !== $result && 0 !== $result ) {
+			$this->referer_verified = true;
 		}
 	}
 
@@ -192,78 +218,55 @@ final class ServiceProvisioningModule implements Module {
 	}
 
 	/**
-	 * `wenpai_service_credential` filter: return decrypted token ONLY for the requested `$service_slug`.
+	 * `wenpai_service_credential` filter: return decrypted token ONLY for an exact, declared `$service_slug`
+	 * invoked by its owning plugin directory.
 	 *
 	 * @since 4.1.0
 	 *
 	 * @param mixed $credential   Incoming default value (typically null).
-	 * @param mixed $service_slug Target service slug (e.g. `wpmind`, `motusnap`).
+	 * @param mixed $service_slug Exact declared service slug (e.g. `wpmind`, `motusnap`).
 	 * @return array{token: string, prefix: string, scopes: list<string>, expires_at: string|null}|null
 	 */
 	public function filter_service_credential( $credential = null, $service_slug = '' ) {
 		unset( $credential );
 
-		$slug = is_string( $service_slug ) ? ServiceProvisioningSanitizer::sanitize_service_slug( $service_slug ) : '';
-		if ( '' === $slug || ! $this->is_site_bound() ) {
+		if ( ! is_string( $service_slug ) || ! ServiceProvisioningSanitizer::is_allowed_service_slug( $service_slug ) ) {
+			return null;
+		}
+		if ( ! $this->is_caller_authorized_for_service( $service_slug ) ) {
 			return null;
 		}
 
-		$all = $this->read_sealed_map();
-		$row = $all[ $slug ] ?? null;
-		if ( ! is_array( $row ) ) {
-			return null;
-		}
-
-		$sealed = isset( $row['sealed_token'] ) && is_string( $row['sealed_token'] ) ? $row['sealed_token'] : '';
-		if ( '' === $sealed ) {
-			return null;
-		}
-
-		$token = $this->secret_box->open( $sealed );
-		if ( ! is_string( $token ) || '' === $token ) {
-			return null;
-		}
-
-		$prefix     = isset( $row['prefix'] ) && is_string( $row['prefix'] ) ? $row['prefix'] : substr( $token, 0, 16 );
-		$scopes     = ServiceProvisioningSanitizer::sanitize_scopes( $row['scopes'] ?? array() );
-		$expires_at = isset( $row['expires_at'] ) && is_string( $row['expires_at'] ) && '' !== trim( $row['expires_at'] )
-			? trim( $row['expires_at'] )
-			: null;
-
-		return array(
-			'token'      => $token,
-			'prefix'     => $prefix,
-			'scopes'     => $scopes,
-			'expires_at' => $expires_at,
-		);
+		return $this->read_own_service_credential( $service_slug );
 	}
 
 	/**
 	 * `wenpai_request_service_token` filter: request, seal, and cache a scoped service token.
+	 *
+	 * Enforces write-request method, Nonce verification, `manage_options`, and multisite lock.
 	 *
 	 * @since 4.1.0
 	 *
 	 * @param mixed $result       Incoming default value.
 	 * @param mixed $service_slug Target service slug.
 	 * @param mixed $scopes       Requested scopes array.
+	 * @param mixed $context      Optional caller auth context (`nonce`, `nonce_action`, `method`).
 	 * @return array<string, mixed>|WP_Error
 	 */
-	public function filter_request_service_token( $result = null, $service_slug = '', $scopes = array() ) {
+	public function filter_request_service_token( $result = null, $service_slug = '', $scopes = array(), $context = array() ) {
 		unset( $result );
 
-		if ( ! self::current_admin_can_provision() ) {
-			return new WP_Error(
-				'wpcy_provisioning_forbidden',
-				__( '当前账号没有权限申领服务令牌。', 'wp-china-yes' ),
-				array( 'status' => 403 )
-			);
+		$slug     = is_string( $service_slug ) ? ServiceProvisioningSanitizer::sanitize_service_slug( $service_slug ) : '';
+		$auth_ctx = is_array( $context ) ? $context : array();
+		$auth_err = $this->verify_mutation_authorization( $slug, $auth_ctx, false );
+		if ( is_wp_error( $auth_err ) ) {
+			return $auth_err;
 		}
 
-		$slug = is_string( $service_slug ) ? ServiceProvisioningSanitizer::sanitize_service_slug( $service_slug ) : '';
-		if ( '' === $slug ) {
+		if ( ! is_string( $service_slug ) || ! ServiceProvisioningSanitizer::is_allowed_service_slug( $service_slug ) ) {
 			return new WP_Error(
 				'wpcy_provisioning_invalid_service',
-				__( '服务标识无效，无法申领令牌。', 'wp-china-yes' ),
+				__( '服务标识无效或未在白名单声明，无法申领令牌。', 'wp-china-yes' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -289,8 +292,9 @@ final class ServiceProvisioningModule implements Module {
 			return $response;
 		}
 
-		$token = isset( $response['token'] ) && is_string( $response['token'] ) ? trim( $response['token'] ) : '';
-		if ( '' === $token || 1 !== preg_match( '/^wpw_[a-z0-9][a-z0-9_-]*_[A-Za-z0-9_-]+$/', $token ) ) {
+		$token         = isset( $response['token'] ) && is_string( $response['token'] ) ? trim( $response['token'] ) : '';
+		$token_pattern = '/^wpw_' . preg_quote( $slug, '/' ) . '_[A-Za-z0-9_-]{6,}$/';
+		if ( '' === $token || 1 !== preg_match( $token_pattern, $token ) ) {
 			return new WP_Error(
 				'wpcy_provisioning_invalid_token',
 				__( '服务令牌响应格式异常，请稍后重试。', 'wp-china-yes' ),
@@ -348,15 +352,58 @@ final class ServiceProvisioningModule implements Module {
 	}
 
 	/**
+	 * `wenpai_wallet_redeem_card` filter: delegate central wallet card redemption to WPCY
+	 * when this site is bound, and refresh `wpcy_wallet_status` cache on success.
+	 *
+	 * Passes `$result` untouched when already handled or when WPCY is unbound so companion
+	 * plugins with standalone credentials can smoothly fall back to direct redemption.
+	 *
+	 * @since 4.1.1
+	 *
+	 * @param mixed $result  Incoming filter value (typically null).
+	 * @param mixed $code    Raw or normalized recharge card code.
+	 * @param mixed $context Optional caller context (`service_slug`, `site_uuid`, `idempotency_key`, `nonce`, `nonce_action`).
+	 * @return mixed
+	 */
+	public function filter_wallet_redeem_card( $result = null, $code = '', $context = array() ) {
+		if ( is_array( $result ) || is_wp_error( $result ) ) {
+			return $result;
+		}
+		if ( ! $this->is_site_bound() ) {
+			return $result;
+		}
+
+		$ctx            = is_array( $context ) ? $context : array();
+		$source_service = 'wp-china-yes';
+		if ( isset( $ctx['service_slug'] ) && is_string( $ctx['service_slug'] ) && '' !== trim( $ctx['service_slug'] ) ) {
+			$source_service = trim( $ctx['service_slug'] );
+		} elseif ( isset( $ctx['source_service'] ) && is_string( $ctx['source_service'] ) && '' !== trim( $ctx['source_service'] ) ) {
+			$source_service = trim( $ctx['source_service'] );
+		}
+
+		return $this->redeem_card( is_string( $code ) ? $code : '', $source_service, $ctx );
+	}
+
+	/**
 	 * Redeem a recharge card (`WP-CASH` / `WP-GIFT` / `WP-PROMO`) via `POST /api/v1/wallet/redeem`.
 	 *
 	 * @since 4.1.0
 	 *
-	 * @param string $code           Raw recharge card code from admin form or caller.
-	 * @param string $source_service Calling plugin slug (default `wp-china-yes`).
+	 * @param string               $code           Raw recharge card code from admin form or caller.
+	 * @param string               $source_service Calling plugin slug (default `wp-china-yes`).
+	 * @param array<string, mixed> $context        Optional caller auth & idempotency context.
 	 * @return array<string, mixed>|WP_Error
 	 */
-	public function redeem_card( string $code, string $source_service = 'wp-china-yes' ) {
+	public function redeem_card( string $code, string $source_service = 'wp-china-yes', array $context = array() ) {
+		$clean_source = ServiceProvisioningSanitizer::is_allowed_service_slug( $source_service )
+			? $source_service
+			: 'wp-china-yes';
+
+		$auth_err = $this->verify_mutation_authorization( $clean_source, $context, true );
+		if ( is_wp_error( $auth_err ) ) {
+			return $auth_err;
+		}
+
 		$normalized = ServiceProvisioningSanitizer::normalize_card_code( $code );
 		if ( '' === $normalized ) {
 			return new WP_Error(
@@ -371,13 +418,18 @@ final class ServiceProvisioningModule implements Module {
 			return $bound;
 		}
 
-		$clean_source = ServiceProvisioningSanitizer::sanitize_service_slug( $source_service );
-		if ( '' === $clean_source ) {
-			$clean_source = 'wp-china-yes';
-		}
-
-		$service_token = $this->resolve_redeem_service_token( $clean_source );
-		$response      = $this->client->redeem( $bound['site_uuid'], $bound['credential'], $normalized, $clean_source, $service_token );
+		$idempotency_key = isset( $context['idempotency_key'] ) && is_string( $context['idempotency_key'] )
+			? trim( $context['idempotency_key'] )
+			: null;
+		$service_token   = $this->resolve_redeem_service_token( $clean_source );
+		$response        = $this->client->redeem(
+			$bound['site_uuid'],
+			$bound['credential'],
+			$normalized,
+			$clean_source,
+			$service_token,
+			$idempotency_key
+		);
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
@@ -386,10 +438,18 @@ final class ServiceProvisioningModule implements Module {
 		$wallet     = ServiceProvisioningSanitizer::sanitize_wallet_status( $wallet_raw );
 		$this->write_wallet_cache( $wallet, $response['account_label'] ?? null );
 
+		$points_added = 0;
+		if ( isset( $response['points_added'] ) && is_numeric( $response['points_added'] ) ) {
+			$points_added = max( 0, (int) $response['points_added'] );
+		} elseif ( isset( $response['added_points'] ) && is_numeric( $response['added_points'] ) ) {
+			$points_added = max( 0, (int) $response['added_points'] );
+		}
+
 		return array(
 			'redeemed'      => true,
 			'card_kind'     => ServiceProvisioningSanitizer::card_kind( $normalized ),
-			'points_added'  => isset( $response['points_added'] ) && is_numeric( $response['points_added'] ) ? max( 0, (int) $response['points_added'] ) : 0,
+			'points_added'  => $points_added,
+			'added_points'  => $points_added,
 			'bucket_type'   => isset( $response['bucket_type'] ) && is_string( $response['bucket_type'] ) ? sanitize_key( $response['bucket_type'] ) : '',
 			'code_hint'     => isset( $response['code_hint'] ) && is_string( $response['code_hint'] ) ? trim( $response['code_hint'] ) : '',
 			'wallet_status' => $wallet,

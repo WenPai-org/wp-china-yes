@@ -27,6 +27,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class WalletController {
 
 	/**
+	 * Settings and multisite policy repository.
+	 *
+	 * @var Repository
+	 */
+	private Repository $repository;
+
+	/**
 	 * Service provisioning and wallet module.
 	 *
 	 * @var ServiceProvisioningModule
@@ -43,13 +50,10 @@ final class WalletController {
 	 * @param Logger|null                    $logger       Failure sink.
 	 */
 	public function __construct( $repository = null, $provisioning = null, $logger = null ) {
-		if ( $provisioning instanceof ServiceProvisioningModule ) {
-			$this->provisioning = $provisioning;
-			return;
-		}
-
-		$repo               = $repository instanceof Repository ? $repository : new Repository( $logger );
-		$this->provisioning = new ServiceProvisioningModule( $repo, $logger );
+		$this->repository   = $repository instanceof Repository ? $repository : new Repository( $logger );
+		$this->provisioning = $provisioning instanceof ServiceProvisioningModule
+			? $provisioning
+			: new ServiceProvisioningModule( $this->repository, $logger );
 	}
 
 	/**
@@ -76,6 +80,8 @@ final class WalletController {
 	/**
 	 * POST /wallet/redeem: redeem a WP-CASH / WP-GIFT / WP-PROMO card code.
 	 *
+	 * Enforces `manage_options` + `X-WP-Nonce` AND multisite `allow_site_override=false` lock server-side.
+	 *
 	 * @since 4.1.0
 	 *
 	 * @param WP_REST_Request $request Request.
@@ -83,6 +89,24 @@ final class WalletController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function redeem( WP_REST_Request $request ) {
+		$perm = Permissions::manage_options_write( $request );
+		if ( is_wp_error( $perm ) ) {
+			return $perm;
+		}
+
+		if (
+			function_exists( 'is_multisite' )
+			&& is_multisite()
+			&& false === $this->repository->get( 'allow_site_override', true )
+			&& ! current_user_can( 'manage_network_options' )
+		) {
+			return RestError::make(
+				'wpcy_network_locked',
+				__( '网络管理员已锁定子站点配置，子站管理员无法执行充值卡核销。', 'wp-china-yes' ),
+				403
+			);
+		}
+
 		$json   = $request->get_json_params();
 		$params = array() !== $json ? $json : $request->get_params();
 
@@ -91,7 +115,16 @@ final class WalletController {
 			? $params['source_service']
 			: 'wp-china-yes';
 
-		$result = $this->provisioning->redeem_card( $code, $source_service );
+		$nonce  = $request->get_header( 'X-WP-Nonce' );
+		$result = $this->provisioning->redeem_card(
+			$code,
+			$source_service,
+			array(
+				'method'       => 'POST',
+				'nonce'        => is_string( $nonce ) ? $nonce : '',
+				'nonce_action' => 'wp_rest',
+			)
+		);
 		if ( is_wp_error( $result ) ) {
 			$data   = $result->get_error_data();
 			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 400;

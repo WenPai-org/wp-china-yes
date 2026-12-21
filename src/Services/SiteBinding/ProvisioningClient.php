@@ -274,6 +274,7 @@ final class ProvisioningClient {
 	 * @param string      $normalized_code Canonical `WP-<KIND>-XXXX-XXXX-XXXX` card code. Never logged.
 	 * @param string      $source_service  Source plugin slug (default `wp-china-yes`).
 	 * @param string|null $service_token   Optional provisioned `wpw_<slug>_<hex>` token. Never logged.
+	 * @param string|null $idempotency_key Optional caller-supplied idempotency key.
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public function redeem(
@@ -281,19 +282,22 @@ final class ProvisioningClient {
 		string $site_credential,
 		string $normalized_code,
 		string $source_service = 'wp-china-yes',
-		?string $service_token = null
+		?string $service_token = null,
+		?string $idempotency_key = null
 	) {
 		if ( ! self::outbound_allowed() ) {
 			return self::unavailable();
 		}
 
-		$idempotency_key = 'redeem_' . self::new_id();
-		$url             = self::api_root() . '/wallet/redeem';
-		$body            = array(
+		$resolved_idem = null !== $idempotency_key && 1 === preg_match( '/^[A-Za-z0-9:_-]{8,128}$/', $idempotency_key )
+			? $idempotency_key
+			: 'redeem_' . self::new_id();
+		$url           = self::api_root() . '/wallet/redeem';
+		$body          = array(
 			'code'            => $normalized_code,
 			'site_uuid'       => $site_uuid,
 			'source_service'  => $source_service,
-			'idempotency_key' => $idempotency_key,
+			'idempotency_key' => $resolved_idem,
 		);
 
 		return $this->signed_post(
@@ -308,7 +312,7 @@ final class ProvisioningClient {
 			),
 			'wpcy_wallet_redeem_failed',
 			__( '暂时无法完成充值卡核销，请核对卡密或稍后重试。', 'wp-china-yes' ),
-			$idempotency_key,
+			$resolved_idem,
 			$service_token
 		);
 	}

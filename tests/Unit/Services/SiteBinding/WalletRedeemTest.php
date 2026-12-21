@@ -61,6 +61,19 @@ class WalletRedeemTest extends TestCase {
 		$this->confirm_fixture             = $this->load_fixture( 'challenge-confirm.json' );
 		BindingStore::$api                 = 'https://mock.wpcy.test/v1';
 		RestStore::$caps['manage_options'] = true;
+		RestStore::$nonces['test-nonce']   = true;
+		$_SERVER['REQUEST_METHOD']         = 'POST';
+		$_SERVER['HTTP_X_WP_NONCE']        = 'test-nonce';
+	}
+
+	/**
+	 * Clean up request superglobals after each test.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		unset( $_SERVER['REQUEST_METHOD'], $_SERVER['HTTP_X_WP_NONCE'], $_POST['_wpnonce'], $_POST['nonce'] );
+		parent::tearDown();
 	}
 
 	/**
@@ -186,7 +199,7 @@ class WalletRedeemTest extends TestCase {
 				),
 			)
 		);
-		$scoped_res = $provisioning->redeem_card( 'WP-CASH-2345-6789-ABCD' );
+		$scoped_res = $provisioning->redeem_card( 'WP-CASH-2345-6789-ABCD', 'wpmind' );
 		$this->assertIsArray( $scoped_res );
 		$this->assertSame( 39500, $scoped_res['wallet_status']['available_for_service'] );
 		$scoped_req = end( BindingStore::$requests );

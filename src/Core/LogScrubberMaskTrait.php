@@ -20,6 +20,34 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait LogScrubberMaskTrait {
 
 	/**
+	 * Masking pipeline for Logger::log() message and string context values.
+	 *
+	 * Preserves redacted `?api_key=***` / `?license_key=***` diagnostic markers on URLs
+	 * while stripping every other query parameter and running the full `mask()` pipeline.
+	 *
+	 * @param string $text Raw log message or context string.
+	 */
+	public function mask_log_text( string $text ): string {
+		$redacted = $this->redact_query_secrets( $text );
+		$marked   = preg_replace_callback(
+			'#(\bhttps?://[^\s?\#]+)\?([^\s\#]*)#i',
+			static function ( array $m ): string {
+				$kept = array();
+				foreach ( array( 'api_key', 'license_key' ) as $param ) {
+					if ( 1 === preg_match( '/(?:^|&)(' . $param . ')=\*\*\*(?:&|$)/i', $m[2], $pm ) ) {
+						$kept[] = $pm[1] . "=\x02STARS\x02";
+					}
+				}
+				return array() === $kept ? $m[1] : $m[1] . "\x02Q\x02" . implode( '&', $kept );
+			},
+			$redacted
+		);
+		$masked   = $this->mask( is_string( $marked ) ? $marked : $redacted );
+
+		return str_replace( array( "\x02Q\x02", "\x02STARS\x02" ), array( '?', '***' ), $masked );
+	}
+
+	/**
 	 * Masking pipeline for one log line. Order matters.
 	 *
 	 * @param string $text Raw text.
@@ -46,8 +74,7 @@ trait LogScrubberMaskTrait {
 		$patterns = array(
 			'#(\bhttps?://[^\s?\#]+)\?[^\s\#]*#i'         => '$1',
 			'#\?[^\s?\#=&:@]*+[=:@][^\s\#]*#'             => '',
-			'/\bWP-(?:CASH|GIFT|PROMO)(?:-[A-Z0-9]{4}){3}\b/i' => 'WP-***',
-			'/\bWP(?:CASH|GIFT|PROMO)[A-Z0-9]{12}\b/i'    => 'WP-***',
+			'/\bWP(?:[ \-_]|\xE2\x80[\x93\x94]){0,4}(?:CASH|GIFT|PROMO)(?:(?:[ \-_]|\xE2\x80[\x93\x94]){0,4}[A-Z0-9]){12}\b/i' => 'WP-***',
 			'/\bwpw_[a-z0-9][a-z0-9_-]*_[A-Za-z0-9_-]{6,}\b/i' => 'wpw_***',
 			'/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i'    => '***@***',
 			'/\b(?:\d{1,3}\.){3}\d{1,3}\b/'               => '***',
@@ -261,7 +288,7 @@ trait LogScrubberMaskTrait {
 	 */
 	private function redact_key_values( string $text ): string {
 		$masked = preg_replace_callback(
-			'/(["\']?)\b((?:[a-z_]*key|[a-z_]*token|password|passwd|pwd|secret|credential|authorization|auth))\1(\s*(?:[=:]|%3D|%3A)\s*)(?!(?:Bearer|Basic)\s\*\*\*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|[^\s&,;}\]]+)/i',
+			'/(["\']?)\b((?:[a-z_]*key|[a-z_]*token|[a-z_]*secret|[a-z_]*credential|card_code|code_verifier|password|passwd|pwd|authorization|auth))\1(\s*(?:[=:]|%3D|%3A)\s*)(?!(?:Bearer|Basic)\s\*\*\*)("(?:[^"\\\\]|\\\\.)*"|\'(?:[^\'\\\\]|\\\\.)*\'|[^\s&,;}\]]+)/i',
 			static function ( array $m ): string {
 				$quote = substr( $m[4], 0, 1 );
 				$value = ( '"' === $quote || "'" === $quote ) ? $quote . '***' . $quote : '***';

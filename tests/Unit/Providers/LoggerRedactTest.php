@@ -82,4 +82,40 @@ class LoggerRedactTest extends TestCase {
 		$this->assertStringNotContainsString( 'api_key', $url );
 		$this->assertStringNotContainsString( 'abc', $url );
 	}
+
+	/**
+	 * P1-4: Logger::log() runs full LogScrubber masking on message and context strings,
+	 * covering space/underscore/dash-separated card codes, wpw_* tokens, and expanded secret keys.
+	 */
+	public function test_p1_4_masks_spaced_card_codes_wpw_tokens_and_secret_context_keys(): void {
+		$logger = new Logger( 'debug', static function () {} );
+		$logger->log(
+			'warning',
+			'Redeem failed for WP CASH 7K4M 9P2Q 3V8X with Bearer wpw_wpmind_9f8a1b2c3d4e',
+			array(
+				'detail'          => "input wp_promo_7k4m 9p2q-3v8x and WP\u{2013}GIFT\u{2014}2345_6789 ABCD",
+				'card_code'       => 'WP-CASH-7K4M-9P2Q-3V8X',
+				'service_token'   => 'wpw_wpmind_9f8a1b2c3d4e',
+				'site_credential' => 'grant_live_secret_999',
+				'secret'          => 'top_secret_value',
+				'code'            => 'WP CASH 7K4M 9P2Q 3V8X',
+			)
+		);
+
+		$rec     = $logger->records()[0];
+		$encoded = (string) wp_json_encode( $rec );
+
+		foreach ( array( '7K4M', '7k4m', '9P2Q', '9p2q', '3V8X', '3v8x', '2345', '6789', 'ABCD', '9f8a1b2c3d4e', 'grant_live_secret_999', 'top_secret_value' ) as $secret ) {
+			$this->assertStringNotContainsString( $secret, $encoded );
+		}
+		$this->assertSame( '***', $rec['context']['card_code'] );
+		$this->assertSame( '***', $rec['context']['service_token'] );
+		$this->assertSame( '***', $rec['context']['site_credential'] );
+		$this->assertSame( '***', $rec['context']['secret'] );
+		$this->assertSame( '***', $rec['context']['code'] );
+
+		// Internal WPCY diagnostic error codes (`wpcy_*`) in `context['code']` stay intact.
+		$logger->log( 'warning', 'Signature invalid', array( 'code' => 'wpcy_apps_signature_invalid' ) );
+		$this->assertSame( 'wpcy_apps_signature_invalid', $logger->records()[1]['context']['code'] );
+	}
 }
