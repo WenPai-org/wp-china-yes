@@ -55,6 +55,7 @@ class PluginCreateTest extends TestCase {
 				'privacy.site_blocklist',
 				'diagnostics',
 				'services.site_binding',
+				'services.service_provisioning',
 				'services.apps',
 				'rest',
 				'admin',

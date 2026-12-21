@@ -1,0 +1,112 @@
+<?php
+/**
+ * Tests for the calm Passport balance & recharge card redemption section in LicensesView.
+ *
+ * @package WenPai\ChinaYes
+ * @since   4.1.0
+ */
+
+declare(strict_types=1);
+
+namespace WenPai\ChinaYes\Tests\Unit\Admin;
+
+use PHPUnit\Framework\TestCase;
+use WenPai\ChinaYes\Config\Schema;
+use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
+use WenPai\ChinaYes\Services\SiteBinding\ServiceProvisioningModule;
+
+require_once __DIR__ . '/wp-admin-stubs.php';
+require_once __DIR__ . '/KitRendererTestTrait.php';
+
+/**
+ * Verifies visibility gating, balance breakdown rendering, and WhiteLabel suppression.
+ */
+class LicensesWalletViewTest extends TestCase {
+	use KitRendererTestTrait;
+
+	/**
+	 * Unbound sites hide the wallet & redemption card completely.
+	 */
+	public function test_wallet_card_hidden_when_site_is_unbound(): void {
+		$html = $this->render_page( 'wpcy-licenses' );
+		$this->assertStringContainsString( 'data-wpcy-licenses-passport="1"', $html );
+		$this->assertStringNotContainsString( 'data-wpcy-wallet-card="1"', $html );
+		$this->assertStringNotContainsString( '通行证余额与充值卡核销', $html );
+		$this->assertStringNotContainsString( 'style="', $html );
+	}
+
+	/**
+	 * Bound sites display calm balance breakdown, quick topup link, and inline redemption disclosure.
+	 */
+	public function test_wallet_card_renders_on_bound_site_and_hides_under_whitelabel(): void {
+		update_option(
+			Schema::SITE_IDENTITY,
+			array(
+				'schema_version' => 1,
+				'site_uuid'      => 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+				'binding'        => array(
+					'status'    => 'bound',
+					'site_hash' => 'site_hash_wallet_01',
+				),
+			),
+			false
+		);
+		update_option(
+			ServiceProvisioningModule::WALLET_CACHE_OPTION,
+			array(
+				'account_label' => '文派站点账号',
+				'wallet_status' => array(
+					'configured'            => true,
+					'balance'               => 19500,
+					'available_for_service' => 19500,
+					'breakdown'             => array(
+						'cash'         => 14500,
+						'gift'         => 0,
+						'scoped_promo' => 5000,
+					),
+					'status'                => 'healthy',
+				),
+			),
+			false
+		);
+
+		$bound_html = $this->render_page( 'wpcy-licenses' );
+		$this->assertStringContainsString( 'data-wpcy-wallet-card="1"', $bound_html );
+		$this->assertStringContainsString( '通行证余额与充值卡核销', $bound_html );
+		$this->assertStringContainsString( '可用总积分', $bound_html );
+		$this->assertStringContainsString( '19,500', $bound_html );
+		$this->assertStringContainsString( '定向体验 5,000', $bound_html );
+		$this->assertStringContainsString( '通用实付 14,500', $bound_html );
+		$this->assertStringContainsString( 'https://wenpai.net/checkout/credits?source=wp-china-yes', $bound_html );
+		$this->assertStringContainsString( '快捷充值', $bound_html );
+		$this->assertStringContainsString( '核销充值卡', $bound_html );
+		$this->assertStringContainsString( 'data-wpcy-wallet-redeem-form="1"', $bound_html );
+		$this->assertStringNotContainsString( 'style="', $bound_html );
+
+		// White-Label with hide_links suppresses the official wallet card completely.
+		set_transient(
+			EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				array(
+					'service' => 'oem',
+					'status'  => 'active',
+				),
+			),
+			3600
+		);
+		$wl_html = $this->render_page(
+			'wpcy-licenses',
+			array(
+				'admin' => array(
+					'whitelabel' => array(
+						'enabled'    => true,
+						'brand_name' => '星云建站',
+						'hide_links' => true,
+					),
+				),
+			)
+		);
+		$this->assertStringNotContainsString( 'data-wpcy-wallet-card="1"', $wl_html );
+		$this->assertStringNotContainsString( 'https://wenpai.net/checkout/credits', $wl_html );
+	}
+}

@@ -38,6 +38,7 @@ trait RestModuleRoutesTrait {
 		$migration      = new MigrationReportController();
 		$recovery       = new RecoveryController( new RecoveryActions( $this->repository ) );
 		$binding        = new BindingController( $this->repository );
+		$wallet         = new WalletController( $this->repository );
 		$stats          = new StatsController( $this->counters() );
 		$event_log      = new EventsController( $this->events() );
 		$suite          = new SuiteController();
@@ -304,6 +305,26 @@ trait RestModuleRoutesTrait {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $binding, 'start' ),
+				'permission_callback' => array( Permissions::class, 'manage_options_write' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/wallet/status',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $wallet, 'get_status' ),
+				'permission_callback' => array( Permissions::class, 'manage_options_read' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
+			'/wallet/redeem',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $wallet, 'redeem' ),
 				'permission_callback' => array( Permissions::class, 'manage_options_write' ),
 			)
 		);

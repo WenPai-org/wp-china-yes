@@ -135,6 +135,7 @@ trait SiteBindingHelpersTrait {
 	 */
 	public function revoke(): array {
 		$identity     = $this->repository->get_identity();
+		$site_uuid    = isset( $identity['site_uuid'] ) && is_string( $identity['site_uuid'] ) ? trim( $identity['site_uuid'] ) : '';
 		$binding      = $this->binding_from( $identity );
 		$challenge_id = (string) $binding['challenge_id'];
 		$prev_status  = $binding['status'];
@@ -164,8 +165,35 @@ trait SiteBindingHelpersTrait {
 			delete_transient( CatalogModule::TRANSIENT_STALE );
 		}
 
+		ServiceProvisioningModule::wipe_local_state();
+
 		if ( 'bound' === $prev_status && '' !== $prev_hash && is_string( $prev_cred ) && '' !== $prev_cred ) {
 			$this->client->revoke( $prev_hash, $prev_cred );
+		}
+
+		if ( 'bound' === $prev_status && '' !== $site_uuid && is_string( $prev_cred ) && '' !== $prev_cred ) {
+			( new ProvisioningClient( $this->logger ) )->revoke( $site_uuid, $prev_cred );
+		}
+
+		if ( function_exists( 'do_action' ) ) {
+			try {
+				/**
+				 * Fires after a site disconnects from its WenPai Passport so all
+				 * downstream plugins wipe cached service tokens and wallet data.
+				 *
+				 * @since 4.1.0
+				 *
+				 * @param string $site_uuid Site UUID that was unbound.
+				 */
+				do_action( 'wenpai_site_unbound', $site_uuid );
+			} catch ( \Throwable $e ) {
+				$this->warn(
+					'Post-unbind hook threw an exception.',
+					array(
+						'exception' => get_class( $e ),
+					)
+				);
+			}
 		}
 
 		return $this->snapshot();
