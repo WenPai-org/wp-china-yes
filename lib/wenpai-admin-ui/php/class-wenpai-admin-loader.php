@@ -66,7 +66,7 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 					self::TOKENS_HANDLE,
 					plugins_url( 'css/wenpai-tokens.css', $ref ),
 					array(),
-					$ver
+					self::asset_ver( $ver, $tok_file )
 				);
 				$deps[] = self::TOKENS_HANDLE;
 			}
@@ -74,13 +74,13 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 				self::STYLE_HANDLE,
 				plugins_url( 'css/wenpai-admin.css', $ref ),
 				$deps,
-				$ver
+				self::asset_ver( $ver, $css_file )
 			);
 			wp_register_style(
 				self::STYLE_HANDLE . '-wp',
 				plugins_url( 'css/wenpai-admin-wp.css', $ref ),
 				array( self::STYLE_HANDLE ),
-				$ver
+				self::asset_ver( $ver, $wp_file )
 			);
 
 			if ( is_readable( $css_file ) ) {
@@ -107,11 +107,28 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 					self::SCRIPT_HANDLE,
 					plugins_url( 'js/wenpai-admin.js', $ref ),
 					array(),
-					$ver,
+					self::asset_ver( $ver, $js_file ),
 					true
 				);
 				wp_enqueue_script( self::SCRIPT_HANDLE );
 			}
+		}
+
+		/**
+		 * Append filemtime to kit asset version so CSS/JS updates bust browser caches automatically.
+		 *
+		 * @param string $base_ver Base kit version (e.g. 0.15.0).
+		 * @param string $file     Absolute local asset path.
+		 * @return string
+		 */
+		private static function asset_ver( $base_ver, $file ) {
+			if ( is_readable( $file ) ) {
+				$mtime = filemtime( $file );
+				if ( false !== $mtime && $mtime > 0 ) {
+					return $base_ver . '.' . (string) $mtime;
+				}
+			}
+			return $base_ver;
 		}
 
 		/**

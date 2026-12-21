@@ -182,6 +182,103 @@
 				if (hostInput) hostInput.focus();
 			});
 		});
+
+		const fetchBtn = document.querySelector('[data-wpcy-bl-fetch]');
+		const presetsPanel = root.querySelector('[data-wpcy-bl-presets-panel]');
+		if (fetchBtn && presetsPanel) {
+			function renderPresetsPanel(data) {
+				const presets = Array.isArray(data && data.presets) ? data.presets : [];
+				const maxHosts = (data && Number(data.max_hosts)) || 20;
+				const shujuCnt = (data && Number(data.shuju_feed_count)) || 0;
+				const fromShuju = data && data.source === 'wenpai_shuju';
+				const existing = {};
+				state.hosts.forEach(function (h) {
+					if (h && h.host) existing[String(h.host).toLowerCase()] = true;
+				});
+
+				presetsPanel.textContent = '';
+				presetsPanel.hidden = false;
+
+				const bar = document.createElement('div');
+				bar.className = 'wpcy-chips';
+
+				const info = document.createElement('span');
+				info.textContent = fromShuju && shujuCnt > 0
+					? ('文派数聚已同步（' + shujuCnt + ' 套公开规则索引）· 点击单条添加：')
+					: '推荐慢源与追踪清单 · 点击单条添加：';
+				bar.appendChild(info);
+
+				const missingWp = [];
+				presets.forEach(function (item) {
+					if (!item || !item.host) return;
+					const h = String(item.host).toLowerCase();
+					const already = !!existing[h];
+					if (item.group === 'wp' && !already) {
+						missingWp.push({ host: h, match: item.match || 'exact', note: item.note || '' });
+					}
+					const chip = document.createElement('button');
+					chip.type = 'button';
+					chip.className = 'wpcy-chip' + (already ? ' is-active' : '');
+					chip.disabled = already;
+					chip.title = item.note || h;
+					chip.textContent = already ? (h + '（已添加）') : ('+ ' + h);
+					chip.addEventListener('click', function () {
+						if (state.hosts.length >= maxHosts) {
+							notify('warn', '自定义外链拦截表最多支持 ' + maxHosts + ' 条域名。');
+							return;
+						}
+						const next = {
+							enabled: true,
+							hosts: state.hosts.concat([{ host: h, match: item.match || 'exact', note: item.note || '' }])
+						};
+						saveBlocklist(next, '已添加推荐域名：' + h);
+						chip.disabled = true;
+						chip.classList.add('is-active');
+						chip.textContent = h + '（已添加）';
+					});
+					bar.appendChild(chip);
+				});
+
+				if (missingWp.length > 0) {
+					const importBtn = document.createElement('button');
+					importBtn.type = 'button';
+					importBtn.className = 'btn btn-secondary btn-sm';
+					importBtn.textContent = '一键导入 ' + missingWp.length + ' 条常用 WP 慢源';
+					importBtn.addEventListener('click', function () {
+						const room = Math.max(0, maxHosts - state.hosts.length);
+						if (room <= 0) {
+							notify('warn', '自定义外链拦截表已达上限（' + maxHosts + ' 条）。');
+							return;
+						}
+						const batch = missingWp.slice(0, room);
+						saveBlocklist(
+							{ enabled: true, hosts: state.hosts.concat(batch) },
+							'已导入 ' + batch.length + ' 条常用 WordPress 慢源并开启拦截表。'
+						);
+						presetsPanel.hidden = true;
+					});
+					bar.appendChild(importBtn);
+				}
+
+				presetsPanel.appendChild(bar);
+			}
+
+			fetchBtn.addEventListener('click', function () {
+				fetchBtn.disabled = true;
+				fetchBtn.classList.add('is-busy');
+				api('/site-blocklist/presets?refresh=1')
+					.then(function (data) {
+						renderPresetsPanel(data);
+					})
+					.catch(function (err) {
+						notify('bad', (err && err.message) || '拉取推荐清单失败，请稍后重试。');
+					})
+					.finally(function () {
+						fetchBtn.disabled = false;
+						fetchBtn.classList.remove('is-busy');
+					});
+			});
+		}
 	}
 
 	function initUrlTester() {

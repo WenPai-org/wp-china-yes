@@ -38,10 +38,23 @@ final class OutboundView {
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="outbound">';
 
+		$fetch_btn = ! $locked
+			? \Wenpai_Admin_UI::button_html(
+				array(
+					'label'   => __( '拉取推荐清单', 'wp-china-yes' ),
+					'type'    => 'button',
+					'variant' => 'secondary',
+					'size'    => 'sm',
+					'attrs'   => array( 'data-wpcy-bl-fetch' => '1' ),
+				)
+			)
+			: '';
+
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title' => __( '自定义外链拦截表', 'wp-china-yes' ),
-				'tile'  => false,
+				'title'             => __( '自定义外链拦截表', 'wp-china-yes' ),
+				'tile'              => false,
+				'head_control_html' => $fetch_btn,
 			)
 		);
 		echo '<div data-wpcy-blocklist="1">';
@@ -78,6 +91,7 @@ final class OutboundView {
 			echo '<button type="button" class="wpcy-chip" data-wpcy-bl-preset="pixel.wp.com" data-wpcy-bl-preset-note="' . esc_attr__( 'WP.com 像素连接', 'wp-china-yes' ) . '">pixel.wp.com</button>';
 			echo '<button type="button" class="wpcy-chip" data-wpcy-bl-preset="jetpack.wordpress.com" data-wpcy-bl-preset-note="' . esc_attr__( 'Jetpack 远程连接', 'wp-china-yes' ) . '">jetpack.wordpress.com</button>';
 			echo '</div>';
+			echo '<div data-wpcy-bl-presets-panel="1" hidden></div>';
 		}
 		echo '<ul class="wpcy-host-list" data-wpcy-bl-list="1"></ul>';
 		echo '</div>';

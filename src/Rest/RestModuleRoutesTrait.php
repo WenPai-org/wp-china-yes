@@ -227,6 +227,16 @@ trait RestModuleRoutesTrait {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/site-blocklist/presets',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $site_blocklist, 'get_presets' ),
+				'permission_callback' => array( SiteBlocklistController::class, 'permission_read' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/residency/log',
 			array(
 				'methods'             => 'GET',
