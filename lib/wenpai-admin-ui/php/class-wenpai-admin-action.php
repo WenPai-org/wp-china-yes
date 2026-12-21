@@ -60,13 +60,16 @@ if ( ! class_exists( 'Wenpai_Admin_Action', false ) ) {
 			$args   = wp_parse_args(
 				$args,
 				array(
-					'action'     => '',
-					'callback'   => null,
-					'capability' => 'manage_options',
-					'confirm'    => '',
-					'method'     => 'post',
-					'item'       => false,
-					'strings'    => array(),
+					'action'            => '',
+					'callback'          => null,
+					'capability'        => 'manage_options',
+					'confirm'           => '',
+					'method'            => 'post',
+					'item'              => false,
+					'strings'           => array(),
+					'control_exempt'    => false,
+					'plugin_slug'       => '',
+					'control_operation' => 'regular_write',
 				)
 			);
 			$action = sanitize_key( (string) $args['action'] );
@@ -81,12 +84,15 @@ if ( ! class_exists( 'Wenpai_Admin_Action', false ) ) {
 				$method = 'post';
 			}
 			self::$actions[ $action ] = array(
-				'callback'   => $args['callback'],
-				'capability' => (string) $args['capability'],
-				'confirm'    => (string) $args['confirm'],
-				'method'     => $method,
-				'item'       => ! empty( $args['item'] ),
-				'strings'    => is_array( $args['strings'] ) ? $args['strings'] : array(),
+				'callback'          => $args['callback'],
+				'capability'        => (string) $args['capability'],
+				'confirm'           => (string) $args['confirm'],
+				'method'            => $method,
+				'item'              => ! empty( $args['item'] ),
+				'strings'           => is_array( $args['strings'] ) ? $args['strings'] : array(),
+				'control_exempt'    => ! empty( $args['control_exempt'] ),
+				'plugin_slug'       => sanitize_key( (string) $args['plugin_slug'] ),
+				'control_operation' => sanitize_key( (string) $args['control_operation'] ),
 			);
 			$hook                     = 'admin_post_' . $action;
 			if ( function_exists( 'add_action' ) ) {
@@ -210,6 +216,19 @@ if ( ! class_exists( 'Wenpai_Admin_Action', false ) ) {
 			$nonce = isset( $_REQUEST['_wpnonce'] ) ? wp_unslash( $_REQUEST['_wpnonce'] ) : '';
 			if ( ! $nonce || ! wp_verify_nonce( $nonce, $nonce_action ) ) {
 				self::deny( $strings['action_denied'] );
+			}
+
+			if ( 'post' === $reg['method'] && empty( $reg['control_exempt'] ) ) {
+				$op   = '' !== $reg['control_operation'] ? $reg['control_operation'] : 'regular_write';
+				$gate = true;
+				if ( class_exists( 'WenPai\\PluginCore\\ControlPlane\\AgentControlState', false ) ) {
+					$gate = \WenPai\PluginCore\ControlPlane\AgentControlState::assert_human_write_allowed( $reg['plugin_slug'], $op );
+				} elseif ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'assert_control_write_allowed' ) ) {
+					$gate = Wenpai_Admin_UI::assert_control_write_allowed( $reg['plugin_slug'], $op );
+				}
+				if ( function_exists( 'is_wp_error' ) && is_wp_error( $gate ) ) {
+					self::deny( (string) $gate->get_error_message(), (string) $gate->get_error_code() );
+				}
 			}
 
 			if ( '' !== $reg['confirm'] ) {
@@ -403,10 +422,11 @@ if ( ! class_exists( 'Wenpai_Admin_Action', false ) ) {
 		 * Deny an action with a generic 403 response.
 		 *
 		 * @param string $message Die message.
+		 * @param string $title   Optional error code / title.
 		 */
-		private static function deny( $message ) {
+		private static function deny( $message, $title = '' ) {
 			if ( function_exists( 'wp_die' ) ) {
-				wp_die( esc_html( $message ), '', array( 'response' => 403 ) );
+				wp_die( esc_html( $message ), esc_html( $title ), array( 'response' => 403 ) );
 			}
 			exit;
 		}

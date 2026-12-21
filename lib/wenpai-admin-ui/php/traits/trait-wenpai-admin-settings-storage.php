@@ -314,5 +314,26 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage', false ) ) {
 				'values' => $values,
 			);
 		}
+
+		/**
+		 * Check control-plane write gate for settings mutations (0.16.0).
+		 *
+		 * @param string $operation Operation category ('regular_write', ...).
+		 * @param bool   $exempt    Per-action exemption flag.
+		 * @return true|WP_Error
+		 */
+		protected function check_control_write_gate( $operation = 'regular_write', $exempt = false ) {
+			if ( $exempt || $this->control_exempt ) {
+				return true;
+			}
+			$op = '' !== (string) $operation ? (string) $operation : 'regular_write';
+			if ( class_exists( 'WenPai\\PluginCore\\ControlPlane\\AgentControlState', false ) ) {
+				return \WenPai\PluginCore\ControlPlane\AgentControlState::assert_human_write_allowed( $this->plugin_slug, $op );
+			}
+			if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'assert_control_write_allowed' ) ) {
+				return Wenpai_Admin_UI::assert_control_write_allowed( $this->plugin_slug, $op );
+			}
+			return true;
+		}
 	}
 }

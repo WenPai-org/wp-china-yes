@@ -24,6 +24,9 @@ require_once __DIR__ . '/traits/trait-wenpai-admin-ui-overview.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-core-helpers.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-dev-audit.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-affiliated.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-ui-ecosystem-services.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-ui-wallet.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-ui-control-mode.php';
 
 if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 	/**
@@ -44,6 +47,9 @@ if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 		use Wenpai_Admin_UI_Patterns_Helpers;
 		use Wenpai_Admin_UI_Overview;
 		use Wenpai_Admin_UI_Affiliated;
+		use Wenpai_Admin_UI_Ecosystem_Services;
+		use Wenpai_Admin_UI_Wallet;
+		use Wenpai_Admin_UI_Control_Mode;
 
 		/**
 		 * Tile / pill / notice states from the interface.

@@ -161,6 +161,8 @@ jobs:
 
           findings = []
           finding_types = {"ERROR", "WARNING", "FATAL", "CRITICAL"}
+          # D-56: pure Chinese Plugin Name ("文派叶子") is intentional for wpcy.com / 云桥 distribution (not WordPress.org).
+          ignored_codes = {"plugin_header_unsupported_plugin_name"}
           count_keys = {
               "errors", "warnings", "error_count", "warning_count",
               "fatal", "fatals", "error", "warning",
@@ -169,7 +171,7 @@ jobs:
           def walk(node):
               if isinstance(node, dict):
                   kind = str(node.get("type") or node.get("level") or node.get("severity") or "").upper()
-                  if kind in finding_types and any(k in node for k in ("message", "code", "check", "text")):
+                  if kind in finding_types and str(node.get("code") or "") not in ignored_codes and any(k in node for k in ("message", "code", "check", "text")):
                       findings.append(node)
                   for key, value in node.items():
                       if key.lower() in count_keys and isinstance(value, int) and value > 0:

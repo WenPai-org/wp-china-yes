@@ -364,6 +364,7 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .simple-row .r .btn { height: var(--wenpai-size-control-sm); font-size: var(--wenpai-text-meta); padding: 0 var(--wenpai-space-3); }
 .simple-row .r > .btn-ghost:last-of-type,
 .wenpai-row-actions > .btn-ghost:last-of-type { margin-inline-end: calc(var(--wenpai-space-3) * -1); }
+.wenpai-table-wrap .wenpai-row-actions > .btn-ghost:last-of-type { margin-inline-end: 0; }
 
 /* Legacy 0.2.x button.toggle backwards-compat for older co-installed WenPai plugins (e.g. WPSlug 1.3.x). */
 .wenpai-app .toggle { display: inline-flex; align-items: center; gap: var(--wenpai-space-2-5); font-size: var(--wenpai-text-body); line-height: var(--wenpai-leading-body); color: var(--wenpai-ink); appearance: none; background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; cursor: pointer; font-family: inherit; }
@@ -3768,4 +3769,114 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
   color: var(--wenpai-accent);
   flex: none;
   font-style: normal;
+}
+/* 0.16.0 EcosystemServicesPanel, WalletAndCreditsPanel, and AgentControlModeBar.
+ * Tokens only; pure 400 weight; zero raw colors; wenpai-scoped selectors only; zero card shadows. */
+
+.wenpai-app .wenpai-ecosvc .card-head { align-items: flex-start; gap: var(--wenpai-space-3); flex-wrap: wrap; }
+.wenpai-app .wenpai-ecosvc-head-info { flex: 1 1 16rem; min-inline-size: 0; }
+.wenpai-app .wenpai-ecosvc-actions { display: flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-app .wenpai-ecosvc-presets button { font-weight: var(--wenpai-weight-regular); }
+.wenpai-app .wenpai-ecosvc-status { margin-block: 0 var(--wenpai-space-3); padding: var(--wenpai-space-2) var(--wenpai-space-3); border-radius: var(--wenpai-radius-md); background: var(--wenpai-surface-soft); border: 1px solid var(--wenpai-line-card); color: var(--wenpai-ink-2); font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); }
+.wenpai-app .wenpai-ecosvc-status.is-error { background: var(--wenpai-bad-soft); border-color: var(--wenpai-bad); color: var(--wenpai-bad-ink); }
+.wenpai-app .wenpai-ecosvc-tbl { width: 100%; border-collapse: collapse; }
+.wenpai-app .wenpai-ecosvc-tbl th, .wenpai-app .wenpai-ecosvc-tbl td { vertical-align: middle; }
+.wenpai-app .wenpai-ecosvc-rowbtn { appearance: none; background: transparent; border: 0; padding: 0; margin: 0; color: var(--wenpai-ink); font-family: inherit; font-size: var(--wenpai-text-body); line-height: var(--wenpai-leading-body); font-weight: var(--wenpai-weight-regular); text-align: start; cursor: pointer; display: inline-flex; align-items: center; gap: var(--wenpai-space-1-5); }
+.wenpai-app .wenpai-ecosvc-rowbtn:hover { color: var(--wenpai-accent); }
+.wenpai-app .wenpai-ecosvc-rowbtn:focus-visible { outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color); outline-offset: var(--wenpai-focus-offset); border-radius: var(--wenpai-radius-sm); }
+.wenpai-app .wenpai-ecosvc-impact { font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); color: var(--wenpai-ink-2); }
+.wenpai-app .wenpai-ecosvc-ctl { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--wenpai-space-2); }
+.wenpai-app .wenpai-ecosvc-lock { display: inline-flex; align-items: center; color: var(--wenpai-ico-muted); }
+.wenpai-app .wenpai-ecosvc-lock svg { width: 15px; height: 15px; }
+.wenpai-app .wenpai-ecosvc-chev { appearance: none; background: transparent; border: 0; padding: var(--wenpai-space-1); margin: 0; color: var(--wenpai-ink-3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--wenpai-radius-sm); transition: transform var(--wenpai-motion-fast) var(--wenpai-motion-ease), color var(--wenpai-motion-fast) var(--wenpai-motion-ease); }
+.wenpai-app .wenpai-ecosvc-chev:hover { color: var(--wenpai-ink); }
+.wenpai-app .wenpai-ecosvc-chev:focus-visible { outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color); outline-offset: var(--wenpai-focus-offset); }
+.wenpai-app .wenpai-ecosvc-chev svg { width: 16px; height: 16px; }
+.wenpai-app .wenpai-ecosvc-chev[aria-expanded="true"] { transform: rotate(90deg); color: var(--wenpai-accent); }
+.wenpai-app .wenpai-ecosvc-detail > td { padding: 0; background: var(--wenpai-surface-soft); border-block-end: 1px solid var(--wenpai-line-soft); }
+.wenpai-app .wenpai-ecosvc-detail__inner { padding: var(--wenpai-space-3-5) var(--wenpai-space-4); display: flex; flex-direction: column; gap: var(--wenpai-space-3); }
+.wenpai-app .wenpai-ecosvc-meta { margin: 0; display: grid; gap: var(--wenpai-space-2); }
+.wenpai-app .wenpai-ecosvc-meta__row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--wenpai-space-3); align-items: baseline; }
+.wenpai-app .wenpai-ecosvc-meta__row dt { margin: 0; font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-3); font-weight: var(--wenpai-weight-regular); }
+.wenpai-app .wenpai-ecosvc-meta__row dd { margin: 0; font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); color: var(--wenpai-ink-2); min-inline-size: 0; overflow-wrap: anywhere; }
+.wenpai-app .wenpai-ecosvc-code { font-family: var(--wenpai-font-mono); font-size: var(--wenpai-text-caption); background: var(--wenpai-card); border: 1px solid var(--wenpai-line-card); border-radius: var(--wenpai-radius-sm); padding: var(--wenpai-space-0-5) var(--wenpai-space-1-5); color: var(--wenpai-ink); }
+.wenpai-app .wenpai-ecosvc-preview { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-app .wenpai-ecosvc-avatar { border-radius: 50%; border: 1px solid var(--wenpai-line-card); display: inline-block; flex: none; }
+.wenpai-app .wenpai-ecosvc-endpoint { display: flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-app .wenpai-ecosvc-endpoint input[type="url"] { flex: 1 1 16rem; max-inline-size: var(--wenpai-size-control-max); }
+.wenpai-app .wenpai-ecosvc-probe { display: flex; align-items: center; gap: var(--wenpai-space-2-5); flex-wrap: wrap; padding-block-start: var(--wenpai-space-2); border-block-start: 1px solid var(--wenpai-line-card); }
+.wenpai-app .wenpai-ecosvc-probe-out { font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-2); }
+.wenpai-app .wenpai-ecosvc-allowlist-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--wenpai-space-3); flex-wrap: wrap; margin-block-start: var(--wenpai-space-3); padding-block-start: var(--wenpai-space-3); border-block-start: 1px solid var(--wenpai-line-soft); }
+.no-js .wenpai-app .wenpai-ecosvc-detail[hidden] { display: table-row; }
+
+/* ---- Wallet & Credits Panel -------------------------------------------- */
+.wenpai-app .wenpai-wallet-banner-slot { margin-block-end: var(--wenpai-space-4); }
+.wenpai-app .wenpai-wallet-notice { display: flex; align-items: center; gap: var(--wenpai-space-2-5); flex-wrap: wrap; box-shadow: var(--wenpai-shadow-none); }
+.wenpai-app .wenpai-wallet-notice--low { background: var(--wenpai-surface-soft); border: 1px solid var(--wenpai-line-card); color: var(--wenpai-ink-2); }
+.wenpai-app .wenpai-wallet-notice__text { flex: 1 1 16rem; min-inline-size: 0; }
+.wenpai-app .wenpai-wallet-notice__actions { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); margin-inline-start: auto; flex-wrap: wrap; }
+.wenpai-app .wenpai-wallet-hero { display: flex; align-items: baseline; justify-content: space-between; gap: var(--wenpai-space-3); flex-wrap: wrap; padding-block: var(--wenpai-space-2) var(--wenpai-space-3-5); border-block-end: 1px solid var(--wenpai-line-soft); }
+.wenpai-app .wenpai-wallet-hero__main { display: flex; align-items: baseline; gap: var(--wenpai-space-3); flex-wrap: wrap; }
+.wenpai-app .wenpai-wallet-hero__label { font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); color: var(--wenpai-ink-2); }
+.wenpai-app .wenpai-wallet-balance { font-size: var(--wenpai-text-h1); line-height: var(--wenpai-leading-h1); font-weight: var(--wenpai-weight-regular); color: var(--wenpai-ink); font-variant-numeric: tabular-nums; }
+.wenpai-app .wenpai-wallet-rate { font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-3); font-variant-numeric: tabular-nums; }
+.wenpai-app .wenpai-wallet-buckets { margin: 0; display: flex; flex-direction: column; }
+.wenpai-app .wenpai-wallet-bucket { display: flex; align-items: baseline; justify-content: space-between; gap: var(--wenpai-space-3); flex-wrap: wrap; padding-block: var(--wenpai-space-2-5); border-block-end: 1px solid var(--wenpai-line-soft); }
+.wenpai-app .wenpai-wallet-bucket dt { margin: 0; font-size: var(--wenpai-text-body); line-height: var(--wenpai-leading-body); color: var(--wenpai-ink); font-weight: var(--wenpai-weight-regular); }
+.wenpai-app .wenpai-wallet-bucket dd { margin: 0; display: inline-flex; align-items: baseline; gap: var(--wenpai-space-2-5); flex-wrap: wrap; }
+.wenpai-app .wenpai-wallet-num { font-size: var(--wenpai-text-body); line-height: var(--wenpai-leading-body); color: var(--wenpai-ink); font-variant-numeric: tabular-nums; }
+.wenpai-app .wenpai-wallet-fefo { margin: var(--wenpai-space-3) 0 0; font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-3); }
+.wenpai-app .wenpai-wallet-redeem { margin-block-start: var(--wenpai-space-3); padding: var(--wenpai-space-3); border-radius: var(--wenpai-radius-md); background: var(--wenpai-surface-soft); border: 1px solid var(--wenpai-line-card); }
+.wenpai-app .wenpai-wallet-redeem__form { display: flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-app .wenpai-wallet-redeem__form input[type="text"] { flex: 1 1 14rem; max-inline-size: var(--wenpai-size-control-max); font-family: var(--wenpai-font-mono); }
+.wenpai-app .wenpai-wallet-redeem__status { margin: var(--wenpai-space-2) 0 0; }
+.wenpai-app .wenpai-wallet-foot-actions { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-app .wenpai-wallet-inline-input { display: inline-flex; align-items: center; gap: var(--wenpai-space-2-5); flex-wrap: wrap; }
+.wenpai-app .wenpai-wallet-cny-hint { font-variant-numeric: tabular-nums; }
+
+/* ---- HTTP 402 Shortfall Dialog (native <dialog> on body) --------------- */
+.wenpai-native.wenpai-dialog.wenpai-wallet-402 { max-inline-size: min(520px, 92vw); inline-size: 100%; }
+.wenpai-wallet-402__dl { margin: var(--wenpai-space-3) 0; display: flex; flex-direction: column; border-block-start: 1px solid var(--wenpai-line-soft); }
+.wenpai-wallet-402__row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--wenpai-space-3); padding-block: var(--wenpai-space-2); border-block-end: 1px solid var(--wenpai-line-soft); font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); }
+.wenpai-wallet-402__row dt { margin: 0; color: var(--wenpai-ink-2); font-weight: var(--wenpai-weight-regular); }
+.wenpai-wallet-402__row dd { margin: 0; color: var(--wenpai-ink); font-variant-numeric: tabular-nums; text-align: end; }
+.wenpai-wallet-402__redeem { margin-block-start: var(--wenpai-space-3); padding: var(--wenpai-space-3); border-radius: var(--wenpai-radius-md); background: var(--wenpai-surface-soft); border: 1px solid var(--wenpai-line-card); }
+.wenpai-wallet-402__redeem-form { display: flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-wallet-402__redeem-form input[type="text"] { flex: 1 1 12rem; font-family: var(--wenpai-font-mono); }
+.wenpai-wallet-402__fallbacks { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-wallet-402__primary { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-wallet-402__close { appearance: none; background: transparent; border: 0; color: var(--wenpai-ink-3); cursor: pointer; font-size: var(--wenpai-text-body); line-height: 1; padding: var(--wenpai-space-1); border-radius: var(--wenpai-radius-sm); }
+.wenpai-wallet-402__head { display: flex; align-items: center; justify-content: space-between; gap: var(--wenpai-space-2); }
+
+/* ---- AgentControlModeBar (3-state top bar + write locking) ------------- */
+.wenpai-app .wenpai-ctrlbar { border-block-end: 1px solid var(--wenpai-accent-line); background: var(--wenpai-accent-soft); color: var(--wenpai-ink); font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); box-shadow: var(--wenpai-shadow-none); }
+.wenpai-app .wenpai-ctrlbar--breakglass, .wenpai-app .wenpai-ctrlbar--freeze { background: var(--wenpai-warn-soft); border-block-end-color: var(--wenpai-warn-line); color: var(--wenpai-warn-ink); }
+.wenpai-app .wenpai-ctrlbar__inner { min-block-size: 40px; padding-block: var(--wenpai-space-1-5); display: flex; align-items: center; justify-content: space-between; gap: var(--wenpai-space-2-5); flex-wrap: wrap; }
+.wenpai-app .wenpai-ctrlbar__info { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; min-inline-size: 0; }
+.wenpai-app .wenpai-ctrlbar__info svg { width: 16px; height: 16px; flex: none; }
+.wenpai-app .wenpai-ctrlbar__link { color: var(--wenpai-accent); text-decoration: none; }
+.wenpai-app .wenpai-ctrlbar__link:hover { text-decoration: underline; }
+.wenpai-app .wenpai-ctrlbar__timer { font-variant-numeric: tabular-nums; font-family: var(--wenpai-font-mono); }
+.wenpai-app .wenpai-ctrlbar__actions { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); flex-wrap: wrap; }
+.wenpai-app .wenpai-ctrlbar__status { font-size: var(--wenpai-text-caption); color: var(--wenpai-ink-2); }
+.wenpai-ctrlbar-dialog__field { margin-block-start: var(--wenpai-space-3); display: flex; flex-direction: column; gap: var(--wenpai-space-1-5); }
+.wenpai-ctrlbar-dialog__field label { font-size: var(--wenpai-text-meta); color: var(--wenpai-ink); font-weight: var(--wenpai-weight-regular); }
+.wenpai-ctrlbar-dialog__field input[type="text"] { inline-size: 100%; box-sizing: border-box; }
+
+.wenpai-app[data-control-mode="agent_only"]:not([data-break-glass="active"]) [data-wenpai-human-write]:not([data-wenpai-control-exempt="1"]),
+.wenpai-app[data-control-mode="freeze"] [data-wenpai-human-write]:not([data-wenpai-control-exempt="1"]) {
+	opacity: 0.45;
+	pointer-events: none;
+	cursor: not-allowed;
+}
+
+@media (max-width: 782px) {
+	.wenpai-app .wenpai-ecosvc-meta__row { grid-template-columns: 1fr; gap: var(--wenpai-space-1); }
+	.wenpai-app .wenpai-ctrlbar__inner { align-items: flex-start; }
+	.wenpai-app .wenpai-ecosvc-tbl th:nth-child(3),
+	.wenpai-app .wenpai-ecosvc-tbl td:nth-child(3) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wenpai-app .wenpai-ecosvc-chev { transition: none; }
 }

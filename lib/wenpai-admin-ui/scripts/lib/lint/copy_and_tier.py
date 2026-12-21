@@ -8,6 +8,7 @@ from .css_rules import (
     TOKENS_CSS,
     WPCY_TOKENS_CSS,
     _FALLBACK,
+    inline_styles,
     lint_inline_styles,
     raw_colors,
     spacing_scale,

@@ -22,6 +22,12 @@ from lib.lint.css_rules import *  # noqa: E402,F401,F403
 from lib.lint.css_rules import _FALLBACK, _spacing_finding, _typography_finding  # noqa: E402,F401
 from lib.lint.kit_lint import *  # noqa: E402,F401,F403
 from lib.lint.copy_and_tier import *  # noqa: E402,F401,F403
+from lib.lint.anti_clone import lint_plugin_anti_clone  # noqa: E402
+from lib.lint.v016_rules import (  # noqa: E402
+    lint_v016_kit,
+    lint_v016_plugin,
+    lint_v016_prototypes,
+)
 
 
 def main() -> int:
@@ -95,6 +101,7 @@ def main() -> int:
     findings, n_css, n_php = lint_kit(root, vendored=plugin_root is not None)
     if not n_css and not n_php:
         return skip("0 css/php files")
+    findings.extend(lint_v016_kit(root, vendored=plugin_root is not None))
 
     scale, scale_src = spacing_scale(root)
     # Kit CSS is judged in the kit repo only. A vendored copy is a released
@@ -120,6 +127,9 @@ def main() -> int:
         inline_findings, proto_notes = lint_inline_styles(root, sorted(p for p in (root / "prototypes").rglob("*.html") if p.is_file()))
         proto_findings.extend(inline_findings)
         findings.extend(inline_findings)
+        v16_proto = lint_v016_prototypes(root)
+        proto_findings.extend(v16_proto)
+        findings.extend(v16_proto)
 
     strict_spacing = args.strict or args.strict_spacing
     strict_colors = args.strict or args.strict_colors
@@ -128,12 +138,18 @@ def main() -> int:
     helper_findings: list[dict] = []
     spacing_product: list[dict] = []
     typography_product: list[dict] = []
+    anti_clone_warns: list[dict] = []
     if plugin_root is not None:
         page_findings, plugin_skip = lint_plugin_pages(plugin_root)
         findings.extend(page_findings)
         findings.extend(lint_copy(plugin_root))
         findings.extend(lint_plugin_vendor_floor(plugin_root))
         findings.extend(lint_plugin_rules(plugin_root))
+        ac_hard, anti_clone_warns = lint_plugin_anti_clone(plugin_root)
+        findings.extend(ac_hard)
+        v16_hard, v16_warns = lint_v016_plugin(plugin_root)
+        findings.extend(v16_hard)
+        anti_clone_warns.extend(v16_warns)
         color_findings = lint_plugin_colors(plugin_root)
         helper_findings = lint_plugin_helpers(plugin_root)
         typography_product = lint_plugin_typography(plugin_root)
@@ -155,7 +171,7 @@ def main() -> int:
         plugin_status = None
     elif plugin_skip:
         plugin_status = "SKIP"
-    elif any(item.get("why") in PAGE_FAILS for item in findings) or any(item.get("kind") in {"RULE", "COPY"} for item in findings):
+    elif any(item.get("why") in PAGE_FAILS for item in findings) or any(item.get("kind") in {"RULE", "COPY", "ANTI-CLONE"} for item in findings):
         plugin_status = "FAIL"
     else:
         plugin_status = "PASS"
@@ -178,6 +194,7 @@ def main() -> int:
         "product_spacing_level": (("FAIL" if strict_spacing else "WARN") if scale else "SKIP") if plugin_root is not None else None,
         "product_typography": typography_product,
         "product_typography_level": ("FAIL" if strict_typography else "WARN") if plugin_root is not None else None,
+        "anti_clone_warns": anti_clone_warns,
         "prototype_notes": proto_notes,
     }
     if args.json:
@@ -217,6 +234,9 @@ def main() -> int:
             print(f"WARN hand-written helpers: {len(helper_findings)} (use Wenpai_Admin_UI; error in 0.4)")
             for item in helper_findings:
                 print(f"  WARN {item['file']}: {item['why']}: {item['needle']}")
+        if anti_clone_warns:
+            for item in anti_clone_warns:
+                print(f"WARN ANTI-CLONE [{item['rule']}] {item['file']}: {item['why']}")
     if strict_colors and color_findings:
         return 1
     if strict_spacing and spacing_product:

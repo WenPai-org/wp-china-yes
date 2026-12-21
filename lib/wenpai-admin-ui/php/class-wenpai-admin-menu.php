@@ -220,7 +220,14 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 			if ( isset( self::$legacy_aliases[ $clean ] ) ) {
 				$clean = self::$legacy_aliases[ $clean ];
 			}
-			$base  = self::is_top_level( $clean ) ? 'admin.php' : 'options-general.php';
+			$base         = self::is_top_level( $clean ) ? 'admin.php' : 'options-general.php';
+			$parent_pages = isset( $GLOBALS['_parent_pages'] ) && is_array( $GLOBALS['_parent_pages'] ) ? $GLOBALS['_parent_pages'] : array();
+			if ( array_key_exists( $clean, $parent_pages ) && is_string( $parent_pages[ $clean ] ) ) {
+				$parent = trim( $parent_pages[ $clean ] );
+				if ( '' !== $parent && 1 === preg_match( '/^[a-z0-9_-]+\.php$/i', $parent ) ) {
+					$base = $parent;
+				}
+			}
 			$query = array_merge( array( 'page' => $clean ), (array) $args );
 			return add_query_arg( $query, admin_url( $base ) );
 		}

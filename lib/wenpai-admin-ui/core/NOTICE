@@ -1,0 +1,9 @@
+wenpai-plugin-core
+
+Shared zero-UI runtime kernel for WenPai, Weixiaoduo, and Modiqi WordPress plugins.
+Specification: ARCH-STD-2026-15 (v0.1.0).
+
+PHP source code under core/: GPL-2.0-or-later. See LICENSE.
+
+This library is a vendor runtime package (Composer type "library"), not a standalone
+WordPress plugin, and ships zero HTML templates, CSS, JavaScript, or plugin headers.
