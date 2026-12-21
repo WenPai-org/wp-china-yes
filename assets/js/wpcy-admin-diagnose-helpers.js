@@ -36,7 +36,9 @@
 		const probes = [
 			{ idx: 0, url: 'https://cn.cravatar.com/avatar/00000000000000000000000000000000?d=mp&s=16' },
 			{ idx: 1, url: 'https://cdnjs.admincdn.com/ajax/libs/jquery/3.7.1/jquery.min.js' },
-			{ idx: 2, url: 'https://cn.windfonts.com/' }
+			{ idx: 2, url: 'https://cn.windfonts.com/' },
+			{ idx: 3, url: 'https://cdn.motucloud.com/healthz' },
+			{ idx: 4, url: 'https://captcha.wenpai.net/healthz' }
 		];
 		for (let i = 0; i < probes.length; i++) {
 			const p = probes[i];
@@ -130,7 +132,7 @@
 					renderList();
 					const rawMsg = (err && err.message) ? String(err.message) : '';
 					if (rawMsg.indexOf('文派服务不可拦截') !== -1 || (err && err.code === 'wpcy_blocklist_protected_host')) {
-						notify('warn', '该域名属于核心接口、更新或授权域名，拦截规则自动无效；如需减少请求请在设置中调低检测频次。');
+						notify('warn', '该域名为系统必要服务域名，无法加入拦截表。');
 						return;
 					}
 					notify('bad', rawMsg || '暂时无法保存拦截列表，请稍后重试。');

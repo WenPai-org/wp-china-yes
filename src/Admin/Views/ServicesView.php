@@ -215,7 +215,7 @@ final class ServicesView {
 
 			$card_action_url   = $detail_url;
 			$card_action_label = $is_builtin ? __( '设置', 'wp-china-yes' ) : __( '管理', 'wp-china-yes' );
-			if ( ! $is_builtin && $plugin_state['active'] ) {
+			if ( $plugin_state['active'] ) {
 				$card_action_url   = ! empty( $report['action_url'] )
 					? $report['action_url']
 					: ConflictDetector::resolve_companion_admin_url( $spec['plugin_slug'], $spec['plugin_file'] );

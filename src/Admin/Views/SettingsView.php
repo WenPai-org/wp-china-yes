@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\WhiteLabel;
+use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -99,7 +100,7 @@ final class SettingsView {
 		echo '</div>';
 		\Wenpai_Admin_UI::card_close();
 
-		$preset_btn = ! $locked
+		$preset_btn  = ! $locked
 			? \Wenpai_Admin_UI::button_html(
 				array(
 					'label'   => __( '应用当前场景推荐', 'wp-china-yes' ),
@@ -110,6 +111,28 @@ final class SettingsView {
 				)
 			)
 			: '';
+		$wpbridge_on = ! $network && ConflictDetector::is_companion_active( 'wpbridge' );
+		$wpstatic_on = ! $network && ConflictDetector::is_companion_active( 'wpstatic' );
+		$wpavatar_on = ! $network && ConflictDetector::is_companion_active( 'wpavatar' );
+		$wpphoto_on  = ! $network && ConflictDetector::is_companion_active( 'wpphoto' );
+		$takeover_ui = static function ( string $slug, string $file, string $short_name ): array {
+			return array(
+				'pill'    => array(
+					/* translators: %s: companion plugin short name */
+					'text'  => sprintf( __( '已由%s接管', 'wp-china-yes' ), $short_name ),
+					'state' => 'ok',
+				),
+				'control' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '打开设置', 'wp-china-yes' ),
+						'href'    => ConflictDetector::resolve_companion_admin_url( $slug, $file ),
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				),
+			);
+		};
+
 		\Wenpai_Admin_UI::card_open(
 			array(
 				'title'             => __( '核心加速', 'wp-china-yes' ),
@@ -117,37 +140,63 @@ final class SettingsView {
 				'head_control_html' => $preset_btn,
 			)
 		);
-		\Wenpai_Admin_UI::row(
-			array(
-				'icon'         => 'cloud',
-				'title'        => __( 'WordPress.org 镜像与中文语言包', 'wp-china-yes' ),
-				'tip'          => __( '加速核心、插件、主题更新与简体中文语言包，异常自动回退官方源。', 'wp-china-yes' ),
-				'control_html' => KitUi::toggle_control( 'wporg_enabled', 'off' !== $mirror, $locked ),
-			)
+		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover ) use ( $locked ): void {
+			$row_args = array(
+				'icon'         => $icon,
+				'title'        => $title,
+				'tip'          => $tip,
+				'control_html' => null !== $takeover ? $takeover['control'] : KitUi::toggle_control( $toggle_name, $checked, $locked ),
+			);
+			if ( null !== $takeover ) {
+				$row_args['pill'] = $takeover['pill'];
+			}
+			\Wenpai_Admin_UI::row( $row_args );
+		};
+
+		$wporg_tk  = $wpbridge_on ? $takeover_ui( 'wpbridge', 'wpbridge/wpbridge.php', __( '文派云桥', 'wp-china-yes' ) ) : null;
+		$static_tk = $wpstatic_on ? $takeover_ui( 'wpstatic', 'wpstatic/wpstatic.php', __( '萌芽静态加速', 'wp-china-yes' ) ) : null;
+		$avatar_tk = $wpavatar_on ? $takeover_ui( 'wpavatar', 'wpavatar/wpavatar.php', __( '文派头像', 'wp-china-yes' ) ) : null;
+		$photo_tk  = $wpphoto_on ? $takeover_ui( 'wpphoto', 'wpphoto/wpphoto.php', __( '墨图图库', 'wp-china-yes' ) ) : null;
+
+		$render_core_row(
+			'cloud',
+			__( 'WordPress.org 镜像与中文语言包', 'wp-china-yes' ),
+			$wpbridge_on
+				? __( '生态插件目录与更新通道已由文派云桥接管；下方折叠高级区仅保留停用独立插件后的回退配置。', 'wp-china-yes' )
+				: __( '加速核心、插件、主题更新与简体中文语言包，异常自动回退官方源。', 'wp-china-yes' ),
+			'wporg_enabled',
+			'off' !== $mirror,
+			$wporg_tk
 		);
-		\Wenpai_Admin_UI::row(
-			array(
-				'icon'         => 'flash',
-				'title'        => __( '公共前端库加速（adminCDN）', 'wp-china-yes' ),
-				'tip'          => __( '加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。', 'wp-china-yes' ),
-				'control_html' => KitUi::toggle_control( 'public_assets_enabled', 'off' !== $scope, $locked ),
-			)
+		$render_core_row(
+			'flash',
+			__( '公共前端库加速（adminCDN）', 'wp-china-yes' ),
+			$wpstatic_on
+				? __( '静态库托管与白名单规则已由萌芽静态加速接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+				: __( '加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。', 'wp-china-yes' ),
+			'public_assets_enabled',
+			'off' !== $scope,
+			$static_tk
 		);
-		\Wenpai_Admin_UI::row(
-			array(
-				'icon'         => 'image',
-				'title'        => __( 'Cravatar 公共头像加速', 'wp-china-yes' ),
-				'tip'          => __( '替代 Gravatar，提升评论区与后台头像加载速度。', 'wp-china-yes' ),
-				'control_html' => KitUi::toggle_control( 'avatar_enabled', 'off' !== $avatar, $locked ),
-			)
+		$render_core_row(
+			'image',
+			__( 'Cravatar 公共头像加速', 'wp-china-yes' ),
+			$wpavatar_on
+				? __( '头像源切换、首字头像与本地缓存已由文派头像接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+				: __( '替代 Gravatar，提升评论区与后台头像加载速度。', 'wp-china-yes' ),
+			'avatar_enabled',
+			'off' !== $avatar,
+			$avatar_tk
 		);
-		\Wenpai_Admin_UI::row(
-			array(
-				'icon'         => 'sparkle',
-				'title'        => __( '图标与免版权图库镜像', 'wp-china-yes' ),
-				'tip'          => __( '加速编辑器矢量图标与免版权图库检索接口。', 'wp-china-yes' ),
-				'control_html' => KitUi::toggle_control( 'icon_photos_enabled', 'off' !== $icon_mode, $locked ),
-			)
+		$render_core_row(
+			'sparkle',
+			__( '图标与免版权图库镜像', 'wp-china-yes' ),
+			$wpphoto_on
+				? __( '矢量图标与免版权配图检索已由墨图图库接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+				: __( '加速编辑器矢量图标与免版权图库检索接口。', 'wp-china-yes' ),
+			'icon_photos_enabled',
+			'off' !== $icon_mode,
+			$photo_tk
 		);
 
 		$adv_html  = KitUi::field_row_select(

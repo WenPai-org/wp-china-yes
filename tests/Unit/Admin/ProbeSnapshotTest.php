@@ -49,7 +49,7 @@ class ProbeSnapshotTest extends TestCase {
 		$this->assertSame( array( 'data-wpcy-tile-sub' => 'browser' ), $tile['sub_attrs'] );
 
 		$items = ProbeSnapshot::diagnose_browser_items();
-		$this->assertCount( 3, $items );
+		$this->assertCount( 5, $items );
 		$this->assertSame(
 			array(
 				array(
@@ -62,6 +62,14 @@ class ProbeSnapshotTest extends TestCase {
 				),
 				array(
 					'label' => 'Windfonts 中文字体源',
+					'value' => '等待检测',
+				),
+				array(
+					'label' => '墨图公共静态 CDN',
+					'value' => '等待检测',
+				),
+				array(
+					'label' => '无言人机验证节点',
 					'value' => '等待检测',
 				),
 			),

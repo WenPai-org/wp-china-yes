@@ -262,7 +262,7 @@ body.wenpai-ui-page .wenpai-main > .wenpai-stack {
   gap: var(--wenpai-space-5);
 }
 
-body.wenpai-ui-page .wenpai-app .mode .btn-primary {
+body.wenpai-ui-page .wenpai-app .mode .btn {
   height: var(--wenpai-size-control-sm);
   min-height: var(--wenpai-size-control-sm);
   padding: 0 var(--wenpai-space-3);

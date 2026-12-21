@@ -49,7 +49,7 @@ final class OutboundView {
 			array(
 				'icon'         => 'map',
 				'title'        => __( '启用自定义外链拦截表', 'wp-china-yes' ),
-				'tip'          => __( '阻断命中列表的出站请求（最多 20 条）。文派与商业更新、授权核心域名受保护白名单豁免，加入后规则自动无效。', 'wp-china-yes' ),
+				'tip'          => __( '阻断命中列表的外部慢速请求（最多 20 条）；系统必要更新与核心服务域名不受此影响。', 'wp-china-yes' ),
 				'control_html' => KitUi::switch_control( 'bl_enabled', false, $locked, array( 'data-wpcy-bl-enabled' => '1' ) ),
 			)
 		);

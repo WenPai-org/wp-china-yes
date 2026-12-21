@@ -43,6 +43,9 @@ final class ClientProbeController {
 		'gravatar.com',
 		'googlefonts.admincdn.com',
 		'cn.cravatar.com',
+		'cn.windfonts.com',
+		'cdn.motucloud.com',
+		'captcha.wenpai.net',
 	);
 
 	/**

@@ -67,28 +67,25 @@ final class WizardView {
 		echo '<form id="wpcy-wizard-form" class="wenpai-stack" data-wpcy-screen="wizard" data-wpcy-home="' . esc_url( $home_url ) . '">';
 
 		echo '<div data-wpcy-wiz-step="0">';
-		\Wenpai_Admin_UI::card_open(
-			array(
-				'title'   => __( '欢迎使用文派叶子', 'wp-china-yes' ),
-				'sub'     => __( '选择最符合本站服务器与访客分布的场景，系统将自动启用对应的推荐加速策略。', 'wp-china-yes' ),
-				'heading' => 1,
-				'tile'    => false,
-			)
-		);
+		echo '<div class="wenpai-wizard__hero">';
+		echo '<h1>' . esc_html__( '欢迎使用文派叶子', 'wp-china-yes' ) . '</h1>';
+		echo '<p>' . esc_html__( '选择站点部署场景，自动配置推荐加速策略。', 'wp-china-yes' ) . '</p>';
+		echo '</div>';
+		\Wenpai_Admin_UI::card_open( array( 'tile' => false ) );
 		echo '<div class="choice-cards">';
 		$scenes     = KitUi::scene_descriptions();
 		$scene_meta = array(
 			'domestic'    => array(
 				'hint' => __( '推荐', 'wp-china-yes' ),
-				'caps' => __( '文派开源 · 萌芽加速 · 初认头像', 'wp-china-yes' ),
+				'caps' => __( '国内全速', 'wp-china-yes' ),
 			),
 			'crossborder' => array(
 				'hint' => '',
-				'caps' => __( '仅加速后台 · 前台保持海外直连', 'wp-china-yes' ),
+				'caps' => __( '仅加速后台', 'wp-china-yes' ),
 			),
 			'mixed'       => array(
 				'hint' => '',
-				'caps' => __( '更新与后台加速 · 线路可细分', 'wp-china-yes' ),
+				'caps' => __( '按需分流', 'wp-china-yes' ),
 			),
 		);
 		foreach ( $scenes as $key => $info ) {
@@ -98,7 +95,7 @@ final class WizardView {
 				'hint' => '',
 				'caps' => '',
 			);
-			echo '<label class="' . esc_attr( $cls ) . '"><span class="choice__top"><input type="radio" name="profile" value="' . esc_attr( $key ) . '"';
+			echo '<label class="' . esc_attr( $cls ) . '"><input type="radio" name="profile" value="' . esc_attr( $key ) . '"';
 			checked( $is_on );
 			echo '><span class="choice__body"><span class="choice__title"><span class="t">' . esc_html( $info[0] ) . '</span>';
 			if ( '' !== $meta['hint'] ) {
@@ -110,7 +107,7 @@ final class WizardView {
 				);
 				echo $hint_pill; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by kit pill_html.
 			}
-			echo '</span><span class="d">' . esc_html( $info[1] ) . '</span></span></span>';
+			echo '</span><span class="d">' . esc_html( $info[1] ) . '</span></span>';
 			if ( '' !== $meta['caps'] ) {
 				echo '<span class="choice__meta">' . esc_html( $meta['caps'] ) . '</span>';
 			}
@@ -141,14 +138,11 @@ final class WizardView {
 		echo '</div>';
 
 		echo '<div data-wpcy-wiz-step="1" hidden>';
-		\Wenpai_Admin_UI::card_open(
-			array(
-				'title'   => __( '环境与冲突检测', 'wp-china-yes' ),
-				'sub'     => __( '自动核查已启用的同类改写插件与文派系列组件协同状态，避免多插件叠加冲突。', 'wp-china-yes' ),
-				'heading' => 1,
-				'tile'    => false,
-			)
-		);
+		echo '<div class="wenpai-wizard__hero">';
+		echo '<h1>' . esc_html__( '环境与冲突检测', 'wp-china-yes' ) . '</h1>';
+		echo '<p>' . esc_html__( '核查同类改写插件与文派生态组件的协同状态。', 'wp-china-yes' ) . '</p>';
+		echo '</div>';
+		\Wenpai_Admin_UI::card_open( array( 'tile' => false ) );
 		DiagnoseView::render_conflict_and_synergy_rows( $scan );
 		\Wenpai_Admin_UI::card_foot(
 			array(
@@ -182,14 +176,11 @@ final class WizardView {
 
 		if ( ! $hide_eco ) {
 			echo '<div data-wpcy-wiz-step="2" hidden>';
-			\Wenpai_Admin_UI::card_open(
-				array(
-					'title'   => __( '装机组件推荐', 'wp-china-yes' ),
-					'sub'     => __( '精选常用开源组件，启用后与文派叶子自动协同接管；按需开启开关即可一键安装或启用。', 'wp-china-yes' ),
-					'heading' => 1,
-					'tile'    => false,
-				)
-			);
+			echo '<div class="wenpai-wizard__hero">';
+			echo '<h1>' . esc_html__( '装机组件推荐', 'wp-china-yes' ) . '</h1>';
+			echo '<p>' . esc_html__( '按需开启常用开源组件，启用后自动与文派叶子协同。', 'wp-china-yes' ) . '</p>';
+			echo '</div>';
+			\Wenpai_Admin_UI::card_open( array( 'tile' => false ) );
 			$starters = ConflictDetector::wizard_starter_items( $profile );
 			foreach ( $starters as $starter ) {
 				$slug   = $starter['slug'];

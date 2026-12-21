@@ -65,11 +65,20 @@ final class ServiceDetailView {
 			)
 		);
 		echo '<div class="wenpai-stack" data-wpcy-screen="service-detail">';
-		if ( 'cravatar' === $id && $plugin_state['active'] ) {
+		if ( $saveable && $plugin_state['active'] ) {
+			$companion_url = ! empty( $report['action_url'] )
+				? (string) $report['action_url']
+				: ConflictDetector::resolve_companion_admin_url( $spec['plugin_slug'], $spec['plugin_file'] );
 			\Wenpai_Admin_UI::notice(
 				array(
-					'tone' => 'info',
-					'text' => __( '头像加速与本地头像能力当前已由文派头像协同接管，下方基础线路设置仅在停用文派头像后生效。', 'wp-china-yes' ),
+					'tone'       => 'info',
+					'text'       => sprintf(
+						/* translators: %s: companion plugin name */
+						__( '当前能力已由%s协同接管，下方基础线路配置仅在停用该独立插件后回退生效。', 'wp-china-yes' ),
+						$spec['plugin_name']
+					),
+					'action'     => __( '打开设置', 'wp-china-yes' ),
+					'action_url' => $companion_url,
 				)
 			);
 		}

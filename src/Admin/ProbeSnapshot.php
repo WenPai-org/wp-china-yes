@@ -88,7 +88,7 @@ final class ProbeSnapshot {
 	}
 
 	/**
-	 * Build the 3 `Wenpai_Admin_UI::status_list` items for Diagnose (`当前浏览器连通性`).
+	 * Build the 5 `Wenpai_Admin_UI::status_list` items for Diagnose (`当前浏览器连通性`).
 	 *
 	 * @since 4.0.0
 	 *
@@ -101,6 +101,8 @@ final class ProbeSnapshot {
 			self::diagnose_item( __( 'Cravatar 头像节点', 'wp-china-yes' ), 'cravatar.com', $probes ),
 			self::diagnose_item( __( 'adminCDN 公共前端库', 'wp-china-yes' ), 'admincdn.com', $probes ),
 			self::diagnose_item( __( 'Windfonts 中文字体源', 'wp-china-yes' ), 'windfonts.com', $probes ),
+			self::diagnose_item( __( '墨图公共静态 CDN', 'wp-china-yes' ), 'motucloud.com', $probes ),
+			self::diagnose_item( __( '无言人机验证节点', 'wp-china-yes' ), 'captcha.wenpai.net', $probes ),
 		);
 	}
 

@@ -151,7 +151,7 @@ a.scope:hover { color: var(--wenpai-accent); }
 :is(.wenpai-native .notice, .notice.wenpai-native).bad { background: var(--wenpai-bad-soft); color: var(--wenpai-bad-ink-strong); }
 :is(.wenpai-native .notice, .notice.wenpai-native) svg { width: 18px; height: 18px; flex: none; margin-top: var(--wenpai-space-0-5); }
 :is(.wenpai-native .notice, .notice.wenpai-native) :is(span, p) { flex: 1; margin: 0; padding: 0; min-width: 0; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--wenpai-space-1-5); height: var(--wenpai-size-control); padding: 0 var(--wenpai-space-4); border-radius: var(--wenpai-radius-sm); font: inherit; font-weight: var(--wenpai-weight-regular); cursor: pointer; border: 1px solid transparent; white-space: nowrap; font-size: var(--wenpai-text-body); appearance: none; -webkit-appearance: none; box-sizing: border-box; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--wenpai-space-1-5); height: var(--wenpai-size-control); padding: 0 var(--wenpai-space-4); border-radius: var(--wenpai-radius-sm); font: inherit; font-weight: var(--wenpai-weight-regular); line-height: 1; text-decoration: none; vertical-align: middle; cursor: pointer; border: 1px solid transparent; white-space: nowrap; font-size: var(--wenpai-text-body); appearance: none; -webkit-appearance: none; box-sizing: border-box; }
 .btn-primary { background: var(--wenpai-accent); color: var(--wenpai-on-accent); }
 .btn-primary:hover { background: var(--wenpai-accent-hover); }
 .btn-secondary { background: var(--wenpai-card); color: var(--wenpai-ink); border-color: var(--wenpai-line-strong); }
@@ -347,7 +347,7 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .mode { display: inline-flex; align-items: center; gap: var(--wenpai-space-2-5); color: var(--wenpai-ink-2); font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); }
 .mode svg { width: 16px; height: 16px; }
 .mode .seg a { height: var(--wenpai-size-control-sm); font-size: var(--wenpai-text-meta); }
-.mode .btn-primary { height: var(--wenpai-size-control-sm); min-height: var(--wenpai-size-control-sm); padding: 0 var(--wenpai-space-3); font-size: var(--wenpai-text-meta); }
+.mode .btn { height: var(--wenpai-size-control-sm); min-height: var(--wenpai-size-control-sm); padding: 0 var(--wenpai-space-3); font-size: var(--wenpai-text-meta); }
 .simple-row { --wenpai-row-indent: 52px; display: flex; align-items: center; gap: var(--wenpai-space-4); padding: var(--wenpai-space-4) 0; border-top: 1px solid var(--wenpai-line-soft); }
 .simple-row--bare { --wenpai-row-indent: 29px; gap: var(--wenpai-space-3); padding: var(--wenpai-space-4) 0; }
 .simple-row--no-icon,
@@ -1325,30 +1325,34 @@ pre.wenpai-code code {
 .wenpai-native-metabox code { background: var(--wenpai-line-soft); padding: var(--wenpai-space-0-5) var(--wenpai-space-1-5); border-radius: var(--wenpai-radius-sm); overflow-wrap: anywhere; }
 .wenpai-native-metabox .actions { display: flex; gap: var(--wenpai-space-2); flex-wrap: wrap; }
 .wenpai-native-metabox .btn { margin-inline-start: calc(var(--wenpai-space-4) * -1); }
-/* Wizard: focused centered column (780px), generous rhythm, never 2+1 orphan choices. */
-.wenpai-wizard { display: grid; gap: var(--wenpai-space-6); max-width: var(--wenpai-size-wizard, 780px); margin: 0 auto; padding: var(--wenpai-space-3) 0 var(--wenpai-space-6); }
-.wenpai-wizard .steps { margin-bottom: 0; gap: var(--wenpai-space-3); padding: 0 var(--wenpai-space-1); }
-.wenpai-wizard .steps .n { width: 26px; height: 26px; font-weight: var(--wenpai-weight-medium, 500); }
+/* Wizard: calm focused 680px column, centered hero header above uncluttered card, spacious full-width option rows. */
+.wenpai-wizard { display: grid; gap: var(--wenpai-space-6); max-width: var(--wenpai-size-wizard, 680px); margin: 0 auto; padding: var(--wenpai-space-4) 0 var(--wenpai-space-7); }
+.wenpai-wizard .steps { margin-bottom: 0; gap: var(--wenpai-space-3); padding: 0 var(--wenpai-space-2); }
+.wenpai-wizard .steps .n { width: 24px; height: 24px; font-weight: var(--wenpai-weight-medium, 500); }
 .wenpai-wizard .steps .st.cur { font-weight: var(--wenpai-weight-medium, 500); }
+.wenpai-wizard__hero { text-align: center; padding: var(--wenpai-space-2) var(--wenpai-space-4) 0; }
+.wenpai-wizard__hero h1,
+.wenpai-wizard__hero h2 { font-size: var(--wenpai-text-display, 1.5rem); line-height: var(--wenpai-leading-display, 1.35); font-weight: var(--wenpai-weight-medium, 500); margin: 0 0 var(--wenpai-space-2); letter-spacing: -0.015em; color: var(--wenpai-ink); }
+.wenpai-wizard__hero p { margin: 0; font-size: var(--wenpai-text-body); line-height: var(--wenpai-leading-body); color: var(--wenpai-ink-2); }
 .wenpai-wizard .notice { margin: 0; }
-.wenpai-wizard .card { padding: var(--wenpai-space-7); }
+.wenpai-wizard .card { padding: var(--wenpai-space-6); }
 .wenpai-wizard .card-head { margin-bottom: var(--wenpai-space-5); }
-.wenpai-wizard .card-head h1,
-.wenpai-wizard .card-head h2 { font-size: var(--wenpai-text-title, 1.25rem); line-height: var(--wenpai-leading-title, 1.4); font-weight: var(--wenpai-weight-medium, 500); margin: 0 0 var(--wenpai-space-1-5); letter-spacing: -0.01em; }
-.wenpai-wizard .card-head .card-sub { margin: 0; font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-body, 1.6); color: var(--wenpai-ink-2); }
 .wenpai-wizard .field { display: grid; grid-template-columns: 1fr; gap: var(--wenpai-space-2); margin-top: var(--wenpai-space-4); padding: var(--wenpai-space-4) 0 0; border-top: 1px solid var(--wenpai-line-soft); }
-.wenpai-wizard .choice-cards { gap: var(--wenpai-space-3-5, 14px); }
-.wenpai-wizard .choice { flex-direction: column; align-items: stretch; justify-content: space-between; gap: var(--wenpai-space-3); padding: var(--wenpai-space-4-5, 18px) var(--wenpai-space-4); min-height: 132px; }
-.wenpai-wizard .choice__top { display: flex; align-items: flex-start; gap: var(--wenpai-space-2-5); }
-.wenpai-wizard .choice__body { flex: 1; min-width: 0; }
-.wenpai-wizard .choice__title { display: flex; align-items: center; justify-content: space-between; gap: var(--wenpai-space-2); }
-.wenpai-wizard .choice__meta { display: block; padding-top: var(--wenpai-space-2-5); border-top: 1px solid var(--wenpai-line-soft); font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-3); }
-.wenpai-wizard .choice.is-on { background: var(--wenpai-accent-tint, var(--wenpai-surface-soft)); }
-.wenpai-wizard .choice.is-on .choice__meta { border-top-color: var(--wenpai-accent-soft); color: var(--wenpai-accent); }
-.wenpai-wizard .card-foot { margin-top: var(--wenpai-space-6); padding-top: var(--wenpai-space-4); border-top: 1px solid var(--wenpai-line-soft); }
+.wenpai-wizard .choice-cards { display: grid; grid-template-columns: 1fr; gap: var(--wenpai-space-3); }
+.wenpai-wizard .choice { display: flex; flex-direction: row; align-items: center; gap: var(--wenpai-space-3-5, 14px); padding: var(--wenpai-space-4-5, 18px) var(--wenpai-space-5); min-height: 0; }
+.wenpai-wizard .choice input { margin: 0; }
+.wenpai-wizard .choice__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--wenpai-space-1); }
+.wenpai-wizard .choice__title { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); }
+.wenpai-wizard .choice .t { font-size: var(--wenpai-text-body); font-weight: var(--wenpai-weight-medium, 500); }
+.wenpai-wizard .choice .d { margin-top: 0; font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); color: var(--wenpai-ink-2); }
+.wenpai-wizard .choice__meta { flex: none; margin-inline-start: auto; font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-3); white-space: nowrap; }
+.wenpai-wizard .choice.is-on { background: var(--wenpai-accent-tint, var(--wenpai-surface-soft)); border-color: var(--wenpai-accent); }
+.wenpai-wizard .choice.is-on .choice__meta { color: var(--wenpai-accent); }
+.wenpai-wizard .card-foot { margin-top: var(--wenpai-space-5); padding-top: var(--wenpai-space-4); border-top: 1px solid var(--wenpai-line-soft); }
 @media (max-width: 720px) {
   .wenpai-wizard .card { padding: var(--wenpai-space-5); }
-  .wenpai-wizard .choice { min-height: 0; }
+  .wenpai-wizard .choice { flex-wrap: wrap; align-items: flex-start; padding: var(--wenpai-space-4); }
+  .wenpai-wizard .choice__meta { margin-inline-start: 0; padding-inline-start: var(--wenpai-space-7); }
 }
 
 /* 0.5.3: native bulk bar (media / list tables) and confirm dialog. */
