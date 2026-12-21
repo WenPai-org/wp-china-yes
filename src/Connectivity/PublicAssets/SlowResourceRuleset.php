@@ -396,7 +396,7 @@ final class SlowResourceRuleset {
 		$host = self::normalize_host( $value );
 		$low  = strtolower( $value );
 		foreach ( self::FORBIDDEN_INTERNAL_HOSTS as $f ) {
-			if ( $host === $f || str_ends_with( $host, '.' . $f ) || str_contains( $low, $f ) ) {
+			if ( $host === $f || substr( $host, -strlen( '.' . $f ) ) === '.' . $f || false !== strpos( $low, $f ) ) {
 				return true;
 			}
 		}
@@ -413,7 +413,7 @@ final class SlowResourceRuleset {
 		if ( '' === $val ) {
 			return '';
 		}
-		if ( str_contains( $val, '://' ) ) {
+		if ( false !== strpos( $val, '://' ) ) {
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- CLI fallback when wp_parse_url is unavailable.
 			$host = function_exists( 'wp_parse_url' ) ? wp_parse_url( $val, PHP_URL_HOST ) : parse_url( $val, PHP_URL_HOST );
 			return is_string( $host ) ? strtolower( trim( $host ) ) : '';
