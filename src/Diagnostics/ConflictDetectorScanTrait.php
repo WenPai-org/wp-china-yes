@@ -20,6 +20,53 @@ if ( ! defined( 'ABSPATH' ) ) {
 trait ConflictDetectorScanTrait {
 
 	/**
+	 * Return companion metadata merged with the shared kit SSOT (`ecosystem-catalog.php`).
+	 *
+	 * Keeps `COMPANIONS` synergy details while syncing names/URLs and auto-discovering
+	 * any newly added official WenPai plugins without manual duplication.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @return array<string, array{file: string, const: string, name: string, top: bool, pages: list<string>, installable: bool, url: string, synergy: string}>
+	 */
+	public static function companions(): array {
+		$map = self::COMPANIONS;
+		if ( ! class_exists( '\Wenpai_Admin_UI', false ) ) {
+			return $map;
+		}
+		$ssot = \Wenpai_Admin_UI::affiliated_plugins_catalog();
+		foreach ( $ssot as $slug => $entry ) {
+			if ( 'wp-china-yes' === $slug ) {
+				continue;
+			}
+			if ( isset( $map[ $slug ] ) ) {
+				if ( ! empty( $entry['label'] ) ) {
+					$map[ $slug ]['name'] = (string) $entry['label'];
+				}
+				if ( ! empty( $entry['url'] ) ) {
+					$map[ $slug ]['url'] = (string) $entry['url'];
+				}
+				continue;
+			}
+			$detect_files     = isset( $entry['detect_files'] ) && is_array( $entry['detect_files'] ) ? $entry['detect_files'] : array();
+			$detect_constants = isset( $entry['detect_constants'] ) && is_array( $entry['detect_constants'] ) ? $entry['detect_constants'] : array();
+			$menu_slug        = ! empty( $entry['menu_slug'] ) ? sanitize_key( (string) $entry['menu_slug'] ) : $slug;
+			$pages            = array_values( array_unique( array_filter( array( $menu_slug, $slug ) ) ) );
+			$map[ $slug ]     = array(
+				'file'        => ! empty( $detect_files[0] ) ? (string) $detect_files[0] : $slug . '/' . $slug . '.php',
+				'const'       => ! empty( $detect_constants[0] ) ? (string) $detect_constants[0] : strtoupper( str_replace( '-', '_', $slug ) ) . '_VERSION',
+				'name'        => ! empty( $entry['label'] ) ? (string) $entry['label'] : $slug,
+				'top'         => false,
+				'pages'       => $pages,
+				'installable' => false,
+				'url'         => ! empty( $entry['url'] ) ? (string) $entry['url'] : 'https://wpcy.com/' . $slug,
+				'synergy'     => ! empty( $entry['default_desc'] ) ? (string) $entry['default_desc'] : '已与文派叶子自动协同。',
+			);
+		}
+		return $map;
+	}
+
+	/**
 	 * Resolve the live registered admin URL when a user visits a legacy/alias `?page=` slug
 	 * or opens a companion page under the wrong parent script (`options-general.php` vs top-level).
 	 *
@@ -35,8 +82,9 @@ trait ConflictDetectorScanTrait {
 			return '';
 		}
 
+		$companions   = self::companions();
 		$matched_slug = '';
-		foreach ( self::COMPANIONS as $slug => $meta ) {
+		foreach ( $companions as $slug => $meta ) {
 			if ( $clean === $slug || in_array( $clean, $meta['pages'], true ) ) {
 				$matched_slug = $slug;
 				break;
@@ -48,7 +96,7 @@ trait ConflictDetectorScanTrait {
 
 		$adm_script = 'admin';
 		$adm_file   = $adm_script . '.php';
-		$meta       = self::COMPANIONS[ $matched_slug ];
+		$meta       = $companions[ $matched_slug ];
 		$candidates = $meta['pages'];
 		if ( ! in_array( $matched_slug, $candidates, true ) ) {
 			$candidates[] = $matched_slug;
@@ -85,9 +133,10 @@ trait ConflictDetectorScanTrait {
 	 * }
 	 */
 	public static function scan( ?array $active_files = null ): array {
-		$slug_map  = self::active_plugin_slugs( $active_files );
-		$synergies = array();
-		foreach ( self::COMPANIONS as $slug => $meta ) {
+		$slug_map   = self::active_plugin_slugs( $active_files );
+		$synergies  = array();
+		$companions = self::companions();
+		foreach ( $companions as $slug => $meta ) {
 			$is_on = isset( $slug_map[ $slug ] ) || ( null === $active_files && defined( $meta['const'] ) );
 			if ( ! $is_on ) {
 				continue;
@@ -178,7 +227,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpslug',
 				'file'        => 'wpslug/wpslug.php',
 				'icon'        => 'equalizer',
-				'name'        => '文派素格（WPSlug）',
+				'name'        => '文派别名（WPSlug）',
 				'short_desc'  => '中文文章标题、分类与上传媒体文件名自动生成干净拼音或英文别名',
 				'recommended' => true,
 			),
@@ -201,7 +250,7 @@ trait ConflictDetectorScanTrait {
 			array(
 				'slug'        => 'wpmind',
 				'file'        => 'wpmind/wpmind.php',
-				'icon'        => 'sparkle',
+				'icon'        => 'wpmind',
 				'name'        => '文派心思（WPMind）',
 				'short_desc'  => '统一管理多模型 AI 接口路由、故障自动切换与生成式搜索优化（GEO）',
 				'recommended' => false,

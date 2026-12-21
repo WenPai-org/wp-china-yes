@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once __DIR__ . '/traits/trait-wenpai-admin-settings-storage.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-settings-network.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-settings-sanitize.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-settings-sanitize-helpers.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-settings-sanitize-types.php';
@@ -35,6 +36,7 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 	class Wenpai_Admin_Settings {
 		use Wenpai_Admin_Settings_Core_Helpers;
 		use Wenpai_Admin_Settings_Storage;
+		use Wenpai_Admin_Settings_Network;
 		use Wenpai_Admin_Settings_Sanitize;
 		use Wenpai_Admin_Settings_Sanitize_Helpers;
 		use Wenpai_Admin_Settings_Sanitize_Types;
@@ -108,7 +110,7 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		private static $needs_media = false;
 
 		/**
-		 * Option name in wp_options.
+		 * Option name in wp_options or wp_sitemeta.
 		 *
 		 * @var string
 		 */
@@ -120,6 +122,20 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		 * @var string
 		 */
 		private $group;
+
+		/**
+		 * Storage and submission scope ('site' or 'network').
+		 *
+		 * @var string
+		 */
+		private $scope = 'site';
+
+		/**
+		 * Network Admin edit.php action slug when scope is 'network'.
+		 *
+		 * @var string
+		 */
+		private $network_action = '';
 
 		/**
 		 * Field schema keyed by field id, with defaults filled in.
@@ -224,11 +240,19 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		private $sections = array();
 
 		/**
+		 * Relative schema registration source captured when WENPAI_DEV_AUDIT is enabled.
+		 *
+		 * @var string
+		 */
+		private $dev_audit_src = '';
+
+		/**
 		 * Create and register a settings instance for one option.
 		 *
 		 * @param string $option Option name.
 		 * @param array  $fields Field schema keyed by field id.
-		 * @param array  $args   Optional. Supports 'group', 'strings', 'layout' (row|stack, default row),
+		 * @param array  $args   Optional. Supports 'group', 'scope' ('site'|'network', default 'site'),
+		 *                       'network_action', 'strings', 'layout' (row|stack, default row),
 		 *                       'version', 'upgrades', 'tools', 'sections' (id=>label map for
 		 *                       server-side `?section=` resolution of field `group`, kit 0.10).
 		 * @return Wenpai_Admin_Settings
@@ -236,7 +260,14 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		public static function register( $option, array $fields, array $args = array() ) {
 			$inst                      = new self( $option, $fields, $args );
 			self::$registry[ $option ] = $inst;
-			$needs_media               = false;
+			if ( defined( 'WENPAI_DEV_AUDIT' ) && WENPAI_DEV_AUDIT
+				&& ( ! function_exists( 'wp_get_environment_type' ) || 'production' !== wp_get_environment_type() ) ) {
+				self::ensure_ui();
+				if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+					$inst->dev_audit_src = Wenpai_Admin_UI::dev_audit_source();
+				}
+			}
+			$needs_media = false;
 			foreach ( $inst->fields as $f ) {
 				if ( in_array( $f['type'], array( 'entity', 'file' ), true ) ) {
 					// Kit 0.8 pickers need their wp_ajax endpoints on every request
@@ -265,7 +296,11 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 				}
 			}
 			if ( function_exists( 'add_action' ) ) {
-				add_action( 'admin_init', array( $inst, 'register_setting' ) );
+				if ( 'network' === $inst->scope ) {
+					add_action( 'network_admin_edit_' . $inst->network_action, array( $inst, 'handle_network_save' ) );
+				} else {
+					add_action( 'admin_init', array( $inst, 'register_setting' ) );
+				}
 				add_action( 'admin_init', array( $inst, 'maybe_upgrade' ) );
 				// in_admin_header runs before options-head.php's settings_errors() and before every
 				// admin_notices callback (admin-header.php), so neither core nor a plugin calling
@@ -295,14 +330,35 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		 * @param array  $args   Optional args.
 		 */
 		private function __construct( $option, array $fields, array $args ) {
-			$this->option  = $option;
-			$this->group   = isset( $args['group'] ) ? $args['group'] : $option . '_group';
+			$this->option = $option;
+			$this->group  = isset( $args['group'] ) ? $args['group'] : $option . '_group';
+			$raw_scope    = isset( $args['scope'] ) && is_scalar( $args['scope'] ) ? (string) $args['scope'] : 'site';
+			if ( '' === $raw_scope || 'site' === $raw_scope ) {
+				$this->scope = 'site';
+			} elseif ( 'network' === $raw_scope ) {
+				$this->scope = 'network';
+			} else {
+				self::doing_it_wrong( sprintf( 'Unknown scope 「%s」; expected site or network.', $raw_scope ) );
+				$this->scope = 'site';
+			}
+			if ( 'network' === $this->scope ) {
+				$raw_act   = isset( $args['network_action'] ) && is_scalar( $args['network_action'] )
+					? (string) $args['network_action']
+					: ( isset( $args['action'] ) && is_scalar( $args['action'] ) ? (string) $args['action'] : '' );
+				$clean_act = sanitize_key( $raw_act );
+				$fallback  = 'wenpai_save_' . sanitize_key( (string) $option );
+				if ( 'wenpai_save_' === $fallback ) {
+					$fallback = 'wenpai_save_network_settings';
+				}
+				$this->network_action = '' !== $clean_act ? $clean_act : $fallback;
+			}
 			$this->strings = array_merge(
 				self::default_strings(),
 				isset( $args['strings'] ) && is_array( $args['strings'] ) ? $args['strings'] : array()
 			);
-			// 0.3.1: row (label left, control right; stacks at <=960px) is the default again, as in 0.2.x. 'stack' opts out.
-			$layout         = isset( $args['layout'] ) && 'stack' === $args['layout'] ? 'stack' : 'row';
+			// 0.3.1: row (label left, control right; stacks at <=960px) is the default again, as in 0.2.x. 'stack' opts out, 'inline' uses Plan B compact right-aligned row.
+			$raw_layout     = isset( $args['layout'] ) ? (string) $args['layout'] : 'row';
+			$layout         = in_array( $raw_layout, array( 'stack', 'inline' ), true ) ? $raw_layout : 'row';
 			$this->sections = isset( $args['sections'] ) && is_array( $args['sections'] ) ? $args['sections'] : array();
 			$this->fields   = array();
 			foreach ( $fields as $id => $f ) {
@@ -313,6 +369,11 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 						'default'      => '',
 						'label'        => $id,
 						'desc'         => '',
+						'tip'          => '',
+						'tip_html'     => '',
+						'icon'         => '',
+						'icon_html'    => '',
+						'show_state'   => true,
 						'choices'      => array(),
 						'choices_from' => '',
 						'rows'         => array(),

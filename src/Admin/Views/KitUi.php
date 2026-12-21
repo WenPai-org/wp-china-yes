@@ -177,7 +177,7 @@ final class KitUi {
 			if ( ! ( ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ) ) ) {
 				$tabs[] = array(
 					'id'        => 'licenses',
-					'label'     => __( '授权', 'wp-china-yes' ),
+					'label'     => __( '通行证', 'wp-china-yes' ),
 					'url'       => $admin_url( 'wpcy-licenses' ),
 					'icon_html' => self::kit_icon( 'shield-check' ),
 				);
@@ -216,15 +216,20 @@ final class KitUi {
 			$mark_html = '<img class="wpcy-mark-img" src="' . esc_url( $wl['logo_url'] ) . '" alt="' . esc_attr( $brand_name ) . '" width="22" height="22">';
 		}
 
+		$footer_version = ( $wl['enabled'] && '' !== $wl['brand_name'] )
+			? $brand_name . ' ' . $version
+			: 'WPCY ' . $version;
+
 		$args = array(
-			'slug'       => 'wpcy',
-			'name'       => $brand_name,
-			'mark_html'  => $mark_html,
-			'home_url'   => $admin_url( $network ? 'wpcy-connect' : 'wpcy' ),
-			'current'    => $current,
-			'tabs'       => $tabs,
-			'version'    => $brand_name . ' ' . $version,
-			'main_class' => 'wenpai-measure-wide',
+			'slug'           => 'wpcy',
+			'name'           => $brand_name,
+			'mark_html'      => $mark_html,
+			'home_url'       => $admin_url( $network ? 'wpcy-connect' : 'wpcy' ),
+			'current'        => $current,
+			'tabs'           => $tabs,
+			'version'        => $footer_version,
+			'main_class'     => 'wenpai-measure-wide',
+			'row_icon_style' => 'bare',
 		);
 
 		$show_links = ! ( $wl['enabled'] && $wl['hide_links'] ) || '' !== $wl['help_url'] || '' !== $wl['feedback_url'] || '' !== $wl['docs_url'];
@@ -241,7 +246,7 @@ final class KitUi {
 			}
 			if ( ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['docs_url'] ) ) {
 				$args['doc_url']   = $docs_url;
-				$args['doc_label'] = __( '文档与支持', 'wp-china-yes' );
+				$args['doc_label'] = __( '使用文档', 'wp-china-yes' );
 			}
 		}
 
@@ -309,8 +314,8 @@ final class KitUi {
 	 * @return string
 	 */
 	public static function switch_control( string $name, bool $checked, bool $disabled, array $attrs = array(), bool $show_label = true ): string {
-		$dis   = $disabled ? ' disabled' : '';
-		$chk   = $checked ? ' checked' : '';
+		$dis   = $disabled ? ' disabled="disabled"' : '';
+		$chk   = $checked ? ' checked="checked"' : '';
 		$txt   = $checked ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' );
 		$extra = '';
 		foreach ( $attrs as $k => $v ) {

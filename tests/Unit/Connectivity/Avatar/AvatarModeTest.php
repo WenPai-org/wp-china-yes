@@ -173,7 +173,7 @@ class AvatarModeTest extends TestCase {
 		$module = $this->module( 'cravatar_cn' );
 		$out    = $module->set_defaults_for_cravatar( array( 'gravatar_default' => 'Gravatar' ) );
 
-		$this->assertSame( '初认头像', $out['gravatar_default'] );
+		$this->assertSame( 'Cravatar 默认头像', $out['gravatar_default'] );
 	}
 
 	/**

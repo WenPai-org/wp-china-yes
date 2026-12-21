@@ -145,38 +145,64 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns_Helpers', false ) ) {
 		 *         @type string $class          Extra classes on card section.
 		 *         @type array  $attrs          Extra attributes on card section.
 		 *     }
-		 *     @type int    $cols  Column count on wide screens: 3 (default) or 2.
-		 *     @type string $class Extra classes on grid wrapper.
-		 *     @type array  $attrs Extra attributes on grid wrapper.
+		 *     @type int    $cols       Column count on wide screens: 3 (default) or 2; auto-selects 2 for 2 or 4 items when omitted.
+		 *     @type string $icon_style Optional icon style ('bare'|'tile'|'none'); inherits Shell row_icon_style when omitted.
+		 *     @type string $class      Extra classes on grid wrapper.
+		 *     @type array  $attrs      Extra attributes on grid wrapper.
 		 * }
 		 * @return string
 		 */
 		public static function module_grid_html( $args = array() ) {
-			$args  = self::args( $args, 'Wenpai_Admin_UI::module_grid' );
-			$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
-			if ( array() === $items ) {
+			$args        = self::args( $args, 'Wenpai_Admin_UI::module_grid' );
+			$items       = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
+			$valid_items = array();
+			foreach ( $items as $raw_item ) {
+				if ( is_array( $raw_item ) ) {
+					$valid_items[] = $raw_item;
+				}
+			}
+			if ( array() === $valid_items ) {
 				return '';
 			}
-			$cols = isset( $args['cols'] ) && 2 === (int) $args['cols'] ? 2 : 3;
-			$gcls = self::classes( array( 'wenpai-module-grid', 2 === $cols ? 'wenpai-module-grid--2' : '', self::extra_class( $args ) ) );
-			$html = '<div class="' . esc_attr( $gcls ) . '"' . self::extra_attrs( $args ) . '>';
+			if ( isset( $args['cols'] ) ) {
+				$cols = 2 === (int) $args['cols'] ? 2 : 3;
+			} elseif ( in_array( count( $valid_items ), array( 2, 4 ), true ) ) {
+				$cols = 2;
+			} else {
+				$cols = 3;
+			}
+			$grid_icon_style = self::resolve_icon_style( $args, true, 'Wenpai_Admin_UI::module_grid' );
+			$gcls            = self::classes( array( 'wenpai-module-grid', 2 === $cols ? 'wenpai-module-grid--2' : '', self::extra_class( $args ) ) );
+			$html            = '<div class="' . esc_attr( $gcls ) . '"' . self::extra_attrs( $args ) . '>';
 
-			foreach ( $items as $raw_item ) {
-				if ( ! is_array( $raw_item ) ) {
-					continue;
-				}
-				$title = isset( $raw_item['title'] ) ? (string) $raw_item['title'] : '';
-				$desc  = isset( $raw_item['desc'] ) ? (string) $raw_item['desc'] : '';
-				$tone  = isset( $raw_item['tone'] ) ? (string) $raw_item['tone'] : 'accent';
-				$mark  = self::logo_slot( $raw_item, '' );
+			foreach ( $valid_items as $raw_item ) {
+				$title      = isset( $raw_item['title'] ) ? (string) $raw_item['title'] : '';
+				$desc       = isset( $raw_item['desc'] ) ? (string) $raw_item['desc'] : '';
+				$icon_style = isset( $raw_item['icon_style'] ) && '' !== (string) $raw_item['icon_style']
+					? self::resolve_icon_style( $raw_item, false, 'Wenpai_Admin_UI::module_grid' )
+					: $grid_icon_style;
+				$mark       = self::logo_slot( $raw_item, '' );
 				if ( '' === $mark && ( ! empty( $raw_item['icon'] ) || ! empty( $raw_item['icon_html'] ) ) ) {
-					$mark = self::tile_html(
-						array(
-							'state'     => $tone,
-							'icon'      => isset( $raw_item['icon'] ) ? (string) $raw_item['icon'] : '',
-							'icon_html' => isset( $raw_item['icon_html'] ) ? (string) $raw_item['icon_html'] : '',
-						)
-					);
+					if ( 'bare' === $icon_style || 'none' === $icon_style ) {
+						$bare_state = isset( $raw_item['tone'] ) ? (string) $raw_item['tone'] : '';
+						$mark       = self::row_icon_html(
+							array(
+								'state'     => $bare_state,
+								'icon'      => isset( $raw_item['icon'] ) ? (string) $raw_item['icon'] : '',
+								'icon_html' => isset( $raw_item['icon_html'] ) ? (string) $raw_item['icon_html'] : '',
+							),
+							$icon_style
+						);
+					} else {
+						$tone = isset( $raw_item['tone'] ) ? (string) $raw_item['tone'] : 'accent';
+						$mark = self::tile_html(
+							array(
+								'state'     => $tone,
+								'icon'      => isset( $raw_item['icon'] ) ? (string) $raw_item['icon'] : '',
+								'icon_html' => isset( $raw_item['icon_html'] ) ? (string) $raw_item['icon_html'] : '',
+							)
+						);
+					}
 				}
 
 				$ctl = '';
@@ -210,8 +236,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns_Helpers', false ) ) {
 				$ccls  = self::classes( array( 'card', 'wenpai-module-card', self::extra_class( $raw_item ) ) );
 				$html .= '<section class="' . esc_attr( $ccls ) . '"' . self::extra_attrs( $raw_item ) . '>';
 				$html .= '<div class="wenpai-module-card__head">';
+				$tip   = self::item_tip_html( $raw_item, $title );
 				$html .= '<div class="wenpai-module-card__lead">' . $mark . '<div class="wenpai-module-card__body">';
-				$html .= '<h3 class="wenpai-module-card__title">' . esc_html( $title ) . '</h3>';
+				$html .= '<h3 class="wenpai-module-card__title">' . esc_html( $title ) . $tip . '</h3>';
 				$html .= '</div></div>';
 				if ( '' !== $ctl ) {
 					$html .= '<div class="wenpai-module-card__ctl">' . $ctl . '</div>';
@@ -236,6 +263,98 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns_Helpers', false ) ) {
 			}
 
 			return $html . '</div>';
+		}
+
+		/**
+		 * Echo a standalone collapsible disclosure card (kit 0.15.0).
+		 *
+		 * @param array $args Arguments.
+		 */
+		public static function disclosure( $args = array() ) {
+			self::emit( self::disclosure_html( $args ) );
+		}
+
+		/**
+		 * Return standalone collapsible disclosure card markup: details.card.wenpai-disclosure.
+		 *
+		 * @param array $args {
+		 *     Helper arguments.
+		 *
+		 *     @type string $title        Summary heading (required).
+		 *     @type string $desc         Optional muted caption below title.
+		 *     @type string $meta         Optional right-side non-wrapping summary text.
+		 *     @type string $icon         Optional Wenpai_Admin_Icons semantic name.
+		 *     @type string $icon_html    Optional raw inline SVG (kses svg), wins over icon.
+		 *     @type string $icon_style   Icon style: 'bare' (default), 'tile', or 'none'.
+		 *     @type string $state        Optional icon tone (ok|warn|bad|accent|'').
+		 *     @type bool   $open         Start expanded. Default false.
+		 *     @type string $body_html    Expanded body HTML (kses post).
+		 *     @type string $control_html Optional action/form control HTML (kses control).
+		 *     @type string $note         Optional muted footer note text inside body.
+		 *     @type string $class        Extra classes on details.
+		 *     @type array  $attrs        Extra attributes on details.
+		 * }
+		 * @return string
+		 */
+		public static function disclosure_html( $args = array() ) {
+			$args  = self::args( $args, 'Wenpai_Admin_UI::disclosure' );
+			$title = isset( $args['title'] ) ? (string) $args['title'] : '';
+			$desc  = isset( $args['desc'] ) ? (string) $args['desc'] : '';
+			$meta  = isset( $args['meta'] ) ? (string) $args['meta'] : '';
+			$open  = ! empty( $args['open'] );
+
+			$has_icon  = ( isset( $args['icon_html'] ) && '' !== (string) $args['icon_html'] ) || ( isset( $args['icon'] ) && '' !== (string) $args['icon'] );
+			$lead_html = '';
+			if ( $has_icon ) {
+				$resolved_style = self::resolve_icon_style( $args, true, 'Wenpai_Admin_UI::disclosure' );
+				$icon_style     = '' !== $resolved_style ? $resolved_style : 'bare';
+				$lead_html      = self::row_icon_html(
+					array(
+						'icon'      => isset( $args['icon'] ) ? (string) $args['icon'] : '',
+						'icon_html' => isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '',
+						'state'     => isset( $args['state'] ) ? (string) $args['state'] : '',
+					),
+					$icon_style
+				);
+			}
+
+			$chevron = '';
+			if ( class_exists( 'Wenpai_Admin_Icons', false ) && Wenpai_Admin_Icons::has( 'chevron-down' ) ) {
+				$chevron = Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico wenpai-fold__chevron' );
+			}
+
+			$cls   = self::classes( array( 'card', 'wenpai-disclosure', self::extra_class( $args ) ) );
+			$html  = '<details class="' . esc_attr( $cls ) . '"' . ( $open ? ' open' : '' ) . self::extra_attrs( $args ) . '>';
+			$html .= '<summary class="wenpai-disclosure__summary">';
+			$html .= $lead_html;
+			$html .= '<span class="wenpai-disclosure__head"><span class="wenpai-disclosure__title">' . esc_html( $title ) . '</span>';
+			if ( '' !== $desc ) {
+				$html .= '<span class="wenpai-disclosure__desc">' . esc_html( $desc ) . '</span>';
+			}
+			$html .= '</span>';
+			if ( '' !== $meta ) {
+				$html .= '<span class="wenpai-disclosure__meta">' . esc_html( $meta ) . '</span>';
+			}
+			$html .= $chevron . '</summary>';
+
+			$body = '';
+			if ( isset( $args['body_html'] ) && '' !== (string) $args['body_html'] ) {
+				$body .= self::kses( (string) $args['body_html'], 'post' );
+			}
+			$has_ctrl = isset( $args['control_html'] ) && '' !== (string) $args['control_html'];
+			$has_note = isset( $args['note'] ) && '' !== (string) $args['note'];
+			if ( $has_ctrl || $has_note ) {
+				$body .= '<div class="wenpai-disclosure__foot">';
+				if ( $has_note ) {
+					$body .= '<p class="meta">' . esc_html( (string) $args['note'] ) . '</p>';
+				}
+				if ( $has_ctrl ) {
+					$body .= '<div class="wenpai-disclosure__actions">' . self::kses( (string) $args['control_html'], 'control' ) . '</div>';
+				}
+				$body .= '</div>';
+			}
+			$html .= '<div class="wenpai-disclosure__body">' . $body . '</div>';
+			return $html . '</details>';
 		}
 	}
 }

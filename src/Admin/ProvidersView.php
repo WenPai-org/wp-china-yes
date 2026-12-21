@@ -101,14 +101,20 @@ final class ProvidersView {
 			)
 		);
 
+		$bridge_managed = \WenPai\ChinaYes\Providers\UpdateBridge::wpbridge_manages_provider( $id );
+		$row_tip        = $bridge_managed
+			? __( '已检测到文派云桥正在管理该更新源，文派叶子已自动退让不重复检查更新；在此保存的凭据可供文派云桥自动继承。', 'wp-china-yes' )
+			: __( '与文派云桥采用独立加密存储，不会互相覆盖；同时安装文派云桥时支持自动继承此处凭据并由云桥统一接管更新检查。', 'wp-china-yes' );
+
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => $icon,
 				'title'        => $title,
 				'desc'         => $desc,
+				'tip'          => $row_tip,
 				'pill'         => array(
-					'text'  => __( '未连接', 'wp-china-yes' ),
-					'state' => 'mute',
+					'text'  => $bridge_managed ? __( '云桥已接管', 'wp-china-yes' ) : __( '未连接', 'wp-china-yes' ),
+					'state' => $bridge_managed ? 'ok' : 'mute',
 				),
 				'control_html' => '<span data-wpcy-prov-actions="' . esc_attr( $id ) . '">' . $toggle_btn . '</span>',
 				'attrs'        => array(
@@ -173,7 +179,7 @@ final class ProvidersView {
 		);
 		\Wenpai_Admin_UI::button(
 			array(
-				'label'   => __( '检查更新 ↗', 'wp-china-yes' ),
+				'label'   => __( '检查更新', 'wp-china-yes' ),
 				'href'    => $update_url,
 				'variant' => 'ghost',
 				'size'    => 'sm',

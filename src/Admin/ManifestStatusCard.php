@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin;
 
+use WenPai\ChinaYes\Admin\Views\KitUi;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Connectivity\PublicAssets\Manifest;
 
@@ -105,14 +106,12 @@ final class ManifestStatusCard {
 			: (bool) ( new Repository() )->get( 'diagnostics.client_probe_enabled', true );
 		$disabled = function_exists( 'is_multisite' ) && is_multisite() && ! ( function_exists( 'is_network_admin' ) && is_network_admin() );
 
-		$toggle_html = '<label class="wenpai-switch">'
-			. '<input type="checkbox" class="wenpai-switch__input" name="diagnostics_client_probe_enabled" value="1" data-wpcy-action="client-probe-toggle"'
-			. ( $probe_on ? ' checked="checked"' : '' )
-			. ( $disabled ? ' disabled="disabled"' : '' )
-			. '>'
-			. '<span class="wenpai-switch__track" aria-hidden="true"></span>'
-			. '<span class="wenpai-switch__label">' . esc_html( $probe_on ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ) ) . '</span>'
-			. '</label>';
+		$toggle_html = KitUi::switch_control(
+			'diagnostics_client_probe_enabled',
+			$probe_on,
+			$disabled,
+			array( 'data-wpcy-action' => 'client-probe-toggle' )
+		);
 
 		\Wenpai_Admin_UI::card_open(
 			array(
@@ -130,12 +129,12 @@ final class ManifestStatusCard {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'refresh',
-				'state'        => ! empty( $snap['kill_switch'] ) ? 'bad' : ( ! empty( $snap['has_manifest'] ) ? 'ok' : '' ),
-				'title'        => __( '立即同步安全清单', 'wp-china-yes' ),
-				'desc'         => __( '优先从主渠道获取并校验数字签名，异常时自动切换备用源或保留 7 天内本地缓存。', 'wp-china-yes' ),
+				'state'        => ! empty( $snap['kill_switch'] ) ? 'bad' : '',
+				'title'        => __( '同步安全清单', 'wp-china-yes' ),
+				'tip'          => __( '优先从主渠道获取并校验数字签名，异常时自动切换备用源或保留 7 天内本地缓存。', 'wp-china-yes' ),
 				'control_html' => \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '立即刷新清单', 'wp-china-yes' ),
+						'label'   => __( '刷新清单', 'wp-china-yes' ),
 						'variant' => 'secondary',
 						'size'    => 'sm',
 						'attrs'   => array( 'data-wpcy-action' => 'manifest-refresh' ),
@@ -146,9 +145,8 @@ final class ManifestStatusCard {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'eye',
-				'state'        => $probe_on ? 'ok' : '',
 				'title'        => __( '浏览器连通性监测', 'wp-china-yes' ),
-				'desc'         => __( '帮助文派判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。', 'wp-china-yes' ),
+				'tip'          => __( '帮助文派判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。', 'wp-china-yes' ),
 				'control_html' => $toggle_html,
 			)
 		);

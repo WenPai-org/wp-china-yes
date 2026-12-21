@@ -136,7 +136,7 @@ final class OverviewView {
 					'desc'    => __( '当前使用 WordPress 默认直连；排查完成后可在诊断页恢复。', 'wp-china-yes' ),
 					'actions' => array(
 						array(
-							'label'   => __( '前往诊断页', 'wp-china-yes' ),
+							'label'   => __( '打开诊断', 'wp-china-yes' ),
 							'href'    => $diag_url,
 							'variant' => 'primary',
 						),
@@ -210,7 +210,7 @@ final class OverviewView {
 		\Wenpai_Admin_UI::card_close();
 
 		$quota_foot_meta = $is_bound
-			? __( '已关联文派云通行证 · 额度自动同步', 'wp-china-yes' )
+			? __( '已关联文派通行证 · 额度自动同步', 'wp-china-yes' )
 			: __( '扩展插件额度随站点绑定同步', 'wp-china-yes' );
 		$side_tabs       = \Wenpai_Admin_UI::view_tabs_html(
 			array(

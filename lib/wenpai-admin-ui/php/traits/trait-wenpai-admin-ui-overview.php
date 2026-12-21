@@ -434,5 +434,131 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Overview', false ) ) {
 		public static function icon_grid_html( $args = array() ) {
 			return self::render_icon_grid_html( $args );
 		}
+
+		/**
+		 * Echo a seamless horizontal quick-action bar card (kit 0.15.0).
+		 *
+		 * @param array $args Arguments.
+		 */
+		public static function quick_bar( $args = array() ) {
+			self::emit( self::quick_bar_html( $args ) );
+		}
+
+		/**
+		 * Return seamless horizontal quick-action bar card markup (kit 0.15.0).
+		 *
+		 * @param array $args {
+		 *     Helper arguments.
+		 *
+		 *     @type array  $items      Array of array{ icon?: string, icon_html?: string, title: string, desc?: string, href?: string, target?: string }.
+		 *     @type int    $columns    Grid columns on desktop (2, 3, or 4; default 3).
+		 *     @type string $aria_label Accessible section label.
+		 *     @type string $class      Extra classes on section.card.
+		 *     @type array  $attrs      Extra attributes on section.card.
+		 * }
+		 * @return string
+		 */
+		public static function quick_bar_html( $args = array() ) {
+			$args  = self::args( $args, 'Wenpai_Admin_UI::quick_bar' );
+			$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
+			if ( array() === $items ) {
+				return '';
+			}
+			$cols = isset( $args['columns'] ) ? (int) $args['columns'] : 3;
+			if ( ! in_array( $cols, array( 2, 3, 4 ), true ) ) {
+				$cols = 3;
+			}
+			$label = isset( $args['aria_label'] ) ? (string) $args['aria_label'] : '';
+			$skip  = '' !== $label ? array( 'aria-label' ) : array();
+			$cls   = self::classes( array( 'card', 'wenpai-quick-bar', 3 !== $cols ? 'wenpai-quick-bar--' . $cols : '', self::extra_class( $args ) ) );
+			$html  = '<section class="' . esc_attr( $cls ) . '"';
+			if ( '' !== $label ) {
+				$html .= ' aria-label="' . esc_attr( $label ) . '"';
+			}
+			$html .= self::extra_attrs( $args, $skip ) . '>';
+			foreach ( $items as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$icon = '';
+				if ( isset( $item['icon_html'] ) && '' !== (string) $item['icon_html'] ) {
+					$icon = self::kses( (string) $item['icon_html'], 'svg' );
+				} elseif ( isset( $item['icon'] ) && '' !== (string) $item['icon'] ) {
+					$icon = self::icon_svg( (string) $item['icon'] );
+				}
+				$title = isset( $item['title'] ) ? (string) $item['title'] : '';
+				$desc  = isset( $item['desc'] ) ? (string) $item['desc'] : '';
+				$href  = isset( $item['href'] ) ? (string) $item['href'] : '';
+				$inner = $icon . '<span class="wenpai-quick-bar__body"><strong>' . esc_html( $title ) . '</strong>';
+				if ( '' !== $desc ) {
+					$inner .= '<small>' . esc_html( $desc ) . '</small>';
+				}
+				$inner .= '</span>';
+				if ( '' !== $href ) {
+					$tgt   = ! empty( $item['target'] ) ? ' target="' . esc_attr( (string) $item['target'] ) . '" rel="noopener noreferrer"' : '';
+					$html .= '<a class="wenpai-quick-bar__item" href="' . esc_url( $href ) . '"' . $tgt . '>' . $inner . '</a>';
+				} else {
+					$html .= '<div class="wenpai-quick-bar__item">' . $inner . '</div>';
+				}
+			}
+			return $html . '</section>';
+		}
+
+		/**
+		 * Echo a seamless 2-column hairline entry/capability grid card (kit 0.15.0).
+		 *
+		 * @param array $args Arguments.
+		 */
+		public static function cell_grid( $args = array() ) {
+			self::emit( self::cell_grid_html( $args ) );
+		}
+
+		/**
+		 * Delegate to render_cell_grid_html().
+		 *
+		 * @param array $args Arguments.
+		 * @return string
+		 */
+		public static function cell_grid_html( $args = array() ) {
+			return self::render_cell_grid_html( $args );
+		}
+
+		/**
+		 * Echo a compact thumbnail action list (kit 0.15.0).
+		 *
+		 * @param array $args Arguments.
+		 */
+		public static function thumb_list( $args = array() ) {
+			self::emit( self::thumb_list_html( $args ) );
+		}
+
+		/**
+		 * Delegate to render_thumb_list_html().
+		 *
+		 * @param array $args Arguments.
+		 * @return string
+		 */
+		public static function thumb_list_html( $args = array() ) {
+			return self::render_thumb_list_html( $args );
+		}
+
+		/**
+		 * Echo a compact clickable pending-items queue or empty hint box (kit 0.15.0).
+		 *
+		 * @param array $args Arguments.
+		 */
+		public static function mini_queue( $args = array() ) {
+			self::emit( self::mini_queue_html( $args ) );
+		}
+
+		/**
+		 * Delegate to render_mini_queue_html().
+		 *
+		 * @param array $args Arguments.
+		 * @return string
+		 */
+		public static function mini_queue_html( $args = array() ) {
+			return self::render_mini_queue_html( $args );
+		}
 	}
 }

@@ -51,6 +51,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Tools_Cards', false ) ) {
 					'title' => $s['tools_export_title'],
 					'sub'   => $s['tools_export_sub'],
 					'icon'  => 'download',
+					'class' => 'wenpai-tool-card wenpai-tool-card--export',
 					'attrs' => array( 'id' => 'wenpai-tools-export' ),
 				)
 			);
@@ -85,11 +86,12 @@ if ( ! trait_exists( 'Wenpai_Admin_Tools_Cards', false ) ) {
 					'title' => $s['tools_import_title'],
 					'sub'   => $s['tools_import_sub'],
 					'icon'  => 'cloud',
+					'class' => 'wenpai-tool-card wenpai-tool-card--import',
 					'attrs' => array( 'id' => 'wenpai-tools-import' ),
 				)
 			);
 			$html .= $this->form_open( 'import', true );
-			$html .= '<div class="field"><label class="field-label" for="' . esc_attr( $fid ) . '">' . esc_html( $s['tools_import_file'] ) . '</label>';
+			$html .= '<div class="field wenpai-field--center"><label class="field-label" for="' . esc_attr( $fid ) . '">' . esc_html( $s['tools_import_file'] ) . '</label>';
 			$html .= '<div class="field-ctl"><input id="' . esc_attr( $fid ) . '" type="file" name="wenpai_settings_file" accept=".json,application/json"></div></div>';
 			// No disabled attributes here: kit JS locks the gate and button on load; without JS the server checks the gate.
 			// Need-file hint is import-only; gate() has no slot for it, so it is inserted next to the label.
@@ -143,6 +145,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Tools_Cards', false ) ) {
 					'sub_html' => $sub_html,
 					'icon'     => 'info',
 					'state'    => 'bad',
+					'class'    => 'wenpai-tool-card wenpai-tool-card--reset',
 					'attrs'    => array( 'id' => 'wenpai-tools-reset' ),
 				)
 			);

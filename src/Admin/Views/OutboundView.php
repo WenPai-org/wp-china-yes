@@ -49,7 +49,7 @@ final class OutboundView {
 			array(
 				'icon'         => 'map',
 				'title'        => __( '启用自定义外链拦截表', 'wp-china-yes' ),
-				'desc'         => __( '阻断命中列表的出站请求（最多 20 条，支付与验证核心域名始终放行）。', 'wp-china-yes' ),
+				'tip'          => __( '阻断命中列表的出站请求（最多 20 条）。文派与商业更新、授权核心域名受保护白名单豁免，加入后规则自动无效。', 'wp-china-yes' ),
 				'control_html' => KitUi::switch_control( 'bl_enabled', false, $locked, array( 'data-wpcy-bl-enabled' => '1' ) ),
 			)
 		);
@@ -114,14 +114,15 @@ final class OutboundView {
 
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title' => __( '保护规则与出站记录', 'wp-china-yes' ),
+				'title' => __( '保护规则', 'wp-china-yes' ),
 				'tile'  => false,
 			)
 		);
 		\Wenpai_Admin_UI::status_list(
 			array(
-				'attrs' => array( 'data-wpcy-outbound-layers' => '1' ),
-				'items' => array(
+				'compact' => true,
+				'attrs'   => array( 'data-wpcy-outbound-layers' => '1' ),
+				'items'   => array(
 					array(
 						'label' => __( '核心业务保护白名单', 'wp-china-yes' ),
 						'value' => __( '正在读取…', 'wp-china-yes' ),
@@ -137,19 +138,16 @@ final class OutboundView {
 				),
 			)
 		);
-		\Wenpai_Admin_UI::fold_list(
+		\Wenpai_Admin_UI::card_close();
+
+		\Wenpai_Admin_UI::disclosure(
 			array(
-				'items' => array(
-					array(
-						'icon'      => 'info',
-						'title'     => __( '近期外部连接记录', 'wp-china-yes' ),
-						'desc'      => __( '展开查看最近触发记录的外部主机域名与请求次数（仅记录主机名与频次）', 'wp-china-yes' ),
-						'body_html' => '<div data-wpcy-outbound-log="1"><p class="meta">' . esc_html__( '正在读取近期记录…', 'wp-china-yes' ) . '</p></div>',
-					),
-				),
+				'icon'      => 'info',
+				'title'     => __( '近期外部连接记录', 'wp-china-yes' ),
+				'meta'      => __( '仅记录主机名与频次', 'wp-china-yes' ),
+				'body_html' => '<div data-wpcy-outbound-log="1"><p class="meta">' . esc_html__( '正在读取近期记录…', 'wp-china-yes' ) . '</p></div>',
 			)
 		);
-		\Wenpai_Admin_UI::card_close();
 
 		echo '</div>';
 	}

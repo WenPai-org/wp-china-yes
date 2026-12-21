@@ -101,7 +101,7 @@ class ProvidersViewTest extends TestCase {
 		$this->assertStringContainsString( '购买邮箱', $html );
 		$this->assertStringContainsString( '授权密钥', $html );
 		$this->assertStringContainsString( '验证并连接', $html );
-		$this->assertStringContainsString( '检查更新 ↗', $html );
+		$this->assertStringContainsString( '检查更新', $html );
 
 		foreach ( array( 'weixiaoduo-mall', 'wenpai-marketplace' ) as $provider_id ) {
 			$this->assertStringContainsString( 'data-wpcy-prov-actions="' . $provider_id . '"', $html );

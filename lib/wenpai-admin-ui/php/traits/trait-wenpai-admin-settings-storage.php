@@ -20,9 +20,12 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage', false ) ) {
 		use Wenpai_Admin_Settings_Storage_Paths;
 
 		/**
-		 * Register the option with the Settings API. Hooked on admin_init.
+		 * Register the option with the Settings API. Hooked on admin_init for 'site' scope.
 		 */
 		public function register_setting() {
+			if ( 'network' === $this->scope ) {
+				return;
+			}
 			register_setting(
 				$this->group,
 				$this->option,
@@ -150,7 +153,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage', false ) ) {
 		 * Import values; secret fields keep their current value.
 		 *
 		 * @param array $data Values to import.
-		 * @return bool Result of update_option().
+		 * @return bool Result of update_option() or update_site_option().
 		 */
 		public function import( array $data ) {
 			$current = $this->all();
@@ -171,14 +174,14 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage', false ) ) {
 					$clean = $this->write_field_value( $clean, $id, $current[ $id ] );
 				}
 			}
-			return update_option( $this->option, $clean );
+			return $this->write_option( $clean );
 		}
 
 		/**
 		 * Sanitize $input with the importing flag (no tab-marker notice) and write it.
 		 *
 		 * @param array $input Values as if posted.
-		 * @return bool Result of update_option().
+		 * @return bool Result of update_option() or update_site_option().
 		 */
 		public function commit( array $input ) {
 			$this->importing = true;
@@ -187,7 +190,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage', false ) ) {
 			} finally {
 				$this->importing = false;
 			}
-			return update_option( $this->option, $clean );
+			return $this->write_option( $clean );
 		}
 
 		/**
@@ -248,7 +251,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage', false ) ) {
 			if ( ! $this->version_explicit ) {
 				return;
 			}
-			$raw = get_option( $this->option, null );
+			$raw = $this->read_option( null );
 			if ( ! is_array( $raw ) ) {
 				return;
 			}

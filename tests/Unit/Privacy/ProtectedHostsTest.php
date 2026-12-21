@@ -27,7 +27,10 @@ class ProtectedHostsTest extends TestCase {
 		$ruleset = new Ruleset( null, null, false );
 		$this->assertTrue( $ruleset->is_protected( 'wenpai.net' ) );
 		$this->assertTrue( $ruleset->is_protected( 'api.wenpai.net' ) );
+		$this->assertTrue( $ruleset->is_protected( 'api.wenpai.org' ) );
 		$this->assertTrue( $ruleset->is_protected( 'WPCY.COM' ) );
+		$this->assertTrue( $ruleset->is_protected( 'api.wpcy.net' ) );
+		$this->assertTrue( $ruleset->is_protected( 'mall.weixiaoduo.com' ) );
 		$this->assertTrue( $ruleset->is_protected( 'cdn.admincdn.com' ) );
 		$this->assertTrue( $ruleset->is_protected( 'cn.cravatar.com' ) );
 		$this->assertTrue( $ruleset->is_protected( 'cravatar.cn' ) );

@@ -64,7 +64,7 @@ final class SlowResourceAudit {
 		return array(
 			'id'          => 'slow_resource_ruleset',
 			'label'       => function_exists( '__' ) ? __( '慢资源识别规则', 'wp-china-yes' ) : '慢资源识别规则',
-			'icon'        => 'globe',
+			'icon'        => 'link',
 			'status'      => $is_cloud ? 'ok' : 'mute',
 			'pill'        => $pill,
 			'detail'      => $detail,

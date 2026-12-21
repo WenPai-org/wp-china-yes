@@ -38,6 +38,23 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		const DEFAULT_FEEDBACK_CATEGORY_ID = 2;
 
 		/**
+		 * Active shell-level row/card icon style ('bare', 'tile', 'none', or '').
+		 * Reset on close() so pages never leak state into later renders.
+		 *
+		 * @var string
+		 */
+		private static $row_icon_style = '';
+
+		/**
+		 * Return the active shell-level icon style for rows, folds, and cards.
+		 *
+		 * @return string 'bare'|'tile'|'none'|''.
+		 */
+		public static function row_icon_style() {
+			return self::$row_icon_style;
+		}
+
+		/**
 		 * Echo the opening chrome: top bar, brand, tabs and main wrapper.
 		 *
 		 * @param array $args {
@@ -67,6 +84,8 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		 *     @type array  $links           Footer links: array of array{ url, label } (0.2.5+). An
 		 *                                   entry with 'text' and no url is plain text (escaped).
 		 *     @type string $main_class      Extra classes on main.wenpai-main (0.2.5+), e.g. is-narrow.
+		 *     @type string $row_icon_style  Optional page-wide row/fold/card icon style: 'bare' (17px light-line
+		 *                                   Plan B icons), 'tile' (default 36px box), or 'none' (0.15.0+).
 		 *     @type string $new_tab_label   Screen-reader hint after the feedback and footer links,
 		 *                                   which open in a new tab (0.3.0+). Default 「（在新标签页打开）」;
 		 *                                   '' prints none. Pass it to close() too for the footer.
@@ -82,8 +101,14 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 				$home = $tabs[0]['url'];
 			}
 
-			$slug = isset( $args['slug'] ) && is_string( $args['slug'] ) ? sanitize_key( $args['slug'] ) : '';
-			echo '<div class="wenpai-app"' . ( '' !== $slug ? ' data-wenpai-product="' . esc_attr( $slug ) . '"' : '' ) . '>';
+			$slug       = isset( $args['slug'] ) && is_string( $args['slug'] ) ? sanitize_key( $args['slug'] ) : '';
+			$icon_style = isset( $args['row_icon_style'] ) && is_string( $args['row_icon_style'] ) ? sanitize_key( $args['row_icon_style'] ) : '';
+			if ( ! in_array( $icon_style, array( 'bare', 'tile', 'none' ), true ) ) {
+				$icon_style = '';
+			}
+			self::$row_icon_style = $icon_style;
+			$app_cls              = 'wenpai-app' . ( 'bare' === $icon_style ? ' wenpai-app--bare-icons' : '' );
+			echo '<div class="' . esc_attr( $app_cls ) . '"' . ( '' !== $slug ? ' data-wenpai-product="' . esc_attr( $slug ) . '"' : '' ) . self::dev_audit_attrs( 'shell_open' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			echo '<div class="wenpai-top"><div class="wenpai-wrap">';
 			echo '<div class="wenpai-head">';
 			echo '<a class="wenpai-brand" href="' . esc_url( $home ) . '">';
@@ -91,7 +116,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			echo '<span class="wenpai-name">' . esc_html( $name ) . '</span>';
 			echo '</a>';
 			if ( array() !== $tabs ) {
-				echo '<nav class="wenpai-tabs" aria-label="' . esc_attr( $name ) . '">';
+				echo '<nav class="wenpai-tabs" aria-label="' . esc_attr( $name ) . '"' . self::dev_audit_attrs( 'shell_tabs' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 				foreach ( $tabs as $tab ) {
 					$id    = isset( $tab['id'] ) ? $tab['id'] : '';
 					$label = isset( $tab['label'] ) ? $tab['label'] : '';
@@ -163,7 +188,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			$doc = isset( $args['doc_url'] ) ? $args['doc_url'] : '';
 			$dl  = isset( $args['doc_label'] ) ? $args['doc_label'] : '';
 
-			echo '<footer class="foot">';
+			echo '<footer class="foot"' . self::dev_audit_attrs( 'shell_footer' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			if ( '' !== $ver ) {
 				echo '<span>' . esc_html( $ver ) . '</span>';
 			}
@@ -202,6 +227,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			echo '</footer>';
 			echo '</main>';
 			echo '</div>';
+			self::$row_icon_style = '';
 		}
 
 		/**
@@ -213,7 +239,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		 * @param string $lede_extra_html Optional inline HTML appended inside .wenpai-lede (e.g. drawer_toggle_html(); escaped by caller).
 		 */
 		public static function page_head( $title, $lede = '', $aside = '', $lede_extra_html = '' ) {
-			echo '<div class="wenpai-page-head">';
+			echo '<div class="wenpai-page-head"' . self::dev_audit_attrs( 'shell_page_head' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			echo '<div>';
 			echo '<h1 class="wenpai-h1">' . esc_html( $title ) . '</h1>';
 			if ( '' !== $lede || '' !== $lede_extra_html ) {
@@ -254,7 +280,7 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			$aside_html = isset( $args['aside_html'] ) ? (string) $args['aside_html'] : '';
 			$arrow      = class_exists( 'Wenpai_Admin_Icons', false ) ? Wenpai_Admin_Icons::svg( 'arrow-left' ) : '';
 
-			echo '<div class="wenpai-subhead">';
+			echo '<div class="wenpai-subhead"' . self::dev_audit_attrs( 'shell_subpage_head' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			if ( '' !== $back_url && '' !== $back_label ) {
 				echo '<a class="wenpai-back" href="' . esc_url( $back_url ) . '">';
 				echo $arrow; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Wenpai_Admin_Icons::svg() safe SVG.
@@ -266,6 +292,142 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		}
 
 		/**
+		 * Register standardized WordPress Plugins list (`plugins.php`) action links and row meta links.
+		 *
+		 * Action links prepend 「设置」 (plus optional extra actions such as 「模板库」).
+		 * Row meta appends 「插件主页」 / 「使用文档」 / 「问题反馈」 while respecting white-label `hide_links`.
+		 *
+		 * @since 0.15.0
+		 *
+		 * @param string $plugin_file Absolute path to the main plugin file (`__FILE__`).
+		 * @param array  $args {
+		 *     Plugin links configuration.
+		 *
+		 *     @type string $slug           Plugin slug (e.g. `wpmind`, `bisheng`, `wp-china-yes`).
+		 *     @type string $settings_url   Canonical settings URL. Falls back to `Wenpai_Admin_Menu::url( $menu_slug )`.
+		 *     @type string $menu_slug      Admin menu slug when `$settings_url` is omitted.
+		 *     @type string $settings_label Action label. Default `'设置'`.
+		 *     @type array  $extra_actions  Optional list of `array( 'label' => string, 'url' => string )` after 「设置」.
+		 *     @type string $homepage_url   Optional plugin homepage URL.
+		 *     @type string $docs_url       Optional documentation URL.
+		 *     @type string $support_url    Optional support / feedback URL.
+		 *     @type string $capability     Required capability for settings link. Default `'manage_options'`.
+		 * }
+		 * @return void
+		 */
+		public static function register_plugin_links( $plugin_file, array $args = array() ) {
+			if ( ! is_string( $plugin_file ) || '' === $plugin_file || ! function_exists( 'add_filter' ) || ! function_exists( 'plugin_basename' ) ) {
+				return;
+			}
+			$basename       = plugin_basename( $plugin_file );
+			$slug           = isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? sanitize_key( (string) $args['slug'] ) : sanitize_key( dirname( $basename ) );
+			$menu_slug      = isset( $args['menu_slug'] ) && is_scalar( $args['menu_slug'] ) ? sanitize_key( (string) $args['menu_slug'] ) : $slug;
+			$settings_label = isset( $args['settings_label'] ) && is_scalar( $args['settings_label'] ) && '' !== trim( (string) $args['settings_label'] )
+				? (string) $args['settings_label']
+				: '设置';
+			$capability     = isset( $args['capability'] ) && is_scalar( $args['capability'] ) && '' !== trim( (string) $args['capability'] )
+				? (string) $args['capability']
+				: 'manage_options';
+			$extra_actions  = isset( $args['extra_actions'] ) && is_array( $args['extra_actions'] ) ? $args['extra_actions'] : array();
+
+			add_filter(
+				'plugin_action_links_' . $basename,
+				static function ( $links ) use ( $args, $menu_slug, $settings_label, $capability, $extra_actions ) {
+					$links = is_array( $links ) ? $links : array();
+					if ( function_exists( 'current_user_can' ) && ! current_user_can( $capability ) ) {
+						return $links;
+					}
+					$url = isset( $args['settings_url'] ) && is_scalar( $args['settings_url'] ) ? trim( (string) $args['settings_url'] ) : '';
+					if ( '' === $url && '' !== $menu_slug && class_exists( 'Wenpai_Admin_Menu', false ) ) {
+						$url = Wenpai_Admin_Menu::url( $menu_slug );
+					}
+					$prepended = array();
+					if ( '' !== $url ) {
+						$prepended[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $settings_label ) . '</a>';
+					}
+					foreach ( $extra_actions as $act ) {
+						if ( ! is_array( $act ) || empty( $act['label'] ) || empty( $act['url'] ) ) {
+							continue;
+						}
+						$act_cap = isset( $act['capability'] ) && is_scalar( $act['capability'] ) ? (string) $act['capability'] : '';
+						if ( '' !== $act_cap && function_exists( 'current_user_can' ) && ! current_user_can( $act_cap ) ) {
+							continue;
+						}
+						$prepended[] = '<a href="' . esc_url( (string) $act['url'] ) . '">' . esc_html( (string) $act['label'] ) . '</a>';
+					}
+					return array_merge( $prepended, $links );
+				}
+			);
+
+			add_filter(
+				'plugin_row_meta',
+				static function ( $links, $file ) use ( $basename, $slug, $args ) {
+					$links = is_array( $links ) ? $links : array();
+					if ( $file !== $basename ) {
+						return $links;
+					}
+					$defaults = array(
+						'docs_url'     => isset( $args['docs_url'] ) && is_scalar( $args['docs_url'] ) ? trim( (string) $args['docs_url'] ) : '',
+						'feedback_url' => isset( $args['support_url'] ) && is_scalar( $args['support_url'] ) ? trim( (string) $args['support_url'] ) : '',
+						'homepage_url' => isset( $args['homepage_url'] ) && is_scalar( $args['homepage_url'] ) ? trim( (string) $args['homepage_url'] ) : '',
+						'hide_links'   => false,
+					);
+					$display  = function_exists( 'apply_filters' )
+						? apply_filters( 'wenpai_plugin_display', $defaults, $slug ) // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared suite-wide display contract.
+						: $defaults;
+					if ( ! is_array( $display ) ) {
+						$display = $defaults;
+					}
+					$hide_links = ! empty( $display['hide_links'] )
+						|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
+
+					$existing_urls = array();
+					foreach ( $links as $idx => $link_html ) {
+						if ( is_string( $link_html ) && preg_match( '/href=[\'"]([^\'"]+)[\'"]/i', $link_html, $m ) ) {
+							$norm = rtrim( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ), '/' );
+							if ( $hide_links && '' !== $defaults['homepage_url'] && rtrim( $defaults['homepage_url'], '/' ) === $norm ) {
+								unset( $links[ $idx ] );
+								continue;
+							}
+							$existing_urls[ $norm ] = true;
+						}
+					}
+
+					$meta_map = array(
+						array(
+							'url'   => $hide_links ? '' : ( ! empty( $display['homepage_url'] ) ? (string) $display['homepage_url'] : $defaults['homepage_url'] ),
+							'label' => '插件主页',
+						),
+						array(
+							'url'   => ! empty( $display['docs_url'] ) ? (string) $display['docs_url'] : ( $hide_links ? '' : $defaults['docs_url'] ),
+							'label' => '使用文档',
+						),
+						array(
+							'url'   => ! empty( $display['feedback_url'] ) ? (string) $display['feedback_url'] : ( $hide_links ? '' : $defaults['feedback_url'] ),
+							'label' => '问题反馈',
+						),
+					);
+
+					foreach ( $meta_map as $item ) {
+						$href = trim( (string) $item['url'] );
+						if ( '' === $href || ! preg_match( '#^https?://#i', $href ) ) {
+							continue;
+						}
+						$norm_href = rtrim( $href, '/' );
+						if ( isset( $existing_urls[ $norm_href ] ) ) {
+							continue;
+						}
+						$existing_urls[ $norm_href ] = true;
+						$links[]                     = '<a href="' . esc_url( $href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $item['label'] ) . '</a>';
+					}
+					return array_values( $links );
+				},
+				10,
+				2
+			);
+		}
+
+		/**
 		 * Screen-reader hint after a link that opens in a new tab (0.3.0+).
 		 *
 		 * @param array $args open() / close() args; new_tab_label overrides the text.
@@ -274,6 +436,28 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		private static function new_tab_hint( $args ) {
 			$label = isset( $args['new_tab_label'] ) ? (string) $args['new_tab_label'] : '（在新标签页打开）';
 			return '' === $label ? '' : '<span class="screen-reader-text">' . esc_html( $label ) . '</span>';
+		}
+
+		/**
+		 * Dev-only source attributes when WENPAI_DEV_AUDIT is enabled (zero output otherwise).
+		 *
+		 * @param string $component Logical shell surface name.
+		 * @return string
+		 */
+		private static function dev_audit_attrs( $component ) {
+			if ( ! defined( 'WENPAI_DEV_AUDIT' ) || ! WENPAI_DEV_AUDIT ) {
+				return '';
+			}
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
+				$ui_file = __DIR__ . '/class-wenpai-admin-ui.php';
+				if ( is_readable( $ui_file ) ) {
+					require_once $ui_file;
+				}
+			}
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
+				return '';
+			}
+			return Wenpai_Admin_UI::dev_audit_attrs( $component );
 		}
 	}
 }

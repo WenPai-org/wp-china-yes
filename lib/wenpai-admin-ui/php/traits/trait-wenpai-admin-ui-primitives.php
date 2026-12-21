@@ -19,6 +19,158 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives', false ) ) {
 		use Wenpai_Admin_UI_Primitives_Helpers;
 
 		/**
+		 * Incremental sequence for auto-generated tip popover IDs.
+		 *
+		 * @var int
+		 */
+		private static $tip_seq = 0;
+
+		/**
+		 * Allowed icon_style values for rows, folds, and card heads (0.15.0+).
+		 *
+		 * @var string[]
+		 */
+		private static $icon_styles = array( 'tile', 'bare', 'none' );
+
+		/**
+		 * Echo an on-demand ? help popover (Plan B, 0.15.0+).
+		 *
+		 * @param array|string $args Tip text or arguments array.
+		 */
+		public static function tip( $args = array() ) {
+			self::emit( self::tip_html( $args ) );
+		}
+
+		/**
+		 * Return on-demand ? help popover markup (Plan B, 0.15.0+).
+		 *
+		 * Accepts a plain string or an associative array. Never place inside <label>
+		 * or <a>; place immediately adjacent to <label> or inside a non-link title.
+		 *
+		 * @param array|string $args {
+		 *     Tip text string or helper arguments.
+		 *
+		 *     @type string $text  Plain help text (escaped).
+		 *     @type string $html  Rich help HTML (kses post), wins over $text.
+		 *     @type string $label Accessible button label. Default 「查看说明」.
+		 *     @type string $id    Optional popover element id.
+		 *     @type string $class Extra classes on .wenpai-tip.
+		 *     @type array  $attrs Extra attributes on .wenpai-tip.
+		 * }
+		 * @return string
+		 */
+		public static function tip_html( $args = array() ) {
+			if ( is_string( $args ) ) {
+				$args = array( 'text' => $args );
+			}
+			$args = self::args( $args, 'Wenpai_Admin_UI::tip' );
+			$html = isset( $args['html'] ) && '' !== (string) $args['html'] ? self::kses( (string) $args['html'], 'post' ) : '';
+			$text = isset( $args['text'] ) ? (string) $args['text'] : '';
+			if ( '' === $html && '' === $text ) {
+				return '';
+			}
+			$body  = '' !== $html ? $html : esc_html( $text );
+			$label = isset( $args['label'] ) && '' !== (string) $args['label'] ? (string) $args['label'] : '查看说明';
+			if ( isset( $args['id'] ) && '' !== (string) $args['id'] ) {
+				$pop_id = (string) $args['id'];
+			} else {
+				++self::$tip_seq;
+				$pop_id = 'wenpai-tip-' . self::$tip_seq;
+			}
+			$icon  = self::icon_svg( 'help' );
+			$title = '' === $html && '' !== $text ? ' title="' . esc_attr( $text ) . '"' : '';
+			$class = self::classes( array( 'wenpai-tip', self::extra_class( $args ) ) );
+			return '<span class="' . esc_attr( $class ) . '" data-wenpai-tip' . self::extra_attrs( $args, array( 'data-wenpai-tip' ) ) . '>'
+				. '<button type="button" class="wenpai-tip__btn" aria-expanded="false" aria-controls="' . esc_attr( $pop_id ) . '" aria-label="' . esc_attr( $label ) . '"' . $title . '>' . $icon . '</button>'
+				. '<span class="wenpai-tip__pop" id="' . esc_attr( $pop_id ) . '" role="tooltip" hidden>' . $body . '</span>'
+				. '</span>';
+		}
+
+		/**
+		 * Render tip_html() from common 'tip' / 'tip_html' keys on any helper args.
+		 *
+		 * @param array  $args  Helper arguments.
+		 * @param string $title Optional item title for accessible button label.
+		 * @return string
+		 */
+		protected static function item_tip_html( array $args, $title = '' ) {
+			$has_html = isset( $args['tip_html'] ) && '' !== (string) $args['tip_html'];
+			$has_text = isset( $args['tip'] ) && '' !== (string) $args['tip'];
+			if ( ! $has_html && ! $has_text ) {
+				return '';
+			}
+			$tip_args = array();
+			if ( $has_html ) {
+				$tip_args['html'] = (string) $args['tip_html'];
+			}
+			if ( $has_text ) {
+				$tip_args['text'] = (string) $args['tip'];
+			}
+			if ( '' !== $title ) {
+				$tip_args['label'] = sprintf( '查看「%s」说明', $title );
+			}
+			if ( isset( $args['tip_id'] ) && '' !== (string) $args['tip_id'] ) {
+				$tip_args['id'] = (string) $args['tip_id'];
+			}
+			return self::tip_html( $tip_args );
+		}
+
+		/**
+		 * Resolve icon style ('bare'|'tile'|'none'|'') from helper args or active Shell.
+		 *
+		 * @param array  $args        Helper arguments.
+		 * @param bool   $allow_shell Whether to inherit Wenpai_Admin_Shell::row_icon_style().
+		 * @param string $context     Calling helper for _doing_it_wrong.
+		 * @return string '' when caller did not opt in (preserves legacy tile output).
+		 */
+		protected static function resolve_icon_style( array $args, $allow_shell = true, $context = 'Wenpai_Admin_UI' ) {
+			if ( isset( $args['icon_style'] ) && '' !== (string) $args['icon_style'] ) {
+				$style = (string) $args['icon_style'];
+				if ( in_array( $style, self::$icon_styles, true ) ) {
+					return $style;
+				}
+				self::doing_it_wrong( sprintf( 'Invalid icon_style 「%s」.', $style ), $context );
+				return '';
+			}
+			if ( $allow_shell && class_exists( 'Wenpai_Admin_Shell', false ) ) {
+				return Wenpai_Admin_Shell::row_icon_style();
+			}
+			return '';
+		}
+
+		/**
+		 * Render a leading icon according to icon_style ('bare' | 'none' | 'tile'/default).
+		 *
+		 * @param array  $args  Args with optional icon, icon_html, state.
+		 * @param string $style Resolved icon style.
+		 * @return string
+		 */
+		protected static function row_icon_html( array $args, $style ) {
+			if ( 'none' === $style ) {
+				return '';
+			}
+			if ( 'bare' === $style ) {
+				$icon = self::icon_svg( isset( $args['icon'] ) ? $args['icon'] : '' );
+				if ( isset( $args['icon_html'] ) && '' !== (string) $args['icon_html'] ) {
+					$icon = self::kses( (string) $args['icon_html'], 'svg' );
+				}
+				if ( '' === $icon ) {
+					return '';
+				}
+				$state = self::state( isset( $args['state'] ) ? $args['state'] : '', self::$tile_states, '', 'Wenpai_Admin_UI::tile', true );
+				$cls   = self::classes( array( 'wenpai-row-ico', $state ) );
+				return '<span class="' . esc_attr( $cls ) . '" aria-hidden="true">' . $icon . '</span>';
+			}
+			return self::tile_html(
+				array(
+					'icon'      => isset( $args['icon'] ) ? $args['icon'] : '',
+					'state'     => isset( $args['state'] ) ? $args['state'] : '',
+					'icon_html' => isset( $args['icon_html'] ) ? $args['icon_html'] : '',
+				)
+			);
+		}
+
+		/**
 		 * Echo a tile.
 		 *
 		 * @param array $args Arguments.
@@ -69,6 +221,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives', false ) ) {
 		 *
 		 *     @type string $text  Label.
 		 *     @type string $state ok|warn|bad|mute|''.
+		 *     @type string $icon  Optional Wenpai_Admin_Icons semantic glyph (e.g. check|warn|error, 0.15.0+).
 		 *     @type string $class Extra classes.
 		 *     @type array  $attrs Extra attributes.
 		 * }
@@ -78,8 +231,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives', false ) ) {
 			$args  = self::args( $args, 'Wenpai_Admin_UI::pill' );
 			$state = self::state( isset( $args['state'] ) ? $args['state'] : '', self::$pill_states, '', 'Wenpai_Admin_UI::pill' );
 			$text  = isset( $args['text'] ) ? (string) $args['text'] : '';
+			$icon  = isset( $args['icon'] ) ? self::icon_svg( (string) $args['icon'] ) : '';
 			$class = self::classes( array( 'pill', $state, self::extra_class( $args ) ) );
-			return '<span class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>' . esc_html( $text ) . '</span>';
+			return '<span class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>' . $icon . esc_html( $text ) . '</span>';
 		}
 
 		/**
@@ -165,11 +319,15 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives', false ) ) {
 		 *     @type string $title    Card title.
 		 *     @type string $sub      Subtitle (escaped).
 		 *     @type string $sub_html Subtitle HTML (kses post).
-		 *     @type string $icon     Tile icon.
-		 *     @type string $state    Tile state.
+		 *     @type string $tip      Optional on-demand ? help popover text beside title (0.15.0+).
+		 *     @type string $tip_html Optional on-demand ? help popover HTML (kses post).
+		 *     @type string $icon     Tile or bare icon name.
+		 *     @type string $state    Icon/tile state.
+		 *     @type string $icon_style 'tile'|'bare'|'none' (0.15.0+). Inherits Shell row_icon_style when omitted.
 		 *     @type bool   $tile     False: no tile in the head (title block only); icon,
 		 *                            icon_html and state are ignored. Default true.
 		 *     @type bool   $tight    .card.tight.
+		 *     @type bool   $stretch  .card.wenpai-card--stretch (0.15.0+).
 		 *     @type int    $heading  Title level, default 2.
 		 *     @type string $class    Extra classes on section.card.
 		 *     @type array  $attrs    Extra attributes on section.card.
@@ -182,28 +340,33 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives', false ) ) {
 		 * @return string
 		 */
 		public static function card_open_html( $args = array() ) {
-			$args    = self::args( $args, 'Wenpai_Admin_UI::card_open' );
-			$tight   = ! empty( $args['tight'] );
-			$class   = self::classes( array( 'card', $tight ? 'tight' : '', self::extra_class( $args ) ) );
-			$html    = '<section class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>';
-			$title   = isset( $args['title'] ) ? (string) $args['title'] : '';
-			$has_sub = array_key_exists( 'sub_html', $args ) || ( isset( $args['sub'] ) && '' !== (string) $args['sub'] );
-			$no_tile = isset( $args['tile'] ) && false === $args['tile'];
-			$icon    = ! $no_tile && isset( $args['icon'] ) ? (string) $args['icon'] : '';
-			if ( '' === $title && ! $has_sub && '' === $icon ) {
+			$args       = self::args( $args, 'Wenpai_Admin_UI::card_open' );
+			$tight      = ! empty( $args['tight'] );
+			$stretch    = ! empty( $args['stretch'] );
+			$class      = self::classes( array( 'card', $tight ? 'tight' : '', $stretch ? 'wenpai-card--stretch' : '', self::extra_class( $args ) ) );
+			$html       = '<section class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>';
+			$title      = isset( $args['title'] ) ? (string) $args['title'] : '';
+			$has_sub    = array_key_exists( 'sub_html', $args ) || ( isset( $args['sub'] ) && '' !== (string) $args['sub'] );
+			$no_tile    = isset( $args['tile'] ) && false === $args['tile'];
+			$icon_style = $no_tile ? 'none' : self::resolve_icon_style( $args, true, 'Wenpai_Admin_UI::card_open' );
+			$icon       = ! $no_tile && isset( $args['icon'] ) ? (string) $args['icon'] : '';
+			$icon_html  = ! $no_tile && isset( $args['icon_html'] ) ? (string) $args['icon_html'] : '';
+			if ( '' === $title && ! $has_sub && '' === $icon && '' === $icon_html ) {
 				return $html;
 			}
 			$heading = self::heading( isset( $args['heading'] ) ? $args['heading'] : 2, 'Wenpai_Admin_UI::card_open' );
-			$tile    = $no_tile ? '' : self::tile_html(
+			$tile    = $no_tile ? '' : self::row_icon_html(
 				array(
 					'icon'      => $icon,
 					'state'     => isset( $args['state'] ) ? $args['state'] : '',
-					'icon_html' => isset( $args['icon_html'] ) ? $args['icon_html'] : '',
-				)
+					'icon_html' => $icon_html,
+				),
+				$icon_style
 			);
+			$tip     = self::item_tip_html( $args, $title );
 			$html   .= '<div class="card-head">' . $tile . '<div>';
 			if ( '' !== $title ) {
-				$html .= '<h' . $heading . ' class="card-title">' . esc_html( $title ) . '</h' . $heading . '>';
+				$html .= '<h' . $heading . ' class="card-title">' . esc_html( $title ) . $tip . '</h' . $heading . '>';
 			}
 			if ( array_key_exists( 'sub_html', $args ) ) {
 				$sub = self::kses( (string) $args['sub_html'], 'post' );

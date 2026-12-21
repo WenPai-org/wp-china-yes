@@ -39,11 +39,11 @@ final class LicensesView {
 		$svc_url    = KitUi::page_url( 'wpcy-services' );
 
 		\Wenpai_Admin_Shell::page_head(
-			__( '授权', 'wp-china-yes' ),
-			__( '管理站点通行证、全套品牌白标与商业扩展更新源。', 'wp-china-yes' ),
+			__( '通行证', 'wp-china-yes' ),
+			'',
 			\Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => $is_bound ? __( '已绑定 · 解除绑定', 'wp-china-yes' ) : __( '绑定本站', 'wp-china-yes' ),
+					'label'   => $is_bound ? __( '解除绑定', 'wp-china-yes' ) : __( '绑定本站', 'wp-china-yes' ),
 					'variant' => $is_bound ? 'secondary' : 'primary',
 					'attrs'   => array(
 						'data-wpcy-action' => 'bind',
@@ -57,7 +57,7 @@ final class LicensesView {
 
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title' => __( '站点通行证与文派云权益', 'wp-china-yes' ),
+				'title' => __( '站点通行证与服务权益', 'wp-china-yes' ),
 				'tile'  => false,
 				'attrs' => array( 'data-wpcy-licenses-passport' => '1' ),
 			)
@@ -65,8 +65,8 @@ final class LicensesView {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'user',
-				'title'        => __( '文派云通行证', 'wp-china-yes' ),
-				'desc'         => __( '绑定一次即可同步全站云额度与授权状态，已装文派组件自动复用。', 'wp-china-yes' ),
+				'title'        => __( '文派通行证', 'wp-china-yes' ),
+				'desc'         => __( '绑定一次即可同步全站额度与授权状态，已装文派组件自动复用。', 'wp-china-yes' ),
 				'pill'         => array(
 					'text'  => $is_bound ? __( '已绑定', 'wp-china-yes' ) : __( '未绑定', 'wp-china-yes' ),
 					'state' => $is_bound ? 'ok' : 'mute',
@@ -74,7 +74,7 @@ final class LicensesView {
 				'control_html' => ! $hide_links
 					? \Wenpai_Admin_UI::button_html(
 						array(
-							'label'   => __( '控制台 ↗', 'wp-china-yes' ),
+							'label'   => __( '控制台', 'wp-china-yes' ),
 							'href'    => 'https://wenpai.net/my-account/my-sites/',
 							'target'  => '_blank',
 							'variant' => 'ghost',

@@ -44,7 +44,7 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 		$this->assertStringContainsString( 'data-wpcy-sug-row="sug.conflict.wp-pinyin-slug"', $overview );
 		$this->assertStringContainsString( '文派头像协同接管', $overview );
 
-		$diagnose = $this->render_page( 'wpcy-diagnose' );
+		$diagnose = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'env' ) );
 		$this->assertStringContainsString( '360 前端公共库替换（Useso）', $diagnose );
 		$this->assertStringContainsString( '失效节点冲突', $diagnose );
 		$this->assertStringContainsString( 'WP Pinyin Slug', $diagnose );
@@ -210,7 +210,7 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 	public function test_licenses_tab_renders_passport_and_providers_without_duplicating_on_services(): void {
 		$licenses = $this->render_page( 'wpcy-licenses' );
 		$this->assertStringContainsString( 'data-wpcy-screen="licenses"', $licenses );
-		$this->assertStringContainsString( '站点通行证与文派云权益', $licenses );
+		$this->assertStringContainsString( '站点通行证与服务权益', $licenses );
 		$this->assertStringContainsString( 'data-wpcy-licenses-passport="1"', $licenses );
 		$this->assertStringContainsString( '商业扩展授权与更新源', $licenses );
 		$this->assertStringContainsString( 'data-wpcy-providers-card="1"', $licenses );
@@ -222,11 +222,14 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 		$services = $this->render_page( 'wpcy-services' );
 		$this->assertStringNotContainsString( 'data-wpcy-providers-card="1"', $services );
 		$this->assertStringContainsString( 'page=wpcy-licenses', $services );
-		$this->assertStringContainsString( 'data-wpcy-bundles="1"', $services );
-		$this->assertStringContainsString( '场景一键装机包', $services );
-		$this->assertStringContainsString( '国内企业与官网组合', $services );
-		$this->assertStringContainsString( '内容与社区组合', $services );
-		$this->assertStringContainsString( '外贸与跨境组合', $services );
+		$this->assertStringContainsString( '场景装机包', $services );
+
+		$bundles = $this->render_page( 'wpcy-services', array(), array( 'section' => 'bundles' ) );
+		$this->assertStringContainsString( 'data-wpcy-bundles="1"', $bundles );
+		$this->assertStringContainsString( '场景一键装机包', $bundles );
+		$this->assertStringContainsString( '国内企业与官网组合', $bundles );
+		$this->assertStringContainsString( '内容与社区组合', $bundles );
+		$this->assertStringContainsString( '外贸与跨境组合', $bundles );
 
 		$diagnose = $this->render_page( 'wpcy-diagnose' );
 		$this->assertStringContainsString( 'data-wpcy-audit-card="1"', $diagnose );

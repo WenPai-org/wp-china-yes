@@ -42,7 +42,52 @@ final class SuiteMenuHelper {
 		'wpphoto',
 		'wpmind',
 		'wpbridge',
+		'bisheng',
+		'wpbee',
+		'wpcaptcha',
+		'wpdate',
+		'wpmaps',
+		'wpdocs',
 	);
+
+	/**
+	 * Return all companion menu slugs eligible for opt-in submenu grouping under 文派叶子,
+	 * merging the shared kit SSOT (`ecosystem-catalog.php`) with legacy page slug aliases.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @return list<string>
+	 */
+	public static function suite_slugs(): array {
+		$slugs = self::SUITE_SLUGS;
+		if ( class_exists( '\Wenpai_Admin_UI', false ) ) {
+			$catalog = \Wenpai_Admin_UI::affiliated_plugins_catalog();
+			foreach ( $catalog as $slug => $entry ) {
+				if ( 'wp-china-yes' === $slug ) {
+					continue;
+				}
+				$slugs[] = $slug;
+				if ( ! empty( $entry['menu_slug'] ) && is_string( $entry['menu_slug'] ) ) {
+					$slugs[] = sanitize_key( $entry['menu_slug'] );
+				}
+			}
+		}
+		return array_values( array_unique( array_filter( $slugs ) ) );
+	}
+
+	/**
+	 * Strip leading "文派" brand prefix from grouped submenu labels so children under "文派" stay concise.
+	 *
+	 * @param string $label Raw submenu label (e.g. 文派叶子, 文派小蜜蜂, 心思).
+	 */
+	public static function strip_wenpai_prefix( string $label ): string {
+		$trimmed = trim( $label );
+		if ( 0 !== strpos( $trimmed, '文派' ) ) {
+			return $label;
+		}
+		$rest = substr( $trimmed, strlen( '文派' ) );
+		return '' !== trim( $rest ) ? ltrim( $rest ) : $label;
+	}
 
 	/**
 	 * Return `wpcy` as parent menu slug for WenPai companion plugins when suite menu grouping is enabled.
@@ -90,13 +135,14 @@ final class SuiteMenuHelper {
 			}
 		}
 
+		$suite_slugs = self::suite_slugs();
 		if ( isset( $GLOBALS['submenu']['options-general.php'] ) && is_array( $GLOBALS['submenu']['options-general.php'] ) ) {
 			foreach ( $GLOBALS['submenu']['options-general.php'] as $item ) {
 				if ( ! is_array( $item ) || ! isset( $item[0], $item[1], $item[2] ) ) {
 					continue;
 				}
 				$item_slug = (string) $item[2];
-				if ( ! in_array( $item_slug, self::SUITE_SLUGS, true ) ) {
+				if ( ! in_array( $item_slug, $suite_slugs, true ) ) {
 					continue;
 				}
 				$target = 'options-general.php?page=' . $item_slug;
@@ -117,7 +163,7 @@ final class SuiteMenuHelper {
 					continue;
 				}
 				$top_slug = (string) $top_item[2];
-				if ( ! in_array( $top_slug, self::SUITE_SLUGS, true ) ) {
+				if ( ! in_array( $top_slug, $suite_slugs, true ) ) {
 					continue;
 				}
 				$target = $adm_entry . $top_slug;
@@ -155,6 +201,18 @@ final class SuiteMenuHelper {
 			if ( is_array( $only ) && isset( $only[2] ) && AdminModule::SLUG === (string) $only[2] ) {
 				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- mirrors wp-admin/includes/menu.php single-item submenu collapse so no empty dropdown renders.
 				unset( $GLOBALS['submenu'][ AdminModule::SLUG ] );
+				return;
+			}
+		}
+
+		// When companion plugins are grouped under the top-level 「文派」 menu, strip redundant 「文派」 prefix from child labels.
+		foreach ( $GLOBALS['submenu'][ AdminModule::SLUG ] as $idx => $entry ) {
+			if ( is_array( $entry ) && isset( $entry[0] ) && is_string( $entry[0] ) ) {
+				$short = self::strip_wenpai_prefix( $entry[0] );
+				if ( $short !== $entry[0] ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- strips redundant brand prefix under grouped 文派 parent menu.
+					$GLOBALS['submenu'][ AdminModule::SLUG ][ $idx ][0] = $short;
+				}
 			}
 		}
 	}

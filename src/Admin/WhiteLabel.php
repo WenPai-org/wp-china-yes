@@ -341,7 +341,8 @@ final class WhiteLabel {
 
 	/**
 	 * Left wp-admin sidebar menu label:
-	 * - Default (white-label off): 叶子
+	 * - Default (white-label off, suite grouping off): 叶子
+	 * - Default (white-label off, suite grouping on): 文派
 	 * - White-label enabled without custom brand name: 文派
 	 * - White-label enabled with custom brand name: custom brand_name
 	 *
@@ -350,6 +351,9 @@ final class WhiteLabel {
 	public static function menu_name( array $settings ): string {
 		$wl = self::resolve( $settings );
 		if ( ! $wl['enabled'] ) {
+			if ( ! empty( $settings['admin']['group_suite_menus'] ) ) {
+				return __( '文派', 'wp-china-yes' );
+			}
 			return __( '叶子', 'wp-china-yes' );
 		}
 		if ( '' !== $wl['brand_name'] ) {

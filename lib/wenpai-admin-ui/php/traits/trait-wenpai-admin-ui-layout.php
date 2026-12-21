@@ -129,12 +129,14 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 		 * @param array $args {
 		 *     Helper arguments.
 		 *
-		 *     @type string $title   Title.
-		 *     @type string $desc    Optional description.
+		 *     @type string $title     Title.
+		 *     @type string $desc      Optional description.
 		 *     @type string $desc_html Optional description HTML (kses post), wins over $desc.
-		 *     @type int    $heading Level, default 2.
-		 *     @type string $class   Extra classes on the heading.
-		 *     @type array  $attrs   Extra attributes on the heading.
+		 *     @type string $tip       Optional on-demand ? help popover text beside title (0.15.0+).
+		 *     @type string $tip_html  Optional on-demand ? help popover HTML (kses post).
+		 *     @type int    $heading   Level, default 2.
+		 *     @type string $class     Extra classes on the heading.
+		 *     @type array  $attrs     Extra attributes on the heading.
 		 * }
 		 * @return string
 		 */
@@ -142,8 +144,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 			$args    = self::args( $args, 'Wenpai_Admin_UI::section_title' );
 			$heading = self::heading( isset( $args['heading'] ) ? $args['heading'] : 2, 'Wenpai_Admin_UI::section_title' );
 			$title   = isset( $args['title'] ) ? (string) $args['title'] : '';
+			$tip     = self::item_tip_html( $args, $title );
 			$class   = self::classes( array( 'section-title', self::extra_class( $args ) ) );
-			$html    = '<h' . $heading . ' class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>' . esc_html( $title ) . '</h' . $heading . '>';
+			$html    = '<h' . $heading . ' class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>' . esc_html( $title ) . $tip . '</h' . $heading . '>';
 			if ( isset( $args['desc_html'] ) && '' !== (string) $args['desc_html'] ) {
 				$html .= '<p class="section-desc">' . self::kses( (string) $args['desc_html'], 'post' ) . '</p>';
 			} elseif ( isset( $args['desc'] ) && '' !== (string) $args['desc'] ) {
@@ -174,8 +177,11 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 		 *     @type string $desc_html  .d HTML (kses post), wins over desc.
 		 *     @type bool   $desc_is_url The description is a URL or path: .d.is-url, no
 		 *                              46ch cap, breaks anywhere. Default false.
-		 *     @type string $icon       Tile icon.
-		 *     @type string $state      Tile state.
+		 *     @type string $icon       Tile or bare icon name.
+		 *     @type string $state      Icon/tile state.
+		 *     @type string $icon_style 'tile'|'bare'|'none' (0.15.0+). Inherits Shell row_icon_style when omitted.
+		 *     @type string $tip        Optional on-demand ? help popover text beside title (non-link rows only).
+		 *     @type string $tip_html   Optional on-demand ? help popover HTML (kses post).
 		 *     @type string $logo       Brand mark text (one or two characters) instead of the tile.
 		 *     @type string $logo_html  Brand mark svg / img (kses logo) instead of the tile;
 		 *                              wins over logo. A brand mark says who, the tile says state.
@@ -200,25 +206,32 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 				self::doing_it_wrong( 'row control_html and href cannot be combined; href is ignored.', 'Wenpai_Admin_UI::row' );
 				$href = '';
 			}
-			$mod   = '' !== $href ? 'is-action' : 'is-static';
-			$mod   = $control ? '' : $mod;
-			$class = self::classes( array( 'simple-row', $mod, self::extra_class( $args ) ) );
-			$tile  = self::logo_slot( $args, '' );
+			$mod        = '' !== $href ? 'is-action' : 'is-static';
+			$mod        = $control ? '' : $mod;
+			$icon_style = self::resolve_icon_style( $args, true, 'Wenpai_Admin_UI::row' );
+			$tile       = self::logo_slot( $args, '' );
+			$used_bare  = false;
 			if ( '' === $tile ) {
-				$tile = self::tile_html(
-					array(
-						'icon'      => isset( $args['icon'] ) ? $args['icon'] : '',
-						'state'     => isset( $args['state'] ) ? $args['state'] : '',
-						'icon_html' => isset( $args['icon_html'] ) ? $args['icon_html'] : '',
-					)
-				);
+				$tile      = self::row_icon_html( $args, $icon_style );
+				$used_bare = 'bare' === $icon_style && '' !== $tile;
+			}
+			$row_icon_cls = $used_bare ? 'simple-row--bare' : ( '' === $tile ? 'simple-row--no-icon' : '' );
+			$class        = self::classes( array( 'simple-row', $mod, $row_icon_cls, self::extra_class( $args ) ) );
+			$tip          = '';
+			if ( ( isset( $args['tip'] ) && '' !== (string) $args['tip'] ) || ( isset( $args['tip_html'] ) && '' !== (string) $args['tip_html'] ) ) {
+				if ( '' !== $href ) {
+					self::doing_it_wrong( 'row tip cannot be combined with href (interactive button inside link).', 'Wenpai_Admin_UI::row' );
+				} else {
+					$tip_title = isset( $args['title'] ) ? (string) $args['title'] : '';
+					$tip       = self::item_tip_html( $args, $tip_title );
+				}
 			}
 			$d_cls = ! empty( $args['desc_is_url'] ) ? 'd is-url' : 'd';
 			$body  = '<div>';
 			if ( isset( $args['title_html'] ) && '' !== (string) $args['title_html'] ) {
-				$body .= '<div class="t"' . self::id_attr( $args, 'title_id' ) . '>' . self::kses( (string) $args['title_html'], 'post' ) . '</div>';
+				$body .= '<div class="t"' . self::id_attr( $args, 'title_id' ) . '>' . self::kses( (string) $args['title_html'], 'post' ) . $tip . '</div>';
 			} elseif ( isset( $args['title'] ) && '' !== (string) $args['title'] ) {
-				$body .= '<div class="t"' . self::id_attr( $args, 'title_id' ) . '>' . esc_html( (string) $args['title'] ) . '</div>';
+				$body .= '<div class="t"' . self::id_attr( $args, 'title_id' ) . '>' . esc_html( (string) $args['title'] ) . $tip . '</div>';
 			}
 			if ( array_key_exists( 'desc_html', $args ) && '' !== (string) $args['desc_html'] ) {
 				$body .= '<div class="' . $d_cls . '"' . self::id_attr( $args, 'desc_id' ) . '>' . self::kses( (string) $args['desc_html'], 'post' ) . '</div>';

@@ -10,16 +10,27 @@
 #wpadminbar .wpcy-nc-bar-trigger {
 	display: inline-flex;
 	align-items: center;
-	gap: var(--wenpai-space-1-5);
-	font-weight: var(--wenpai-weight-regular);
+	gap: 5px;
+	height: 32px;
+	line-height: 32px;
+	font-weight: 400;
 }
 
 #wpadminbar .wpcy-nc-bar-icon.dashicons {
-	font-size: var(--wenpai-text-title);
-	width: var(--wenpai-space-4);
-	height: var(--wenpai-space-4);
-	line-height: var(--wenpai-space-4);
+	font-family: dashicons !important;
+	font-size: 16px !important;
+	width: 16px;
+	height: 16px;
+	line-height: 16px !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	color: inherit;
+	vertical-align: middle;
+}
+
+#wpadminbar .wpcy-nc-bar-label {
+	line-height: 1;
 }
 
 #wpadminbar .wpcy-nc-bar-badge {
@@ -32,9 +43,9 @@
 	border-radius: 999px;
 	background: var(--wenpai-accent);
 	color: var(--wenpai-on-accent);
-	font-size: 11px;
-	line-height: 1;
-	font-weight: var(--wenpai-weight-regular);
+	font-size: var(--wenpai-text-caption) !important;
+	line-height: 1 !important;
+	font-weight: 400;
 }
 
 .wpcy-nc-drawer[hidden] {

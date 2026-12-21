@@ -222,7 +222,7 @@ final class ServiceDetailView {
 			$act_btn     = $can_act
 				? \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '立即启用插件', 'wp-china-yes' ),
+						'label'   => __( '启用插件', 'wp-china-yes' ),
 						'type'    => 'button',
 						'variant' => 'primary',
 						'size'    => 'sm',
@@ -234,7 +234,7 @@ final class ServiceDetailView {
 				)
 				: \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '前往插件列表', 'wp-china-yes' ),
+						'label'   => __( '插件列表', 'wp-china-yes' ),
 						'href'    => $plugins_url,
 						'variant' => 'secondary',
 						'size'    => 'sm',
@@ -311,7 +311,7 @@ final class ServiceDetailView {
 						: '' )
 						. \Wenpai_Admin_UI::button_html(
 							array(
-								'label'   => __( '前往官网获取 ↗', 'wp-china-yes' ),
+								'label'   => __( '官网获取', 'wp-china-yes' ),
 								'href'    => $plugin_url,
 								'variant' => 'secondary',
 								'size'    => 'sm',

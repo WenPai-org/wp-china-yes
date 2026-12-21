@@ -53,12 +53,12 @@
 				} else if (input.name === 'admin_locale_follow') {
 					patch.connectivity = { admin_locale_follow: checked };
 					const card = input.closest('[data-wpcy-core-card]');
-					const iconEl = card && card.querySelector('.tile');
+					const iconEl = card && card.querySelector('.tile, .wenpai-row-ico');
 					if (iconEl) iconEl.classList.toggle('ok', checked);
 				} else if (input.name === 'admin_news_enabled') {
 					patch.admin = { news_enabled: checked };
 					const card = input.closest('[data-wpcy-core-card]');
-					const iconEl = card && card.querySelector('.tile');
+					const iconEl = card && card.querySelector('.tile, .wenpai-row-ico');
 					if (iconEl) iconEl.classList.toggle('ok', checked);
 				} else if (input.name === 'admin_group_suite_menus') {
 					patch.admin = { group_suite_menus: checked };

@@ -55,7 +55,19 @@ final class Ruleset {
 			'match' => 'suffix',
 		),
 		array(
+			'host'  => 'wenpai.org',
+			'match' => 'suffix',
+		),
+		array(
 			'host'  => 'wpcy.com',
+			'match' => 'suffix',
+		),
+		array(
+			'host'  => 'wpcy.net',
+			'match' => 'suffix',
+		),
+		array(
+			'host'  => 'weixiaoduo.com',
 			'match' => 'suffix',
 		),
 		// 历史过渡域：仅作 cravatar.cn -> cravatar.com 历史 301 重定向兼容保护，勿用于新资产生成.

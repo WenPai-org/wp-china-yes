@@ -128,7 +128,12 @@
 				})
 				.catch(function (err) {
 					renderList();
-					notify('bad', err.message || '暂时无法保存拦截列表，请稍后重试。');
+					const rawMsg = (err && err.message) ? String(err.message) : '';
+					if (rawMsg.indexOf('文派服务不可拦截') !== -1 || (err && err.code === 'wpcy_blocklist_protected_host')) {
+						notify('warn', '该域名属于核心接口、更新或授权域名，拦截规则自动无效；如需减少请求请在设置中调低检测频次。');
+						return;
+					}
+					notify('bad', rawMsg || '暂时无法保存拦截列表，请稍后重试。');
 				});
 		}
 
@@ -251,12 +256,17 @@
 		if (layersEl) {
 			api('/residency/protected').then(function (snap) {
 				const l0Count = snap && snap.l0 && Array.isArray(snap.l0.hosts) ? snap.l0.hosts.length : 0;
-				const l1Ver = snap && snap.l1 && snap.l1.version ? String(snap.l1.version) : '内置默认版';
+				const l1Num = snap && snap.l1 && (snap.l1.ruleset_version || snap.l1.version);
+				const l1Ver = l1Num ? ('内置 v' + String(l1Num)) : '内置默认版';
 				const noiseOn = !!(snap && snap.noise_block && snap.noise_block.enabled);
 				const noiseCount = snap && snap.noise_block && Array.isArray(snap.noise_block.hosts) ? snap.noise_block.hosts.length : 0;
 				updateStatusListRow(layersEl, 0, l0Count + ' 个核心业务域名', 'ok', '始终放行');
-				updateStatusListRow(layersEl, 1, '规则版本 ' + l1Ver, 'ok', '已开启');
-				updateStatusListRow(layersEl, 2, noiseCount + ' 个常见慢源域名', noiseOn ? 'ok' : 'mute', noiseOn ? '已开启' : '未开启');
+				updateStatusListRow(layersEl, 1, l1Ver, 'ok', '已生效');
+				if (noiseCount > 0) {
+					updateStatusListRow(layersEl, 2, noiseCount + ' 个常见慢源域名', noiseOn ? 'ok' : 'mute', noiseOn ? '已开启' : '未开启');
+				} else {
+					updateStatusListRow(layersEl, 2, '待云端签名规则下发', 'mute', '暂无规则');
+				}
 			}).catch(function () {});
 		}
 

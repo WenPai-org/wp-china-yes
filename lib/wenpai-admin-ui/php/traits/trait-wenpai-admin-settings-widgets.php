@@ -316,9 +316,13 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Widgets', false ) ) {
 		private function repeater_subcontrol_html( array $sf, $cid, $name, $val ) {
 			switch ( $sf['type'] ) {
 				case 'toggle':
-					$html  = '<input type="hidden" name="' . esc_attr( $name ) . '" value="0">';
-					$html .= '<input type="checkbox" role="switch" id="' . esc_attr( $cid ) . '" name="' . esc_attr( $name ) . '" value="1"' . checked( ! empty( $val ), true, false ) . '>';
-					return $html;
+					return self::switch_html(
+						array(
+							'id'      => $cid,
+							'name'    => $name,
+							'checked' => ! empty( $val ),
+						)
+					);
 				case 'number':
 					return $this->addon_html(
 						'<input type="number" id="' . esc_attr( $cid ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( is_scalar( $val ) ? $val : 0 ) . '"' . self::placeholder_attr( $sf )

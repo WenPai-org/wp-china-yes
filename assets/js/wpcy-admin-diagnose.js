@@ -80,7 +80,7 @@
 		document.querySelectorAll('[data-wpcy-action="bind"]').forEach(function (el) {
 			api('/binding').then(function (snap) {
 				if (snap && (snap.status === 'bound' || snap.state === 'bound')) {
-					el.textContent = '已绑定 · 解除绑定';
+					el.textContent = '解除绑定';
 					el.classList.remove('btn-primary');
 					el.classList.add('btn-secondary');
 					el.dataset.wpcyBound = '1';
@@ -114,7 +114,7 @@
 							window.location.href = data.authorize_url;
 						} else if (data && data.status === 'bound') {
 							el.dataset.wpcyBound = '1';
-							el.textContent = '已绑定 · 解除绑定';
+							el.textContent = '解除绑定';
 							el.classList.remove('btn-primary');
 							el.classList.add('btn-secondary');
 							const passportPill = document.querySelector('[data-wpcy-licenses-passport] .pill');
@@ -162,7 +162,7 @@
 				const fixCount = Number(audit.fixable_count) || 0;
 				if (scoreEl) {
 					scoreEl.className = 'pill ' + tone;
-					scoreEl.textContent = score + ' 分 · ' + (tone === 'ok' ? '已就绪' : (fixCount > 0 ? '可一键优化' : '需留意'));
+					scoreEl.textContent = score + ' 分';
 				}
 				if (fixBtn) {
 					fixBtn.disabled = fixCount === 0;
@@ -318,7 +318,7 @@
 				const id = input.getAttribute('data-wpcy-service-toggle');
 				const on = input.checked;
 				const card = input.closest('[data-wpcy-core-card]');
-				const iconEl = card && card.querySelector('.tile');
+				const iconEl = card && card.querySelector('.tile, .wenpai-row-ico');
 				const dotEl = card && card.querySelector('.wenpai-module-card__dot');
 				const metricEl = card && card.querySelector('[data-wpcy-core-metric-text]');
 				const labelEl = input.parentElement && input.parentElement.querySelector('.wenpai-switch__label');

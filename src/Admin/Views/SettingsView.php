@@ -108,36 +108,32 @@ final class SettingsView {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'cloud',
-				'state'        => 'off' === $mirror ? '' : 'ok',
 				'title'        => __( 'WordPress.org 镜像与中文语言包', 'wp-china-yes' ),
-				'desc'         => __( '加速核心、插件、主题更新与简体中文语言包，异常自动回退。', 'wp-china-yes' ),
+				'tip'          => __( '加速核心、插件、主题更新与简体中文语言包，异常自动回退官方源。', 'wp-china-yes' ),
 				'control_html' => KitUi::toggle_control( 'wporg_enabled', 'off' !== $mirror, $locked ),
 			)
 		);
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'flash',
-				'state'        => 'off' === $scope ? '' : 'ok',
 				'title'        => __( '公共前端库加速（adminCDN）', 'wp-china-yes' ),
-				'desc'         => __( '加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。', 'wp-china-yes' ),
+				'tip'          => __( '加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。', 'wp-china-yes' ),
 				'control_html' => KitUi::toggle_control( 'public_assets_enabled', 'off' !== $scope, $locked ),
 			)
 		);
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'image',
-				'state'        => 'off' === $avatar ? '' : 'ok',
 				'title'        => __( 'Cravatar 公共头像加速', 'wp-china-yes' ),
-				'desc'         => __( '替代 Gravatar，提升评论区与后台头像加载速度。', 'wp-china-yes' ),
+				'tip'          => __( '替代 Gravatar，提升评论区与后台头像加载速度。', 'wp-china-yes' ),
 				'control_html' => KitUi::toggle_control( 'avatar_enabled', 'off' !== $avatar, $locked ),
 			)
 		);
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'sparkle',
-				'state'        => 'off' === $icon_mode ? '' : 'ok',
 				'title'        => __( '图标与免版权图库镜像', 'wp-china-yes' ),
-				'desc'         => __( '加速编辑器矢量图标与免版权图库检索接口。', 'wp-china-yes' ),
+				'tip'          => __( '加速编辑器矢量图标与免版权图库检索接口。', 'wp-china-yes' ),
 				'control_html' => KitUi::toggle_control( 'icon_photos_enabled', 'off' !== $icon_mode, $locked ),
 			)
 		);
@@ -212,7 +208,10 @@ final class SettingsView {
 		\Wenpai_Admin_UI::card_close();
 
 		if ( ! $network ) {
-			$menu_name = WhiteLabel::menu_name( $settings );
+			$wl        = WhiteLabel::resolve( $settings );
+			$suite_lbl = ( $wl['enabled'] && '' !== $wl['brand_name'] )
+				? $wl['brand_name']
+				: __( '文派', 'wp-china-yes' );
 			\Wenpai_Admin_UI::card_open(
 				array(
 					'title' => __( '后台菜单整理', 'wp-china-yes' ),
@@ -222,9 +221,8 @@ final class SettingsView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'equalizer',
-					'state'        => $group_menus ? 'ok' : '',
-					'title'        => sprintf( /* translators: %s: left sidebar menu name */ __( '将文派系列插件收纳到「%s」菜单下', 'wp-china-yes' ), $menu_name ),
-					'desc'         => __( '仅在收纳了其他已启用插件时展开左侧子菜单，默认保持单入口。', 'wp-china-yes' ),
+					'title'        => sprintf( /* translators: %s: left sidebar parent menu name */ __( '将文派系列插件收纳到「%s」菜单下', 'wp-china-yes' ), $suite_lbl ),
+					'tip'          => __( '开启后左侧菜单名称变为「文派」，收纳已启用的文派系列插件并自动省略子菜单中的「文派」前缀；未安装其他文派插件时保持单入口。', 'wp-china-yes' ),
 					'control_html' => KitUi::toggle_control( 'admin_group_suite_menus', $group_menus, $locked ),
 				)
 			);

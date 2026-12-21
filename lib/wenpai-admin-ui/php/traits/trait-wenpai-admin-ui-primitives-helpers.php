@@ -56,9 +56,6 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives_Helpers', false ) ) {
 			if ( ! empty( $args['bad'] ) ) {
 				$bar .= ' is-bad';
 			}
-			$now      = (int) ( isset( $args['now'] ) ? $args['now'] : 0 );
-			$total    = (int) ( isset( $args['total'] ) ? $args['total'] : 0 );
-			$pct      = $total > 0 ? min( 100, (int) round( $now * 100 / $total ) ) : 0;
 			$bar_html = '<div class="' . esc_attr( $bar ) . '" role="progressbar" aria-valuemin="0" aria-valuemax="' . esc_attr( (string) $total ) . '" aria-valuenow="' . esc_attr( (string) $now ) . '"><i style="width:' . $pct . '%"></i></div>';
 			if ( array_key_exists( 'bar', $args ) && false === $args['bar'] ) {
 				$bar_html = '';

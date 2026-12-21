@@ -68,8 +68,7 @@ final class FeaturesView {
 		$wl            = WhiteLabel::resolve( $settings );
 
 		\Wenpai_Admin_Shell::page_head(
-			__( '功能', 'wp-china-yes' ),
-			__( '内置本地治理与品牌交付模块，按需独立启用。', 'wp-china-yes' )
+			__( '功能', 'wp-china-yes' )
 		);
 
 		$modules = array(
@@ -167,10 +166,9 @@ final class FeaturesView {
 					'title'          => $mod['title'],
 					'desc'           => $mod['desc'],
 					'icon'           => $mod['icon'],
-					'tone'           => 'ok',
+					'tone'           => '',
 					'control_html'   => $ctl_html,
 					'status'         => $mod['metric'],
-					'status_tone'    => 'ok',
 					'action_label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
 					'action_url'     => $mod['url'],
 					'action_variant' => 'ghost',

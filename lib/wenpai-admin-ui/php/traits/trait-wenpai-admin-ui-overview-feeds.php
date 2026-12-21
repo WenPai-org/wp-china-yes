@@ -316,5 +316,200 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Overview_Feeds', false ) ) {
 			}
 			return $html . '</div>';
 		}
+
+		/**
+		 * Return compact thumbnail action list markup (kit 0.15.0).
+		 *
+		 * @param array $args {
+		 *     Helper arguments.
+		 *
+		 *     @type array  $items Array of array{ thumb_url?: string, thumb_html?: string, href?: string, target?: string, title: string, title_suffix_html?: string, meta?: string, actions?: array, actions_html?: string }.
+		 *     @type array  $empty Optional empty_state() args when items is empty.
+		 *     @type string $class Extra classes on ul.wenpai-thumb-list.
+		 *     @type array  $attrs Extra attributes on ul.wenpai-thumb-list.
+		 * }
+		 * @return string
+		 */
+		private static function render_thumb_list_html( $args = array() ) {
+			$args  = self::args( $args, 'Wenpai_Admin_UI::thumb_list' );
+			$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
+			if ( array() === $items ) {
+				return isset( $args['empty'] ) && is_array( $args['empty'] ) ? self::empty_state_html( $args['empty'] ) : '';
+			}
+			$cls  = self::classes( array( 'wenpai-thumb-list', self::extra_class( $args ) ) );
+			$html = '<ul class="' . esc_attr( $cls ) . '"' . self::extra_attrs( $args ) . '>';
+			foreach ( $items as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$href  = isset( $item['href'] ) ? (string) $item['href'] : '';
+				$tgt   = ! empty( $item['target'] ) ? ' target="' . esc_attr( (string) $item['target'] ) . '" rel="noopener noreferrer"' : '';
+				$thumb = '';
+				if ( isset( $item['thumb_html'] ) && '' !== (string) $item['thumb_html'] ) {
+					$thumb = self::kses( (string) $item['thumb_html'], 'post' );
+				} elseif ( isset( $item['thumb_url'] ) && '' !== (string) $item['thumb_url'] ) {
+					$thumb = '<img src="' . esc_url( (string) $item['thumb_url'] ) . '" alt="" loading="lazy" decoding="async">';
+				}
+				$html .= '<li class="wenpai-thumb-list__row">';
+				if ( '' !== $thumb ) {
+					if ( '' !== $href ) {
+						$html .= '<a class="wenpai-thumb-list__thumb" href="' . esc_url( $href ) . '"' . $tgt . ' aria-hidden="true" tabindex="-1">' . $thumb . '</a>';
+					} else {
+						$html .= '<span class="wenpai-thumb-list__thumb" aria-hidden="true">' . $thumb . '</span>';
+					}
+				}
+				$title  = isset( $item['title'] ) ? (string) $item['title'] : '';
+				$suffix = isset( $item['title_suffix_html'] ) && '' !== (string) $item['title_suffix_html']
+					? self::kses( (string) $item['title_suffix_html'], 'post' )
+					: '';
+				$html  .= '<div class="wenpai-thumb-list__main">';
+				$html  .= '<div class="wenpai-thumb-list__title"><span>' . esc_html( $title ) . '</span>' . $suffix . '</div>';
+				if ( isset( $item['meta'] ) && '' !== (string) $item['meta'] ) {
+					$html .= '<div class="wenpai-thumb-list__meta">' . esc_html( (string) $item['meta'] ) . '</div>';
+				}
+				$html .= '</div>';
+
+				$acts = '';
+				if ( isset( $item['actions'] ) && is_array( $item['actions'] ) ) {
+					foreach ( $item['actions'] as $btn ) {
+						if ( is_array( $btn ) ) {
+							$btn   = array_merge(
+								array(
+									'variant' => 'ghost',
+									'size'    => 'sm',
+								),
+								$btn
+							);
+							$acts .= self::button_html( $btn );
+						}
+					}
+				}
+				if ( isset( $item['actions_html'] ) && '' !== (string) $item['actions_html'] ) {
+					$acts .= self::kses( (string) $item['actions_html'], 'post' );
+				}
+				if ( '' !== $acts ) {
+					$html .= '<div class="wenpai-thumb-list__acts">' . $acts . '</div>';
+				}
+				$html .= '</li>';
+			}
+			return $html . '</ul>';
+		}
+
+		/**
+		 * Return compact clickable pending-items queue or empty hint box markup (kit 0.15.0).
+		 *
+		 * @param array $args {
+		 *     Helper arguments.
+		 *
+		 *     @type array  $items      Array of array{ title: string, sub?: string, cta?: string, href?: string, target?: string }.
+		 *     @type string $empty_hint Optional subtle hint box copy rendered when items is empty.
+		 *     @type string $class      Extra classes.
+		 *     @type array  $attrs      Extra attributes.
+		 * }
+		 * @return string
+		 */
+		private static function render_mini_queue_html( $args = array() ) {
+			$args  = self::args( $args, 'Wenpai_Admin_UI::mini_queue' );
+			$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
+			if ( array() === $items ) {
+				$hint = isset( $args['empty_hint'] ) ? (string) $args['empty_hint'] : '';
+				if ( '' === $hint ) {
+					return '';
+				}
+				$hcls = self::classes( array( 'wenpai-hint-box', self::extra_class( $args ) ) );
+				return '<div class="' . esc_attr( $hcls ) . '"' . self::extra_attrs( $args ) . '>' . esc_html( $hint ) . '</div>';
+			}
+			$cls  = self::classes( array( 'wenpai-mini-queue', self::extra_class( $args ) ) );
+			$html = '<div class="' . esc_attr( $cls ) . '"' . self::extra_attrs( $args ) . '>';
+			foreach ( $items as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$title = isset( $item['title'] ) ? (string) $item['title'] : '';
+				$sub   = isset( $item['sub'] ) ? (string) $item['sub'] : '';
+				$cta   = isset( $item['cta'] ) ? (string) $item['cta'] : '';
+				$href  = isset( $item['href'] ) ? (string) $item['href'] : '';
+				$inner = '<span class="wenpai-mini-queue__body"><strong class="wenpai-mini-queue__title">' . esc_html( $title ) . '</strong>';
+				if ( '' !== $sub ) {
+					$inner .= '<small class="wenpai-mini-queue__sub">' . esc_html( $sub ) . '</small>';
+				}
+				$inner .= '</span>';
+				if ( '' !== $cta ) {
+					$inner .= '<em class="wenpai-mini-queue__cta">' . esc_html( $cta ) . '</em>';
+				}
+				if ( '' !== $href ) {
+					$tgt   = ! empty( $item['target'] ) ? ' target="' . esc_attr( (string) $item['target'] ) . '" rel="noopener noreferrer"' : '';
+					$html .= '<a class="wenpai-mini-queue__item" href="' . esc_url( $href ) . '"' . $tgt . '>' . $inner . '</a>';
+				} else {
+					$html .= '<div class="wenpai-mini-queue__item">' . $inner . '</div>';
+				}
+			}
+			return $html . '</div>';
+		}
+
+		/**
+		 * Return seamless 2-column hairline entry/capability grid card markup (kit 0.15.0).
+		 *
+		 * @param array $args {
+		 *     Helper arguments.
+		 *
+		 *     @type array  $items      Array of array{ icon?: string, icon_html?: string, title: string, desc?: string, meta?: string, meta_tone?: string, href?: string, target?: string }.
+		 *     @type string $aria_label Accessible section label.
+		 *     @type string $class      Extra classes on section.card.
+		 *     @type array  $attrs      Extra attributes on section.card.
+		 * }
+		 * @return string
+		 */
+		private static function render_cell_grid_html( $args = array() ) {
+			$args  = self::args( $args, 'Wenpai_Admin_UI::cell_grid' );
+			$items = isset( $args['items'] ) && is_array( $args['items'] ) ? $args['items'] : array();
+			if ( array() === $items ) {
+				return '';
+			}
+			$label = isset( $args['aria_label'] ) ? (string) $args['aria_label'] : '';
+			$skip  = '' !== $label ? array( 'aria-label' ) : array();
+			$cls   = self::classes( array( 'card', 'wenpai-cell-grid', self::extra_class( $args ) ) );
+			$html  = '<section class="' . esc_attr( $cls ) . '"';
+			if ( '' !== $label ) {
+				$html .= ' aria-label="' . esc_attr( $label ) . '"';
+			}
+			$html .= self::extra_attrs( $args, $skip ) . '>';
+			foreach ( $items as $item ) {
+				if ( ! is_array( $item ) ) {
+					continue;
+				}
+				$icon = '';
+				if ( isset( $item['icon_html'] ) && '' !== (string) $item['icon_html'] ) {
+					$icon = self::kses( (string) $item['icon_html'], 'svg' );
+				} elseif ( isset( $item['icon'] ) && '' !== (string) $item['icon'] ) {
+					$icon = self::icon_svg( (string) $item['icon'] );
+				}
+				$title = isset( $item['title'] ) ? (string) $item['title'] : '';
+				$desc  = isset( $item['desc'] ) ? (string) $item['desc'] : '';
+				$meta  = isset( $item['meta'] ) ? (string) $item['meta'] : '';
+				$mtone = isset( $item['meta_tone'] ) && in_array( (string) $item['meta_tone'], array( 'warn', 'ok', 'bad' ), true ) ? (string) $item['meta_tone'] : '';
+				$href  = isset( $item['href'] ) ? (string) $item['href'] : '';
+				$inner = '<div class="wenpai-cell-grid__head">';
+				if ( '' !== $icon ) {
+					$inner .= '<span class="wenpai-cell-grid__ico" aria-hidden="true">' . $icon . '</span>';
+				}
+				$inner .= '<span class="wenpai-cell-grid__title">' . esc_html( $title ) . '</span>';
+				if ( '' !== $meta ) {
+					$mcls   = self::classes( array( 'wenpai-cell-grid__meta', '' !== $mtone ? 'is-' . $mtone : '' ) );
+					$inner .= '<span class="' . esc_attr( $mcls ) . '">' . esc_html( $meta ) . '</span>';
+				}
+				$inner .= '</div>';
+				if ( '' !== $desc ) {
+					$inner .= '<p class="wenpai-cell-grid__desc">' . esc_html( $desc ) . '</p>';
+				}
+				if ( '' !== $href ) {
+					$tgt   = ! empty( $item['target'] ) ? ' target="' . esc_attr( (string) $item['target'] ) . '" rel="noopener noreferrer"' : '';
+					$html .= '<a class="wenpai-cell-grid__item" href="' . esc_url( $href ) . '"' . $tgt . '>' . $inner . '</a>';
+				} else {
+					$html .= '<div class="wenpai-cell-grid__item">' . $inner . '</div>';
+				}
+			}
+			return $html . '</section>';
+		}
 	}
 }

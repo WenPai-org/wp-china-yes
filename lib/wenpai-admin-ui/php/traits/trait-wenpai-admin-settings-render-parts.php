@@ -224,15 +224,6 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render_Parts', false ) ) {
 		}
 
 		/**
-		 * Control markup by type.
-		 *
-		 * @param string $id  Field id.
-		 * @param array  $f   Field schema.
-		 * @param string $fid Control id.
-		 * @param array  $ctl 'labelledby', 'describedby', 'invalid'.
-		 * @return string
-		 */
-		/**
 		 * Media picker row: thumb + readonly url + hidden id + select/clear.
 		 *
 		 * @param array  $f    Field schema.
@@ -293,7 +284,6 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render_Parts', false ) ) {
 		 * @return string
 		 */
 		private function checkgroup_html( array $f, $name, $v, $inv ) {
-			$multi   = 'multicheck' === $f['type'];
 			$pres    = (string) $f['presentation'];
 			$choices = self::resolve_choices( $f );
 			$picked  = array_map( 'strval', (array) $v );

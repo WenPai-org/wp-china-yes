@@ -71,7 +71,7 @@ final class KitRenderer {
 		\Wenpai_Admin_Shell::open( $shell );
 
 		if ( 'help' === $current ) {
-			DiagnoseView::render_help( $links );
+			DiagnoseView::render_help( $links, $settings, $version );
 		} elseif ( 'settings' === $current ) {
 			SettingsView::render( $settings, $locked, $network );
 		} elseif ( 'features' === $current ) {

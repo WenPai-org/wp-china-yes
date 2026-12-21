@@ -180,6 +180,23 @@ class UpdateBridgeTest extends TestCase {
 	}
 
 	/**
+	 * Connected provider credentials are exposed read-only via `wpcy_provider_credentials`
+	 * so WPBridge can inherit the exact same license & instance without duplicate activation.
+	 */
+	public function test_filter_provider_credentials_exposes_connected_store_read_only(): void {
+		$service = $this->connected_service();
+		$bridge  = new UpdateBridge( $service, new Repository() );
+		$creds   = $bridge->filter_provider_credentials( null, 'weixiaoduo-mall' );
+
+		$this->assertIsArray( $creds );
+		$this->assertSame( 'wp-china-yes', $creds['source'] );
+		$this->assertSame( 'weixiaoduo-mall', $creds['id'] );
+		$this->assertSame( 'key', $creds['license_key'] );
+		$this->assertNotEmpty( $creds['instance'] );
+		$this->assertNull( $bridge->filter_provider_credentials( null, 'unknown-provider' ) );
+	}
+
+	/**
 	 * Connected service with one managed product and a queued update payload.
 	 *
 	 * Connect uses product_list. fetch_update then activate + update.

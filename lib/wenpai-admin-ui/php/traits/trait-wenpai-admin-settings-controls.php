@@ -47,13 +47,14 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Controls', false ) ) {
 				case 'status':
 					return $this->status_html( $f, $fid );
 				case 'toggle':
-					$pair = self::toggle_values( $f );
-					$sw   = array(
+					$pair       = self::toggle_values( $f );
+					$show_state = ! isset( $f['show_state'] ) || false !== $f['show_state'];
+					$sw         = array(
 						'id'          => $fid,
 						'name'        => $name,
 						'checked'     => null !== $pair ? is_scalar( $v ) && (string) $v === $pair[0] : (bool) $v,
-						'on'          => isset( $f['on'] ) && '' !== (string) $f['on'] ? (string) $f['on'] : $this->strings['on'],
-						'off'         => isset( $f['off'] ) && '' !== (string) $f['off'] ? (string) $f['off'] : $this->strings['off'],
+						'on'          => $show_state ? ( isset( $f['on'] ) && '' !== (string) $f['on'] ? (string) $f['on'] : $this->strings['on'] ) : '',
+						'off'         => $show_state ? ( isset( $f['off'] ) && '' !== (string) $f['off'] ? (string) $f['off'] : $this->strings['off'] ) : '',
 						'labelledby'  => $ctl['labelledby'],
 						'describedby' => $ctl['describedby'],
 						'invalid'     => $ctl['invalid'],
@@ -340,7 +341,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Controls', false ) ) {
 			}
 			$out = '<span class="wenpai-tags" data-wenpai-tags><span class="wenpai-tags__chips">';
 			foreach ( $tags as $t ) {
-				$out .= '<span class="wenpai-tags__chip">' . esc_html( $t )
+				$out .= '<span class="wenpai-tags__chip"><span class="wenpai-tags__chip-text">' . esc_html( $t ) . '</span>'
 					. '<button type="button" class="wenpai-tags__chip-x" aria-label="' . esc_attr( $this->strings['file_remove'] ) . '">×</button></span>';
 			}
 			$out .= '</span>';

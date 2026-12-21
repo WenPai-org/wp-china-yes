@@ -160,7 +160,7 @@ final class OverviewWidgets {
 				),
 				array(
 					'id'           => 'wpmind',
-					'name'         => __( '心思 AI 接口服务', 'wp-china-yes' ),
+					'name'         => __( '文派心思 AI 接口服务', 'wp-china-yes' ),
 					'usage'        => __( '按调用额度计量', 'wp-china-yes' ),
 					'percent'      => 4,
 					'note'         => __( '支持自有密钥或站点绑定额度', 'wp-china-yes' ),
@@ -339,11 +339,11 @@ final class OverviewWidgets {
 				array(
 					'badge'     => __( '站点通行证', 'wp-china-yes' ),
 					'sub'       => __( '免费跨站协同', 'wp-china-yes' ),
-					'title'     => __( '关联文派云通行证，免费同步多插件初始额度', 'wp-china-yes' ),
+					'title'     => __( '关联文派通行证，免费同步多插件初始额度', 'wp-china-yes' ),
 					'desc'      => __( '一站式同步静态资源加速、中文字体与 AI 扩展额度，并开启节点异常回退通知。', 'wp-china-yes' ),
 					'pills'     => array( __( '免费绑定', 'wp-china-yes' ), __( '跨站额度同步', 'wp-china-yes' ) ),
 					'foot_meta' => __( '官方服务 · 免费开通', 'wp-china-yes' ),
-					'cta_label' => __( '前往服务页绑定 →', 'wp-china-yes' ),
+					'cta_label' => __( '绑定站点', 'wp-china-yes' ),
 					'cta_url'   => $svc_url,
 				),
 			),

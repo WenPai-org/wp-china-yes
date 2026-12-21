@@ -169,7 +169,34 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 			} elseif ( null !== $off ) {
 				$attrs .= ' hidden inert data-wenpai-dep-hidden';
 			}
-			return '<span class="wenpai-control" data-wenpai-field="' . esc_attr( $id ) . '"' . $attrs . '>' . $inner . '</span>';
+			return '<span class="wenpai-control" data-wenpai-field="' . esc_attr( $id ) . '"' . $attrs . $this->dev_audit_field_attrs( 'settings_control' ) . '>' . $inner . '</span>';
+		}
+
+		/**
+		 * Dev-only source attributes for .wenpai-field / .wenpai-control (zero output unless gated on).
+		 *
+		 * @param string $component Logical settings surface name.
+		 * @return string
+		 */
+		private function dev_audit_field_attrs( $component ) {
+			if ( ! defined( 'WENPAI_DEV_AUDIT' ) || ! WENPAI_DEV_AUDIT ) {
+				return '';
+			}
+			self::ensure_ui();
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! Wenpai_Admin_UI::dev_audit_enabled() ) {
+				return '';
+			}
+			$extra = array(
+				'data-wenpai-option' => (string) $this->option,
+			);
+			if ( '' !== $this->dev_audit_src ) {
+				$extra['data-wenpai-src'] = $this->dev_audit_src;
+				$render_src               = Wenpai_Admin_UI::dev_audit_source();
+				if ( '' !== $render_src && $render_src !== $this->dev_audit_src ) {
+					$extra['data-wenpai-render-src'] = $render_src;
+				}
+			}
+			return Wenpai_Admin_UI::dev_audit_attrs( $component, $extra );
 		}
 
 		/**
@@ -237,7 +264,8 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 			$fid    = $this->field_id( $id );
 			$errors = $this->errors();
 			$err    = isset( $errors[ $id ] ) ? $errors[ $id ] : '';
-			$row    = 'row' === $f['layout'];
+			$inline = 'inline' === $f['layout'];
+			$row    = $inline || 'row' === $f['layout'];
 			$group  = in_array( $f['type'], array( 'radio', 'choice', 'multicheck', 'multiselect', 'matrix', 'status', 'repeater', 'group' ), true );
 			$secret = self::is_secret( $f );
 			$tree   = self::dep_tree( $f['depends_on'] );
@@ -312,7 +340,14 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 			} elseif ( null !== $off ) {
 				$state = ' hidden inert data-wenpai-dep-hidden';
 			}
-			$cls = 'wenpai-field wenpai-field--' . $f['type'] . ( $row ? ' field wenpai-field--row' : '' ) . ( '' !== $err ? ' is-invalid' : '' ) . ( '' !== $state && null !== $off && in_array( $off['mode'], array( 'disable', 'exclude' ), true ) ? ' is-disabled' : '' );
+			$single_line_types = array( 'toggle', 'select', 'text', 'url', 'email', 'number', 'date', 'time', 'datetime-local', 'week', 'color', 'schedule', 'range', 'icon' );
+			$center            = $row && ! $inline && '' === $after && in_array( $f['type'], $single_line_types, true );
+			$cls               = 'wenpai-field wenpai-field--' . $f['type']
+				. ( $row ? ' field wenpai-field--row' : '' )
+				. ( $inline ? ' wenpai-field--inline' : '' )
+				. ( $center ? ' wenpai-field--center' : '' )
+				. ( '' !== $err ? ' is-invalid' : '' )
+				. ( '' !== $state && null !== $off && in_array( $off['mode'], array( 'disable', 'exclude' ), true ) ? ' is-disabled' : '' );
 
 			// View rules (0.10): schema fields join the same mode/group contract
 			// as hand-written mode_attrs()/group_attrs(). Hidden stays submitted;
@@ -335,34 +370,73 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				$view .= ' hidden';
 			}
 
-			$open = '<div class="' . esc_attr( $cls ) . '" data-wenpai-field="' . esc_attr( $id ) . '"' . $this->depends_attrs( $f['depends_on'] ) . $state . $view;
+			$open = '<div class="' . esc_attr( $cls ) . '" data-wenpai-field="' . esc_attr( $id ) . '"' . $this->depends_attrs( $f['depends_on'] ) . $state . $view . $this->dev_audit_field_attrs( 'settings_field' );
 			$aria = empty( $described ) ? '' : ' aria-describedby="' . esc_attr( implode( ' ', $described ) ) . '"';
+
+			$lead_ico = '';
+			$has_ico  = ( isset( $f['icon_html'] ) && '' !== (string) $f['icon_html'] ) || ( isset( $f['icon'] ) && '' !== (string) $f['icon'] );
+			if ( $has_ico ) {
+				if ( isset( $f['icon_html'] ) && '' !== (string) $f['icon_html'] ) {
+					self::ensure_ui();
+					$ico_svg = class_exists( 'Wenpai_Admin_UI', false ) ? Wenpai_Admin_UI::kses( (string) $f['icon_html'], 'svg' ) : '';
+				} else {
+					$ico_svg = class_exists( 'Wenpai_Admin_Icons', false ) && Wenpai_Admin_Icons::has( (string) $f['icon'] ) ? Wenpai_Admin_Icons::svg( (string) $f['icon'] ) : '';
+				}
+				if ( '' !== $ico_svg ) {
+					$lead_ico = '<span class="wenpai-row-ico" aria-hidden="true">' . $ico_svg . '</span>';
+				}
+			}
+			$tip_html = '';
+			$has_tip  = ( isset( $f['tip_html'] ) && '' !== (string) $f['tip_html'] ) || ( isset( $f['tip'] ) && '' !== (string) $f['tip'] );
+			if ( $has_tip ) {
+				self::ensure_ui();
+				if ( class_exists( 'Wenpai_Admin_UI', false ) ) {
+					$tip_args = array(
+						'label' => sprintf( '查看「%s」说明', (string) $f['label'] ),
+					);
+					if ( isset( $f['tip_html'] ) && '' !== (string) $f['tip_html'] ) {
+						$tip_args['html'] = (string) $f['tip_html'];
+					}
+					if ( isset( $f['tip'] ) && '' !== (string) $f['tip'] ) {
+						$tip_args['text'] = (string) $f['tip'];
+					}
+					$tip_html = Wenpai_Admin_UI::tip_html( $tip_args );
+				}
+			}
 
 			if ( $row ) {
 				if ( $group ) {
 					$labelled = $fid . '-label' . ( false !== strpos( $control, 'id="' . $fid . '-pill"' ) ? ' ' . $fid . '-pill' : '' );
 					$html     = $open . ' id="' . esc_attr( $fid ) . '" role="group" aria-labelledby="' . esc_attr( $labelled ) . '"' . $aria . '>';
-					$html    .= '<div class="field-label" id="' . esc_attr( $fid . '-label' ) . '">' . esc_html( $f['label'] ) . '</div>';
+					$html    .= '<div class="field-label" id="' . esc_attr( $fid . '-label' ) . '">' . $lead_ico . esc_html( $f['label'] ) . $tip_html . '</div>';
 				} else {
 					$html  = $open . '>';
-					$html .= '<div class="field-label"><label class="wenpai-field__label" for="' . esc_attr( $fid ) . '">' . esc_html( $f['label'] ) . '</label></div>';
+					$html .= '<div class="field-label">' . $lead_ico . '<label class="wenpai-field__label" for="' . esc_attr( $fid ) . '">' . esc_html( $f['label'] ) . '</label>' . $tip_html . '</div>';
 				}
 				return $html . '<div class="field-ctl">' . $control . $after . '</div></div>';
 			}
 			if ( 'status' === $f['type'] ) {
 				$labelled = $fid . '-label' . ( false !== strpos( $control, 'id="' . $fid . '-pill"' ) ? ' ' . $fid . '-pill' : '' );
 				$html     = $open . ' role="group" aria-labelledby="' . esc_attr( $labelled ) . '"' . $aria . '>';
-				$html    .= '<span class="wenpai-field__label" id="' . esc_attr( $fid . '-label' ) . '">' . esc_html( $f['label'] ) . '</span>';
+				if ( '' !== $lead_ico || '' !== $tip_html ) {
+					$html .= '<div class="field-label">' . $lead_ico . '<span class="wenpai-field__label" id="' . esc_attr( $fid . '-label' ) . '">' . esc_html( $f['label'] ) . '</span>' . $tip_html . '</div>';
+				} else {
+					$html .= '<span class="wenpai-field__label" id="' . esc_attr( $fid . '-label' ) . '">' . esc_html( $f['label'] ) . '</span>';
+				}
 				return $html . $control . $after . '</div>';
 			}
 			if ( $group ) {
 				$html  = $open . '>';
 				$html .= '<fieldset class="wenpai-field__group" id="' . esc_attr( $fid ) . '"' . $aria . '>';
-				$html .= '<legend class="wenpai-field__label">' . esc_html( $f['label'] ) . '</legend>';
+				$html .= '<legend class="wenpai-field__label">' . $lead_ico . esc_html( $f['label'] ) . $tip_html . '</legend>';
 				return $html . $control . '</fieldset>' . $after . '</div>';
 			}
-			$html  = $open . '>';
-			$html .= '<label class="wenpai-field__label" for="' . esc_attr( $fid ) . '">' . esc_html( $f['label'] ) . '</label>';
+			$html = $open . '>';
+			if ( '' !== $lead_ico || '' !== $tip_html ) {
+				$html .= '<div class="field-label">' . $lead_ico . '<label class="wenpai-field__label" for="' . esc_attr( $fid ) . '">' . esc_html( $f['label'] ) . '</label>' . $tip_html . '</div>';
+			} else {
+				$html .= '<label class="wenpai-field__label" for="' . esc_attr( $fid ) . '">' . esc_html( $f['label'] ) . '</label>';
+			}
 			return $html . $control . $after . '</div>';
 		}
 	}

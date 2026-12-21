@@ -95,8 +95,8 @@ final class ServiceCatalog {
 				'category'      => 'media',
 				'title'         => __( 'Cravatar 头像', 'wp-china-yes' ),
 				'icon'          => 'image',
-				'short_desc'    => __( 'Gravatar 国内替代与全球双线分发 · 初认 Cravatar', 'wp-china-yes' ),
-				'desc'          => __( '由初认（Cravatar）提供国内外双线头像加速，消除头像破图与跨海等待。', 'wp-china-yes' ),
+				'short_desc'    => __( 'Gravatar 国内替代与全球双线分发 · Cravatar 默认头像', 'wp-china-yes' ),
+				'desc'          => __( '由 Cravatar 提供国内外双线头像加速，消除头像破图与跨海等待。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派头像（WPAvatar）', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpavatar',
 				'plugin_file'   => 'wpavatar/wpavatar.php',
@@ -124,7 +124,7 @@ final class ServiceCatalog {
 				'group'         => 'ext',
 				'category'      => 'ai',
 				'title'         => __( 'AI 智能与 GEO', 'wp-china-yes' ),
-				'icon'          => 'sparkle',
+				'icon'          => 'wpmind',
 				'short_desc'    => __( '多模型 AI 网关路由、写作辅助与生成式搜索优化 · WPMind', 'wp-china-yes' ),
 				'desc'          => __( '统一接入国内外主流大模型接口，提供故障自动切换与生成式引擎优化（GEO）。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派心思（WPMind）', 'wp-china-yes' ),
@@ -202,13 +202,13 @@ final class ServiceCatalog {
 				'icon'          => 'equalizer',
 				'short_desc'    => __( '中文标题自动转拼音或英文固定链接别名 · WPSlug', 'wp-china-yes' ),
 				'desc'          => __( '自动将文章、分类法与上传媒体的中文名称转换为干净的拼音或英文别名。', 'wp-china-yes' ),
-				'plugin_name'   => __( '文派素格（WPSlug）', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派别名（WPSlug）', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpslug',
 				'plugin_file'   => 'wpslug/wpslug.php',
 				'plugin_admin'  => $opt_entry . 'wpslug',
 				'plugin_url'    => 'https://wpcy.com/slug',
 				'plugin_pitch'  => __( '支持本地拼音、多语种翻译与音译别名生成，内置历史文章批量转换与自定义词表。', 'wp-china-yes' ),
-				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派素格（WPSlug）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派别名（WPSlug）接管。', 'wp-china-yes' ),
 			),
 			'converter'  => array(
 				'group'         => 'ext',
@@ -225,7 +225,143 @@ final class ServiceCatalog {
 				'plugin_pitch'  => __( '基于专业词汇表支持 6 种中文地区变体实时转换、访客语言自动识别与 hreflang 标记。', 'wp-china-yes' ),
 				'takeover_desc' => __( '前台多地区中文简繁转换与词汇适配已由文派译词（WPCC）接管。', 'wp-china-yes' ),
 			),
+			'bisheng'    => array(
+				'group'         => 'ext',
+				'category'      => 'media',
+				'title'         => __( '可视化页面编辑', 'wp-china-yes' ),
+				'icon'          => 'bisheng',
+				'short_desc'    => __( 'AI 原生可视化 HTML 页面编辑与整页模板库 · Bisheng', 'wp-china-yes' ),
+				'desc'          => __( '提供前台实景编辑、站点品牌样式同步、便携页面包与外部智能体协同接口。', 'wp-china-yes' ),
+				'plugin_name'   => __( '笔笙编辑器（Bisheng）', 'wp-china-yes' ),
+				'plugin_slug'   => 'bisheng',
+				'plugin_file'   => 'bisheng/bisheng.php',
+				'plugin_admin'  => $adm_entry . 'bisheng',
+				'plugin_url'    => 'https://bisheng.wenpai.cn',
+				'plugin_pitch'  => __( '在前台直接编辑 HTML 页面与区段、套用整页模板，并与文派心思、文派字库协同。', 'wp-china-yes' ),
+				'takeover_desc' => __( '前台实景 HTML 页面编辑与站点品牌样式已由笔笙编辑器（Bisheng）接管。', 'wp-china-yes' ),
+			),
+			'wpdocs'     => array(
+				'group'         => 'ext',
+				'category'      => 'chinese',
+				'title'         => __( '知识库与文档', 'wp-china-yes' ),
+				'icon'          => 'layout',
+				'short_desc'    => __( '站点知识库、帮助中心与多级文档目录 · WPDocs', 'wp-china-yes' ),
+				'desc'          => __( '为产品官网和团队站点构建结构化文档中心、全文检索与版本导航。', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派文档（WPDocs）', 'wp-china-yes' ),
+				'plugin_slug'   => 'wpdocs',
+				'plugin_file'   => 'wpdocs/wpdocs.php',
+				'plugin_admin'  => $adm_entry . 'wpdocs',
+				'plugin_url'    => 'https://wpcy.com/docs',
+				'plugin_pitch'  => __( '内置多级文档目录、目录大纲与 Markdown 导入，开箱搭建中文帮助中心。', 'wp-china-yes' ),
+				'takeover_desc' => __( '站点帮助中心与知识库文档目录已由文派文档（WPDocs）接管。', 'wp-china-yes' ),
+			),
+			'wpbee'      => array(
+				'group'         => 'ext',
+				'category'      => 'ops',
+				'title'         => __( '多站点托管运维', 'wp-china-yes' ),
+				'icon'          => 'server',
+				'short_desc'    => __( '多站批量巡检、安全更新与远程运维连接器 · WPBee', 'wp-china-yes' ),
+				'desc'          => __( '连接文派小蜜蜂控制台，集中查看多站点健康状态、安全巡检与批量维护任务。', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派小蜜蜂（WPBee）', 'wp-china-yes' ),
+				'plugin_slug'   => 'wpbee',
+				'plugin_file'   => 'wpbee/wpbee.php',
+				'plugin_admin'  => $opt_entry . 'wpbee',
+				'plugin_url'    => 'https://wpbee.com',
+				'plugin_pitch'  => __( '面向代理商与多站站长，集中纳管插件更新、运行状态与告警通知。', 'wp-china-yes' ),
+				'takeover_desc' => __( '多站点集中托管与远程运维通道已由文派小蜜蜂（WPBee）接管。', 'wp-china-yes' ),
+			),
+			'wpcaptcha'  => array(
+				'group'         => 'ext',
+				'category'      => 'ops',
+				'title'         => __( '人机验证防护', 'wp-china-yes' ),
+				'icon'          => 'shield-check',
+				'short_desc'    => __( '登录、评论与表单多源人机验证聚合盾 · WPCaptcha', 'wp-china-yes' ),
+				'desc'          => __( '支持国内外主流无感验证与本地图形验证码，拦截暴力破解与垃圾提交。', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派验证（WPCaptcha）', 'wp-china-yes' ),
+				'plugin_slug'   => 'wpcaptcha',
+				'plugin_file'   => 'wpcaptcha/wpcaptcha.php',
+				'plugin_admin'  => $opt_entry . 'wpcaptcha',
+				'plugin_url'    => 'https://wpcy.com/captcha',
+				'plugin_pitch'  => __( '统一接入 Turnstile、极验、腾讯云与本地验证码，按场景保护登录、注册和表单。', 'wp-china-yes' ),
+				'takeover_desc' => __( '站点登录与表单人机验证防护已由文派验证（WPCaptcha）接管。', 'wp-china-yes' ),
+			),
+			'wpdate'     => array(
+				'group'         => 'ext',
+				'category'      => 'chinese',
+				'title'         => __( '中文农历与节气', 'wp-china-yes' ),
+				'icon'          => 'overview',
+				'short_desc'    => __( '农历日期、二十四节气与中文传统节日展示 · WPDate', 'wp-china-yes' ),
+				'desc'          => __( '为中文站点提供准确的农历换算、传统节气日历与本土化日期格式。', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派日历（WPDate）', 'wp-china-yes' ),
+				'plugin_slug'   => 'wpdate',
+				'plugin_file'   => 'wpdate/wpdate.php',
+				'plugin_admin'  => $opt_entry . 'wpdate',
+				'plugin_url'    => 'https://wpcy.com/date',
+				'plugin_pitch'  => __( '提供古腾堡日历区块与简码，在文章、活动页或侧边栏展示中文农历与节气。', 'wp-china-yes' ),
+				'takeover_desc' => __( '中文农历、节气与日程显示已由文派日历（WPDate）接管。', 'wp-china-yes' ),
+			),
+			'wpmaps'     => array(
+				'group'         => 'ext',
+				'category'      => 'media',
+				'title'         => __( '中文地图名片', 'wp-china-yes' ),
+				'icon'          => 'map',
+				'short_desc'    => __( '高德、腾讯与百度地图轻量嵌入与门店标注 · WPMaps', 'wp-china-yes' ),
+				'desc'          => __( '替代海外 Google Maps，快速在联系页与门店页嵌入合规国内地图与导航入口。', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派地图（WPMaps）', 'wp-china-yes' ),
+				'plugin_slug'   => 'wpmaps',
+				'plugin_file'   => 'wpmaps/wpmaps.php',
+				'plugin_admin'  => $opt_entry . 'wpmaps',
+				'plugin_url'    => 'https://wpcy.com/maps',
+				'plugin_pitch'  => __( '支持多点门店标记、自定义主题色与一键唤起高德或腾讯地图导航。', 'wp-china-yes' ),
+				'takeover_desc' => __( '国内地图嵌入与门店位置名片已由文派地图（WPMaps）接管。', 'wp-china-yes' ),
+			),
 		);
+
+		// Synchronize official WenPai metadata and auto-discover new entries from the shared kit SSOT (`ecosystem-catalog.php`).
+		if ( class_exists( '\Wenpai_Admin_UI', false ) ) {
+			$ssot       = \Wenpai_Admin_UI::affiliated_plugins_catalog();
+			$slug_to_id = array();
+			foreach ( $catalog as $cid => $cspec ) {
+				$slug_to_id[ $cspec['plugin_slug'] ] = $cid;
+			}
+			foreach ( $ssot as $slug => $entry ) {
+				if ( 'wp-china-yes' === $slug ) {
+					continue;
+				}
+				if ( isset( $slug_to_id[ $slug ] ) ) {
+					$cid = $slug_to_id[ $slug ];
+					if ( ! empty( $entry['label'] ) ) {
+						$catalog[ $cid ]['plugin_name'] = (string) $entry['label'];
+					}
+					if ( ! empty( $entry['url'] ) ) {
+						$catalog[ $cid ]['plugin_url'] = (string) $entry['url'];
+					}
+					continue;
+				}
+				$label            = (string) ( $entry['label'] ?? $slug );
+				$short_title      = trim( (string) preg_replace( '/[（(].*$/u', '', $label ) );
+				$default_desc     = (string) ( $entry['default_desc'] ?? '' );
+				$detect_files     = isset( $entry['detect_files'] ) && is_array( $entry['detect_files'] ) ? $entry['detect_files'] : array();
+				$plugin_file      = ! empty( $detect_files[0] ) ? (string) $detect_files[0] : $slug . '/' . $slug . '.php';
+				$menu_slug        = ! empty( $entry['menu_slug'] ) ? (string) $entry['menu_slug'] : $slug;
+				$catalog[ $slug ] = array(
+					'group'         => 'ext',
+					'category'      => ! empty( $entry['category'] ) ? sanitize_key( (string) $entry['category'] ) : 'ops',
+					'title'         => '' !== $short_title ? $short_title : $label,
+					'icon'          => ! empty( $entry['icon'] ) ? sanitize_key( (string) $entry['icon'] ) : 'sparkle',
+					'short_desc'    => $default_desc,
+					'desc'          => $default_desc,
+					'plugin_name'   => $label,
+					'plugin_slug'   => $slug,
+					'plugin_file'   => $plugin_file,
+					'plugin_admin'  => $adm_entry . $menu_slug,
+					'plugin_url'    => ! empty( $entry['url'] ) ? (string) $entry['url'] : 'https://wpcy.com/' . $slug,
+					'plugin_pitch'  => $default_desc,
+					/* translators: %s: companion plugin display name */
+					'takeover_desc' => sprintf( __( '已由%s协同接管。', 'wp-china-yes' ), $label ),
+				);
+			}
+		}
 
 		if ( function_exists( 'get_transient' ) ) {
 			$remote = get_transient( 'wpcy_catalog' );

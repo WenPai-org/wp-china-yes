@@ -93,9 +93,18 @@ final class ServicesView {
 			$plugin_states[ $id ] = ServiceCatalog::detect_companion_plugin( $spec['plugin_file'], $spec['plugin_slug'] );
 		}
 
+		$wl            = WhiteLabel::resolve( $settings );
+		$hide_unlinked = $wl['enabled'] && $wl['hide_links'];
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only section routing.
+		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( (string) $_GET['section'] ) ) : 'ecosystem';
+		if ( $hide_unlinked || ! in_array( $section, array( 'ecosystem', 'partners', 'bundles' ), true ) ) {
+			$section = 'ecosystem';
+		}
+
 		\Wenpai_Admin_Shell::page_head(
 			__( '服务', 'wp-china-yes' ),
-			__( '管理云端加速通道，并与已安装的文派独立插件协同。', 'wp-china-yes' ),
+			'',
 			\Wenpai_Admin_UI::button_html(
 				array(
 					'label'   => __( '绑定本站', 'wp-china-yes' ),
@@ -105,7 +114,52 @@ final class ServicesView {
 			)
 		);
 
-		echo '<div class="wenpai-stack" data-wpcy-screen="services">';
+		if ( ! $hide_unlinked ) {
+			\Wenpai_Admin_UI::subnav(
+				array(
+					'label'   => __( '服务分区', 'wp-china-yes' ),
+					'current' => $section,
+					'items'   => array(
+						array(
+							'id'    => 'ecosystem',
+							'label' => __( '文派生态', 'wp-china-yes' ),
+							'href'  => KitUi::page_url( 'wpcy-services', false, array( 'section' => 'ecosystem' ) ),
+						),
+						array(
+							'id'    => 'partners',
+							'label' => __( '生态伙伴', 'wp-china-yes' ),
+							'href'  => KitUi::page_url( 'wpcy-services', false, array( 'section' => 'partners' ) ),
+						),
+						array(
+							'id'    => 'bundles',
+							'label' => __( '场景装机包', 'wp-china-yes' ),
+							'href'  => KitUi::page_url( 'wpcy-services', false, array( 'section' => 'bundles' ) ),
+						),
+					),
+				)
+			);
+		}
+
+		echo '<div class="wenpai-stack" data-wpcy-screen="services" data-wpcy-services-section="' . esc_attr( $section ) . '">';
+
+		if ( 'partners' === $section ) {
+			if ( class_exists( '\Wenpai_Admin_UI', false ) ) {
+				\Wenpai_Admin_UI::partner_plugins(
+					array(
+						'title'           => __( '生态伙伴插件', 'wp-china-yes' ),
+						'show_all_drawer' => true,
+					)
+				);
+			}
+			echo '</div>';
+			return;
+		}
+
+		if ( 'bundles' === $section ) {
+			self::render_scenario_bundles_card( $profile, $plugin_states );
+			echo '</div>';
+			return;
+		}
 
 		$svc_items = array();
 		foreach ( $catalog as $id => $spec ) {
@@ -117,7 +171,6 @@ final class ServicesView {
 			$report     = $reports[ $id ] ?? array();
 			$detail_url = KitUi::page_url( 'wpcy-services', false, array( 'service' => $id ) );
 			$is_on      = $is_builtin ? ! empty( $builtin_active[ $id ] ) : true;
-			$is_ok      = $plugin_state['active'] || $is_on;
 
 			if ( ! empty( $report['pill'] ) ) {
 				$pill_text  = (string) $report['pill'];
@@ -158,15 +211,28 @@ final class ServicesView {
 				$card_action_label = ! empty( $report['action_label'] ) ? $report['action_label'] : __( '打开设置', 'wp-china-yes' );
 			}
 
+			if ( 'warn' === $pill_state ) {
+				$icon_tone   = 'warn';
+				$status_tone = 'warn';
+			} elseif ( 'bad' === $pill_state ) {
+				$icon_tone   = 'bad';
+				$status_tone = 'bad';
+			} elseif ( 'ok' === $pill_state ) {
+				$icon_tone   = 'accent';
+				$status_tone = '';
+			} else {
+				$icon_tone   = '';
+				$status_tone = 'mute';
+			}
+
 			$svc_items[] = array(
 				'title'          => $spec['title'],
 				'desc'           => $spec['short_desc'],
 				'icon'           => $spec['icon'],
-				'tone'           => $is_ok ? 'accent' : 'mute',
+				'tone'           => $icon_tone,
 				'control_html'   => $ctl_html,
 				'status'         => $metric_text,
-				'status_tone'    => $is_ok ? 'ok' : 'mute',
-				'status_dot'     => true,
+				'status_tone'    => $status_tone,
 				'status_attrs'   => array( 'data-wpcy-core-metric-text' => $id ),
 				'action_label'   => $card_action_label,
 				'action_url'     => $card_action_url,
@@ -176,10 +242,8 @@ final class ServicesView {
 		}
 		\Wenpai_Admin_UI::module_grid( array( 'items' => $svc_items ) );
 
-		$wl            = WhiteLabel::resolve( $settings );
-		$hide_unlinked = $wl['enabled'] && $wl['hide_links'];
-		$featured_ext  = array();
-		$other_ext     = array();
+		$featured_ext = array();
+		$other_ext    = array();
 		foreach ( $catalog as $id => $spec ) {
 			if ( 'ext' !== ( $spec['group'] ?? 'ext' ) ) {
 				continue;
@@ -203,7 +267,10 @@ final class ServicesView {
 				array(
 					'title' => $hide_unlinked
 						? __( '已安装待启用的生态插件', 'wp-china-yes' )
-						: sprintf( /* translators: %s: site scene label */ __( '文派生态目录 · 适合「%s」', 'wp-china-yes' ), $profile_label ),
+						: __( '文派生态目录', 'wp-china-yes' ),
+					'sub'   => $hide_unlinked
+						? ''
+						: sprintf( /* translators: %s: site scene label */ __( '适合「%s」场景', 'wp-china-yes' ), $profile_label ),
 					'tile'  => false,
 				)
 			);
@@ -264,48 +331,34 @@ final class ServicesView {
 			\Wenpai_Admin_UI::card_close();
 		}
 
-		if ( ! $hide_unlinked ) {
-			self::render_scenario_bundles_card( $profile, $plugin_states );
-		}
-
 		if ( KitUi::is_site_bound() ) {
 			AppsView::render_services_card( $wl, KitUi::page_url( 'wpcy-services' ) );
 		} elseif ( ! $hide_unlinked ) {
 			ob_start();
-			AppsView::render_services_card( $wl, KitUi::page_url( 'wpcy-services' ) );
-			$apps_html = (string) ob_get_clean();
+			AppsView::render_services_body( $wl );
+			$apps_body_html = (string) ob_get_clean();
 
-			\Wenpai_Admin_UI::card_open(
+			\Wenpai_Admin_UI::disclosure(
 				array(
-					'title' => __( '云端微应用', 'wp-china-yes' ),
-					'tile'  => false,
-				)
-			);
-			\Wenpai_Admin_UI::fold_list(
-				array(
-					'items' => array(
+					'icon'         => 'sparkle',
+					'title'        => __( '轻便工具箱', 'wp-china-yes' ),
+					'desc'         => __( '绑定文派通行证后自动同步云端运维与内容小工具', 'wp-china-yes' ),
+					'body_html'    => $apps_body_html,
+					'note'         => __( '商业扩展授权与更新源已独立至顶栏「通行证」页管理', 'wp-china-yes' ),
+					'control_html' => \Wenpai_Admin_UI::button_html(
 						array(
-							'icon'      => 'sparkle',
-							'title'     => __( '轻便工具箱', 'wp-china-yes' ),
-							'desc'      => __( '绑定文派云通行证后自动同步云端签名的运维与内容小工具', 'wp-china-yes' ),
-							'body_html' => $apps_html,
-						),
-					),
-				)
-			);
-			\Wenpai_Admin_UI::card_foot(
-				array(
-					'meta'    => __( '商业扩展授权与更新源已独立至顶栏「授权」页管理', 'wp-china-yes' ),
-					'actions' => array(
-						array(
-							'label'   => __( '前往授权页 →', 'wp-china-yes' ),
+							'label'   => __( '打开通行证', 'wp-china-yes' ),
 							'href'    => KitUi::page_url( 'wpcy-licenses' ),
 							'variant' => 'ghost',
-						),
+							'size'    => 'sm',
+						)
+					),
+					'attrs'        => array(
+						'data-wpcy-apps-section' => '1',
+						'data-wpcy-services-url' => KitUi::page_url( 'wpcy-services' ),
 					),
 				)
 			);
-			\Wenpai_Admin_UI::card_close();
 		}
 
 		echo '</div>';

@@ -283,7 +283,7 @@
 			}
 			btn.setAttribute('data-wenpai-confirm', '开启后，未登录的前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。确定现在开启？');
 			btn.setAttribute('data-wenpai-confirm-title', '开启前台维护模式');
-			btn.setAttribute('data-wenpai-confirm-ok', '立即开启');
+			btn.setAttribute('data-wenpai-confirm-ok', '开启');
 			btn.setAttribute('data-wenpai-confirm-primary', '1');
 		}
 	}

@@ -87,9 +87,27 @@ final class AppsView {
 				'tile'  => false,
 			)
 		);
-		echo '<p id="wpcy-apps-heading" role="status" aria-live="polite" class="meta" data-wpcy-apps-live="1">' . esc_html__( '绑定站点后自动同步文派云端签名的轻便运维与内容小工具，并在概览页快捷工具区点亮入口。', 'wp-china-yes' ) . '</p>';
-		echo '<div data-wpcy-apps-grid="1"></div>';
+		self::render_services_body( $wl );
 		\Wenpai_Admin_UI::card_close();
 		echo '</section>';
+	}
+
+	/**
+	 * Render only the inner Services toolbox body (live status + grid mount) without an outer card wrapper.
+	 *
+	 * Used inside standalone `Wenpai_Admin_UI::disclosure()` cards to avoid nested card-in-card markup.
+	 *
+	 * @since 4.2.0
+	 *
+	 * @param array<string, mixed> $wl Resolved white-label configuration.
+	 * @return void
+	 */
+	public static function render_services_body( array $wl = array() ): void {
+		if ( ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ) ) {
+			return;
+		}
+
+		echo '<p id="wpcy-apps-heading" role="status" aria-live="polite" class="meta" data-wpcy-apps-live="1">' . esc_html__( '绑定站点后自动同步文派云端签名的轻便运维与内容小工具，并在概览页快捷工具区点亮入口。', 'wp-china-yes' ) . '</p>';
+		echo '<div data-wpcy-apps-grid="1"></div>';
 	}
 }

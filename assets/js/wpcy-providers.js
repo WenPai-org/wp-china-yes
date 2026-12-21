@@ -153,7 +153,7 @@
 			const toggleBtn = card.querySelector('[data-wpcy-prov-toggle="' + providerId + '"]');
 			const rowEl = card.querySelector('[data-wpcy-prov-row="' + providerId + '"]') || (toggleBtn && toggleBtn.closest('.simple-row'));
 			const pillEl = rowEl ? rowEl.querySelector('.pill') : null;
-			const tileEl = rowEl ? rowEl.querySelector('.tile') : null;
+			const tileEl = rowEl ? rowEl.querySelector('.tile, .wenpai-row-ico') : null;
 			const statusEl = card.querySelector('[data-wpcy-prov-status="' + providerId + '"]');
 			const formEl = card.querySelector('[data-wpcy-prov-form="' + providerId + '"]');
 			const emailInput = card.querySelector('[data-wpcy-prov-email="' + providerId + '"]');

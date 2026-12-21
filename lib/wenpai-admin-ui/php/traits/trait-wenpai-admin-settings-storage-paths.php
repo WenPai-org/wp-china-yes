@@ -82,7 +82,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage_Paths', false ) ) {
 		 * @return array
 		 */
 		private function stored() {
-			$stored = get_option( $this->option, array() );
+			$stored = $this->read_option( array() );
 			return is_array( $stored ) ? $stored : array();
 		}
 
@@ -194,13 +194,6 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Storage_Paths', false ) ) {
 			}
 			return max( 1, (int) $stored[ self::SCHEMA_KEY ] );
 		}
-
-		/**
-		 * Attach _schema when register() was given version.
-		 *
-		 * @param array $out Sanitized values.
-		 * @return array
-		 */
 
 		/**
 		 * Normalize a field path from schema or a bracket-shaped field id.

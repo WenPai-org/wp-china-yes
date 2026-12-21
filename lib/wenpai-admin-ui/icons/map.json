@@ -29,5 +29,10 @@
   "copy": "file-copy-line",
   "link": "link",
   "user": "user-3-line",
-  "add": "add-line"
+  "add": "add-line",
+  "layout": "layout-line",
+  "check": "check-line",
+  "warn": "error-warning-line",
+  "error": "close-circle-line",
+  "chevron-right": "arrow-right-s-line"
 }

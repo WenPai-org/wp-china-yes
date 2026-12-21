@@ -50,12 +50,13 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Ajax', false ) ) {
 		 *
 		 * @param string   $action  AJAX action; also the nonce action unless 'nonce' is given.
 		 * @param callable $handler Handler.
-		 * @param array    $args    Optional. 'capability' (default manage_options), 'nonce'.
+		 * @param array    $args    Optional. 'capability' (default manage_options, or manage_network_options for network scope), 'nonce'.
 		 */
 		public function ajax_action( $action, $handler, array $args = array() ) {
-			$cap   = isset( $args['capability'] ) ? (string) $args['capability'] : 'manage_options';
-			$nonce = isset( $args['nonce'] ) ? (string) $args['nonce'] : (string) $action;
-			$self  = $this;
+			$default_cap = 'network' === $this->scope ? 'manage_network_options' : 'manage_options';
+			$cap         = isset( $args['capability'] ) ? (string) $args['capability'] : $default_cap;
+			$nonce       = isset( $args['nonce'] ) ? (string) $args['nonce'] : (string) $action;
+			$self        = $this;
 			add_action(
 				'wp_ajax_' . $action,
 				function () use ( $self, $nonce, $handler, $cap ) {
@@ -210,13 +211,20 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Ajax', false ) ) {
 		 * - otherwise a saved receipt (role="status") that fades after 5 s.
 		 *
 		 * @param bool|null $updated Whether the form was just saved. Null reads
-		 *                           settings-updated from the options.php redirect.
+		 *                           settings-updated from the options.php / network edit.php redirect.
 		 * @return string
 		 */
 		public function notices_html( $updated = null ) {
 			if ( null === $updated ) {
-				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only flag set by options.php redirect.
-				$updated = isset( $_GET['settings-updated'] ) && 'true' === sanitize_text_field( wp_unslash( $_GET['settings-updated'] ) );
+				if ( isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only flag set by options.php or network edit.php redirect.
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only redirect flag.
+					$updated = 'true' === sanitize_text_field( wp_unslash( $_GET['settings-updated'] ) );
+				} elseif ( 'network' === $this->scope && isset( $_GET['updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only Network Admin redirect flag.
+					// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only Network Admin redirect flag.
+					$updated = in_array( sanitize_text_field( wp_unslash( $_GET['updated'] ) ), array( 'true', '1' ), true );
+				} else {
+					$updated = false;
+				}
 			}
 			// Track C: admin-post Action one-shot notice wins (single receipt; no third toast).
 			if ( class_exists( 'Wenpai_Admin_Action', false ) ) {
@@ -238,6 +246,10 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Ajax', false ) ) {
 						$form = (string) $e['message'];
 					}
 				}
+			}
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only Network Admin error code fallback.
+			if ( '' === $form && 'network' === $this->scope && isset( $_GET['wenpai_error'] ) && 'tab_expired' === sanitize_key( wp_unslash( (string) $_GET['wenpai_error'] ) ) ) {
+				$form = $this->strings['tab_expired'];
 			}
 			if ( '' !== $form ) {
 				return self::ui_notice(

@@ -12,6 +12,7 @@ namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\ManifestStatusCard;
 use WenPai\ChinaYes\Admin\ProbeSnapshot;
+use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\Checker;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 use WenPai\ChinaYes\Diagnostics\HealthAudit;
@@ -28,33 +29,139 @@ final class DiagnoseView {
 	/**
 	 * Built-in Help screen (`?page=wpcy&view=help`).
 	 *
-	 * @param array<string, mixed> $links External links.
+	 * @param array<string, mixed> $links    External links.
+	 * @param array<string, mixed> $settings Optional settings snapshot.
+	 * @param string               $version  Optional plugin version string.
 	 */
-	public static function render_help( array $links ): void {
-		$support_url = isset( $links['help'] ) ? (string) $links['help'] : 'https://wpcy.com/go/support';
+	public static function render_help( array $links, array $settings = array(), string $version = '4.0.0' ): void {
+		$support_url   = ! empty( $links['help'] ) ? (string) $links['help'] : 'https://wpcy.com/go/support';
+		$doc_url       = ! empty( $links['docs'] ) ? (string) $links['docs'] : 'https://wpcy.com/document';
+		$wl            = WhiteLabel::resolve( $settings );
+		$conn          = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
+		$mirror        = KitUi::conn_mirror( $conn );
+		$scope         = KitUi::conn_scope( $settings, $conn );
+		$avatar        = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
+		$profile_label = KitUi::profile_label( (string) ( $settings['profile'] ?? 'domestic' ) );
+
+		$wp_ver = '未知';
+		if ( isset( $GLOBALS['wp_version'] ) && is_string( $GLOBALS['wp_version'] ) && '' !== $GLOBALS['wp_version'] ) {
+			$wp_ver = $GLOBALS['wp_version'];
+		} elseif ( function_exists( 'get_bloginfo' ) ) {
+			$candidate_ver = (string) get_bloginfo( 'version' );
+			if ( '' !== $candidate_ver && 0 !== strpos( $candidate_ver, 'http' ) ) {
+				$wp_ver = $candidate_ver;
+			}
+		}
+
+		$channel_parts = array(
+			'off' === $mirror ? __( 'WP.org 直连', 'wp-china-yes' ) : __( 'WP.org 镜像', 'wp-china-yes' ),
+			'off' === $scope ? __( 'adminCDN 未开启', 'wp-china-yes' ) : 'adminCDN',
+			'off' === $avatar ? __( 'Cravatar 未开启', 'wp-china-yes' ) : 'Cravatar',
+		);
+		$channels_text = implode( ' · ', $channel_parts );
+		$env_runtime   = sprintf( 'WP %s / PHP %s', $wp_ver, PHP_VERSION );
+		$diag_items    = array(
+			array(
+				'label' => __( '当前版本', 'wp-china-yes' ),
+				'value' => $version,
+			),
+			array(
+				'label' => 'WordPress / PHP',
+				'value' => $env_runtime,
+			),
+			array(
+				'label' => __( '站点场景', 'wp-china-yes' ),
+				'value' => $profile_label,
+			),
+			array(
+				'label' => __( '核心通道', 'wp-china-yes' ),
+				'value' => $channels_text,
+			),
+		);
+		$copy_lines    = array(
+			'Plugin: WPCY ' . $version,
+			'Runtime: ' . $env_runtime,
+			'Profile: ' . $profile_label,
+			'Channels: ' . $channels_text,
+		);
+		$raw_entries   = class_exists( '\Wenpai_Admin_UI', false )
+			? \Wenpai_Admin_UI::site_diagnostics_collect()
+			: array();
+		$companions    = array();
+		foreach ( $raw_entries as $entry ) {
+			if ( 'wp-china-yes' === $entry['slug'] || 'wpcy' === $entry['slug'] ) {
+				continue;
+			}
+			$companions[] = $entry;
+			$diag_items[] = array(
+				'label' => $entry['label'],
+				'value' => '' !== $entry['summary']
+					? ( '' !== $entry['version'] ? sprintf( '%s · %s', $entry['version'], $entry['summary'] ) : $entry['summary'] )
+					: $entry['version'],
+			);
+			$copy_lines[] = sprintf(
+				'%s: %s%s',
+				$entry['plugin_name'],
+				$entry['version'],
+				'' !== $entry['summary'] ? ' (' . $entry['summary'] . ')' : ''
+			);
+		}
+		$copy_text = implode( "\n", $copy_lines );
+		$diag_meta = count( $companions ) > 0
+			? sprintf(
+				/* translators: 1: WPCY version, 2: PHP version, 3: companion WenPai plugin count */
+				__( 'WPCY %1$s · PHP %2$s · 含 %3$d 款文派插件', 'wp-china-yes' ),
+				$version,
+				PHP_VERSION,
+				count( $companions )
+			)
+			: sprintf( 'WPCY %s · PHP %s', $version, PHP_VERSION );
+
 		\Wenpai_Admin_Shell::page_head(
 			__( '帮助与支持', 'wp-china-yes' ),
-			__( '了解站点场景选择、功能与服务边界，以及常见网络连接问题的排查方法。', 'wp-china-yes' ),
+			'',
 			\Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => __( '前往诊断页', 'wp-china-yes' ),
+					'label'   => __( '打开诊断', 'wp-china-yes' ),
 					'href'    => KitUi::page_url( 'wpcy-diagnose' ),
 					'variant' => 'secondary',
 				)
 			)
 		);
 
-		\Wenpai_Admin_UI::card_open();
-		\Wenpai_Admin_UI::help(
+		\Wenpai_Admin_UI::help_page(
 			array(
-				'groups' => array(
+				'slug'        => 'wp-china-yes',
+				'whitelabel'  => ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ),
+				'quick_links' => array(
 					array(
-						'title'       => __( '站点场景与自动回退', 'wp-china-yes' ),
-						'icon'        => 'cloud',
-						'desc'        => __( '如何按服务器与访客位置选择场景，以及镜像异常时的保护机制。', 'wp-china-yes' ),
-						'collapsible' => true,
-						'open'        => true,
-						'steps'       => array(
+						'icon'  => 'settings',
+						'title' => __( '基础设置', 'wp-china-yes' ),
+						'desc'  => __( '站点场景与核心加速通道配置', 'wp-china-yes' ),
+						'href'  => KitUi::page_url( 'wpcy-connect' ),
+					),
+					array(
+						'icon'  => 'tools',
+						'title' => __( '诊断与体检', 'wp-china-yes' ),
+						'desc'  => __( '国内化评分与双向连通性测速', 'wp-china-yes' ),
+						'href'  => KitUi::page_url( 'wpcy-diagnose' ),
+					),
+					array(
+						'icon'     => 'external',
+						'title'    => __( '使用文档', 'wp-china-yes' ),
+						'desc'     => __( '查阅配置说明与常见问题解答', 'wp-china-yes' ),
+						'href'     => $doc_url,
+						'target'   => '_blank',
+						'official' => true,
+					),
+				),
+				'groups'      => array(
+					array(
+						'title' => __( '站点场景与自动回退', 'wp-china-yes' ),
+						'icon'  => 'cloud',
+						'desc'  => __( '如何按服务器与访客位置选择场景，以及镜像异常时的保护机制。', 'wp-china-yes' ),
+						'open'  => true,
+						'steps' => array(
 							array(
 								'title' => __( '国内站、跨境站与混合站该如何选择？', 'wp-china-yes' ),
 								'body'  => __( '服务器和主要访客都在中国大陆时选「国内站」，前后台均走国内高速节点；面向海外买家的外贸或出海站点选「跨境站」，前台保持原始海外连接以确保支付与物流顺畅，仅加速国内运营团队使用的后台；国内外访客兼顾的站点选「混合站」，可按需在高级线路里分别设定。', 'wp-china-yes' ),
@@ -66,15 +173,14 @@ final class DiagnoseView {
 						),
 					),
 					array(
-						'title'       => __( '「功能」与「服务」的分工', 'wp-china-yes' ),
-						'icon'        => 'sparkle',
-						'desc'        => __( '文派叶子内置能力与文派生态独立插件如何协同工作。', 'wp-china-yes' ),
-						'collapsible' => true,
-						'open'        => true,
-						'steps'       => array(
+						'title' => __( '「功能」与「服务」的分工', 'wp-china-yes' ),
+						'icon'  => 'sparkle',
+						'desc'  => __( '文派叶子内置能力与文派生态独立插件如何协同工作。', 'wp-china-yes' ),
+						'open'  => false,
+						'steps' => array(
 							array(
 								'title' => __( '「功能」与「服务」两个页面有什么区别？', 'wp-china-yes' ),
-								'body'  => __( '「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派素格、文派头像、文派字库等独立插件联动。', 'wp-china-yes' ),
+								'body'  => __( '「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派别名、文派头像、文派字库等独立插件联动。', 'wp-china-yes' ),
 							),
 							array(
 								'title' => __( '安装独立插件后会与文派叶子的基础加速冲突吗？', 'wp-china-yes' ),
@@ -83,12 +189,11 @@ final class DiagnoseView {
 						),
 					),
 					array(
-						'title'       => __( '全套白标与交付锁定', 'wp-china-yes' ),
-						'icon'        => 'settings',
-						'desc'        => __( '如何为客户站点统一替换品牌名称并锁定后台配置。', 'wp-china-yes' ),
-						'collapsible' => true,
-						'open'        => false,
-						'steps'       => array(
+						'title' => __( '全套白标与交付锁定', 'wp-china-yes' ),
+						'icon'  => 'settings',
+						'desc'  => __( '如何为客户站点统一替换品牌名称并锁定后台配置。', 'wp-china-yes' ),
+						'open'  => false,
+						'steps' => array(
 							array(
 								'title' => __( '全套白标会修改插件源码或影响后续升级吗？', 'wp-china-yes' ),
 								'body'  => __( '不会。全套白标通过统一的显示接口替换全站文派系列插件的品牌名、帮助链接、文档链接与插件列表署名，插件目录名与在线更新通道保持完好；交付客户站时还可在 wp-config.php 中定义 WPCY_WHITELABEL 常量固定配置。', 'wp-china-yes' ),
@@ -96,23 +201,26 @@ final class DiagnoseView {
 						),
 					),
 				),
-				'links'  => array(
+				'links'       => array(
 					array(
-						'label' => __( '文派产品文档中心', 'wp-china-yes' ),
-						'href'  => 'https://wpcy.com/document',
+						'label'    => __( '技术支持与问题反馈', 'wp-china-yes' ),
+						'href'     => $support_url,
+						'official' => true,
 					),
-					array(
-						'label' => __( '技术支持与问题反馈', 'wp-china-yes' ),
-						'href'  => $support_url,
-					),
+				),
+				'diagnostics' => array(
+					'title'     => __( '环境与支持信息', 'wp-china-yes' ),
+					'meta'      => $diag_meta,
+					'items'     => $diag_items,
+					'copy_text' => $copy_text,
+					'note'      => __( '提交支持工单时可复制附带，不含站点密钥。', 'wp-china-yes' ),
 				),
 			)
 		);
-		\Wenpai_Admin_UI::card_close();
 	}
 
 	/**
-	 * Diagnose screen (`?page=wpcy-diagnose`).
+	 * Diagnose screen (`?page=wpcy-diagnose`), split into focused sub-sections via `subnav()`.
 	 *
 	 * @param array<string, mixed> $settings Settings snapshot.
 	 * @param bool                 $locked   Whether subsite settings are network-locked.
@@ -126,32 +234,96 @@ final class DiagnoseView {
 				$probes = $raw_probes;
 			}
 		}
-		$audit       = HealthAudit::evaluate( $settings, $probes );
-		$audit_score = $audit['score'];
-		$audit_tone  = $audit['status'];
-		$fix_count   = $audit['fixable_count'];
-		$score_pill  = sprintf(
-			/* translators: 1: numeric score out of 100, 2: status text */
-			__( '%1$d 分 · %2$s', 'wp-china-yes' ),
-			$audit_score,
-			'ok' === $audit_tone
-				? __( '已就绪', 'wp-china-yes' )
-				: ( $fix_count > 0 ? __( '可一键优化', 'wp-china-yes' ) : __( '需留意', 'wp-china-yes' ) )
-		);
 
-		\Wenpai_Admin_Shell::page_head(
-			__( '诊断', 'wp-china-yes' ),
-			__( '一键体检国内化状态，并对比服务器出站与当前浏览器的连通延迟。', 'wp-china-yes' ),
-			\Wenpai_Admin_UI::button_html(
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only section routing.
+		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( (string) $_GET['section'] ) ) : 'audit';
+		if ( ! in_array( $section, array( 'audit', 'network', 'env' ), true ) ) {
+			$section = 'audit';
+		}
+
+		$scan           = ConflictDetector::scan();
+		$conflict_count = count( $scan['conflicts'] );
+		$head_cta       = '';
+		if ( 'network' === $section ) {
+			$head_cta = \Wenpai_Admin_UI::button_html(
 				array(
 					'label'   => __( '开始检测', 'wp-china-yes' ),
 					'variant' => 'primary',
 					'attrs'   => array( 'data-wpcy-action' => 'diagnose' ),
 				)
+			);
+		}
+
+		\Wenpai_Admin_Shell::page_head(
+			__( '诊断', 'wp-china-yes' ),
+			'',
+			$head_cta
+		);
+
+		\Wenpai_Admin_UI::subnav(
+			array(
+				'label'   => __( '诊断分区', 'wp-china-yes' ),
+				'current' => $section,
+				'items'   => array(
+					array(
+						'id'    => 'audit',
+						'label' => __( '体检与修复', 'wp-china-yes' ),
+						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'audit' ) ),
+					),
+					array(
+						'id'    => 'network',
+						'label' => __( '连通性测速', 'wp-china-yes' ),
+						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'network' ) ),
+					),
+					array(
+						'id'    => 'env',
+						'label' => __( '组件与冲突', 'wp-china-yes' ),
+						'href'  => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'env' ) ),
+						'badge' => $conflict_count > 0 ? $conflict_count : 0,
+					),
+				),
 			)
 		);
 
-		echo '<div class="wenpai-stack" data-wpcy-screen="diagnose">';
+		echo '<div class="wenpai-stack" data-wpcy-screen="diagnose" data-wpcy-diagnose-section="' . esc_attr( $section ) . '">';
+
+		if ( 'audit' === $section ) {
+			self::render_audit_section( $settings, $probes, $locked, $recovery );
+		} elseif ( 'network' === $section ) {
+			self::render_network_section();
+		} else {
+			\Wenpai_Admin_UI::card_open(
+				array(
+					'title' => __( '组件互联与冲突检测', 'wp-china-yes' ),
+					'tile'  => false,
+					'attrs' => array( 'data-wpcy-conflict-card' => '1' ),
+				)
+			);
+			self::render_conflict_and_synergy_rows( $scan );
+			\Wenpai_Admin_UI::card_close();
+		}
+
+		echo '</div>';
+	}
+
+	/**
+	 * Render the Audit & Recovery sub-section (`section=audit`).
+	 *
+	 * @param array<string, mixed>             $settings Settings snapshot.
+	 * @param array<int, array<string, mixed>> $probes   Cached probe snapshot.
+	 * @param bool                             $locked   Whether settings are network-locked.
+	 * @param bool                             $recovery Whether recovery mode is active.
+	 */
+	private static function render_audit_section( array $settings, array $probes, bool $locked, bool $recovery ): void {
+		$audit       = HealthAudit::evaluate( $settings, $probes );
+		$audit_score = $audit['score'];
+		$audit_tone  = $audit['status'];
+		$fix_count   = $audit['fixable_count'];
+		$score_pill  = sprintf(
+			/* translators: %d: numeric score out of 100 */
+			__( '%d 分', 'wp-china-yes' ),
+			$audit_score
+		);
 
 		$audit_head_actions  = '<div class="wenpai-row wenpai-row--tight">';
 		$audit_head_actions .= \Wenpai_Admin_UI::pill_html(
@@ -193,18 +365,20 @@ final class DiagnoseView {
 			if ( 'conflicts' === $item['id'] && 'ok' !== $item['status'] && function_exists( 'admin_url' ) ) {
 				$row_control = \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '插件管理', 'wp-china-yes' ),
-						'href'    => admin_url( 'plugins.php' ),
+						'label'   => __( '查看冲突', 'wp-china-yes' ),
+						'href'    => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'env' ) ),
 						'variant' => 'ghost',
 						'size'    => 'sm',
 					)
 				);
 			}
+			$is_item_ok = 'ok' === $item['status'];
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $item['icon'],
 					'title'        => $item['label'],
-					'desc'         => $item['detail'],
+					'desc'         => $is_item_ok ? '' : $item['detail'],
+					'tip'          => $is_item_ok ? $item['detail'] : '',
 					'pill'         => array(
 						'text'  => $item['pill'],
 						'state' => $item['status'],
@@ -218,16 +392,16 @@ final class DiagnoseView {
 			$sr = $audit['slow_resource_ruleset'];
 			\Wenpai_Admin_UI::row(
 				array(
-					'icon'         => (string) ( $sr['icon'] ?? 'globe' ),
+					'icon'         => (string) ( $sr['icon'] ?? 'link' ),
 					'title'        => (string) ( $sr['label'] ?? '' ),
-					'desc'         => (string) ( $sr['detail'] ?? '' ),
+					'tip'          => (string) ( $sr['detail'] ?? '' ),
 					'pill'         => array(
 						'text'  => (string) ( $sr['pill'] ?? '' ),
 						'state' => (string) ( $sr['status'] ?? 'mute' ),
 					),
 					'control_html' => \Wenpai_Admin_UI::button_html(
 						array(
-							'label'   => __( '外链体检 ↗', 'wp-china-yes' ),
+							'label'   => __( '外链体检', 'wp-china-yes' ),
 							'href'    => (string) ( $sr['auditor_url'] ?? '' ),
 							'target'  => '_blank',
 							'variant' => 'ghost',
@@ -255,17 +429,55 @@ final class DiagnoseView {
 			)
 		);
 		\Wenpai_Admin_UI::card_close();
-		echo '<div class="wenpai-grid-2">';
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '安全恢复模式', 'wp-china-yes' ),
+				'tile'  => false,
+			)
+		);
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'tools',
+				'state'        => $recovery ? 'warn' : '',
+				'title'        => $recovery ? __( '恢复正常加速', 'wp-china-yes' ) : __( '临时暂停全部加速规则', 'wp-china-yes' ),
+				'desc'         => $recovery ? __( '当前处于安全恢复模式，所有加速规则已暂停。', 'wp-china-yes' ) : '',
+				'tip'          => $recovery
+					? __( '退出恢复模式并重新应用已保存的镜像与加速设置。', 'wp-china-yes' )
+					: __( '切回 WordPress 默认直连以排查冲突，原有配置完整保留。', 'wp-china-yes' ),
+				'control_html' => \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => $recovery ? __( '恢复正常运行', 'wp-china-yes' ) : __( '进入恢复模式', 'wp-china-yes' ),
+						'variant' => $recovery ? 'secondary' : 'danger',
+						'size'    => 'sm',
+						'attrs'   => $recovery
+							? array( 'data-wpcy-action' => 'recovery-off' )
+							: array(
+								'data-wpcy-action'    => 'recovery-on',
+								'data-wenpai-confirm' => __( '确认暂停全部镜像与静态资源加速并切回默认直连吗？原有设置不会丢失。', 'wp-china-yes' ),
+							),
+					)
+				),
+			)
+		);
+		\Wenpai_Admin_UI::card_close();
+	}
+
+	/**
+	 * Render the Network connectivity & edge manifest sub-section (`section=network`).
+	 */
+	private static function render_network_section(): void {
 		\Wenpai_Admin_UI::card_open(
 			array(
 				'title' => __( '服务器出站连通性', 'wp-china-yes' ),
-				'icon'  => 'server',
+				'tile'  => false,
 			)
 		);
 		\Wenpai_Admin_UI::status_list(
 			array(
-				'attrs' => array( 'data-wpcy-diag-server' => '1' ),
-				'items' => array(
+				'compact' => true,
+				'attrs'   => array( 'data-wpcy-diag-server' => '1' ),
+				'items'   => array(
 					array(
 						'label' => __( 'WP.org 国内镜像接口', 'wp-china-yes' ),
 						'value' => __( '等待检测', 'wp-china-yes' ),
@@ -290,62 +502,19 @@ final class DiagnoseView {
 		\Wenpai_Admin_UI::card_open(
 			array(
 				'title' => __( '当前浏览器连通性', 'wp-china-yes' ),
-				'icon'  => 'eye',
+				'tile'  => false,
 			)
 		);
 		\Wenpai_Admin_UI::status_list(
 			array(
-				'attrs' => array( 'data-wpcy-diag-browser' => '1' ),
-				'items' => ProbeSnapshot::diagnose_browser_items(),
+				'compact' => true,
+				'attrs'   => array( 'data-wpcy-diag-browser' => '1' ),
+				'items'   => ProbeSnapshot::diagnose_browser_items(),
 			)
 		);
-		\Wenpai_Admin_UI::card_close();
-		echo '</div>';
-
-		$scan = ConflictDetector::scan();
-		\Wenpai_Admin_UI::card_open(
-			array(
-				'title' => __( '组件互联与冲突检测', 'wp-china-yes' ),
-				'tile'  => false,
-				'attrs' => array( 'data-wpcy-conflict-card' => '1' ),
-			)
-		);
-		self::render_conflict_and_synergy_rows( $scan );
 		\Wenpai_Admin_UI::card_close();
 
 		ManifestStatusCard::render();
-
-		\Wenpai_Admin_UI::card_open(
-			array(
-				'title' => __( '安全恢复模式', 'wp-china-yes' ),
-				'tile'  => false,
-			)
-		);
-		\Wenpai_Admin_UI::row(
-			array(
-				'icon'         => 'tools',
-				'state'        => $recovery ? 'ok' : 'bad',
-				'title'        => $recovery ? __( '恢复正常加速', 'wp-china-yes' ) : __( '临时暂停全部加速规则', 'wp-china-yes' ),
-				'desc'         => $recovery
-					? __( '退出恢复模式并重新应用已保存的镜像与加速设置。', 'wp-china-yes' )
-					: __( '切回 WordPress 默认直连以排查冲突，原有配置完整保留。', 'wp-china-yes' ),
-				'control_html' => \Wenpai_Admin_UI::button_html(
-					array(
-						'label'   => $recovery ? __( '恢复正常运行', 'wp-china-yes' ) : __( '进入恢复模式', 'wp-china-yes' ),
-						'variant' => $recovery ? 'secondary' : 'danger',
-						'size'    => 'sm',
-						'attrs'   => $recovery
-							? array( 'data-wpcy-action' => 'recovery-off' )
-							: array(
-								'data-wpcy-action'    => 'recovery-on',
-								'data-wenpai-confirm' => __( '确认暂停全部镜像与静态资源加速并切回默认直连吗？原有设置不会丢失。', 'wp-china-yes' ),
-							),
-					)
-				),
-			)
-		);
-		\Wenpai_Admin_UI::card_close();
-		echo '</div>';
 	}
 
 	/**
@@ -380,7 +549,7 @@ final class DiagnoseView {
 					: $plugins_base;
 				\Wenpai_Admin_UI::row(
 					array(
-						'icon'         => 'warning',
+						'icon'         => 'warn',
 						'state'        => $state,
 						'title'        => $conf['name'],
 						'desc'         => $conf['reason'],

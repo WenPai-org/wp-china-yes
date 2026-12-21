@@ -232,29 +232,39 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Core_Helpers', false ) ) {
 		 * @return string
 		 */
 		private static function extra_attrs( array $args, array $skip = array() ) {
-			if ( ! isset( $args['attrs'] ) || ! is_array( $args['attrs'] ) ) {
-				return '';
+			$html        = '';
+			$has_dev_src = false;
+			$has_dev_ui  = false;
+			if ( isset( $args['attrs'] ) && is_array( $args['attrs'] ) ) {
+				foreach ( $args['attrs'] as $name => $value ) {
+					$name = strtolower( (string) $name );
+					if ( in_array( $name, $skip, true ) ) {
+						continue;
+					}
+					$ok = ( 'id' === $name || 'role' === $name || 'hidden' === $name
+						|| 0 === strpos( $name, 'data-' ) || 0 === strpos( $name, 'aria-' ) );
+					if ( ! $ok ) {
+						continue;
+					}
+					if ( false === $value || null === $value ) {
+						continue;
+					}
+					if ( 'data-wenpai-src' === $name ) {
+						$has_dev_src = true;
+					} elseif ( 'data-wenpai-ui' === $name ) {
+						$has_dev_ui = true;
+					}
+					$bool = ( true === $value || '' === $value || ( 'hidden' === $name && $value ) );
+					if ( $bool ) {
+						$html .= ' ' . $name;
+						continue;
+					}
+					$html .= ' ' . $name . '="' . esc_attr( is_scalar( $value ) ? (string) $value : '' ) . '"';
+				}
 			}
-			$html = '';
-			foreach ( $args['attrs'] as $name => $value ) {
-				$name = strtolower( (string) $name );
-				if ( in_array( $name, $skip, true ) ) {
-					continue;
-				}
-				$ok = ( 'id' === $name || 'role' === $name || 'hidden' === $name
-					|| 0 === strpos( $name, 'data-' ) || 0 === strpos( $name, 'aria-' ) );
-				if ( ! $ok ) {
-					continue;
-				}
-				if ( false === $value || null === $value ) {
-					continue;
-				}
-				$bool = ( true === $value || '' === $value || ( 'hidden' === $name && $value ) );
-				if ( $bool ) {
-					$html .= ' ' . $name;
-					continue;
-				}
-				$html .= ' ' . $name . '="' . esc_attr( is_scalar( $value ) ? (string) $value : '' ) . '"';
+			if ( ! $has_dev_src && ! in_array( 'data-wenpai-src', $skip, true ) && self::dev_audit_enabled() ) {
+				$omit_ui = $has_dev_ui || in_array( 'data-wenpai-ui', $skip, true );
+				$html   .= self::dev_audit_attrs( $omit_ui ? false : '' );
 			}
 			return $html;
 		}
@@ -307,6 +317,43 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Core_Helpers', false ) ) {
 				return '';
 			}
 			return Wenpai_Admin_Icons::svg( (string) $name );
+		}
+
+		/**
+		 * Whether white-label link hiding is active for official Wenpai links.
+		 *
+		 * @param array $args Optional context args ('whitelabel', 'slug').
+		 * @return bool
+		 */
+		public static function whitelabel_hide_links( $args = array() ) {
+			$args = is_array( $args ) ? $args : array();
+			$slug = isset( $args['slug'] ) && is_string( $args['slug'] ) ? sanitize_key( $args['slug'] ) : '';
+			$hide = ! empty( $args['whitelabel'] )
+				|| ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
+				|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
+
+			if ( function_exists( 'apply_filters' ) ) {
+				$wl_defaults = array(
+					'active'     => $hide,
+					'hide_links' => $hide,
+				);
+				$wl_config   = apply_filters( 'wenpai_admin_ui_whitelabel_config', $wl_defaults, $slug, $args );
+				if ( is_array( $wl_config ) && ( ! empty( $wl_config['hide_links'] ) || ! empty( $wl_config['active'] ) ) ) {
+					$hide = true;
+				}
+
+				$display_defaults = array(
+					'brand'      => '',
+					'whitelabel' => false,
+					'hide_links' => false,
+				);
+				$display          = apply_filters( 'wenpai_plugin_display', $display_defaults, $slug ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared suite-wide display contract defined in docs/design/wenpai-admin-ui/display-names.md.
+				if ( is_array( $display ) && ( ! empty( $display['hide_links'] ) || ! empty( $display['whitelabel'] ) ) ) {
+					$hide = true;
+				}
+			}
+
+			return $hide;
 		}
 
 		/**

@@ -22,6 +22,8 @@ require_once __DIR__ . '/traits/trait-wenpai-admin-ui-patterns.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-patterns-helpers.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-overview.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-core-helpers.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-ui-dev-audit.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-ui-affiliated.php';
 
 if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 	/**
@@ -29,6 +31,7 @@ if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 	 */
 	class Wenpai_Admin_UI {
 		use Wenpai_Admin_UI_Core_Helpers;
+		use Wenpai_Admin_UI_Dev_Audit;
 		use Wenpai_Admin_UI_Primitives;
 		use Wenpai_Admin_UI_Primitives_Helpers;
 		use Wenpai_Admin_UI_Layout;
@@ -40,6 +43,7 @@ if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 		use Wenpai_Admin_UI_Patterns;
 		use Wenpai_Admin_UI_Patterns_Helpers;
 		use Wenpai_Admin_UI_Overview;
+		use Wenpai_Admin_UI_Affiliated;
 
 		/**
 		 * Tile / pill / notice states from the interface.
@@ -202,6 +206,20 @@ if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 				$allowed = array_merge( $allowed, self::chart_tags( $paint ) );
 				foreach ( array( 'path', 'line', 'polyline', 'polygon', 'circle', 'ellipse', 'rect' ) as $tag ) {
 					$allowed[ $tag ]['vector-effect'] = true;
+				}
+			}
+			if ( 'svg' !== $context && self::dev_audit_enabled() ) {
+				$dev_attrs = array(
+					'data-wenpai-src'        => true,
+					'data-wenpai-ui'         => true,
+					'data-wenpai-option'     => true,
+					'data-wenpai-render-src' => true,
+					'data-wenpai-field-src'  => true,
+				);
+				foreach ( $allowed as $tag => $tag_attrs ) {
+					if ( is_array( $tag_attrs ) ) {
+						$allowed[ $tag ] = array_merge( $tag_attrs, $dev_attrs );
+					}
 				}
 			}
 			return wp_kses( $html, $allowed );

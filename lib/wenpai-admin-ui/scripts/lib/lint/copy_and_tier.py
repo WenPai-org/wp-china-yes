@@ -15,6 +15,7 @@ from .css_rules import (
 from .kit_lint import (
     CONSUMER_CSS_SKIP,
     THIRD_PARTY_CSS,
+    _disabled_lines,
     iter_plugin_page_files,
     iter_product_css,
     lint_plugin_colors,
@@ -39,7 +40,6 @@ PAGE_FAILS = {
 BANNED_COPY_SUBSTR = (
     "配额",
     "遥测",
-    "隐私",
     "上报",
     "占位",
     "暂无数据",
@@ -63,6 +63,11 @@ BANNED_COPY_SUBSTR = (
     "dynamic_css",
     "Quorum",
     "Vantages",
+    "文派对象存储",
+    "文派素格",
+    "文派桥接",
+    "Git It Write",
+    "初认",
 )
 BANNED_COPY_RE = (
     (re.compile(r"插件不(?:切|下载|请求|上传|提供|支持|负责|做|改|承担|兼容)"), "capability disclaimer"),
@@ -81,9 +86,25 @@ COPY_I18N_FUNCS = (
     "_nx",
 )
 COPY_STRING_RE = re.compile(
-    r"(?:" + "|".join(COPY_I18N_FUNCS) + r")\(\s*'((?:[^'\\]|\\.)*)'"
+    r"\b(?:" + "|".join(COPY_I18N_FUNCS) + r")\s*\(\s*(?:'((?:[^'\\]|\\.)*)'|\"((?:[^\"\\]|\\.)*)\")"
 )
 COPY_BANNED_FILE = ".wenpai-copy-banned.txt"
+NON_UI_COPY_TOKENS = {
+    "ability",
+    "abilities",
+    "rest",
+    "api",
+    "audit",
+    "cli",
+    "privacy",
+}
+
+
+def _is_non_ui_copy_file(plugin_root: Path, path: Path) -> bool:
+    """Skip backend REST/Abilities/API/Audit/CLI/Privacy files from UI copy bans."""
+    rel = path.relative_to(plugin_root).as_posix().lower()
+    tokens = set(re.split(r"[/._-]+", rel))
+    return bool(NON_UI_COPY_TOKENS.intersection(tokens))
 
 
 def plugin_copy_bans(plugin_root: Path) -> list[str]:
@@ -112,14 +133,21 @@ def lint_copy(plugin_root: Path) -> list[dict]:
     for path in product_sources(plugin_root):
         if path.suffix != ".php":
             continue
+        if _is_non_ui_copy_file(plugin_root, path):
+            continue
         text = path.read_text(errors="replace")
+        disabled = _disabled_lines(text, {"copy", "all"})
+        rel = path.relative_to(plugin_root).as_posix()
         for match in COPY_STRING_RE.finditer(text):
-            string = match.group(1)
+            line_no = text.count("\n", 0, match.start()) + 1
+            if line_no in disabled:
+                continue
+            string = match.group(1) if match.group(1) is not None else match.group(2)
             for needle in banned:
                 if needle in string:
                     findings.append(
                         {
-                            "file": str(path),
+                            "file": f"{rel}:{line_no}",
                             "kind": "COPY",
                             "why": f"banned copy: {needle}",
                             "needle": string[:80],
@@ -131,7 +159,7 @@ def lint_copy(plugin_root: Path) -> list[dict]:
                     if pattern.search(string):
                         findings.append(
                             {
-                                "file": str(path),
+                                "file": f"{rel}:{line_no}",
                                 "kind": "COPY",
                                 "why": f"banned copy pattern: {why}",
                                 "needle": string[:80],

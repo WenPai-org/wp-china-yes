@@ -127,21 +127,47 @@ trait FeaturesViewDetailsTrait {
 		);
 		$promo_count = count( PromoRules::active_selectors() );
 		$native_hub  = NoticeCenter::has_native_notification_center();
-		$drawer_desc = $native_hub
-			? __( '已检测到新版 WordPress 原生通知中心，叶子自动退让不重复收纳', 'wp-china-yes' )
-			: __( '将第三方插件的非关键提示收纳到顶部工具栏「通知」抽屉，始终保留系统更新、错误与安全告警，并自动兼容新版 WordPress 通知中心', 'wp-china-yes' );
-		$promo_desc  = sprintf(
+		$drawer_tip  = $native_hub
+			? __( '已检测到新版 WordPress 原生通知中心，文派叶子自动退让不重复收纳。', 'wp-china-yes' )
+			: __( '将第三方插件的非关键提示收纳到顶部工具栏「通知」抽屉，保留系统更新、错误与安全告警，并自动兼容新版 WordPress 通知中心。', 'wp-china-yes' );
+		$promo_tip   = sprintf(
 			/* translators: %d: count of curated built-in promo rules */
-			__( '使用内置精选规则（当前 %d 条）隐藏主流插件常驻升级广告条与评分横幅，零远程拉取、零额外请求', 'wp-china-yes' ),
+			__( '使用内置精选规则（当前 %d 条）隐藏主流插件常驻升级广告条与评分横幅，零远程拉取、零额外请求。', 'wp-china-yes' ),
 			$promo_count
 		);
 
-		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside field_row_* helpers.
-		echo KitUi::field_row_checkbox( 'notice_control', __( '后台通知集中收纳', 'wp-china-yes' ), $drawer_desc, $notice_ctrl, $locked );
-		echo KitUi::field_row_checkbox( 'hide_promo', __( '隐藏第三方营销横幅', 'wp-china-yes' ), $promo_desc, $hide_promo, $locked );
-		echo KitUi::field_row_checkbox( 'heartbeat', __( '降低后台心跳频率', 'wp-china-yes' ), __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒', 'wp-china-yes' ), $heartbeat, $locked );
-		echo KitUi::field_row_checkbox( 'dashboard_feeds', __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ), __( '跳过后台首页对海外官方新闻与活动接口的同步请求', 'wp-china-yes' ), $feeds, $locked );
-		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'info',
+				'title'        => __( '后台通知集中收纳', 'wp-china-yes' ),
+				'tip'          => $drawer_tip,
+				'control_html' => KitUi::switch_control( 'notice_control', $notice_ctrl, $locked ),
+			)
+		);
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'shield-check',
+				'title'        => __( '隐藏第三方营销横幅', 'wp-china-yes' ),
+				'tip'          => $promo_tip,
+				'control_html' => KitUi::switch_control( 'hide_promo', $hide_promo, $locked ),
+			)
+		);
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'refresh',
+				'title'        => __( '降低后台心跳频率', 'wp-china-yes' ),
+				'tip'          => __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒。', 'wp-china-yes' ),
+				'control_html' => KitUi::switch_control( 'heartbeat', $heartbeat, $locked ),
+			)
+		);
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'cloud',
+				'title'        => __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ),
+				'tip'          => __( '跳过后台首页对海外官方新闻与活动接口的同步请求。', 'wp-china-yes' ),
+				'control_html' => KitUi::switch_control( 'dashboard_feeds', $feeds, $locked ),
+			)
+		);
 		\Wenpai_Admin_UI::card_close();
 		if ( ! $locked ) {
 			\Wenpai_Admin_UI::savebar(

@@ -27,7 +27,7 @@ trait ServicesViewRowsTrait {
 			'wpavatar'             => __( '文派头像', 'wp-china-yes' ),
 			'wpslug'               => __( '文派别名', 'wp-china-yes' ),
 			'wpcomments'           => __( '文派评论', 'wp-china-yes' ),
-			'wp-chinese-converter' => __( '译词简繁', 'wp-china-yes' ),
+			'wp-chinese-converter' => __( '文派译词', 'wp-china-yes' ),
 			'wpsss'                => __( '文派智储', 'wp-china-yes' ),
 			'wpmind'               => __( '文派心思', 'wp-china-yes' ),
 		);
@@ -54,7 +54,7 @@ trait ServicesViewRowsTrait {
 				'match'   => 'mixed',
 				'icon'    => 'sparkle',
 				'title'   => __( '内容与社区组合', 'wp-china-yes' ),
-				'summary' => __( '头像加速 + 拼音别名 + 简繁互转 + 心思 AI', 'wp-china-yes' ),
+				'summary' => __( '头像加速 + 拼音别名 + 简繁互转 + 文派心思 AI', 'wp-china-yes' ),
 				'slugs'   => array( 'wpavatar', 'wpslug', 'wp-chinese-converter', 'wpmind' ),
 			),
 			array(
@@ -62,7 +62,7 @@ trait ServicesViewRowsTrait {
 				'match'   => 'crossborder',
 				'icon'    => 'cloud',
 				'title'   => __( '外贸与跨境组合', 'wp-china-yes' ),
-				'summary' => __( '对象存储加速 + 简繁多语 + 心思 AI', 'wp-china-yes' ),
+				'summary' => __( '对象存储加速 + 简繁多语 + 文派心思 AI', 'wp-china-yes' ),
 				'slugs'   => array( 'wpsss', 'wp-chinese-converter', 'wpmind' ),
 			),
 		);
@@ -99,7 +99,7 @@ trait ServicesViewRowsTrait {
 				$pill_text  = __( '已全部启用', 'wp-china-yes' );
 				$pill_state = 'ok';
 			} elseif ( $is_match ) {
-				$pill_text  = sprintf( /* translators: 1: active count, 2: total count */ __( '匹配当前场景 · %1$d/%2$d', 'wp-china-yes' ), $active, $total );
+				$pill_text  = sprintf( /* translators: 1: active count, 2: total count */ __( '推荐 %1$d/%2$d', 'wp-china-yes' ), $active, $total );
 				$pill_state = '';
 			} else {
 				$pill_text  = sprintf( /* translators: 1: active count, 2: total count */ __( '已启用 %1$d/%2$d', 'wp-china-yes' ), $active, $total );
@@ -126,7 +126,7 @@ trait ServicesViewRowsTrait {
 				array(
 					'icon'         => $bundle['icon'],
 					'title'        => $bundle['title'],
-					'desc'         => implode( ' · ', $names ) . ' — ' . $bundle['summary'],
+					'desc'         => implode( '、', $names ) . '：' . $bundle['summary'],
 					'pill'         => array(
 						'text'  => $pill_text,
 						'state' => $pill_state,
@@ -203,7 +203,7 @@ trait ServicesViewRowsTrait {
 				)
 			) . ' ' . \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => __( '立即启用', 'wp-china-yes' ),
+					'label'   => __( '启用', 'wp-china-yes' ),
 					'type'    => 'button',
 					'variant' => 'secondary',
 					'size'    => 'sm',

@@ -61,6 +61,11 @@ class WhiteLabelTest extends TestCase {
 		$this->assertSame( '文派叶子', WhiteLabel::brand_name( $repo->all() ) );
 		$this->assertSame( '叶子', WhiteLabel::menu_name( $repo->all() ) );
 
+		// When suite menu grouping is enabled (white-label off), parent sidebar menu switches to 文派.
+		$grouped                               = $repo->all();
+		$grouped['admin']['group_suite_menus'] = true;
+		$this->assertSame( '文派', WhiteLabel::menu_name( $grouped ) );
+
 		$defaults = array(
 			'brand'        => '文派素格',
 			'plugin_name'  => 'WPSlug',

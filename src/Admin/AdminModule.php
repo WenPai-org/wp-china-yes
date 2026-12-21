@@ -146,8 +146,50 @@ final class AdminModule implements Module {
 		add_action( 'init', array( $this, 'register_user_meta' ) );
 		add_filter( 'submenu_file', array( $this, 'highlight_parent_submenu_for_tabs' ) );
 		add_filter( 'wenpai_admin_ui_suite_parent_slug', array( $this, 'filter_suite_parent_slug' ), 10, 2 );
+		add_filter( 'wenpai_site_region_profile', array( $this, 'filter_site_region_profile' ) );
 		add_filter( 'admin_footer_text', array( $this, 'filter_admin_footer_text' ), 20 );
+		add_action( 'admin_init', array( $this, 'register_plugin_list_links' ), 5 );
 		WhiteLabel::register( $this->repository );
+	}
+
+	/**
+	 * Expose the active site region profile (`domestic`, `crossborder`, `mixed`) to companion plugins.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param mixed $profile Default profile string passed through the filter.
+	 * @return string
+	 */
+	public function filter_site_region_profile( $profile = '' ): string {
+		$settings = $this->repository->all();
+		$raw      = isset( $settings['profile'] ) && is_string( $settings['profile'] ) ? sanitize_key( $settings['profile'] ) : '';
+		if ( in_array( $raw, array( 'domestic', 'crossborder', 'mixed' ), true ) ) {
+			return $raw;
+		}
+		return is_string( $profile ) && '' !== $profile ? $profile : 'domestic';
+	}
+
+	/**
+	 * Register standardized WordPress Plugins list (`plugins.php`) action and row meta links.
+	 *
+	 * Runs on `admin_init` after `wenpai-admin-ui` boots on `plugins_loaded` priority 1.
+	 *
+	 * @since 4.1.0
+	 */
+	public function register_plugin_list_links(): void {
+		if ( ! defined( 'CHINA_YES_PLUGIN_FILE' ) || ! class_exists( '\Wenpai_Admin_Shell', false ) ) {
+			return;
+		}
+		\Wenpai_Admin_Shell::register_plugin_links(
+			(string) constant( 'CHINA_YES_PLUGIN_FILE' ),
+			array(
+				'slug'         => 'wp-china-yes',
+				'menu_slug'    => self::SLUG,
+				'homepage_url' => 'https://wpcy.com',
+				'docs_url'     => 'https://wpcy.com/document',
+				'support_url'  => 'https://wpcy.com/go/support',
+			)
+		);
 	}
 
 	/**
@@ -273,7 +315,7 @@ final class AdminModule implements Module {
 					),
 					array(
 						'slug'   => 'wpcy-licenses',
-						'label'  => __( '授权', 'wp-china-yes' ),
+						'label'  => __( '通行证', 'wp-china-yes' ),
 						'render' => $cb,
 					),
 					array(

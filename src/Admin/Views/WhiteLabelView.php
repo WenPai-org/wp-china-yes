@@ -89,7 +89,7 @@ final class WhiteLabelView {
 			}
 			$wl_ctas .= \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => __( '前往开通授权', 'wp-china-yes' ),
+					'label'   => __( '开通授权', 'wp-china-yes' ),
 					'href'    => $oem_url,
 					'variant' => 'primary',
 					'size'    => 'sm',

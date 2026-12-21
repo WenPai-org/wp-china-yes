@@ -19,7 +19,7 @@ if _SCRIPTS_DIR not in sys.path:
     sys.path.insert(0, _SCRIPTS_DIR)
 
 from lib.lint.css_rules import *  # noqa: E402,F401,F403
-from lib.lint.css_rules import _FALLBACK, _spacing_finding  # noqa: E402,F401
+from lib.lint.css_rules import _FALLBACK, _spacing_finding, _typography_finding  # noqa: E402,F401
 from lib.lint.kit_lint import *  # noqa: E402,F401,F403
 from lib.lint.copy_and_tier import *  # noqa: E402,F401,F403
 
@@ -33,7 +33,8 @@ def main() -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--strict-colors", action="store_true", help="with --plugin-root: raw colors in product CSS FAIL instead of WARN")
     ap.add_argument("--strict-spacing", action="store_true", help="with --plugin-root: hand-written on-scale spacing in product CSS FAIL instead of WARN")
-    ap.add_argument("--strict", action="store_true", help="with --plugin-root: both --strict-colors and --strict-spacing")
+    ap.add_argument("--strict-typography", action="store_true", help="with --plugin-root: font-weight >400/bold or <12px font-size in product CSS FAIL instead of WARN")
+    ap.add_argument("--strict", action="store_true", help="with --plugin-root: enable --strict-colors, --strict-spacing, and --strict-typography")
     args = ap.parse_args()
 
     if args.prototype_dir:
@@ -122,9 +123,11 @@ def main() -> int:
 
     strict_spacing = args.strict or args.strict_spacing
     strict_colors = args.strict or args.strict_colors
+    strict_typography = args.strict or args.strict_typography
     plugin_skip: str | None = None
     helper_findings: list[dict] = []
     spacing_product: list[dict] = []
+    typography_product: list[dict] = []
     if plugin_root is not None:
         page_findings, plugin_skip = lint_plugin_pages(plugin_root)
         findings.extend(page_findings)
@@ -133,6 +136,7 @@ def main() -> int:
         findings.extend(lint_plugin_rules(plugin_root))
         color_findings = lint_plugin_colors(plugin_root)
         helper_findings = lint_plugin_helpers(plugin_root)
+        typography_product = lint_plugin_typography(plugin_root)
         if scale:
             spacing_product = lint_plugin_spacing(plugin_root, scale)
     else:
@@ -151,7 +155,7 @@ def main() -> int:
         plugin_status = None
     elif plugin_skip:
         plugin_status = "SKIP"
-    elif any(item.get("why") in PAGE_FAILS for item in findings) or any(item.get("kind") == "RULE" for item in findings):
+    elif any(item.get("why") in PAGE_FAILS for item in findings) or any(item.get("kind") in {"RULE", "COPY"} for item in findings):
         plugin_status = "FAIL"
     else:
         plugin_status = "PASS"
@@ -172,6 +176,8 @@ def main() -> int:
         "spacing_scale": scale_src or None,
         "product_spacing": spacing_product,
         "product_spacing_level": (("FAIL" if strict_spacing else "WARN") if scale else "SKIP") if plugin_root is not None else None,
+        "product_typography": typography_product,
+        "product_typography_level": ("FAIL" if strict_typography else "WARN") if plugin_root is not None else None,
         "prototype_notes": proto_notes,
     }
     if args.json:
@@ -202,6 +208,11 @@ def main() -> int:
             print(f"{level} product spacing: {len(spacing_product)} hand-written on-scale spacing value(s) [{SPACING_RULE}]")
             for item in spacing_product:
                 print(f"  {level} [{SPACING_RULE}] {item['file']}: {item['why']}")
+        if typography_product:
+            level = "FAIL" if strict_typography else "WARN"
+            print(f"{level} product typography: {len(typography_product)} font-weight/font-size violation(s) [{TYPOGRAPHY_RULE}]")
+            for item in typography_product:
+                print(f"  {level} [{TYPOGRAPHY_RULE}] {item['file']}: {item['why']}")
         if helper_findings:
             print(f"WARN hand-written helpers: {len(helper_findings)} (use Wenpai_Admin_UI; error in 0.4)")
             for item in helper_findings:
@@ -209,6 +220,8 @@ def main() -> int:
     if strict_colors and color_findings:
         return 1
     if strict_spacing and spacing_product:
+        return 1
+    if strict_typography and typography_product:
         return 1
     return 1 if findings else 0
 

@@ -23,7 +23,7 @@ body.wenpai-ui-page #wpcontent {
 body.wenpai-ui-page #wpbody-content {
   padding-bottom: 0;
   float: none;
-  overflow-x: hidden;
+  overflow-x: clip;
   min-width: 0;
 }
 
@@ -42,12 +42,10 @@ body.wenpai-ui-page #wpbody-content > .notice,
 body.wenpai-ui-page #wpbody-content > .updated,
 body.wenpai-ui-page #wpbody-content > .error,
 body.wenpai-ui-page #wpbody-content > .fade,
-body.wenpai-ui-page #wpbody-content > .update-nag,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .notice,
+body.wenpai-ui-page .wenpai-app .wenpai-main > .notice:not(.info):not(.ok):not(.warn):not(.bad),
 body.wenpai-ui-page .wenpai-app .wenpai-main > .updated,
 body.wenpai-ui-page .wenpai-app .wenpai-main > .error,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .fade,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .update-nag {
+body.wenpai-ui-page .wenpai-app .wenpai-main > .fade {
   display: block;
   float: none;
   clear: both;
@@ -62,16 +60,14 @@ body.wenpai-ui-page .wenpai-app .wenpai-main > .update-nag {
 body.wenpai-ui-page #wpbody-content > .notice,
 body.wenpai-ui-page #wpbody-content > .updated,
 body.wenpai-ui-page #wpbody-content > .error,
-body.wenpai-ui-page #wpbody-content > .fade,
-body.wenpai-ui-page #wpbody-content > .update-nag {
+body.wenpai-ui-page #wpbody-content > .fade {
   margin: var(--wenpai-space-4) var(--wenpai-space-8) var(--wenpai-space-4);
 }
 
-body.wenpai-ui-page .wenpai-app .wenpai-main > .notice,
+body.wenpai-ui-page .wenpai-app .wenpai-main > .notice:not(.info):not(.ok):not(.warn):not(.bad),
 body.wenpai-ui-page .wenpai-app .wenpai-main > .updated,
 body.wenpai-ui-page .wenpai-app .wenpai-main > .error,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .fade,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .update-nag {
+body.wenpai-ui-page .wenpai-app .wenpai-main > .fade {
   margin: 0 0 var(--wenpai-space-3);
 }
 
@@ -79,12 +75,10 @@ body.wenpai-ui-page #wpbody-content > .notice p,
 body.wenpai-ui-page #wpbody-content > .updated p,
 body.wenpai-ui-page #wpbody-content > .error p,
 body.wenpai-ui-page #wpbody-content > .fade p,
-body.wenpai-ui-page #wpbody-content > .update-nag p,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .notice p,
+body.wenpai-ui-page .wenpai-app .wenpai-main > .notice:not(.info):not(.ok):not(.warn):not(.bad) p,
 body.wenpai-ui-page .wenpai-app .wenpai-main > .updated p,
 body.wenpai-ui-page .wenpai-app .wenpai-main > .error p,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .fade p,
-body.wenpai-ui-page .wenpai-app .wenpai-main > .update-nag p {
+body.wenpai-ui-page .wenpai-app .wenpai-main > .fade p {
   overflow-wrap: anywhere;
   word-break: break-word;
   white-space: normal;
@@ -154,17 +148,9 @@ body.wenpai-ui-page .wenpai-app .card > .notice:first-child {
   margin-top: 0;
 }
 
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="text"],
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="url"],
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="search"],
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="email"],
-body.wenpai-ui-page .wenpai-app input[type="text"],
-body.wenpai-ui-page .wenpai-app input[type="password"],
-body.wenpai-ui-page .wenpai-app input[type="number"],
-body.wenpai-ui-page .wenpai-app input[type="url"],
-body.wenpai-ui-page .wenpai-app input[type="search"],
-body.wenpai-ui-page .wenpai-app input[type="email"],
-body.wenpai-ui-page .wenpai-app select {
+/* Keep specificity at (0,1,1): beats WP core forms.css (loaded earlier) while yielding to (0,2,x) component rules in wenpai-admin.css. */
+:where(body.wenpai-ui-page) .wenpai-app input:where([type="text"], [type="password"], [type="number"], [type="url"], [type="search"], [type="email"]),
+:where(body.wenpai-ui-page) .wenpai-app select {
   width: 100%;
   max-width: var(--wenpai-size-control-max);
   height: var(--wenpai-size-control);
@@ -181,27 +167,28 @@ body.wenpai-ui-page .wenpai-app select {
   box-shadow: none;
 }
 
-body.wenpai-ui-page .wenpai-app select {
+:where(body.wenpai-ui-page) .wenpai-app select {
   appearance: none;
   -webkit-appearance: none;
-  padding-right: var(--wenpai-space-8);
+  line-height: normal;
+  padding-inline-end: var(--wenpai-space-8);
   cursor: pointer;
-  background: var(--wenpai-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23646970'%3E%3Cpath d='M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z'/%3E%3C/svg%3E") no-repeat right 10px center / 16px 16px;
+  background: var(--wenpai-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237c818a'%3E%3Cpath d='M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z'/%3E%3C/svg%3E") no-repeat right 10px center / 16px 16px;
 }
-body.wenpai-ui-page .wenpai-app select::picker-icon {
+:where(body.wenpai-ui-page) .wenpai-app select::picker-icon {
   display: none;
   content: none;
 }
 
-/* 跟 WPCY 4.0 E：系统原生圆点 + accent，不自绘 18px 圈。 */
+/* 跟 WPCY 4.0 E：系统原生圆点 + accent，统一 16px 尺寸。 */
 body.wenpai-ui-page .wenpai-app .choice input[type="radio"] {
   appearance: auto;
   -webkit-appearance: radio;
-  width: 13px;
-  height: 13px;
-  min-width: 13px;
-  min-height: 13px;
-  margin: 3px 3px 0 5px;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  min-height: 16px;
+  margin: 3px 0 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -251,101 +238,18 @@ body.wenpai-ui-page .wenpai-app button.btn-secondary:focus {
 }
 
 body.wenpai-ui-page .wenpai-app button.btn-secondary:hover {
-  background: var(--wenpai-card);
+  background: var(--wenpai-surface-soft);
   color: var(--wenpai-ink);
-  border-color: var(--wenpai-ink-3);
-}
-
-.choice.is-soon {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.choice.is-soon input {
-  pointer-events: none;
-}
-
-.choice.is-locked input {
-  pointer-events: none;
-}
-
-.choice-cards.is-vendors,
-.choice-cards.is-vendors.is-compact {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--wenpai-space-4);
-}
-
-body.wenpai-ui-page .wenpai-app .choice-cards.is-vendors .choice,
-body.wenpai-ui-page .wenpai-app .choice-cards.is-vendors.is-compact .choice {
-  padding: var(--wenpai-space-4) 18px;
-  align-items: flex-start;
-  min-height: 72px;
-}
-
-body.wenpai-ui-page .wenpai-app .choice-cards.is-compact:not(.is-vendors) .choice {
-  padding: var(--wenpai-space-3-5) var(--wenpai-space-4);
-}
-
-.choice .vendor-tile {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--wenpai-radius-md);
-  margin-top: calc(var(--wenpai-space-0-5) * -1);
-}
-
-.choice .vendor-tile .vendor-mark,
-.choice .vendor-mark {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  color: inherit;
-  display: block;
-}
-
-.choice.is-on .vendor-tile {
-  background: var(--wenpai-accent-soft);
-  color: var(--wenpai-accent);
-}
-
-.choice-cards.is-vendors .choice input {
-  margin: 3px 3px 0 5px;
-}
-
-.simple-row .tile .vendor-mark {
-  width: 20px;
-  height: 20px;
-  color: inherit;
-}
-
-body.wenpai-ui-page .wenpai-app .field {
-  align-items: start;
+  border-color: var(--wenpai-line-hover);
 }
 
 body.wenpai-ui-page .wenpai-app .field[hidden] {
   display: none;
 }
 
-.field-ctl-row {
-  display: flex;
-  align-items: center;
-  gap: var(--wenpai-space-2);
-  max-width: 28rem;
-}
-
-.field-ctl-row input[type="text"] {
-  flex: 1 1 auto;
-  width: auto;
-  max-width: none;
-  min-width: 0;
-}
-
-.field-ctl-row .btn {
-  flex: none;
-  white-space: nowrap;
-}
-
 body.wenpai-ui-page .wenpai-app input[type="number"]::-webkit-outer-spin-button,
 body.wenpai-ui-page .wenpai-app input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
   -webkit-appearance: none;
   margin: 0;
 }
@@ -359,126 +263,32 @@ body.wenpai-ui-page .wenpai-main > .wenpai-stack {
 }
 
 body.wenpai-ui-page .wenpai-app .mode .btn-primary {
-  height: 32px;
-  min-height: 32px;
+  height: var(--wenpai-size-control-sm);
+  min-height: var(--wenpai-size-control-sm);
   padding: 0 var(--wenpai-space-3);
   font-size: var(--wenpai-text-meta);
 }
 
-/* 说明退到标题后面：12/18 + 淡色，别和 14 标题抢视线。 */
-body.wenpai-ui-page .wenpai-app .wenpai-lede {
-  font-size: var(--wenpai-text-meta);
-  line-height: var(--wenpai-leading-meta);
-  color: var(--wenpai-ink-3);
-}
-
 body.wenpai-ui-page .wenpai-app .section-desc {
-  margin-bottom: var(--wenpai-space-2);
-}
-
-body.wenpai-ui-page .wenpai-app .notice {
-  font-size: var(--wenpai-text-caption);
-  line-height: var(--wenpai-leading-caption);
-}
-
-body.wenpai-ui-page .wenpai-app .field {
-  padding: var(--wenpai-space-3-5) 0;
-  gap: var(--wenpai-space-5);
-}
-
-body.wenpai-ui-page .wenpai-app .field:first-of-type {
-  padding-top: var(--wenpai-space-2);
-}
-
-body.wenpai-ui-page .wenpai-app .choice {
-  padding: var(--wenpai-space-3) var(--wenpai-space-3-5);
-  gap: var(--wenpai-space-2-5);
-}
-
-body.wenpai-ui-page .wenpai-app .choice-cards { --wenpai-choice-gap: var(--wenpai-space-4); }
-
-body.wenpai-ui-page .wenpai-app .simple-row {
-  padding: var(--wenpai-space-3) 0;
-}
-
-body.wenpai-ui-page .wenpai-app .card {
-  padding: var(--wenpai-space-5) var(--wenpai-space-6);
+  margin-bottom: var(--wenpai-space-2-5);
 }
 
 body.wenpai-ui-page .wenpai-app .card.wenpai-module-card {
-  padding: var(--wenpai-space-5);
+  padding: var(--wenpai-space-5) var(--wenpai-space-6);
+}
+
+body.wenpai-ui-page .wenpai-app .card.wenpai-help-hub-card {
+  padding: var(--wenpai-space-2) var(--wenpai-space-7);
+}
+
+body.wenpai-ui-page .wenpai-app .card.wenpai-help-hub-card > .simple-row {
+  padding-block: var(--wenpai-space-3-5);
+  min-height: 0;
 }
 
 body.wenpai-ui-page .wenpai-app .card.wenpai-card--equal,
 body.wenpai-ui-page .wenpai-app .card.wenpai-stat-hub.has-drawer-visible {
   padding-block-end: 0;
-}
-
-body.wenpai-ui-page .wenpai-app .card.wenpai-stat-hub .wenpai-statbar {
-  margin: 0 calc(var(--wenpai-space-6) * -1);
-}
-
-body.wenpai-ui-page .wenpai-app .card.wenpai-stat-hub .wenpai-statbar__item {
-  padding: 0 var(--wenpai-space-6);
-}
-
-body.wenpai-ui-page .wenpai-app .wenpai-stat-hub__alert {
-  inline-size: calc(100% + var(--wenpai-space-6) * 2);
-  margin: var(--wenpai-space-5) calc(var(--wenpai-space-6) * -1) 0;
-  padding: var(--wenpai-space-2-5) var(--wenpai-space-6);
-}
-
-body.wenpai-ui-page .wenpai-app .wenpai-stat-hub__drawer {
-  margin: var(--wenpai-space-5) calc(var(--wenpai-space-6) * -1) 0;
-  padding: 0;
-}
-
-body.wenpai-ui-page .wenpai-app .wenpai-stat-hub__cell {
-  padding: var(--wenpai-space-3-5) var(--wenpai-space-6);
-}
-
-body.wenpai-ui-page .wenpai-app input[type="number"]::-webkit-outer-spin-button,
-body.wenpai-ui-page .wenpai-app input[type="number"]::-webkit-inner-spin-button {
-  appearance: none;
-  margin: 0;
-}
-
-.wenpai-app form.is-busy {
-  pointer-events: none;
-}
-
-.next-actions {
-  margin-inline-start: auto;
-  display: flex;
-  align-items: center;
-  gap: var(--wenpai-space-2);
-  flex-shrink: 0;
-}
-
-.next-actions .btn {
-  margin-inline-start: 0;
-}
-
-.wenpai-head-right .btn-ghost.is-active {
-  color: var(--wenpai-accent);
-}
-
-.upload-php .column-wpsss .pill {
-  margin-bottom: var(--wenpai-space-1);
-}
-
-.upload-php .column-wpsss .p {
-  font-size: var(--wenpai-text-caption);
-  line-height: var(--wenpai-leading-caption);
-  color: var(--wenpai-ink-3);
-  max-width: 18rem;
-  word-break: break-word;
-}
-
-#wpsss_attachment .inside {
-  margin: 0;
-  /* wenpai-lint-disable-next-line spacing-token -- core metabox .inside wraps .wenpai-native, so it is outside the token scope */
-  padding: 12px 14px 14px;
 }
 
 @media (max-width: 960px) {
@@ -500,49 +310,54 @@ body.wenpai-ui-page .wenpai-app input[type="number"]::-webkit-inner-spin-button 
 }
 
 /* 控件反馈：点进去能看见，锁住的和能改的一眼分开。 */
-body.wenpai-ui-page .wenpai-app input[type="text"],
-body.wenpai-ui-page .wenpai-app input[type="password"],
-body.wenpai-ui-page .wenpai-app input[type="number"],
-body.wenpai-ui-page .wenpai-app input[type="url"],
-body.wenpai-ui-page .wenpai-app input[type="search"],
-body.wenpai-ui-page .wenpai-app input[type="email"],
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="text"],
-body.wenpai-ui-page .wenpai-app select {
+body.wenpai-ui-page .wenpai-app :is(input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="search"], input[type="email"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="week"], select) {
   transition: border-color var(--wenpai-motion-fast) var(--wenpai-motion-ease), box-shadow var(--wenpai-motion-fast) var(--wenpai-motion-ease), background-color var(--wenpai-motion-fast) var(--wenpai-motion-ease);
 }
 
-body.wenpai-ui-page .wenpai-app input[type="text"]:hover,
-body.wenpai-ui-page .wenpai-app input[type="password"]:hover,
-body.wenpai-ui-page .wenpai-app input[type="number"]:hover,
-body.wenpai-ui-page .wenpai-app input[type="url"]:hover,
-body.wenpai-ui-page .wenpai-app input[type="search"]:hover,
-body.wenpai-ui-page .wenpai-app input[type="email"]:hover,
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="text"]:hover,
-body.wenpai-ui-page .wenpai-app select:hover {
+body.wenpai-ui-page .wenpai-app :is(input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="search"], input[type="email"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="week"], select):hover {
   border-color: var(--wenpai-control-line-hover);
 }
 
-body.wenpai-ui-page .wenpai-app input[type="text"]:focus,
-body.wenpai-ui-page .wenpai-app input[type="password"]:focus,
-body.wenpai-ui-page .wenpai-app input[type="number"]:focus,
-body.wenpai-ui-page .wenpai-app input[type="url"]:focus,
-body.wenpai-ui-page .wenpai-app input[type="search"]:focus,
-body.wenpai-ui-page .wenpai-app input[type="email"]:focus,
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="text"]:focus,
-body.wenpai-ui-page .wenpai-app select:focus,
-body.wenpai-ui-page .wenpai-app input[type="text"].is-focused,
-body.wenpai-ui-page .wenpai-app input[type="password"].is-focused,
-body.wenpai-ui-page .wenpai-app input[type="number"].is-focused,
-body.wenpai-ui-page .wenpai-app input[type="url"].is-focused,
-body.wenpai-ui-page .wenpai-app input[type="search"].is-focused,
-body.wenpai-ui-page .wenpai-app input[type="email"].is-focused,
-body.wenpai-ui-page .wenpai-app .field-ctl-row input[type="text"].is-focused,
-body.wenpai-ui-page .wenpai-app select.is-focused {
+body.wenpai-ui-page .wenpai-app :is(input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="search"], input[type="email"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="week"], select, textarea):focus,
+body.wenpai-ui-page .wenpai-app :is(input[type="text"], input[type="password"], input[type="number"], input[type="url"], input[type="search"], input[type="email"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="week"], select, textarea).is-focused {
   border-color: var(--wenpai-focus-color) !important;
   box-shadow: 0 0 0 1px var(--wenpai-focus-color), 0 0 0 3px var(--wenpai-focus-halo) !important;
   /* transparent outline keeps a visible ring in forced-colors mode */
   outline: var(--wenpai-focus-width) solid transparent;
   background-color: var(--wenpai-card);
+}
+
+body.wenpai-ui-page .wenpai-app .wenpai-fold__body :is(input[type="text"], input[type="password"], input[type="url"], input[type="search"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="week"], select) {
+  height: 32px;
+  min-height: 32px;
+  max-height: 32px;
+  font-size: var(--wenpai-text-meta);
+}
+
+/* Composite single-border inputs own their focus ring on the wrapper (never double-ring inner input). */
+body.wenpai-ui-page .wenpai-app .wenpai-color-capsule input[type="text"],
+body.wenpai-ui-page .wenpai-app .wenpai-color-capsule input[type="text"]:hover,
+body.wenpai-ui-page .wenpai-app .wenpai-color-capsule input[type="text"]:focus,
+body.wenpai-ui-page .wenpai-app .wenpai-tags input.wenpai-tags__input,
+body.wenpai-ui-page .wenpai-app .wenpai-tags input.wenpai-tags__input:hover,
+body.wenpai-ui-page .wenpai-app .wenpai-tags input.wenpai-tags__input:focus {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background-color: transparent !important;
+}
+
+body.wenpai-ui-page .wenpai-app .wenpai-color-capsule input[type="text"],
+body.wenpai-ui-page .wenpai-app .wenpai-fold__body .wenpai-color-capsule input[type="text"] {
+  height: 28px;
+  min-height: 28px;
+  max-height: 28px;
+}
+
+body.wenpai-ui-page .wenpai-app .wenpai-fold__body .wenpai-tags input.wenpai-tags__input {
+  height: auto;
+  min-height: 0;
+  max-height: none;
 }
 
 body.wenpai-ui-page .wenpai-app button.btn:hover,
@@ -565,13 +380,11 @@ body.wenpai-ui-page .wenpai-app a.btn[aria-disabled="true"]:hover {
   opacity: 0.5;
 }
 
-/* 焦点画在轨道上：accent 实线环。0.2.5 只有 accent-soft 外晕（白底 1.13:1，看不见）。 */
-body.wenpai-ui-page .wenpai-app .simple-row {
+/* Only interactive action rows bleed hover highlight; static/control rows keep flush dividers. */
+body.wenpai-ui-page .wenpai-app .simple-row.is-action {
   margin: 0 calc(var(--wenpai-space-2) * -1);
   padding-left: var(--wenpai-space-2);
   padding-right: var(--wenpai-space-2);
-  /* Bottom corners only: a full radius bends the border-top separator's ends
-     into arcs. The hover band still gets rounded lower corners. */
   border-radius: 0 0 var(--wenpai-radius-md) var(--wenpai-radius-md);
 }
 
@@ -623,9 +436,17 @@ body.wenpai-ui-page .wenpai-app .tbl td {
   background: transparent;
 }
 
-body.wenpai-ui-page .wenpai-app .wenpai-code,
-body.wenpai-ui-page .wenpai-app .wenpai-code code {
-  background: var(--wenpai-line-soft);
+body.wenpai-ui-page .wenpai-app pre.wenpai-code {
+  background: var(--wenpai-surface-soft);
+  border: 1px solid var(--wenpai-line-card);
+  box-shadow: none;
+}
+
+body.wenpai-ui-page .wenpai-app pre.wenpai-code code,
+body.wenpai-ui-page .wenpai-app div.wenpai-code pre code {
+  padding: 0;
+  margin: 0;
+  background: transparent;
   border: 0;
   box-shadow: none;
 }
@@ -635,9 +456,21 @@ body.wenpai-ui-page .wenpai-app .wenpai-code code {
 body.wenpai-ui-page .wenpai-app code.wenpai-code {
   padding: 0;
   margin: 0;
+  background: var(--wenpai-line-soft);
+  border: 0;
+  box-shadow: none;
   font-family: var(--wenpai-font-mono);
   font-size: inherit;
   line-height: inherit;
+}
+
+body.wenpai-ui-page .wenpai-app .wenpai-code-row > code.wenpai-code {
+  padding: 0 var(--wenpai-space-2-5);
+  border: 1px solid var(--wenpai-line-card);
+  background: var(--wenpai-surface-soft);
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
+  box-shadow: none;
 }
 
 @media (max-width: 600px) {
@@ -656,14 +489,9 @@ body.wenpai-ui-page .wenpai-app code.wenpai-code {
     min-width: 0;
     max-width: 100%;
   }
-  body.wenpai-ui-page .wenpai-app input[type="text"],
-  body.wenpai-ui-page .wenpai-app input[type="password"],
-  body.wenpai-ui-page .wenpai-app input[type="number"],
-  body.wenpai-ui-page .wenpai-app input[type="url"],
-  body.wenpai-ui-page .wenpai-app input[type="search"],
-  body.wenpai-ui-page .wenpai-app input[type="email"],
-  body.wenpai-ui-page .wenpai-app select,
-  body.wenpai-ui-page .wenpai-app textarea {
+  :where(body.wenpai-ui-page) .wenpai-app input:where([type="text"], [type="password"], [type="number"], [type="url"], [type="search"], [type="email"]),
+  :where(body.wenpai-ui-page) .wenpai-app select,
+  :where(body.wenpai-ui-page) .wenpai-app textarea {
     max-width: 100%;
     min-width: 0;
   }
@@ -688,8 +516,8 @@ body.wenpai-ui-page .wenpai-app code.wenpai-code {
     max-width: none;
   }
   body.wenpai-ui-page .wenpai-app .simple-row .r {
-    margin-left: 52px;
-    flex: 1 1 calc(100% - 52px);
+    margin-inline-start: var(--wenpai-row-indent, 52px);
+    flex: 1 1 calc(100% - var(--wenpai-row-indent, 52px));
     min-width: 0;
     justify-content: flex-start;
   }
@@ -701,12 +529,14 @@ body.wenpai-ui-page .wenpai-app code.wenpai-code {
     max-width: 100%;
   }
   body.wenpai-ui-page .wenpai-app .wenpai-gate label {
-    display: block;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--wenpai-space-2);
+    min-width: 0;
+  }
+  body.wenpai-ui-page .wenpai-app .wenpai-gate label > span {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-  body.wenpai-ui-page .wenpai-app .wenpai-gate input {
-    margin-right: var(--wenpai-space-2);
   }
   body.wenpai-ui-page .wenpai-app .hint,
   body.wenpai-ui-page .wenpai-app .wenpai-lede,
@@ -722,22 +552,6 @@ body.wenpai-ui-page .wenpai-app code.wenpai-code {
   }
 }
 
-/* Coarse pointer: keep system select UI; appearance:none + custom chevron misplaces pickers on iOS. */
-@media (hover: none) and (pointer: coarse) {
-  body.wenpai-ui-page .wenpai-app select,
-  .wenpai-app select {
-    appearance: menulist;
-    -webkit-appearance: menulist;
-    background-image: none;
-    padding-right: var(--wenpai-space-2-5);
-  }
-  body.wenpai-ui-page .wenpai-app select::picker-icon,
-  .wenpai-app select::picker-icon {
-    display: revert;
-    content: revert;
-  }
-}
-
 /* 字段出错（aria-invalid）：红边框；聚焦时仍是焦点环。 */
 body.wenpai-ui-page .wenpai-app .wenpai-field [aria-invalid="true"]:is(input, select, textarea),
 body.wenpai-ui-page .wenpai-app .wenpai-field [aria-invalid="true"]:is(input, select, textarea):hover {
@@ -748,9 +562,6 @@ body.wenpai-ui-page .wenpai-app .wenpai-field.is-invalid input[type="radio"] {
   outline: 1px solid var(--wenpai-bad);
   outline-offset: 1px;
 }
-
-/* 0.5.5: native bulk select must keep intrinsic width; wp-scoped select rules above set width:100%. */
-body.wenpai-ui-page .wenpai-native-bulk select { width: auto; min-width: 10em; max-width: 18em; }
 
 /* 0.6.0: media/date controls keep intrinsic width; wp-scoped 100% rules above would stretch them. */
 body.wenpai-ui-page .wenpai-app .wenpai-media-row input[type="text"] { width: 16em; }

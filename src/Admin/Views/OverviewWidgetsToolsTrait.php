@@ -32,7 +32,7 @@ trait OverviewWidgetsToolsTrait {
 		if ( ! $maint_on ) {
 			$maint_attrs['data-wenpai-confirm']         = __( '开启后，未登录的前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。确定现在开启？', 'wp-china-yes' );
 			$maint_attrs['data-wenpai-confirm-title']   = __( '开启前台维护模式', 'wp-china-yes' );
-			$maint_attrs['data-wenpai-confirm-ok']      = __( '立即开启', 'wp-china-yes' );
+			$maint_attrs['data-wenpai-confirm-ok']      = __( '开启', 'wp-china-yes' );
 			$maint_attrs['data-wenpai-confirm-primary'] = '1';
 		}
 
@@ -178,13 +178,13 @@ trait OverviewWidgetsToolsTrait {
 			),
 			array(
 				'svc'   => 'slug',
-				'label' => __( '文派素格', 'wp-china-yes' ),
+				'label' => __( '文派别名', 'wp-china-yes' ),
 				'icon'  => 'equalizer',
 			),
 			array(
 				'svc'   => 'ai',
 				'label' => __( '文派心思', 'wp-china-yes' ),
-				'icon'  => 'sparkle',
+				'icon'  => 'wpmind',
 			),
 			array(
 				'svc'   => 'wporg',
@@ -230,7 +230,6 @@ trait OverviewWidgetsToolsTrait {
 				$items[]       = array(
 					'label' => $def['label'],
 					'icon'  => $def['icon'],
-					'state' => 'ok',
 					'href'  => $settings_href,
 					'title' => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已启用，点击进入设置', 'wp-china-yes' ), $spec['plugin_name'] ),
 					'attrs' => array(
@@ -252,7 +251,7 @@ trait OverviewWidgetsToolsTrait {
 							'data-wpcy-provision-name'     => $spec['plugin_name'],
 							'data-wenpai-confirm-title'    => sprintf( /* translators: %s: companion plugin full name */ __( '启用%s', 'wp-china-yes' ), $spec['plugin_name'] ),
 							'data-wenpai-confirm'          => $spec['plugin_pitch'],
-							'data-wenpai-confirm-ok'       => __( '立即启用', 'wp-china-yes' ),
+							'data-wenpai-confirm-ok'       => __( '启用', 'wp-china-yes' ),
 							'data-wenpai-confirm-cancel'   => __( '取消', 'wp-china-yes' ),
 							'data-wenpai-confirm-primary'  => '1',
 							'data-wenpai-confirm-more-label' => __( '组件主页', 'wp-china-yes' ),

@@ -11,14 +11,17 @@ from .css_rules import (
     SPACING_RULE,
     TEMPLATE_SKIP_PARTS,
     TOKENS_CSS,
+    TYPOGRAPHY_RULE,
     WPCY_TOKENS_CSS,
     _FALLBACK,
     _spacing_finding,
+    _typography_finding,
     lint_inline_styles,
     raw_colors,
     spacing_hits,
     spacing_offscale,
     spacing_scale,
+    typography_hits,
 )
 
 def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
@@ -54,7 +57,7 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
             if needle == ".wpcy-" and f.name == WPCY_TOKENS_CSS:
                 continue
             if needle == ".eco":
-                if ".eco" in text or "eco-" in text:
+                if re.search(r"(?<![A-Za-z0-9_-])\.eco(?![A-Za-z0-9_-])|(?<![A-Za-z0-9_-])eco-", text):
                     findings.append({"file": str(f), "kind": "CSS", "why": why})
                 continue
             if needle in text:
@@ -250,11 +253,95 @@ def lint_plugin_pages(plugin_root: Path) -> tuple[list[dict], str | None]:
 
 import re as _re
 PLUGIN_RULES = (
-    (_re.compile(r"\badd_menu_page\s*\("), "top-level menu; use Wenpai_Admin_Menu::register"),
+    (_re.compile(r"\badd_menu_page\s*\("), "top-level menu; use Wenpai_Admin_Menu::register(['top_level' => true])"),
     (_re.compile(r"add_\w+_page\s*\([^;]*,\s*8[0-2]\s*\)"), "menu position 80-82 is reserved"),
     (_re.compile(r"admin\.php\?page=|admin_url\(\s*[\x27\"]admin\.php[\x27\"]"), "hardcoded admin.php; use Wenpai_Admin_Menu::url"),
     (_re.compile(r"class=[\x27\"][^\x27\"]*\b(wenpai-top|wenpai-brand)\b|class=[\x27\"]foot[\x27\"]"), "hand-written chrome; use Wenpai_Admin_Shell"),
+    (_re.compile(r"[\x27\"]wenpai_whitelabel_brand[\x27\"]"), "unknown hook wenpai_whitelabel_brand; use wenpai_plugin_display"),
 )
+
+_HUB_ONLY_CATALOG_RE = _re.compile(r"[\x27\"](?:show_all_drawer|show_partners)[\x27\"]\s*=>\s*true\b", _re.I)
+_WENPAI_HEADER_NAME_RE = _re.compile(r"^\s*\*?\s*Plugin Name:\s*(.+)$", _re.M)
+_WENPAI_HEADER_AUTHOR_RE = _re.compile(r"^\s*\*?\s*Author:\s*(.+)$", _re.M)
+_WENPAI_HEADER_AUTHOR_URI_RE = _re.compile(r"^\s*\*?\s*Author URI:\s*(.+)$", _re.M)
+
+_DISABLE_LINE_RE = _re.compile(r"wenpai-lint-disable-line(?:\s+([a-z0-9_-]+))?", _re.I)
+_DISABLE_NEXT_RE = _re.compile(r"wenpai-lint-disable-next-line(?:\s+([a-z0-9_-]+))?", _re.I)
+
+
+def strip_php_comments(text: str) -> str:
+    """Replace PHP comments (//, #, /* */) with spaces while preserving line breaks and strings."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    in_single = False
+    in_double = False
+    while i < n:
+        ch = text[i]
+        nxt = text[i + 1] if i + 1 < n else ""
+        if in_single:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == "'":
+                in_single = False
+            i += 1
+            continue
+        if in_double:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == '"':
+                in_double = False
+            i += 1
+            continue
+        if ch == "'":
+            in_single = True
+            out.append(ch)
+            i += 1
+        elif ch == '"':
+            in_double = True
+            out.append(ch)
+            i += 1
+        elif ch == "/" and nxt == "*":
+            out.append("  ")
+            i += 2
+            while i < n:
+                if text[i] == "*" and i + 1 < n and text[i + 1] == "/":
+                    out.append("  ")
+                    i += 2
+                    break
+                out.append("\n" if text[i] == "\n" else " ")
+                i += 1
+        elif (ch == "/" and nxt == "/") or ch == "#":
+            while i < n and text[i] != "\n":
+                out.append(" ")
+                i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
+def _disabled_lines(text: str, scopes: set[str]) -> set[int]:
+    """Return 1-based line numbers exempted by wenpai-lint-disable-(next-)?line."""
+    disabled: set[int] = set()
+    for i, line in enumerate(text.splitlines(), 1):
+        m_next = _DISABLE_NEXT_RE.search(line)
+        if m_next:
+            scope = (m_next.group(1) or "").lower()
+            if not scope or scope == "--" or scope in scopes:
+                disabled.add(i + 1)
+        m_line = _DISABLE_LINE_RE.search(line)
+        if m_line:
+            scope = (m_line.group(1) or "").lower()
+            if not scope or scope == "--" or scope in scopes:
+                disabled.add(i)
+    return disabled
 
 
 def lint_plugin_vendor_floor(plugin_root: Path) -> list[dict]:
@@ -289,10 +376,49 @@ def lint_plugin_rules(plugin_root):
         text = path.read_text(errors="replace")
         if "Wenpai_Admin_Shell::open" in text:
             used_shell = True
-        for i, line in enumerate(text.splitlines(), 1):
+        disabled = _disabled_lines(text, {"rule", "plugin-rules", "all"})
+        stripped = strip_php_comments(text)
+        for i, line in enumerate(stripped.splitlines(), 1):
+            if i in disabled:
+                continue
             for rx, why in PLUGIN_RULES:
                 if rx.search(line):
                     findings.append({"file": f"{relative}:{i}", "kind": "RULE", "why": why})
+            if plugin_root.name != "wp-china-yes" and _HUB_ONLY_CATALOG_RE.search(line):
+                findings.append(
+                    {
+                        "file": f"{relative}:{i}",
+                        "kind": "RULE",
+                        "why": "show_all_drawer / show_partners is reserved for wp-china-yes hub; feature plugins list only integrated companions via 'only'",
+                    }
+                )
+    for root_php in sorted(plugin_root.glob("*.php")):
+        head = root_php.read_text(errors="replace")[:2048]
+        m_name = _WENPAI_HEADER_NAME_RE.search(head)
+        if not m_name:
+            continue
+        pname = m_name.group(1).strip()
+        if not any(tok in pname for tok in ("文派", "笔笙", "墨图")):
+            continue
+        rel_main = root_php.relative_to(plugin_root).as_posix()
+        m_auth = _WENPAI_HEADER_AUTHOR_RE.search(head)
+        if not m_auth or m_auth.group(1).strip() != "文派开源":
+            findings.append(
+                {
+                    "file": rel_main,
+                    "kind": "RULE",
+                    "why": "WenPai plugin header Author must be '文派开源'",
+                }
+            )
+        m_uri = _WENPAI_HEADER_AUTHOR_URI_RE.search(head)
+        if not m_uri or m_uri.group(1).strip().rstrip("/") != "https://wpcy.com":
+            findings.append(
+                {
+                    "file": rel_main,
+                    "kind": "RULE",
+                    "why": "WenPai plugin header Author URI must be 'https://wpcy.com'",
+                }
+            )
     if scanned_php > 0 and not used_shell:
         findings.append({"file": str(plugin_root), "kind": "RULE", "why": "plugin never calls Wenpai_Admin_Shell::open"})
     return findings
@@ -301,13 +427,15 @@ def lint_plugin_rules(plugin_root):
 CONSUMER_CSS_SKIP = ("lib/wenpai-admin-ui", "/vendor/", "/node_modules/", "/dist/", "/build/", ".min.css")
 # Vendored third-party code keeps its own colors; the kit cannot retoken it.
 THIRD_PARTY_CSS = ("plugin-update-checker", "/third-party/", "/puc-")
-NATIVE_EDITOR_DIRS = {"editor", "gutenberg", "block-editor"}
-NATIVE_EDITOR_FILES = {"editor.css", "gutenberg.css", "block-editor.css"}
+NATIVE_EDITOR_DIRS = {"editor", "gutenberg", "block-editor", "blocks", "block", "frontend", "front", "public", "canvas"}
+NATIVE_EDITOR_FILES = {"editor.css", "gutenberg.css", "block-editor.css", "front.css", "frontend.css", "public.css", "canvas.css"}
+NON_ADMIN_CSS_PREFIXES = ("front-", "frontend-", "public-", "canvas-", "block-", "editor-")
+NON_ADMIN_CSS_SUFFIXES = ("-front.css", "-frontend.css", "-public.css", "-canvas.css")
 VENDOR_FLOOR = "0.4.2"
 
 
 def iter_product_css(plugin_root: Path) -> list[Path]:
-    """The product's own admin CSS: no vendored, third-party, scratch or native editor files."""
+    """The product's own admin CSS: no vendored, third-party, scratch, frontend, canvas, block or native editor files."""
     out: list[Path] = []
     for path in sorted(plugin_root.rglob("*.css")):
         posix = path.as_posix()
@@ -320,7 +448,11 @@ def iter_product_css(plugin_root: Path) -> list[Path]:
             continue
         if any(part.startswith(".tmp") for part in relative.parts[:-1]):
             continue
-        if path.name in NATIVE_EDITOR_FILES or NATIVE_EDITOR_DIRS.intersection(relative.parts[:-1]):
+        lower_name = path.name.lower()
+        lower_dirs = {p.lower() for p in relative.parts[:-1]}
+        if lower_name in NATIVE_EDITOR_FILES or NATIVE_EDITOR_DIRS.intersection(lower_dirs):
+            continue
+        if lower_name.startswith(NON_ADMIN_CSS_PREFIXES) or lower_name.endswith(NON_ADMIN_CSS_SUFFIXES):
             continue
         out.append(path)
     return out
@@ -355,6 +487,19 @@ def lint_plugin_colors(plugin_root: Path) -> list[dict]:
         for line, prop, value in raw_colors(text):
             why = "token fallback duplicates a value" if _FALLBACK.search(value) else f"raw color in {prop}"
             out.append({"file": f"{rel}:{line}", "kind": "COLOR", "why": why, "needle": value})
+    return out
+
+
+def lint_plugin_typography(plugin_root: Path) -> list[dict]:
+    """Consumer mode: disallowed font-weight (>400/bold) or <12px font-size in product admin CSS.
+
+    Same file scope as lint_plugin_colors. Defaults to WARN; --strict-typography / --strict turn it into FAIL.
+    """
+    out: list[dict] = []
+    for path in iter_product_css(plugin_root):
+        rel = path.relative_to(plugin_root).as_posix()
+        for line, prop, value, why in typography_hits(path.read_text(errors="replace")):
+            out.append(_typography_finding(rel, line, prop, value, why))
     return out
 
 

@@ -217,9 +217,60 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 		 */
 		public static function url( $slug, $args = array() ) {
 			$clean = sanitize_key( (string) $slug );
+			if ( isset( self::$legacy_aliases[ $clean ] ) ) {
+				$clean = self::$legacy_aliases[ $clean ];
+			}
 			$base  = self::is_top_level( $clean ) ? 'admin.php' : 'options-general.php';
 			$query = array_merge( array( 'page' => $clean ), (array) $args );
 			return add_query_arg( $query, admin_url( $base ) );
+		}
+
+		/**
+		 * Resolve the live WordPress admin settings URL for another WenPai or partner plugin.
+		 *
+		 * Looks up canonical `menu_slug` from the shared ecosystem catalog and inspects WordPress
+		 * `$_parent_pages` so cross-plugin links work regardless of whether suite menu grouping is on.
+		 *
+		 * @since 0.15.0
+		 *
+		 * @param string $slug Plugin directory slug or registered menu slug (e.g. `wpmind`, `wp-china-yes`, `wpavatar`).
+		 * @param array  $args Optional extra query parameters.
+		 * @return string Canonical admin URL, or empty string if `$slug` is empty.
+		 */
+		public static function plugin_url( $slug, $args = array() ) {
+			$clean = sanitize_key( (string) $slug );
+			if ( '' === $clean ) {
+				return '';
+			}
+			$menu_slug = $clean;
+			if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'affiliated_plugins_catalog' ) ) {
+				$catalog = Wenpai_Admin_UI::affiliated_plugins_catalog();
+				if ( isset( $catalog[ $clean ]['menu_slug'] ) && '' !== (string) $catalog[ $clean ]['menu_slug'] ) {
+					$menu_slug = sanitize_key( (string) $catalog[ $clean ]['menu_slug'] );
+				} elseif ( method_exists( 'Wenpai_Admin_UI', 'partner_plugins_catalog' ) ) {
+					$partners = Wenpai_Admin_UI::partner_plugins_catalog();
+					if ( isset( $partners[ $clean ]['menu_slug'] ) && '' !== (string) $partners[ $clean ]['menu_slug'] ) {
+						$menu_slug = sanitize_key( (string) $partners[ $clean ]['menu_slug'] );
+					}
+				}
+			}
+			if ( isset( self::$legacy_aliases[ $menu_slug ] ) ) {
+				$menu_slug = self::$legacy_aliases[ $menu_slug ];
+			}
+			$candidates = array( $menu_slug );
+			if ( $clean !== $menu_slug ) {
+				$candidates[] = $clean;
+			}
+			$parent_pages = isset( $GLOBALS['_parent_pages'] ) && is_array( $GLOBALS['_parent_pages'] ) ? $GLOBALS['_parent_pages'] : array();
+			foreach ( $candidates as $cand ) {
+				if ( array_key_exists( $cand, $parent_pages ) ) {
+					$parent = is_string( $parent_pages[ $cand ] ) ? $parent_pages[ $cand ] : '';
+					$base   = ( '' !== $parent && '.php' === substr( $parent, -4 ) ) ? $parent : 'admin.php';
+					$query  = array_merge( array( 'page' => $cand ), (array) $args );
+					return add_query_arg( $query, admin_url( $base ) );
+				}
+			}
+			return self::url( $menu_slug, $args );
 		}
 
 		/**

@@ -9,15 +9,9 @@
 	const nonce = cfg.nonce || '';
 	const initializers = [];
 
-	function makePill(tone, label, withDot) {
+	function makePill(tone, label) {
 		const sp = document.createElement('span');
 		sp.className = ['pill', tone || 'mute'].join(' ');
-		if (withDot) {
-			const dot = document.createElement('span');
-			dot.className = 'dot';
-			dot.setAttribute('aria-hidden', 'true');
-			sp.appendChild(dot);
-		}
 		sp.appendChild(document.createTextNode(label));
 		return sp;
 	}
@@ -182,4 +176,12 @@
 			});
 		}
 	};
+
+	document.addEventListener('DOMContentLoaded', function () {
+		if (window.location.hash !== '#wenpai-diagnostics') return;
+		const el = document.getElementById('wenpai-diagnostics');
+		if (!el) return;
+		el.open = true;
+		el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+	});
 })();

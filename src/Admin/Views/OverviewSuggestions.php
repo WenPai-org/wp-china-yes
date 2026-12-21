@@ -106,7 +106,7 @@ final class OverviewSuggestions {
 				'id'        => 'sug.passport',
 				'tag'       => __( '待绑定', 'wp-china-yes' ),
 				'tone'      => 'accent',
-				'title'     => __( '尚未关联文派云通行证', 'wp-china-yes' ),
+				'title'     => __( '尚未关联文派通行证', 'wp-china-yes' ),
 				'fix_kind'  => 'bind',
 				'fix_label' => __( '绑定本站', 'wp-china-yes' ),
 			);

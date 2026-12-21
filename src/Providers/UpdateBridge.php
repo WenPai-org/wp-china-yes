@@ -105,7 +105,71 @@ final class UpdateBridge implements Module {
 		if ( $this->in_recovery() ) {
 			return;
 		}
+		add_filter( 'wpcy_provider_credentials', array( $this, 'filter_provider_credentials' ), 10, 2 );
 		add_filter( 'pre_set_site_transient_update_plugins', array( $this, 'inject' ), 20, 1 );
+	}
+
+	/**
+	 * Expose connected provider credentials read-only so companion plugins (e.g. WPBridge)
+	 * can inherit the same store connection and instance UUID without duplicate activation.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param mixed  $creds Existing credentials payload.
+	 * @param string $id    Preset provider id (e.g. `weixiaoduo-mall`).
+	 * @return mixed
+	 */
+	public function filter_provider_credentials( $creds, string $id = '' ) {
+		if ( '' === $id || ! $this->service->is_connected( $id ) ) {
+			return $creds;
+		}
+		$preset = Presets::get( $id );
+		if ( null === $preset ) {
+			return $creds;
+		}
+		$store       = new Store();
+		$license_key = $store->license_key( $id );
+		if ( '' === $license_key ) {
+			return $creds;
+		}
+		$item = $store->item( $id );
+		return array(
+			'source'       => 'wp-china-yes',
+			'id'           => $id,
+			'api_url'      => $preset['api_url'],
+			'email_masked' => (string) ( $item['email_masked'] ?? '' ),
+			'license_key'  => $license_key,
+			'instance'     => $store->peek_instance( $id ),
+		);
+	}
+
+	/**
+	 * Whether WPBridge is active and already managing commercial updates for $id.
+	 *
+	 * When true, UpdateBridge yields transient injection so WPBridge remains the single
+	 * update source and avoids duplicate WC AM update calls or activation slots.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param string $id Preset provider id.
+	 */
+	public static function wpbridge_manages_provider( string $id ): bool {
+		if ( function_exists( 'apply_filters' ) ) {
+			$override = apply_filters( 'wpcy_wpbridge_manages_provider', null, $id );
+			if ( is_bool( $override ) ) {
+				return $override;
+			}
+		}
+		$bridge_active = defined( 'WPBRIDGE_VERSION' ) || class_exists( 'WPBridge\\Plugin', false );
+		if ( ! $bridge_active || ! function_exists( 'get_option' ) ) {
+			return false;
+		}
+		$bridge_settings = get_option( 'wpbridge_settings', array() );
+		if ( ! is_array( $bridge_settings ) || empty( $bridge_settings['vendors'] ) || ! is_array( $bridge_settings['vendors'] ) ) {
+			return false;
+		}
+		$vendor = $bridge_settings['vendors'][ $id ] ?? null;
+		return is_array( $vendor ) && ! empty( $vendor['enabled'] ) && ! empty( $vendor['api_url'] );
 	}
 
 	/**
@@ -133,6 +197,9 @@ final class UpdateBridge implements Module {
 		$plugins = is_array( $plugins ) ? $plugins : array();
 
 		foreach ( Presets::ids() as $id ) {
+			if ( self::wpbridge_manages_provider( $id ) ) {
+				continue;
+			}
 			if ( ! $this->service->is_connected( $id ) ) {
 				continue;
 			}

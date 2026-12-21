@@ -59,35 +59,56 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns', false ) ) {
 			if ( class_exists( 'Wenpai_Admin_Icons', false ) && Wenpai_Admin_Icons::has( 'chevron-down' ) ) {
 				$chevron = Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico wenpai-fold__chevron' );
 			}
-			$html = '<div class="' . esc_attr( self::classes( array( 'wenpai-folds', self::extra_class( $args ) ) ) ) . '"' . self::extra_attrs( $args ) . '>';
+			$list_style = self::resolve_icon_style( $args, true, 'Wenpai_Admin_UI::fold_list' );
+			$html       = '<div class="' . esc_attr( self::classes( array( 'wenpai-folds', self::extra_class( $args ) ) ) ) . '"' . self::extra_attrs( $args ) . '>';
 			foreach ( $items as $item ) {
 				if ( ! is_array( $item ) ) {
 					continue;
 				}
-				$html .= '<details class="wenpai-fold"' . self::id_attr( $item, 'id' ) . ( empty( $item['open'] ) ? '' : ' open' ) . '><summary>';
-				if ( ( isset( $item['logo_html'] ) && '' !== (string) $item['logo_html'] ) || ( isset( $item['logo'] ) && '' !== (string) $item['logo'] ) ) {
-					$html .= self::logo_html(
+				$item_style = isset( $item['icon_style'] ) && '' !== (string) $item['icon_style']
+					? self::resolve_icon_style( $item, false, 'Wenpai_Admin_UI::fold_list' )
+					: $list_style;
+				$has_logo   = ( isset( $item['logo_html'] ) && '' !== (string) $item['logo_html'] ) || ( isset( $item['logo'] ) && '' !== (string) $item['logo'] );
+				$has_icon   = ( isset( $item['icon_html'] ) && '' !== (string) $item['icon_html'] ) || ( isset( $item['icon'] ) && '' !== (string) $item['icon'] );
+				$lead_html  = '';
+				$is_bare    = false;
+				if ( $has_logo ) {
+					$lead_html = self::logo_html(
 						array(
 							'text' => isset( $item['logo'] ) ? (string) $item['logo'] : '',
 							'html' => isset( $item['logo_html'] ) ? (string) $item['logo_html'] : '',
 						)
 					);
-				} elseif ( ( isset( $item['icon_html'] ) && '' !== (string) $item['icon_html'] ) || ( isset( $item['icon'] ) && '' !== (string) $item['icon'] ) ) {
-					$html .= self::tile_html(
+				} elseif ( $has_icon ) {
+					$lead_html = self::row_icon_html(
 						array(
-							'icon'  => isset( $item['icon'] ) ? (string) $item['icon'] : '',
-							'html'  => isset( $item['icon_html'] ) ? (string) $item['icon_html'] : '',
-							'state' => isset( $item['state'] ) ? (string) $item['state'] : '',
-						)
+							'icon'      => isset( $item['icon'] ) ? (string) $item['icon'] : '',
+							'icon_html' => isset( $item['icon_html'] ) ? (string) $item['icon_html'] : '',
+							'state'     => isset( $item['state'] ) ? (string) $item['state'] : '',
+						),
+						$item_style
 					);
+					$is_bare   = 'bare' === $item_style && '' !== $lead_html;
 				}
-				$html .= '<span class="wenpai-fold__text"><span class="wenpai-fold__title">' . esc_html( isset( $item['title'] ) ? (string) $item['title'] : '' ) . '</span>';
+				$fold_cls = self::classes( array( 'wenpai-fold', $is_bare ? 'wenpai-fold--bare' : '' ) );
+				$title    = isset( $item['title'] ) ? (string) $item['title'] : '';
+				$tip      = self::item_tip_html( $item, $title );
+				$html    .= '<details class="' . esc_attr( $fold_cls ) . '"' . self::id_attr( $item, 'id' ) . ( empty( $item['open'] ) ? '' : ' open' ) . '><summary>';
+				$html    .= $lead_html;
+				$html    .= '<span class="wenpai-fold__text"><span class="wenpai-fold__title">' . esc_html( $title ) . $tip . '</span>';
 				if ( isset( $item['desc'] ) && '' !== (string) $item['desc'] ) {
 					$html .= '<span class="wenpai-fold__desc">' . esc_html( (string) $item['desc'] ) . '</span>';
 				}
 				$html .= '</span>';
+				$side  = '';
+				if ( isset( $item['meta'] ) && '' !== (string) $item['meta'] ) {
+					$side .= '<span class="wenpai-fold__meta">' . esc_html( (string) $item['meta'] ) . '</span>';
+				}
 				if ( isset( $item['pill'] ) && is_array( $item['pill'] ) ) {
-					$html .= '<span class="wenpai-fold__side">' . self::pill_html( self::pill_args( $item['pill'] ) ) . '</span>';
+					$side .= self::pill_html( self::pill_args( $item['pill'] ) );
+				}
+				if ( '' !== $side ) {
+					$html .= '<span class="wenpai-fold__side">' . $side . '</span>';
 				}
 				$html .= $chevron . '</summary><div class="wenpai-fold__body">';
 				if ( isset( $item['body_html'] ) ) {
@@ -139,7 +160,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns', false ) ) {
 				if ( ! is_array( $item ) ) {
 					continue;
 				}
-				$html     .= '<div class="wenpai-statbar__item"><dt>' . esc_html( isset( $item['label'] ) ? (string) $item['label'] : '' ) . '</dt>';
+				$label     = isset( $item['label'] ) ? (string) $item['label'] : '';
+				$tip       = self::item_tip_html( $item, $label );
+				$html     .= '<div class="wenpai-statbar__item"><dt>' . esc_html( $label ) . $tip . '</dt>';
 				$val_attrs = isset( $item['value_attrs'] ) && is_array( $item['value_attrs'] ) ? self::extra_attrs( array( 'attrs' => $item['value_attrs'] ) ) : '';
 				if ( ! empty( $item['empty'] ) ) {
 					$text  = isset( $item['empty_text'] ) && '' !== (string) $item['empty_text'] ? (string) $item['empty_text'] : $none;

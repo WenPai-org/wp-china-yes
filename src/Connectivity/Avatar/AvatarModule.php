@@ -329,7 +329,7 @@ final class AvatarModule implements ConditionalModule {
 			return $avatar_defaults;
 		}
 
-		$avatar_defaults['gravatar_default'] = __( '初认头像', 'wp-china-yes' );
+		$avatar_defaults['gravatar_default'] = __( 'Cravatar 默认头像', 'wp-china-yes' );
 
 		return $avatar_defaults;
 	}
@@ -342,8 +342,8 @@ final class AvatarModule implements ConditionalModule {
 	public function set_user_profile_picture_for_cravatar(): string {
 		$href = function_exists( 'esc_url' ) ? esc_url( 'https://cravatar.com' ) : 'https://cravatar.com';
 		$text = function_exists( 'esc_html__' )
-			? esc_html__( '您可以在初认头像修改您的资料图片', 'wp-china-yes' )
-			: '您可以在初认头像修改您的资料图片';
+			? esc_html__( '您可以在 Cravatar 修改您的资料图片', 'wp-china-yes' )
+			: '您可以在 Cravatar 修改您的资料图片';
 
 		return '<a href="' . $href . '" target="_blank">' . $text . '</a>';
 	}

@@ -13,7 +13,9 @@
 	margin: 0;
 }
 
-.wenpai-app .wenpai-status-list__row dd {
+.wenpai-app [data-wpcy-screen="diagnose"] .wenpai-status-list__row dd,
+.wenpai-app [data-wpcy-manifest-list] .wenpai-status-list__row dd,
+.wenpai-app [data-wpcy-outbound-layers] .wenpai-status-list__row dd {
 	justify-content: flex-end;
 	font-variant-numeric: tabular-nums;
 }

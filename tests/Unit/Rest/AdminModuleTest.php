@@ -228,7 +228,9 @@ class AdminModuleTest extends TestCase {
 		$remaining = array_values( $GLOBALS['submenu']['wpcy'] );
 		$this->assertCount( 2, $remaining );
 		$this->assertSame( 'wpcy', $remaining[0][2] );
+		$this->assertSame( '叶子', $remaining[0][0] );
 		$this->assertSame( 'wpslug', $remaining[1][2] );
+		$this->assertSame( '素格', $remaining[1][0] );
 	}
 
 	/**

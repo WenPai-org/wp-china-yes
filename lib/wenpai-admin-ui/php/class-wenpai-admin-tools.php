@@ -61,8 +61,9 @@ if ( ! class_exists( 'Wenpai_Admin_Tools', false ) ) {
 			$this->settings       = $settings;
 			$this->plugin         = isset( $args['plugin'] ) ? sanitize_key( (string) $args['plugin'] ) : '';
 			$this->plugin_version = isset( $args['plugin_version'] ) ? (string) $args['plugin_version'] : '';
-			$cap                  = isset( $args['capability'] ) ? (string) $args['capability'] : 'manage_options';
-			$this->capability     = '' !== $cap ? $cap : 'manage_options';
+			$default_cap          = 'network' === $settings->scope() ? 'manage_network_options' : 'manage_options';
+			$cap                  = isset( $args['capability'] ) ? (string) $args['capability'] : $default_cap;
+			$this->capability     = '' !== $cap ? $cap : $default_cap;
 			if ( '' === $this->plugin || ! function_exists( 'add_action' ) ) {
 				return;
 			}
@@ -402,7 +403,9 @@ if ( ! class_exists( 'Wenpai_Admin_Tools', false ) ) {
 		 * @return bool
 		 */
 		private function has_saved_secrets() {
-			$stored = get_option( $this->settings->option(), array() );
+			$stored = 'network' === $this->settings->scope() && function_exists( 'get_site_option' )
+				? get_site_option( $this->settings->option(), array() )
+				: get_option( $this->settings->option(), array() );
 			if ( ! is_array( $stored ) ) {
 				return false;
 			}
@@ -410,7 +413,8 @@ if ( ! class_exists( 'Wenpai_Admin_Tools', false ) ) {
 				if ( empty( $f['secret'] ) ) {
 					continue;
 				}
-				if ( isset( $stored[ $id ] ) && is_scalar( $stored[ $id ] ) && '' !== (string) $stored[ $id ] ) {
+				$val = $this->settings->get( $id );
+				if ( is_scalar( $val ) && '' !== (string) $val ) {
 					return true;
 				}
 			}
