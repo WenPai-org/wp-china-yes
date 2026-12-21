@@ -102,12 +102,6 @@ trait ConflictDetectorScanTrait {
 			$candidates[] = $matched_slug;
 		}
 
-		foreach ( $candidates as $cand ) {
-			if ( class_exists( '\Wenpai_Admin_Menu', false ) && \Wenpai_Admin_Menu::owns_page( $cand ) ) {
-				return (string) \Wenpai_Admin_Menu::url( $cand );
-			}
-		}
-
 		if ( isset( $GLOBALS['_parent_pages'] ) && is_array( $GLOBALS['_parent_pages'] ) ) {
 			$parents = $GLOBALS['_parent_pages'];
 			foreach ( $candidates as $cand ) {
@@ -117,6 +111,12 @@ trait ConflictDetectorScanTrait {
 					$rel    = $entry . '?page=' . rawurlencode( $cand );
 					return function_exists( 'admin_url' ) ? (string) admin_url( $rel ) : $rel;
 				}
+			}
+		}
+
+		foreach ( $candidates as $cand ) {
+			if ( class_exists( '\Wenpai_Admin_Menu', false ) && \Wenpai_Admin_Menu::owns_page( $cand ) ) {
+				return (string) \Wenpai_Admin_Menu::url( $cand );
 			}
 		}
 
