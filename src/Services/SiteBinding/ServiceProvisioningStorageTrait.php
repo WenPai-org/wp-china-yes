@@ -132,7 +132,7 @@ trait ServiceProvisioningStorageTrait {
 			$method = strtoupper( trim( $context['method'] ) );
 		} elseif ( isset( $_SERVER['REQUEST_METHOD'] ) && is_string( $_SERVER['REQUEST_METHOD'] ) ) {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- normalized via strtoupper/trim and strict allowlist below.
-			$raw_method = function_exists( 'wp_unslash' ) ? (string) wp_unslash( $_SERVER['REQUEST_METHOD'] ) : $_SERVER['REQUEST_METHOD'];
+			$raw_method = (string) wp_unslash( $_SERVER['REQUEST_METHOD'] );
 			$method     = strtoupper( trim( $raw_method ) );
 		}
 
@@ -191,7 +191,7 @@ trait ServiceProvisioningStorageTrait {
 
 		if ( isset( $_SERVER['HTTP_X_WP_NONCE'] ) && is_string( $_SERVER['HTTP_X_WP_NONCE'] ) ) {
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified via wp_verify_nonce.
-			$raw_hdr    = function_exists( 'wp_unslash' ) ? (string) wp_unslash( $_SERVER['HTTP_X_WP_NONCE'] ) : $_SERVER['HTTP_X_WP_NONCE'];
+			$raw_hdr    = (string) wp_unslash( $_SERVER['HTTP_X_WP_NONCE'] );
 			$rest_nonce = trim( $raw_hdr );
 			if ( '' !== $rest_nonce && false !== wp_verify_nonce( $rest_nonce, 'wp_rest' ) ) {
 				return true;
@@ -204,7 +204,7 @@ trait ServiceProvisioningStorageTrait {
 				continue;
 			}
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified via wp_verify_nonce.
-			$raw_field = function_exists( 'wp_unslash' ) ? (string) wp_unslash( $_POST[ $field ] ) : $_POST[ $field ];
+			$raw_field = (string) wp_unslash( $_POST[ $field ] );
 			$candidate = trim( $raw_field );
 			if ( '' === $candidate ) {
 				continue;
