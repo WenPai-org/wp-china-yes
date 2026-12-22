@@ -1,0 +1,55 @@
+name: Release Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install archive tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zip rsync unzip
+
+      - name: Build deterministic release archive
+        run: |
+          set -euo pipefail
+          bash scripts/gate.sh lint
+          bash scripts/gate.sh test
+          bash scripts/build-release.sh
+          unzip -tq dist/wp-china-yes-*.zip
+          (cd dist && sha256sum -c wp-china-yes-*.zip.sha256)
+
+      - name: Upload release package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wp-china-yes-release-package
+          path: |
+            dist/*.zip
+            dist/*.sha256
+
+      - name: Attach assets to GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip dist/*.sha256 --clobber
+          else
+            gh release create "$TAG" dist/*.zip dist/*.sha256 --generate-notes
+          fi
