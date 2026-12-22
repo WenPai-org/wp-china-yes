@@ -168,6 +168,13 @@ final class WhiteLabelView {
 		echo KitUi::field_row_input( 'wl_promo_cta_label', 'text', __( '推荐位按钮文字', 'wp-china-yes' ), '', $wl['promo_cta_label'], __( '例如：联系专属顾问 ↗', 'wp-china-yes' ), 32, $wl_locked );
 		echo KitUi::field_row_input( 'wl_promo_cta_url', 'url', __( '推荐位跳转地址', 'wp-china-yes' ), __( '留空时默认复用上方的工单或帮助中心地址。', 'wp-china-yes' ), $wl['promo_cta_url'], 'https://wenpai.org/renew', 300, $wl_locked );
 		echo '</div>';
+		echo KitUi::field_row_checkbox( 'wl_studio_mode', __( '启用工作室交付卡（工作空间替换）', 'wp-china-yes' ), __( '将「服务」与「诊断」页中的托管工作空间卡片替换为自有工作室入口，并隐藏官方商业云服务推荐。', 'wp-china-yes' ), $wl['studio_mode'], $wl_locked );
+		echo '<div class="wenpai-stack--xs" data-wpcy-wl-studio-fields="1"' . ( $wl['studio_mode'] ? '' : ' hidden' ) . '>';
+		echo KitUi::field_row_input( 'wl_workspace_name', 'text', __( '工作室工作空间名称', 'wp-china-yes' ), __( '留空时按上方品牌名称自动组合。', 'wp-china-yes' ), $wl['workspace_name'], __( '例如：星云建站托管工作空间', 'wp-china-yes' ), 64, $wl_locked );
+		echo KitUi::field_row_input( 'wl_workspace_url', 'url', __( '工作空间入口地址', 'wp-china-yes' ), __( '指向你的客户工作空间或运维门户。', 'wp-china-yes' ), $wl['workspace_url'], 'https://ops.example.com', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_status_page_url', 'url', __( '客户状态页地址', 'wp-china-yes' ), __( '可选，展示站外监控状态页或维护公告。', 'wp-china-yes' ), $wl['status_page_url'], 'https://status.example.com', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_ticket_url', 'url', __( '专属工单入口地址', 'wp-china-yes' ), __( '可选，留空时复用上方工单与反馈地址。', 'wp-china-yes' ), $wl['ticket_url'], 'https://support.example.com', 300, $wl_locked );
+		echo '</div>';
 		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		\Wenpai_Admin_UI::fold_list(
 			array(
@@ -176,7 +183,7 @@ final class WhiteLabelView {
 						'icon'      => 'info',
 						'title'     => __( '部署锁定说明（wp-config.php）', 'wp-china-yes' ),
 						'desc'      => __( '交付客户站时可通过 PHP 常量固定白标参数，防止后台误改', 'wp-china-yes' ),
-						'body_html' => '<p class="meta">' . esc_html__( '在 wp-config.php 中定义 WPCY_WHITELABEL 为 true 可锁定白标开关，并支持 WPCY_WHITELABEL_NAME、WPCY_WHITELABEL_NEWS_URL、WPCY_WHITELABEL_HIDE_PROMO 等常量覆盖对应字段。', 'wp-china-yes' ) . '</p>',
+						'body_html' => '<p class="meta">' . esc_html__( '在 wp-config.php 中定义 WPCY_WHITELABEL 为 true 可锁定白标开关，并支持 WPCY_WHITELABEL_NAME、WPCY_WHITELABEL_NEWS_URL、WPCY_WHITELABEL_HIDE_PROMO、WPCY_WHITELABEL_STUDIO_MODE、WPCY_WHITELABEL_WORKSPACE_URL、WPCY_WHITELABEL_STATUS_URL 与 WPCY_WHITELABEL_TICKET_URL 等常量覆盖对应字段。', 'wp-china-yes' ) . '</p>',
 					),
 				),
 			)

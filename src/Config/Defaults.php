@@ -73,6 +73,11 @@ final class Defaults {
 					'promo_desc'      => '',
 					'promo_cta_label' => '',
 					'promo_cta_url'   => '',
+					'studio_mode'     => false,
+					'workspace_name'  => '',
+					'workspace_url'   => '',
+					'status_page_url' => '',
+					'ticket_url'      => '',
 				),
 			),
 			'modules'              => array(

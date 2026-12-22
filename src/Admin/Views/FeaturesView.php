@@ -351,6 +351,13 @@ final class FeaturesView {
 				echo '<input type="hidden" name="wl_promo_desc" value="' . esc_attr( $wl['promo_desc'] ) . '">';
 				echo '<input type="hidden" name="wl_promo_cta_label" value="' . esc_attr( $wl['promo_cta_label'] ) . '">';
 				echo '<input type="hidden" name="wl_promo_cta_url" value="' . esc_attr( $wl['promo_cta_url'] ) . '">';
+				if ( ! empty( $wl['studio_mode'] ) ) {
+					echo '<input type="hidden" name="wl_studio_mode" value="1">';
+				}
+				echo '<input type="hidden" name="wl_workspace_name" value="' . esc_attr( $wl['workspace_name'] ) . '">';
+				echo '<input type="hidden" name="wl_workspace_url" value="' . esc_attr( $wl['workspace_url'] ) . '">';
+				echo '<input type="hidden" name="wl_status_page_url" value="' . esc_attr( $wl['status_page_url'] ) . '">';
+				echo '<input type="hidden" name="wl_ticket_url" value="' . esc_attr( $wl['ticket_url'] ) . '">';
 			}
 
 			\Wenpai_Admin_UI::card_open(

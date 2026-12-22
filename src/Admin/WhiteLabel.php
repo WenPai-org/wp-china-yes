@@ -271,10 +271,15 @@ final class WhiteLabel {
 	 * - WPCY_WHITELABEL_PROMO_TITLE  (string) Custom headline on Overview agency promo card.
 	 * - WPCY_WHITELABEL_PROMO_DESC   (string) Custom description on Overview agency promo card.
 	 * - WPCY_WHITELABEL_PROMO_CTA    (string) Custom CTA button label on Overview agency promo card.
-	 * - WPCY_WHITELABEL_PROMO_URL    (string) Custom CTA URL on Overview agency promo card.
+	 * - WPCY_WHITELABEL_PROMO_URL       (string) Custom CTA URL on Overview agency promo card.
+	 * - WPCY_WHITELABEL_STUDIO_MODE     (bool)   Enable Studio Workspace delivery card override.
+	 * - WPCY_WHITELABEL_WORKSPACE_NAME  (string) Custom Studio Workspace title.
+	 * - WPCY_WHITELABEL_WORKSPACE_URL   (string) Custom Studio Workspace URL.
+	 * - WPCY_WHITELABEL_STATUS_URL      (string) Custom client status page URL.
+	 * - WPCY_WHITELABEL_TICKET_URL      (string) Custom support ticket URL.
 	 *
 	 * @param array<string, mixed> $settings Settings snapshot.
-	 * @return array{entitled: bool, enabled: bool, locked: bool, brand_name: string, help_url: string, feedback_url: string, docs_url: string, news_feed_url: string, logo_url: string, hide_logo: bool, hide_links: bool, promo_hidden: bool, promo_badge: string, promo_title: string, promo_desc: string, promo_cta_label: string, promo_cta_url: string}
+	 * @return array{entitled: bool, enabled: bool, locked: bool, brand_name: string, help_url: string, feedback_url: string, docs_url: string, news_feed_url: string, logo_url: string, hide_logo: bool, hide_links: bool, promo_hidden: bool, promo_badge: string, promo_title: string, promo_desc: string, promo_cta_label: string, promo_cta_url: string, studio_mode: bool, workspace_name: string, workspace_url: string, status_page_url: string, ticket_url: string}
 	 */
 	public static function resolve( array $settings ): array {
 		$raw = isset( $settings['admin']['whitelabel'] ) && is_array( $settings['admin']['whitelabel'] )
@@ -296,6 +301,15 @@ final class WhiteLabel {
 		$promo_desc      = self::resolve_string( $raw, 'promo_desc', 'WPCY_WHITELABEL_PROMO_DESC' );
 		$promo_cta_label = self::resolve_string( $raw, 'promo_cta_label', 'WPCY_WHITELABEL_PROMO_CTA' );
 		$promo_cta_url   = self::resolve_string( $raw, 'promo_cta_url', 'WPCY_WHITELABEL_PROMO_URL' );
+		$workspace_name  = self::resolve_string( $raw, 'workspace_name', 'WPCY_WHITELABEL_WORKSPACE_NAME' );
+		$workspace_url   = self::resolve_string( $raw, 'workspace_url', 'WPCY_WHITELABEL_WORKSPACE_URL' );
+		$status_page_url = self::resolve_string( $raw, 'status_page_url', 'WPCY_WHITELABEL_STATUS_URL' );
+		$ticket_url      = self::resolve_string( $raw, 'ticket_url', 'WPCY_WHITELABEL_TICKET_URL' );
+
+		$studio_mode = ! empty( $raw['studio_mode'] );
+		if ( defined( 'WPCY_WHITELABEL_STUDIO_MODE' ) ) {
+			$studio_mode = (bool) constant( 'WPCY_WHITELABEL_STUDIO_MODE' );
+		}
 
 		$hide_logo = ! empty( $raw['hide_logo'] );
 		if ( defined( 'WPCY_WHITELABEL_HIDE_LOGO' ) ) {
@@ -332,6 +346,11 @@ final class WhiteLabel {
 			'promo_desc'      => $promo_desc,
 			'promo_cta_label' => $promo_cta_label,
 			'promo_cta_url'   => $promo_cta_url,
+			'studio_mode'     => $studio_mode,
+			'workspace_name'  => $workspace_name,
+			'workspace_url'   => $workspace_url,
+			'status_page_url' => $status_page_url,
+			'ticket_url'      => $ticket_url,
 		);
 	}
 
