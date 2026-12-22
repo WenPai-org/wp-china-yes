@@ -3880,3 +3880,153 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 @media (prefers-reduced-motion: reduce) {
 	.wenpai-app .wenpai-ecosvc-chev { transition: none; }
 }
+/* 0.16.2 Multisite UI primitives & D-54 opt-in usage statistics row.
+ * Tokens only; pure 400 weight; zero raw colors; wenpai-scoped selectors only. */
+
+.wenpai-app .wenpai-ms-scope {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wenpai-space-3);
+	flex-wrap: wrap;
+	padding: var(--wenpai-space-2-5) var(--wenpai-space-3-5);
+	border-radius: var(--wenpai-radius-md);
+	border: 1px solid var(--wenpai-line-card);
+	background: var(--wenpai-surface-soft);
+	color: var(--wenpai-ink);
+	font-size: var(--wenpai-text-meta);
+	line-height: var(--wenpai-leading-meta);
+	font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app .wenpai-ms-scope.is-network {
+	background: var(--wenpai-accent-soft);
+	border-color: var(--wenpai-accent-line);
+}
+
+.wenpai-app .wenpai-ms-scope__body {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wenpai-space-2);
+	flex-wrap: wrap;
+	min-inline-size: 0;
+}
+
+.wenpai-app .wenpai-ms-scope__ico {
+	display: inline-flex;
+	align-items: center;
+	color: var(--wenpai-ink-2);
+	flex: none;
+}
+
+.wenpai-app .wenpai-ms-scope.is-network .wenpai-ms-scope__ico {
+	color: var(--wenpai-accent);
+}
+
+.wenpai-app .wenpai-ms-scope__ico svg {
+	width: 16px;
+	height: 16px;
+}
+
+.wenpai-app .wenpai-ms-scope__title {
+	color: var(--wenpai-ink);
+	font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app .wenpai-ms-scope__desc {
+	color: var(--wenpai-ink-2);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
+}
+
+.wenpai-app .wenpai-ms-scope__link {
+	color: var(--wenpai-accent);
+	font-size: var(--wenpai-text-meta);
+	line-height: var(--wenpai-leading-meta);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.wenpai-app .wenpai-ms-scope__link:hover {
+	text-decoration: underline;
+}
+
+.wenpai-app .wenpai-ms-scope__link:focus-visible {
+	outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color);
+	outline-offset: var(--wenpai-focus-offset);
+	border-radius: var(--wenpai-radius-sm);
+}
+
+.wenpai-app .wenpai-ms-provenance {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wenpai-space-1-5);
+	flex-wrap: wrap;
+	vertical-align: middle;
+}
+
+.wenpai-app .wenpai-ms-badge--site_override {
+	background: var(--wenpai-accent-soft);
+	color: var(--wenpai-accent);
+}
+
+.wenpai-app .wenpai-ms-reset {
+	appearance: none;
+	background: transparent;
+	border: 0;
+	padding: var(--wenpai-space-0-5) var(--wenpai-space-1-5);
+	margin: 0;
+	border-radius: var(--wenpai-radius-sm);
+	color: var(--wenpai-accent);
+	font-family: inherit;
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
+	font-weight: var(--wenpai-weight-regular);
+	cursor: pointer;
+}
+
+.wenpai-app .wenpai-ms-reset:hover {
+	background: var(--wenpai-accent-soft);
+	text-decoration: underline;
+}
+
+.wenpai-app .wenpai-ms-reset:focus-visible {
+	outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color);
+	outline-offset: var(--wenpai-focus-offset);
+}
+
+.wenpai-app .wenpai-ms-lock-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wenpai-space-1-5);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
+	color: var(--wenpai-ink-2);
+	font-weight: var(--wenpai-weight-regular);
+	cursor: pointer;
+	user-select: none;
+}
+
+.wenpai-app .wenpai-ms-lock-toggle__input {
+	margin: 0;
+	accent-color: var(--wenpai-accent);
+	cursor: pointer;
+}
+
+.wenpai-app .wenpai-ms-lock-toggle.is-disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.wenpai-app .wenpai-help-telemetry-form {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wenpai-space-2);
+	margin: 0;
+}
+
+@media (max-width: 782px) {
+	.wenpai-app .wenpai-ms-scope {
+		align-items: flex-start;
+	}
+}

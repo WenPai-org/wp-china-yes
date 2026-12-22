@@ -65,7 +65,6 @@ BANNED_COPY_SUBSTR = (
     "Quorum",
     "Vantages",
     "文派对象存储",
-    "文派素格",
     "文派桥接",
     "Git It Write",
 )

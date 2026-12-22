@@ -158,6 +158,8 @@ if ( ! function_exists( 'wenpai_plugin_core_require_manifest' ) ) {
 				'Http/SafeHttpClient.php',
 				'Storage/OptionMergeHelper.php',
 				'Storage/MultisiteOptionStore.php',
+				'Jobs/BatchLock.php',
+				'Storage/SchemaMigrator.php',
 				'Ecosystem/AllowlistExporter.php',
 				'Ecosystem/EcoServiceGuard.php',
 				'Passport/IdentitySanitizer.php',
@@ -169,6 +171,11 @@ if ( ! function_exists( 'wenpai_plugin_core_require_manifest' ) ) {
 				'Updater/UpdaterInfoFormatter.php',
 				'Updater/UpdaterClient.php',
 				'ControlPlane/AgentControlState.php',
+				'Telemetry/UsageBeacon.php',
+				'Ecosystem/SuiteRegistrar.php',
+				'Abilities/AbilityContract.php',
+				'Abilities/WriteGuardStore.php',
+				'Abilities/WriteGuard.php',
 			);
 		}
 

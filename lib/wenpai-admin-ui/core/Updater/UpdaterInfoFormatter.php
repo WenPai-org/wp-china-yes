@@ -126,7 +126,11 @@ final class UpdaterInfoFormatter {
 			return '';
 		}
 		if ( 0 === strpos( $trimmed_all, '<' ) && 0 !== strpos( $trimmed_all, '<!--' ) ) {
-			return $text;
+			if ( function_exists( 'wp_kses_post' ) ) {
+				return (string) wp_kses_post( $text );
+			}
+			$stripped = (string) preg_replace( '#<(script|style|iframe|object|embed)\\b[^>]*>.*?</\\1>#is', '', $text );
+			return (string) preg_replace( "#\\son[a-z]+\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s>]+)#i", '', $stripped );
 		}
 
 		$clean = (string) preg_replace( '/---\s*\n\s*<!--\s*feicode-ai.*$/s', '', $text );

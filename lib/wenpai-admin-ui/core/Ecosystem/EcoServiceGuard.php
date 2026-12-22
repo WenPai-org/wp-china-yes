@@ -111,6 +111,16 @@ final class EcoServiceGuard {
 	}
 
 	/**
+	 * Short alias for is_service_enabled().
+	 *
+	 * @param string $service_id Canonical service ID.
+	 * @return bool
+	 */
+	public function is_enabled( string $service_id ): bool {
+		return $this->is_service_enabled( $service_id );
+	}
+
+	/**
 	 * Assert a service is enabled before making an outbound call or running Cron.
 	 *
 	 * @param string $service_id Canonical service ID.
