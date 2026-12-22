@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin::deactivate() clears the telemetry cron, network-wide on multisite.
+ * Plugin::deactivate() clears all 7 scheduled plugin cron hooks, network-wide on multisite.
  *
  * @package WenPai\ChinaYes
  * @since   4.0.0
@@ -11,7 +11,13 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Tests\Unit\Core;
 
 use PHPUnit\Framework\TestCase;
+use WenPai\ChinaYes\Admin\Announcements\AnnouncementsModule;
+use WenPai\ChinaYes\Connectivity\PublicAssets\Manifest;
+use WenPai\ChinaYes\Connectivity\PublicAssets\SlowResourceRuleset;
 use WenPai\ChinaYes\Core\Plugin;
+use WenPai\ChinaYes\Diagnostics\DiagnosticsModule;
+use WenPai\ChinaYes\Services\Catalog\PublicCatalog;
+use WenPai\ChinaYes\Services\SiteBinding\SiteBindingModule;
 use WenPai\ChinaYes\Telemetry\TelemetryModule;
 
 /**
@@ -39,17 +45,71 @@ class PluginDeactivateTest extends TestCase {
 	}
 
 	/**
-	 * Blog ids whose telemetry cron was cleared.
+	 * Blog ids whose full set of 7 plugin cron hooks was cleared.
 	 *
 	 * @return int[]
 	 */
 	private function cleared_blogs(): array {
-		$blogs = array();
-		foreach ( DeactivateStore::$cleared as $row ) {
-			$this->assertSame( TelemetryModule::CRON_HOOK, $row[1] );
-			$blogs[] = $row[0];
+		$expected = Plugin::CRON_HOOKS;
+		$per_blog = count( $expected );
+		$this->assertSame( 0, count( DeactivateStore::$cleared ) % $per_blog, 'Expected complete 7-hook batches per blog.' );
+
+		$chunks = array_chunk( DeactivateStore::$cleared, $per_blog );
+		$blogs  = array();
+		foreach ( $chunks as $chunk ) {
+			$blog_id = $chunk[0][0];
+			$hooks   = array();
+			foreach ( $chunk as $row ) {
+				$this->assertSame( $blog_id, $row[0] );
+				$hooks[] = $row[1];
+			}
+			$this->assertSame( $expected, $hooks );
+			$blogs[] = $blog_id;
 		}
 		return $blogs;
+	}
+
+	/**
+	 * Plugin::CRON_HOOKS enumerates all 7 scheduled hooks and plugin header keeps 3.9.3 + /languages.
+	 */
+	public function test_cron_hooks_constant_and_plugin_headers() {
+		$expected = array(
+			'wpcy_daily_telemetry',
+			'wpcy_announcements_refresh',
+			'wpcy_slow_resource_ruleset_sync',
+			'wpcy_diagnostics_check',
+			'wpcy_mirror_manifest_sync',
+			'wpcy_sync_public_catalog',
+			'wpcy_binding_confirm',
+		);
+
+		$this->assertSame( $expected, Plugin::CRON_HOOKS );
+		$this->assertSame(
+			array(
+				TelemetryModule::CRON_HOOK,
+				AnnouncementsModule::CRON_HOOK,
+				SlowResourceRuleset::CRON_HOOK,
+				DiagnosticsModule::CRON_HOOK,
+				Manifest::CRON_HOOK,
+				PublicCatalog::CRON_HOOK,
+				SiteBindingModule::CRON_HOOK,
+			),
+			Plugin::CRON_HOOKS
+		);
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading local plugin source file in unit test.
+		$main_file = (string) file_get_contents( dirname( __DIR__, 3 ) . '/wp-china-yes.php' );
+		$this->assertStringContainsString( ' * Version: 3.9.3', $main_file );
+		$this->assertStringContainsString( ' * Requires PHP: 8.0', $main_file );
+		$this->assertStringContainsString( ' * Domain Path: /languages', $main_file );
+
+		$pot_path = dirname( __DIR__, 3 ) . '/languages/wp-china-yes.pot';
+		$this->assertFileExists( $pot_path );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading local POT file in unit test.
+		$pot = (string) file_get_contents( $pot_path );
+		$this->assertStringContainsString( 'Project-Id-Version: 文派叶子 3.9.3', $pot );
+		$this->assertStringContainsString( 'X-Domain: wp-china-yes', $pot );
+		$this->assertStringNotContainsString( 'gapp-', $pot );
 	}
 
 	/**

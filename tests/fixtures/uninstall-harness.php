@@ -29,6 +29,10 @@ function delete_transient( $name ) {
 	$GLOBALS['wpcy_calls'][] = array( 'delete_transient', $GLOBALS['wpcy_blog'], $name );
 	return true;
 }
+function wp_clear_scheduled_hook( $hook ) {
+	$GLOBALS['wpcy_calls'][] = array( 'wp_clear_scheduled_hook', $GLOBALS['wpcy_blog'], (string) $hook );
+	return 1;
+}
 function is_multisite() {
 	return 'multisite' === $GLOBALS['wpcy_mode'];
 }
