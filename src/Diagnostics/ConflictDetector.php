@@ -153,7 +153,7 @@ final class ConflictDetector {
 			'top'         => true,
 			'pages'       => array( 'wpdocs' ),
 			'installable' => false,
-			'url'         => 'https://wpcy.com/docs',
+			'url'         => 'https://wpcy.com/document',
 			'synergy'     => '站点知识库与帮助文档目录已由文派文档协同管理。',
 		),
 		'wpbee'                => array(
@@ -193,7 +193,7 @@ final class ConflictDetector {
 			'top'         => false,
 			'pages'       => array( 'wpmaps' ),
 			'installable' => false,
-			'url'         => 'https://wpcy.com/maps',
+			'url'         => 'https://maps.motucloud.com/',
 			'synergy'     => '国内地图嵌入与位置名片展示已由文派地图协同管理。',
 		),
 	);
