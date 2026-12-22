@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Rest;
 
+use WenPai\ChinaYes\Config\MultisiteStore;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Config\Validator;
@@ -182,6 +183,16 @@ final class DocumentWriter {
 				__( '网络管理员已锁定这些设置，子站点暂时无法修改。', 'wp-china-yes' ),
 				409,
 				array( 'fields' => $locked_fields )
+			);
+		}
+
+		$locked_key_fields = MultisiteStore::changed_locked_keys( $clean, $baseline );
+		if ( array() !== $locked_key_fields ) {
+			return RestError::make(
+				'wpcy_settings_locked',
+				__( '网络管理员已锁定这些设置，子站点暂时无法修改。', 'wp-china-yes' ),
+				409,
+				array( 'fields' => $locked_key_fields )
 			);
 		}
 

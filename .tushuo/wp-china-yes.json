@@ -1,0 +1,141 @@
+{
+  "name": "wp-china-yes",
+  "title": "文派叶子（WPCY.COM）快速上手与配置教程",
+  "plugin": "wp-china-yes",
+  "preset": "tutorial",
+  "wpAdminPath": "admin.php?page=wpcy",
+  "readyWait": 800,
+  "setup": [
+    {
+      "waitFor": ".wenpai-app",
+      "timeout": 10000
+    }
+  ],
+  "shots": [
+    {
+      "name": "overview",
+      "title": "查看加速概览、近 7 日趋势与核心节点延迟",
+      "caption": "进入文派叶子概览页，可集中查看当前场景状态、核心加速通道健康度、近 7 日改写趋势以及近期运行记录。",
+      "do": [
+        {
+          "waitFor": "[data-wpcy-screen=\"overview\"]",
+          "timeout": 10000
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wenpai-card-title=\"核心节点测速\"]",
+          "label": "查看文派镜像、adminCDN 与 Cravatar 节点延迟"
+        },
+        {
+          "n": 2,
+          "sel": "[data-wenpai-card-title=\"近期运行记录\"]",
+          "label": "跟踪节点自动回退与推荐优化建议"
+        },
+        {
+          "n": 3,
+          "sel": "[data-wenpai-card-title=\"文派组件\"]",
+          "label": "一键查看或跳转已安装的文派生态插件"
+        }
+      ]
+    },
+    {
+      "name": "settings-and-mirror",
+      "title": "选择站点场景并启用国内镜像与前端库加速",
+      "caption": "切换至设置页签，按站点面向区域选择国内站、跨境站或混合站，并一键开启核心加速通道。",
+      "do": [
+        {
+          "click": "a.wenpai-tab[href*=\"wpcy-connect\"]"
+        },
+        {
+          "waitFor": "#wpcy-settings-form",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": ".choice-cards",
+          "label": "按服务器与访客位置选择国内站、跨境站或混合站"
+        },
+        {
+          "n": 2,
+          "sel": "[data-wpcy-apply-preset=\"1\"]",
+          "label": "一键套用当前场景推荐的加速组合"
+        },
+        {
+          "n": 3,
+          "sel": "input[name=\"wporg_enabled\"]",
+          "label": "启用 WordPress.org 国内镜像与中文语言包加速"
+        }
+      ]
+    },
+    {
+      "name": "services-and-features",
+      "title": "管理云端加速通道与生态独立插件协同",
+      "caption": "在服务页签可查看基础通道与文派生态独立插件的协同状态；安装独立插件后对应模块会自动显示已接管。",
+      "do": [
+        {
+          "click": "a.wenpai-tab[href*=\"wpcy-services\"]"
+        },
+        {
+          "waitFor": "[data-wpcy-screen=\"services\"]",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wpcy-core-card=\"wporg\"]",
+          "label": "查看 WordPress.org 镜像通道实时状态"
+        },
+        {
+          "n": 2,
+          "sel": "[data-wpcy-core-card=\"admincdn\"]",
+          "label": "查看公共前端库加速（adminCDN）通道状态"
+        },
+        {
+          "n": 3,
+          "sel": "[data-wpcy-catalog-filter=\"1\"]",
+          "label": "按分类筛选文派生态组件与轻便应用"
+        }
+      ]
+    },
+    {
+      "name": "help-and-privacy",
+      "title": "隐私优先的匿名统计开关与环境诊断汇总",
+      "caption": "在帮助与支持页中，匿名使用统计默认关闭，由站长按需自愿开启；支持一键复制全站文派插件脱敏诊断信息。",
+      "do": [
+        {
+          "click": ".wenpai-head-right a[href*=\"view=help\"]"
+        },
+        {
+          "waitFor": "[data-wenpai-telemetry-card=\"1\"]",
+          "timeout": 10000
+        },
+        {
+          "wait": 300
+        }
+      ],
+      "marks": [
+        {
+          "n": 1,
+          "sel": "[data-wenpai-telemetry-card=\"1\"]",
+          "label": "按需开启或保持关闭匿名统计（默认关闭、零个人数据）"
+        },
+        {
+          "n": 2,
+          "sel": "#wenpai-diagnostics",
+          "label": "复制全站文派插件脱敏诊断信息用于工单排查"
+        }
+      ]
+    }
+  ]
+}

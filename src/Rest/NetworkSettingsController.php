@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Rest;
 
+use WenPai\ChinaYes\Config\MultisiteStore;
 use WenPai\ChinaYes\Config\Schema;
 use WP_Error;
 use WP_REST_Request;
@@ -66,8 +67,18 @@ final class NetworkSettingsController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function update_item( WP_REST_Request $request ) {
-		$body = SettingsController::body( $request );
+		$body        = SettingsController::body( $request );
+		$locked_keys = null;
+		$hide_menu   = null;
 		if ( is_array( $body ) ) {
+			if ( array_key_exists( '_wenpai_locked_keys', $body ) && is_array( $body['_wenpai_locked_keys'] ) ) {
+				$locked_keys = array_values( array_map( 'strval', $body['_wenpai_locked_keys'] ) );
+			}
+			unset( $body['_wenpai_locked_keys'] );
+			if ( array_key_exists( '_wenpai_hide_subsite_menu', $body ) ) {
+				$hide_menu = ! empty( $body['_wenpai_hide_subsite_menu'] );
+			}
+			unset( $body['_wenpai_hide_subsite_menu'] );
 			unset( $body['profile_confirmed_at'] );
 			if ( array_key_exists( 'profile', $body ) ) {
 				$body['profile_confirmed_at'] = RestError::now();
@@ -83,6 +94,15 @@ final class NetworkSettingsController {
 			return $result;
 		}
 
-		return RestError::ok( $this->writer->network_document() );
+		$doc = $this->writer->network_document();
+		MultisiteStore::sync_from_network_document( $doc );
+		if ( null !== $locked_keys ) {
+			MultisiteStore::set_locked_keys( $locked_keys );
+		}
+		if ( null !== $hide_menu ) {
+			MultisiteStore::set_subsite_menu_hidden( $hide_menu );
+		}
+
+		return RestError::ok( $doc );
 	}
 }
