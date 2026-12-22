@@ -70,7 +70,7 @@
 		function renderList() {
 			if (chk) {
 				chk.checked = !!state.enabled;
-				const lbl = chk.parentElement && chk.parentElement.querySelector('.wenpai-switch__label');
+				const lbl = chk.parentElement && chk.parentElement.querySelector('.wenpai-switch__state');
 				if (lbl) lbl.textContent = state.enabled ? '已开启' : '未开启';
 			}
 			if (!listEl) return;

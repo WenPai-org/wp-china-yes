@@ -164,7 +164,7 @@ final class AbilitiesAndEcoServicesTest extends TestCase {
 		$status                 = Abilities::execute_status();
 		$this->assertIsArray( $status );
 		$this->assertSame( 'wp-china-yes', $status['plugin'] );
-		$this->assertSame( '3.9.3', $status['version'] );
+		$this->assertSame( '4.0.0', $status['version'] );
 		$this->assertSame( 'auto', $status['mirrors']['wordpress_org'] );
 		$this->assertSame( 'frontend', $status['mirrors']['public_assets_scope'] );
 		$this->assertSame( 'cravatar_cn', $status['integrations']['cravatar'] );

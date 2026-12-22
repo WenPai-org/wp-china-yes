@@ -9,7 +9,7 @@
   "channel": "wporg",
   "multisite_profile": "M1",
   "lifecycle": "active",
-  "version": "3.9.3",
+  "version": "4.0.0",
   "requires_wp": "4.9",
   "tested_wp": "7.2",
   "requires_php": "8.0",

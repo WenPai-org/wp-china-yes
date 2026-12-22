@@ -5,7 +5,7 @@
  * Description: 文派叶子（WPCY.COM）：文派开源生态基础设施插件，提供 WordPress 国内镜像加速、公共前端库与头像加速、菜单收纳与统一站点通行证。
  * Author: 文派开源
  * Author URI: https://wpcy.com
- * Version: 3.9.3
+ * Version: 4.0.0
  * Update URI: https://updates.wenpai.net
  * License: GPLv3 or later
  * Text Domain: wp-china-yes
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CHINA_YES_VERSION', '3.9.3' );
+define( 'CHINA_YES_VERSION', '4.0.0' );
 define( 'CHINA_YES_PLUGIN_FILE', __FILE__ );
 define( 'CHINA_YES_PLUGIN_URL', plugin_dir_url( CHINA_YES_PLUGIN_FILE ) );
 define( 'CHINA_YES_PLUGIN_PATH', plugin_dir_path( CHINA_YES_PLUGIN_FILE ) );
