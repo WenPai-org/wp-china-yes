@@ -161,6 +161,11 @@ trait SchemaSectionsTrait {
 					'promo_desc'      => '',
 					'promo_cta_label' => '',
 					'promo_cta_url'   => '',
+					'studio_mode'     => false,
+					'workspace_name'  => '',
+					'workspace_url'   => '',
+					'status_page_url' => '',
+					'ticket_url'      => '',
 				),
 			),
 			'properties'           => array(
@@ -200,6 +205,11 @@ trait SchemaSectionsTrait {
 						'promo_desc'      => '',
 						'promo_cta_label' => '',
 						'promo_cta_url'   => '',
+						'studio_mode'     => false,
+						'workspace_name'  => '',
+						'workspace_url'   => '',
+						'status_page_url' => '',
+						'ticket_url'      => '',
 					),
 					'properties'           => array(
 						'enabled'         => array(
@@ -269,6 +279,30 @@ trait SchemaSectionsTrait {
 							'default'   => '',
 						),
 						'promo_cta_url'   => array(
+							'type'      => 'string',
+							'maxLength' => 300,
+							'default'   => '',
+						),
+						'studio_mode'     => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
+						'workspace_name'  => array(
+							'type'      => 'string',
+							'maxLength' => 64,
+							'default'   => '',
+						),
+						'workspace_url'   => array(
+							'type'      => 'string',
+							'maxLength' => 300,
+							'default'   => '',
+						),
+						'status_page_url' => array(
+							'type'      => 'string',
+							'maxLength' => 300,
+							'default'   => '',
+						),
+						'ticket_url'      => array(
 							'type'      => 'string',
 							'maxLength' => 300,
 							'default'   => '',

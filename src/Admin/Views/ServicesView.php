@@ -342,6 +342,8 @@ final class ServicesView {
 			\Wenpai_Admin_UI::card_close();
 		}
 
+		WorkspaceSection::render_services_card( $settings );
+
 		echo '</div>';
 	}
 

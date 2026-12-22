@@ -439,6 +439,7 @@ final class DiagnoseView {
 				)
 			);
 		}
+		WorkspaceSection::render_diagnose_row( $settings );
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'meta'    => $fix_count > 0
