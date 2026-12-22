@@ -395,6 +395,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 		 *                                          Omit when $quick_links already covers doc and feedback URLs to avoid duplication.
 		 *     @type string|array $feedback         Optional feedback link config forwarded to help_html().
 		 *     @type array        $diagnostics      Optional collapsed diagnostics disclosure card:
+		 *     @type array        $telemetry_opt_in Optional D-54 opt-in zero-PII telemetry toggle config (enabled, option_name, action_url, nonce, endpoint_label, whitelabel).
 		 *                                          array( title?, desc?, meta?, icon?, open?, items?, body_html?, copy_text?, copy_label?, note? ).
 		 *     @type string       $slug             Optional plugin slug for white-label filter resolution.
 		 *     @type bool         $whitelabel       Optional explicit white-label flag.
@@ -580,6 +581,12 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 						$sections .= self::disclosure_html( $diag_args );
 					}
 				}
+			}
+
+			// 4. Optional D-54 opt-in zero-PII usage statistics toggle (suppressed under white-label).
+			$telemetry = isset( $args['telemetry_opt_in'] ) && is_array( $args['telemetry_opt_in'] ) ? $args['telemetry_opt_in'] : array();
+			if ( array() !== $telemetry ) {
+				$sections .= self::help_page_telemetry_html( $telemetry, $hide_links, $caller_slug );
 			}
 
 			if ( '' === $sections ) {

@@ -1,6 +1,6 @@
 <?php
 /**
- * Canonical 21-item WenPai open-source ecosystem service registry (ARCH-STD-2026-12 v1.1).
+ * Canonical 22-item WenPai open-source ecosystem service registry (ARCH-STD-2026-12 v1.1).
  *
  * Pure read-only data dictionary consumed by EcoServiceGuard and AllowlistExporter.
  * Zero outbound HTTP.
@@ -16,12 +16,12 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
 }
 
 /**
- * Read-only catalog of all 21 standard WenPai ecosystem services.
+ * Read-only catalog of all 22 standard WenPai ecosystem services.
  */
 final class EcosystemCatalog {
 
 	/**
-	 * Return all 21 canonical service definitions keyed by service_id.
+	 * Return all 22 canonical service definitions keyed by service_id.
 	 *
 	 * @return array<string, array{
 	 *     id: string,
@@ -268,6 +268,17 @@ final class EcosystemCatalog {
 				'default_enabled' => false,
 				'requires_wallet' => false,
 			),
+			'telemetry_usage'       => array(
+				'id'              => 'telemetry_usage',
+				'label'           => '匿名使用情况统计',
+				'tier'            => 3,
+				'mode'            => 'experience',
+				'domains'         => array( 'updates.wenpai.net' ),
+				'data_boundary'   => '不可逆站点哈希、插件与环境版本号及已启用功能标识（零域名、零邮箱、零 IP、零密钥）',
+				'disable_impact'  => '默认关闭（Opt-in），停用后不向统计节点发送任何周期性使用统计',
+				'default_enabled' => false,
+				'requires_wallet' => false,
+			),
 		);
 	}
 
@@ -293,7 +304,7 @@ final class EcosystemCatalog {
 	}
 
 	/**
-	 * Return ordered list of all 21 canonical service IDs.
+	 * Return ordered list of all 22 canonical service IDs.
 	 *
 	 * @return array<int, string>
 	 */

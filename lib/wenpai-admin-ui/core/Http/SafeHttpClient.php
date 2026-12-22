@@ -434,6 +434,12 @@ final class SafeHttpClient {
 				: ( '远程接口返回异常状态（HTTP ' . $status . '）。' );
 			return new \WP_Error( 'wenpai_http_status_error', $remote_msg, array( 'status' => $status ) );
 		}
+		if ( 204 === $status && '' === trim( $body ) ) {
+			return array(
+				'ok'     => true,
+				'status' => 204,
+			);
+		}
 		if ( ! is_array( $decoded ) ) {
 			return new \WP_Error( 'wenpai_http_invalid_json', '远程接口未返回有效的 JSON 对象。', array( 'status' => 502 ) );
 		}

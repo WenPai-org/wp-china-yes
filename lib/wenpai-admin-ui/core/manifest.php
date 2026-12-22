@@ -26,6 +26,8 @@ return array(
 	'Http/SafeHttpClient.php',
 	'Storage/OptionMergeHelper.php',
 	'Storage/MultisiteOptionStore.php',
+	'Jobs/BatchLock.php',
+	'Storage/SchemaMigrator.php',
 	'Ecosystem/AllowlistExporter.php',
 	'Ecosystem/EcoServiceGuard.php',
 	'Passport/IdentitySanitizer.php',
@@ -37,4 +39,9 @@ return array(
 	'Updater/UpdaterInfoFormatter.php',
 	'Updater/UpdaterClient.php',
 	'ControlPlane/AgentControlState.php',
+	'Telemetry/UsageBeacon.php',
+	'Ecosystem/SuiteRegistrar.php',
+	'Abilities/AbilityContract.php',
+	'Abilities/WriteGuardStore.php',
+	'Abilities/WriteGuard.php',
 );

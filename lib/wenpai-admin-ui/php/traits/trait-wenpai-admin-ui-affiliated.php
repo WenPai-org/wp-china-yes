@@ -18,6 +18,61 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 	trait Wenpai_Admin_UI_Affiliated {
 
 		/**
+		 * Append standardized WenPai UTM query parameters to an external HTTPS URL.
+		 *
+		 * Returns the URL untouched when empty, non-HTTPS, already carrying utm_source=,
+		 * or when white-label / hide_links suppression is active.
+		 *
+		 * @since 0.16.2
+		 *
+		 * @param string $url     Target URL.
+		 * @param string $slug    Calling or target plugin slug for utm_campaign.
+		 * @param string $slot    UI placement slot for utm_medium (e.g. help, affiliated).
+		 * @param array  $display Optional display flags (whitelabel, hide_links).
+		 * @return string
+		 */
+		public static function outbound_url( $url, $slug = '', $slot = 'help', $display = array() ) {
+			$raw = is_scalar( $url ) ? trim( (string) $url ) : '';
+			if ( '' === $raw || 0 !== stripos( $raw, 'https://' ) || false !== stripos( $raw, 'utm_source=' ) ) {
+				return $raw;
+			}
+			$display = is_array( $display ) ? $display : array();
+			if ( ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] ) ) {
+				return $raw;
+			}
+			if ( ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
+				|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) ) ) {
+				return $raw;
+			}
+
+			$clean_slot = function_exists( 'sanitize_key' )
+				? sanitize_key( (string) $slot )
+				: (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( (string) $slot ) ) );
+			$clean_slug = function_exists( 'sanitize_key' )
+				? sanitize_key( (string) $slug )
+				: (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( (string) $slug ) ) );
+			if ( '' === $clean_slot ) {
+				$clean_slot = 'help';
+			}
+			$params = array(
+				'utm_source' => 'wp-plugin',
+				'utm_medium' => $clean_slot,
+			);
+			if ( '' !== $clean_slug ) {
+				$params['utm_campaign'] = $clean_slug;
+			}
+
+			if ( function_exists( 'add_query_arg' ) ) {
+				return (string) add_query_arg( $params, $raw );
+			}
+			$frag_pos = strpos( $raw, '#' );
+			$fragment = false !== $frag_pos ? substr( $raw, $frag_pos ) : '';
+			$base     = false !== $frag_pos ? substr( $raw, 0, $frag_pos ) : $raw;
+			$sep      = false !== strpos( $base, '?' ) ? '&' : '?';
+			return $base . $sep . http_build_query( $params, '', '&' ) . $fragment;
+		}
+
+		/**
 		 * Detect local WordPress site context for context-aware plugin recommendations.
 		 *
 		 * Pure local signals (zero outbound HTTP): WPCY scene profile, WooCommerce store
@@ -344,14 +399,14 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 				$card_args = self::build_plugin_card_args( $title, $icon, $args );
 				$html     .= self::card_open_html( $card_args );
 				foreach ( $items as $item ) {
-					$html .= self::render_ecosystem_plugin_row_html( $item, $show_learn_more, $hide_links );
+					$html .= self::render_ecosystem_plugin_row_html( $item, $show_learn_more, $hide_links, $current_slug );
 				}
 				if ( array() !== $drawer_items ) {
 					$drawer_html = '';
 					$names       = array();
 					foreach ( $drawer_items as $extra ) {
 						$names[]      = preg_replace( '/（[^）]*）/', '', (string) $extra['label'] );
-						$drawer_html .= self::render_ecosystem_plugin_row_html( $extra, $show_learn_more, $hide_links );
+						$drawer_html .= self::render_ecosystem_plugin_row_html( $extra, $show_learn_more, $hide_links, $current_slug );
 					}
 					$preview = implode( ' / ', array_slice( $names, 0, 5 ) ) . ( count( $names ) > 5 ? ' …' : '' );
 					$html   .= self::fold_list_html(
@@ -461,14 +516,14 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 
 			$html = self::card_open_html( $card_args );
 			foreach ( $featured as $item ) {
-				$html .= self::render_ecosystem_plugin_row_html( $item, $show_learn_more, $hide_links );
+				$html .= self::render_ecosystem_plugin_row_html( $item, $show_learn_more, $hide_links, $current_slug );
 			}
 			if ( array() !== $others && ! $hide_uninstalled ) {
 				$drawer_html = '';
 				$names       = array();
 				foreach ( $others as $extra ) {
 					$names[]      = preg_replace( '/（[^）]*）/', '', (string) $extra['label'] );
-					$drawer_html .= self::render_ecosystem_plugin_row_html( $extra, $show_learn_more, $hide_links );
+					$drawer_html .= self::render_ecosystem_plugin_row_html( $extra, $show_learn_more, $hide_links, $current_slug );
 				}
 				$preview = implode( ' / ', array_slice( $names, 0, 5 ) ) . ( count( $names ) > 5 ? ' …' : '' );
 				$html   .= self::fold_list_html(
@@ -600,9 +655,10 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 		 * @param array<string, mixed> $item            Normalized catalog entry.
 		 * @param bool                 $show_learn_more Show 「了解」 action for uninstalled rows.
 		 * @param bool                 $hide_links      Whether white-label hides outbound links.
+		 * @param string               $current_slug    Optional calling plugin slug for outbound attribution.
 		 * @return string
 		 */
-		private static function render_ecosystem_plugin_row_html( array $item, $show_learn_more, $hide_links ) {
+		private static function render_ecosystem_plugin_row_html( array $item, $show_learn_more, $hide_links, $current_slug = '' ) {
 			$is_active  = ! empty( $item['active'] );
 			$right_html = self::pill_html(
 				array(
@@ -621,12 +677,14 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 					)
 				);
 			} elseif ( ! $is_active && $show_learn_more && ! $hide_links && '' !== $item['url'] ) {
+				$utm_slug    = '' !== $current_slug ? $current_slug : (string) $item['slug'];
+				$learn_href  = self::outbound_url( $item['url'], $utm_slug, 'affiliated', array( 'hide_links' => $hide_links ) );
 				$right_html .= self::button_html(
 					array(
 						'label'   => '了解',
 						'variant' => 'ghost',
 						'size'    => 'sm',
-						'href'    => $item['url'],
+						'href'    => $learn_href,
 						'target'  => '_blank',
 					)
 				);
