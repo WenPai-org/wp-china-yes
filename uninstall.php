@@ -1,10 +1,19 @@
 <?php
 /**
  * Uninstall: drop provider options and transients, first-run wizard state,
- * dismissed announcements, the apps index negative cache and status, and the
- * caches of signature-verified documents (apps index, element hide, notice
- * control, announcements).
- * Does not touch wp_china_yes.
+ * dismissed announcements, the apps index negative cache and status, caches of
+ * signature-verified documents (apps index, element hide, notice control,
+ * announcements), sealed per-service credentials, and all 7 scheduled plugin
+ * cron hooks.
+ *
+ * Retention policy (consistent with core settings protection):
+ * - Preserves `wp_china_yes` (and 4.x `wpcy_settings` / `wpcy_network_settings`
+ *   / `wpcy_site_identity`) so accidental uninstall, reinstallation, or ZIP
+ *   rollback never wipes site acceleration settings or binding identity.
+ * - Preserves `{prefix}wpcy_app_data` and `wpcy_app_data_schema_version`:
+ *   that table stores only user-saved micro-app key/value records (no transient
+ *   or cache rows; apps index caches live in WordPress transients deleted below),
+ *   preventing irreversible loss of user-authored micro-app data.
  *
  * @package WenPai\ChinaYes
  * @since   4.0.0
@@ -122,7 +131,10 @@ function wpcy_uninstall_signed_caches(): void {
 }
 
 /**
- * Delete signed mirror manifest LKG cache and clear its 10-minute cron hook.
+ * Delete signed mirror manifest LKG cache for the current blog.
+ *
+ * Its scheduled cron hook (`wpcy_mirror_manifest_sync`) is cleared together
+ * with all other plugin cron hooks in wpcy_uninstall_cron_hooks().
  *
  * @since 4.1.0
  *
@@ -130,9 +142,6 @@ function wpcy_uninstall_signed_caches(): void {
  */
 function wpcy_uninstall_mirror_manifest(): void {
 	delete_option( 'wpcy_mirror_manifest' );
-	if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
-		wp_clear_scheduled_hook( 'wpcy_mirror_manifest_sync' );
-	}
 }
 
 /**
@@ -147,13 +156,62 @@ function wpcy_uninstall_service_provisioning(): void {
 	delete_option( 'wpcy_wallet_status' );
 }
 
-wpcy_uninstall_providers();
-wpcy_uninstall_onboarding();
-wpcy_uninstall_announcements_dismissed();
-wpcy_uninstall_apps_index_negative();
-wpcy_uninstall_signed_caches();
-wpcy_uninstall_mirror_manifest();
-wpcy_uninstall_service_provisioning();
+/**
+ * Clear all 7 scheduled plugin cron hooks for the current blog.
+ *
+ * Uses WenPai\ChinaYes\Core\Plugin::CRON_HOOKS when autoloaded, falling back
+ * to the identical literal list when vendor/autoload.php is absent.
+ *
+ * @since 3.9.3
+ *
+ * @return void
+ */
+function wpcy_uninstall_cron_hooks(): void {
+	if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
+		return;
+	}
+
+	$hooks = class_exists( 'WenPai\\ChinaYes\\Core\\Plugin' )
+		? \WenPai\ChinaYes\Core\Plugin::CRON_HOOKS
+		: array(
+			'wpcy_daily_telemetry',
+			'wpcy_announcements_refresh',
+			'wpcy_slow_resource_ruleset_sync',
+			'wpcy_diagnostics_check',
+			'wpcy_mirror_manifest_sync',
+			'wpcy_sync_public_catalog',
+			'wpcy_binding_confirm',
+		);
+
+	foreach ( $hooks as $hook ) {
+		wp_clear_scheduled_hook( $hook );
+	}
+}
+
+/**
+ * Execute all per-blog uninstall cleanup steps on the active blog.
+ *
+ * Note: `{prefix}wpcy_app_data` and `wpcy_app_data_schema_version` are
+ * intentionally retained (like `wp_china_yes`) because `{prefix}wpcy_app_data`
+ * holds user-saved micro-app data only, while temporary apps index caches are
+ * stored in transients and removed above.
+ *
+ * @since 3.9.3
+ *
+ * @return void
+ */
+function wpcy_uninstall_blog(): void {
+	wpcy_uninstall_providers();
+	wpcy_uninstall_onboarding();
+	wpcy_uninstall_announcements_dismissed();
+	wpcy_uninstall_apps_index_negative();
+	wpcy_uninstall_signed_caches();
+	wpcy_uninstall_mirror_manifest();
+	wpcy_uninstall_service_provisioning();
+	wpcy_uninstall_cron_hooks();
+}
+
+wpcy_uninstall_blog();
 
 if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) ) {
 	$wpcy_sites = get_sites(
@@ -164,13 +222,7 @@ if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'ge
 	);
 	foreach ( $wpcy_sites as $wpcy_site_id ) {
 		switch_to_blog( (int) $wpcy_site_id );
-		wpcy_uninstall_providers();
-		wpcy_uninstall_onboarding();
-		wpcy_uninstall_announcements_dismissed();
-		wpcy_uninstall_apps_index_negative();
-		wpcy_uninstall_signed_caches();
-		wpcy_uninstall_mirror_manifest();
-		wpcy_uninstall_service_provisioning();
+		wpcy_uninstall_blog();
 		restore_current_blog();
 	}
 }

@@ -9,6 +9,7 @@
  * Update URI: https://updates.wenpai.net
  * License: GPLv3 or later
  * Text Domain: wp-china-yes
+ * Domain Path: /languages
  * Network: True
  * Requires at least: 4.9
  * Tested up to: 7.2

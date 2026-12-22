@@ -27,6 +27,7 @@ use WenPai\ChinaYes\Connectivity\PublicAssets\AssetMap;
 use WenPai\ChinaYes\Connectivity\PublicAssets\BrowserFallbackLoader;
 use WenPai\ChinaYes\Connectivity\PublicAssets\Manifest;
 use WenPai\ChinaYes\Connectivity\PublicAssets\PublicAssetsModule;
+use WenPai\ChinaYes\Connectivity\PublicAssets\SlowResourceRuleset;
 use WenPai\ChinaYes\Connectivity\WordPressOrg\MirrorProbe;
 use WenPai\ChinaYes\Connectivity\WordPressOrg\WordPressOrgModule;
 use WenPai\ChinaYes\Diagnostics\Checker;
@@ -41,6 +42,7 @@ use WenPai\ChinaYes\Privacy\SiteBlocklist\SiteBlocklistModule;
 use WenPai\ChinaYes\Providers\UpdateBridge;
 use WenPai\ChinaYes\Rest\RestModule;
 use WenPai\ChinaYes\Services\Catalog\CatalogModule;
+use WenPai\ChinaYes\Services\Catalog\PublicCatalog;
 use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
 use WenPai\ChinaYes\Services\SiteBinding\ServiceProvisioningModule;
 use WenPai\ChinaYes\Services\SiteBinding\SiteBindingModule;
@@ -60,6 +62,26 @@ final class Plugin {
 	 * @since 4.0.0
 	 */
 	public const DEACTIVATE_SITES_BATCH = 100;
+
+	/**
+	 * All cron hooks scheduled across kernel modules.
+	 *
+	 * Cleared together on plugin deactivation and uninstall so no scheduled
+	 * event remains orphaned in WordPress cron storage.
+	 *
+	 * @since 3.9.3
+	 *
+	 * @var list<string>
+	 */
+	public const CRON_HOOKS = array(
+		TelemetryModule::CRON_HOOK,
+		AnnouncementsModule::CRON_HOOK,
+		SlowResourceRuleset::CRON_HOOK,
+		DiagnosticsModule::CRON_HOOK,
+		Manifest::CRON_HOOK,
+		PublicCatalog::CRON_HOOK,
+		SiteBindingModule::CRON_HOOK,
+	);
 
 	/**
 	 * Service locator.
@@ -356,9 +378,9 @@ final class Plugin {
 	}
 
 	/**
-	 * Clear the daily compatibility-report cron. Same hook name as 3.x.
+	 * Clear all scheduled plugin cron hooks.
 	 *
-	 * Cron events live per site, so a network deactivation clears the event on
+	 * Cron events live per site, so a network deactivation clears all hooks on
 	 * every site of the current network, paging get_sites() so large networks
 	 * are not loaded at once.
 	 *
@@ -376,7 +398,16 @@ final class Plugin {
 			return;
 		}
 
-		wp_clear_scheduled_hook( TelemetryModule::CRON_HOOK );
+		self::clear_cron_on_current_site();
+	}
+
+	/**
+	 * Clear every scheduled plugin cron hook on the active site.
+	 */
+	private static function clear_cron_on_current_site(): void {
+		foreach ( self::CRON_HOOKS as $hook ) {
+			wp_clear_scheduled_hook( $hook );
+		}
 	}
 
 	/**
@@ -390,7 +421,7 @@ final class Plugin {
 	}
 
 	/**
-	 * Clear the telemetry cron on each site of the current network, in pages.
+	 * Clear all plugin cron hooks on each site of the current network, in pages.
 	 */
 	private static function clear_cron_on_every_site(): void {
 		$args = array(
@@ -409,7 +440,7 @@ final class Plugin {
 			foreach ( $ids as $id ) {
 				switch_to_blog( (int) $id );
 				try {
-					wp_clear_scheduled_hook( TelemetryModule::CRON_HOOK );
+					self::clear_cron_on_current_site();
 				} finally {
 					// Never leave the request on another site, even if a cron filter throws.
 					restore_current_blog();
