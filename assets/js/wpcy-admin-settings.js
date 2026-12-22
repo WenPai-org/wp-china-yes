@@ -133,6 +133,14 @@
 			});
 		}
 
+		const wlStudioModeEl = form ? form.querySelector('input[name="wl_studio_mode"]') : null;
+		const wlStudioFieldsEl = form ? form.querySelector('[data-wpcy-wl-studio-fields]') : null;
+		if (wlStudioModeEl && wlStudioFieldsEl) {
+			wlStudioModeEl.addEventListener('change', function () {
+				wlStudioFieldsEl.hidden = !wlStudioModeEl.checked;
+			});
+		}
+
 		if (!form) return;
 
 		form.addEventListener('submit', function (e) {
@@ -176,7 +184,12 @@
 						promo_title: String(fd.get('wl_promo_title') || '').trim(),
 						promo_desc: String(fd.get('wl_promo_desc') || '').trim(),
 						promo_cta_label: String(fd.get('wl_promo_cta_label') || '').trim(),
-						promo_cta_url: String(fd.get('wl_promo_cta_url') || '').trim()
+						promo_cta_url: String(fd.get('wl_promo_cta_url') || '').trim(),
+						studio_mode: !!fd.get('wl_studio_mode'),
+						workspace_name: String(fd.get('wl_workspace_name') || '').trim(),
+						workspace_url: String(fd.get('wl_workspace_url') || '').trim(),
+						status_page_url: String(fd.get('wl_status_page_url') || '').trim(),
+						ticket_url: String(fd.get('wl_ticket_url') || '').trim()
 					}
 				});
 			}
