@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Core;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
