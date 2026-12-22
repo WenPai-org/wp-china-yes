@@ -43,6 +43,7 @@
 		"test:unit": [
 			"phpunit --testsuite smoke",
 			"phpunit --testsuite core",
+			"phpunit --testsuite abilities",
 			"phpunit --testsuite config",
 			"phpunit --testsuite connectivity",
 			"phpunit --testsuite telemetry",

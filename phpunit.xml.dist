@@ -19,6 +19,9 @@
 		<testsuite name="core">
 			<directory>tests/Unit/Core</directory>
 		</testsuite>
+		<testsuite name="abilities">
+			<directory>tests/Unit/Abilities</directory>
+		</testsuite>
 		<testsuite name="config">
 			<directory>tests/Unit/Config</directory>
 		</testsuite>
