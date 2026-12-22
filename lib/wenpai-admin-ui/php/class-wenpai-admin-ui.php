@@ -28,6 +28,7 @@ require_once __DIR__ . '/traits/trait-wenpai-admin-ui-ecosystem-services.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-wallet.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-control-mode.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-multisite.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-ui-multisite-pickers.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-help-telemetry.php';
 
 if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
@@ -53,6 +54,7 @@ if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 		use Wenpai_Admin_UI_Wallet;
 		use Wenpai_Admin_UI_Control_Mode;
 		use Wenpai_Admin_UI_Multisite;
+		use Wenpai_Admin_UI_Multisite_Pickers;
 		use Wenpai_Admin_UI_Help_Telemetry;
 
 		/**

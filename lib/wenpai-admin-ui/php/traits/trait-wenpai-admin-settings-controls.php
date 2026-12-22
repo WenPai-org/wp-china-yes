@@ -166,7 +166,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Controls', false ) ) {
 					$saved  = is_scalar( $v ) && '' !== (string) $v;
 					$input  = '<input type="password" id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '" value=""' . self::placeholder_attr( $f ) . ' autocomplete="new-password" spellcheck="false" data-wenpai-secret="' . esc_attr( $id ) . '" data-wenpai-multiline="' . esc_attr( $this->strings['secret_multiline'] ) . '"' . ( $saved ? ' data-wenpai-saved' : '' ) . $aria . $inv . '>';
 					$reveal = '<button type="button" class="btn btn-ghost wenpai-field__reveal" data-wenpai-reveal aria-pressed="false" aria-controls="' . esc_attr( $fid ) . '" aria-label="' . esc_attr( $this->strings['secret_show'] ) . '" data-wenpai-reveal-show="' . esc_attr( $this->strings['secret_show'] ) . '" data-wenpai-reveal-hide="' . esc_attr( $this->strings['secret_hide'] ) . '">' . esc_html( $this->strings['secret_show'] ) . '</button>';
-					return '<span class="wenpai-field__secret">' . $input . $reveal . '</span>';
+					return '<span class="wenpai-field__secret" data-wenpai-secret="1">' . $input . $reveal . '</span>';
 				case 'email':
 					return '<input type="email" id="' . esc_attr( $fid ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( is_scalar( $v ) ? $v : '' ) . '"' . self::placeholder_attr( $f ) . ' autocomplete="email"' . $aria . $inv . '>';
 				case 'url':

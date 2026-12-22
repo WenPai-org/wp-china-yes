@@ -3,8 +3,8 @@
  * Unified 4.0 Multisite UI primitives (MULTISITE-STD-2026-20 §2.3).
  *
  * Provides compact, low-density, zero-inline-style helpers for Network Admin
- * and Subsite Admin settings screens: scope banner, field provenance badge,
- * network lock toggle, and hide-subsite-menu row.
+ * and Subsite Admin settings screens: quiet scope strip, field provenance badge,
+ * network lock toggle, and hide-subsite-menu field/row switch.
  *
  * @package Wenpai_Admin_UI
  * @since   0.16.2
@@ -16,14 +16,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 	/**
-	 * Multisite scope banner, provenance badges, lock checkbox, and hide-menu toggle row.
+	 * Multisite scope strip, provenance badges, lock checkbox, and hide-menu toggle.
 	 */
 	trait Wenpai_Admin_UI_Multisite {
 
 		/**
-		 * Echo the compact multisite scope banner.
+		 * Echo the compact multisite scope strip.
 		 *
-		 * @param array $args Banner options. See multisite_scope_banner_html().
+		 * @param array $args Scope strip options. See multisite_scope_banner_html().
 		 * @return void
 		 */
 		public static function multisite_scope_banner( array $args = array() ) {
@@ -31,13 +31,13 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 		}
 
 		/**
-		 * Return compact multisite scope banner markup.
+		 * Return quiet, compact inline multisite scope strip markup.
 		 *
 		 * @param array $args {
-		 *     Banner options.
+		 *     Scope strip options.
 		 *
 		 *     @type string $scope              'network' or 'site'. Auto-detects is_network_admin() when omitted.
-		 *     @type string $title              Optional banner title override.
+		 *     @type string $title              Optional strip title override.
 		 *     @type string $desc               Optional short secondary description.
 		 *     @type int    $locked_count       Optional count of network-locked fields (site scope summary).
 		 *     @type int    $inherited_count    Optional count of inherited fields (site scope summary).
@@ -63,13 +63,13 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 			$is_network = 'network' === $scope;
 			$title      = isset( $args['title'] ) && '' !== trim( (string) $args['title'] )
 				? (string) $args['title']
-				: ( $is_network ? '全网默认策略（Network）' : '当前子站配置（部分字段由网络锁定或继承）' );
+				: ( $is_network ? '全网默认策略' : '当前子站配置' );
 
 			$desc = '';
 			if ( array_key_exists( 'desc', $args ) ) {
 				$desc = (string) $args['desc'];
 			} elseif ( $is_network ) {
-				$desc = '此处保存作为全网默认策略；勾选「锁定全网」的字段将禁止子站修改。';
+				$desc = '此处保存为全网默认值，下方勾选锁定项后子站不可修改。';
 			} else {
 				$locked_n    = isset( $args['locked_count'] ) ? max( 0, (int) $args['locked_count'] ) : 0;
 				$inherited_n = isset( $args['inherited_count'] ) ? max( 0, (int) $args['inherited_count'] ) : 0;
@@ -128,10 +128,10 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 		}
 
 		/**
-		 * Echo a compact field provenance badge pill.
+		 * Echo a compact field provenance badge (with optional inline reset button for site_override).
 		 *
-		 * @param string $source Provenance source: constant|network_locked|network_default|site_override.
-		 * @param array  $opts   Optional overrides and reset button options.
+		 * @param string $source One of: constant, network_locked, network_default, site_override.
+		 * @param array  $opts   Badge options. See field_provenance_badge_html().
 		 * @return void
 		 */
 		public static function field_provenance_badge( string $source, array $opts = array() ) {
@@ -139,9 +139,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 		}
 
 		/**
-		 * Return compact semantic pill markup for a multisite field provenance state.
+		 * Return compact field provenance badge markup.
 		 *
-		 * @param string $source Provenance source: constant|network_locked|network_default|site_override.
+		 * @param string $source Provenance source key: constant|network_locked|network_default|site_override.
 		 * @param array  $opts   {
 		 *     Optional display and reset-button options.
 		 *
@@ -321,9 +321,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 		}
 
 		/**
-		 * Echo the standard Network Admin row toggle for hiding subsite plugin menus.
+		 * Echo the standard Network Admin toggle for hiding subsite plugin menus.
 		 *
-		 * @param array $args Row options. See network_hide_subsite_menu_row_html().
+		 * @param array $args Toggle options. See network_hide_subsite_menu_row_html().
 		 * @return void
 		 */
 		public static function network_hide_subsite_menu_row( array $args = array() ) {
@@ -331,33 +331,40 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 		}
 
 		/**
-		 * Return standard Network Admin row markup for hiding the plugin menu from subsite admins.
+		 * Return standard Network Admin toggle markup for hiding the plugin menu from subsite admins.
 		 *
-		 * Keeps the menu visible to Super Admins holding manage_network_options.
+		 * Defaults to 'field' layout matching Settings::field() (.field.wenpai-field--toggle.wenpai-field--center)
+		 * so the switch aligns on the exact same horizontal rail as sibling settings fields with no rogue icon
+		 * and explanation tucked into a ? tip popover. Pass 'layout' => 'row' inside pure UI::row() list cards.
 		 *
 		 * @param array $args {
-		 *     Row options.
+		 *     Toggle options.
 		 *
+		 *     @type string $layout     'field' (default) or 'row'.
 		 *     @type string $name       Input name. Default '_wenpai_hide_subsite_menu'.
 		 *     @type string $id         Checkbox id. Default 'wenpai-hide-subsite-menu'.
 		 *     @type bool   $checked    Whether hidden for subsite admins. Accepts alias 'enabled'. Default false.
 		 *     @type bool   $disabled   Whether switch is disabled. Default false.
 		 *     @type string $title      Row title. Default 「对子站管理员隐藏本插件后台菜单」.
-		 *     @type string $desc       Row description.
-		 *     @type string $icon       Row icon name. Default 'eye'.
-		 *     @type string $icon_style Row icon style. Default 'bare'.
-		 *     @type string $on         Switch ON text. Default 「已隐藏」.
-		 *     @type string $off        Switch OFF text. Default 「可见」.
-		 *     @type string $value      Checked value. Default '1'.
-		 *     @type string $off_value  Hidden unchecked value. Default '0'.
-		 *     @type string $tip        Optional help tip text.
-		 *     @type string $class      Extra row classes.
-		 *     @type array  $attrs      Extra row attributes.
+		 *     @type string $desc       Help text (tucked into ? tip in 'field' layout; inline desc in 'row' layout).
+		 *     @type string $on         Switch on-state text. Default 「已隐藏」.
+		 *     @type string $off        Switch off-state text. Default 「可见」.
+		 *     @type string $value      Checked submit value. Default '1'.
+		 *     @type string $off_value  Unchecked hidden sentinel value. Default '0'.
+		 *     @type string $icon       Optional icon name (used only in 'row' layout). Default 'eye'.
+		 *     @type string $icon_style Icon style in 'row' layout. Default 'bare'.
+		 *     @type string $tip        Optional explicit ? popover tip text override.
+		 *     @type string $tip_html   Optional explicit ? popover tip HTML override (kses post).
+		 *     @type string $class      Extra container classes.
+		 *     @type array  $attrs      Extra container attributes.
 		 * }
 		 * @return string
 		 */
 		public static function network_hide_subsite_menu_row_html( array $args = array() ): string {
 			$args = self::args( $args, 'Wenpai_Admin_UI::network_hide_subsite_menu_row' );
+
+			$raw_layout = isset( $args['layout'] ) ? strtolower( trim( (string) $args['layout'] ) ) : 'field';
+			$layout     = 'row' === $raw_layout ? 'row' : 'field';
 
 			$name      = isset( $args['name'] ) && '' !== trim( (string) $args['name'] )
 				? trim( (string) $args['name'] )
@@ -377,13 +384,20 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 				: '对子站管理员隐藏本插件后台菜单';
 			$desc  = array_key_exists( 'desc', $args )
 				? (string) $args['desc']
-				: '开启后，子站管理员在子站后台将看不到本插件菜单；拥有网络管理权限（manage_network_options）的超级管理员仍可见。';
+				: '开启后，子站管理员将看不到本插件菜单，超级管理员仍可见。';
 
 			$on_text  = array_key_exists( 'on', $args ) ? (string) $args['on'] : '已隐藏';
 			$off_text = array_key_exists( 'off', $args ) ? (string) $args['off'] : '可见';
 
 			$title_id = $id . '-title';
-			$desc_id  = '' !== $desc ? $id . '-desc' : '';
+			$tip_id   = $id . '-tip';
+			$desc_id  = '' !== $desc ? ( 'field' === $layout ? $tip_id : $id . '-desc' ) : '';
+
+			$has_custom_tip = ( isset( $args['tip_html'] ) && '' !== (string) $args['tip_html'] )
+				|| ( isset( $args['tip'] ) && '' !== (string) $args['tip'] );
+			if ( 'field' === $layout && $has_custom_tip ) {
+				$desc_id = $tip_id;
+			}
 
 			$switch  = '<span class="wenpai-switch">';
 			$switch .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $off_value ) . '" />';
@@ -405,67 +419,78 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 			}
 			$switch .= '</span>';
 
-			$row_attrs                             = isset( $args['attrs'] ) && is_array( $args['attrs'] ) ? $args['attrs'] : array();
-			$row_attrs['data-wenpai-ms-hide-menu'] = '1';
+			$attrs                                    = isset( $args['attrs'] ) && is_array( $args['attrs'] ) ? $args['attrs'] : array();
+			$attrs['data-wenpai-ms-hide-menu']        = '1';
+			$attrs['data-wenpai-ms-hide-menu-layout'] = $layout;
 
-			$row_args = array(
-				'icon'         => isset( $args['icon'] ) && '' !== (string) $args['icon'] ? (string) $args['icon'] : 'eye',
-				'icon_style'   => isset( $args['icon_style'] ) && '' !== (string) $args['icon_style'] ? (string) $args['icon_style'] : 'bare',
-				'title'        => $title,
-				'title_id'     => $title_id,
-				'desc'         => $desc,
-				'control_html' => $switch,
-				'class'        => self::classes( array( 'wenpai-ms-hide-menu-row', self::extra_class( $args ) ) ),
-				'attrs'        => $row_attrs,
+			if ( 'row' === $layout ) {
+				$row_args = array(
+					'icon'         => isset( $args['icon'] ) && '' !== (string) $args['icon'] ? (string) $args['icon'] : 'eye',
+					'icon_style'   => isset( $args['icon_style'] ) && '' !== (string) $args['icon_style'] ? (string) $args['icon_style'] : 'bare',
+					'title'        => $title,
+					'title_id'     => $title_id,
+					'desc'         => $desc,
+					'control_html' => $switch,
+					'class'        => self::classes( array( 'wenpai-ms-hide-menu-row', self::extra_class( $args ) ) ),
+					'attrs'        => $attrs,
+				);
+				if ( '' !== $desc_id ) {
+					$row_args['desc_id'] = $desc_id;
+				}
+				if ( isset( $args['tip'] ) && '' !== (string) $args['tip'] ) {
+					$row_args['tip'] = (string) $args['tip'];
+				}
+				if ( isset( $args['tip_html'] ) && '' !== (string) $args['tip_html'] ) {
+					$row_args['tip_html'] = (string) $args['tip_html'];
+				}
+
+				return self::row_html( $row_args );
+			}
+
+			$tip_html = '';
+			if ( $has_custom_tip ) {
+				$tip_args = array(
+					'id'    => $tip_id,
+					'label' => sprintf( '查看「%s」说明', $title ),
+				);
+				if ( isset( $args['tip_html'] ) && '' !== (string) $args['tip_html'] ) {
+					$tip_args['html'] = (string) $args['tip_html'];
+				}
+				if ( isset( $args['tip'] ) && '' !== (string) $args['tip'] ) {
+					$tip_args['text'] = (string) $args['tip'];
+				}
+				$tip_html = self::tip_html( $tip_args );
+			} elseif ( '' !== $desc ) {
+				$tip_html = self::tip_html(
+					array(
+						'id'    => $tip_id,
+						'text'  => $desc,
+						'label' => sprintf( '查看「%s」说明', $title ),
+					)
+				);
+			}
+
+			$field_class = self::classes(
+				array(
+					'wenpai-field',
+					'wenpai-field--toggle',
+					'field',
+					'wenpai-field--row',
+					'wenpai-field--center',
+					'wenpai-ms-hide-menu-row',
+					self::extra_class( $args ),
+				)
 			);
-			if ( '' !== $desc_id ) {
-				$row_args['desc_id'] = $desc_id;
-			}
-			if ( isset( $args['tip'] ) && '' !== (string) $args['tip'] ) {
-				$row_args['tip'] = (string) $args['tip'];
-			}
 
-			return self::row_html( $row_args );
-		}
+			$attr_args = array( 'attrs' => $attrs );
 
-		/**
-		 * Whether the current user has Super Admin network management privileges.
-		 *
-		 * @return bool
-		 */
-		private static function ms_can_manage_network(): bool {
-			if ( function_exists( 'is_super_admin' ) ) {
-				return (bool) is_super_admin();
-			}
-			if ( function_exists( 'current_user_can' ) ) {
-				return (bool) current_user_can( 'manage_network_options' );
-			}
-			return false;
-		}
-
-		/**
-		 * Validate and escape an admin/http(s) URL, rejecting dangerous schemes.
-		 *
-		 * Allows http(s) URLs and safe relative admin paths; blocks javascript:/data:/protocol-relative URLs.
-		 *
-		 * @param string $url Raw URL.
-		 * @return string Escaped safe URL, or empty string.
-		 */
-		private static function ms_safe_url( string $url ): string {
-			$url = trim( preg_replace( '/[\x00-\x20\x7F]+/', '', $url ) );
-			if ( '' === $url || 0 === strpos( $url, '//' ) ) {
-				return '';
-			}
-			if ( preg_match( '#^https?://#i', $url ) ) {
-				return esc_url( $url );
-			}
-			// Relative path without a scheme before the first '/', '?', or '#'.
-			$first_delim = strcspn( $url, '/?#' );
-			$prefix      = substr( $url, 0, $first_delim );
-			if ( false !== strpos( $prefix, ':' ) ) {
-				return '';
-			}
-			return esc_url( $url );
+			return '<div class="' . esc_attr( $field_class ) . '"' . self::extra_attrs( $attr_args ) . '>'
+				. '<div class="field-label">'
+				. '<label class="wenpai-field__label" for="' . esc_attr( $id ) . '" id="' . esc_attr( $title_id ) . '">' . esc_html( $title ) . '</label>'
+				. $tip_html
+				. '</div>'
+				. '<div class="field-ctl">' . $switch . '</div>'
+				. '</div>';
 		}
 	}
 }
