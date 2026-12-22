@@ -13,11 +13,6 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Config;
 
-
-if ( ! defined( ABSPATH ) ) {
-	exit;
-}
-
 use WenPai\PluginCore\Storage\MultisiteOptionStore;
 use WenPai\PluginCore\Storage\OptionMergeHelper;
 

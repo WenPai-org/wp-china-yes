@@ -13,11 +13,6 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Demo;
 
-
-if ( ! defined( ABSPATH ) ) {
-	exit;
-}
-
 use WenPai\ChinaYes\Config\MultisiteStore;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Core\SuiteTelemetry;

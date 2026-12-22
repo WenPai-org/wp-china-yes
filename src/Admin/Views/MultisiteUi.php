@@ -14,11 +14,6 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
-
-if ( ! defined( ABSPATH ) ) {
-	exit;
-}
-
 use WenPai\ChinaYes\Admin\AdminModule;
 use WenPai\ChinaYes\Config\MultisiteStore;
 
