@@ -62,7 +62,7 @@ final class EcoServices {
 		if ( is_readable( $core_loader ) ) {
 			require_once $core_loader;
 		}
-		if ( function_exists( 'wenpai_plugin_core_boot' ) ) {
+		if ( ! ( defined( 'WPINC' ) && function_exists( 'did_action' ) && ! did_action( 'plugins_loaded' ) ) && function_exists( 'wenpai_plugin_core_boot' ) ) {
 			wenpai_plugin_core_boot();
 		}
 	}
