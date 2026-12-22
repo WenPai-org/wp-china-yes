@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "slug": "wp-china-yes",
+  "name_zh": "文派叶子",
+  "name_en": "WPCY.COM",
+  "tagline_zh": "文派开源生态基础设施插件，提供 WordPress 国内镜像加速、公共前端库与头像加速、菜单收纳与统一站点通行证。",
+  "tier": "A",
+  "brand_style": "wenpai",
+  "channel": "wporg",
+  "multisite_profile": "M1",
+  "lifecycle": "active",
+  "version": "3.9.3",
+  "requires_wp": "4.9",
+  "tested_wp": "7.2",
+  "requires_php": "8.0",
+  "urls": {
+    "home": "https://wpcy.com/",
+    "docs": "https://wpcy.com/document",
+    "support": "https://meta.cyberforums.com/new-topic?category_id=2&tags=wp-china-yes"
+  },
+  "affiliated_plugins": [
+    "wpmind",
+    "wpbridge",
+    "wpslug"
+  ],
+  "include_paths": [
+    "wp-china-yes.php",
+    "uninstall.php",
+    "readme.txt",
+    "license",
+    "assets",
+    "languages",
+    "lib",
+    "src"
+  ]
+}
