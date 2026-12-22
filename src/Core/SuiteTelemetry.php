@@ -19,7 +19,7 @@ use WenPai\ChinaYes\Config\MultisiteStore;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\PluginCore\Ecosystem\SuiteRegistrar;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

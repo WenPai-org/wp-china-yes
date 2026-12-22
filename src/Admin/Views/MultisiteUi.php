@@ -17,7 +17,7 @@ namespace WenPai\ChinaYes\Admin\Views;
 use WenPai\ChinaYes\Admin\AdminModule;
 use WenPai\ChinaYes\Config\MultisiteStore;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

@@ -16,7 +16,7 @@ namespace WenPai\ChinaYes\Config;
 use WenPai\PluginCore\Storage\MultisiteOptionStore;
 use WenPai\PluginCore\Storage\OptionMergeHelper;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

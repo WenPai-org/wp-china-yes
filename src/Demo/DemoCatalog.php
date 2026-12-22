@@ -15,7 +15,7 @@ namespace WenPai\ChinaYes\Demo;
 
 use WenPai\ChinaYes\Config\Defaults;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 

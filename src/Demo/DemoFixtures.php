@@ -20,7 +20,7 @@ use WenPai\ChinaYes\Diagnostics\Checker;
 use WenPai\ChinaYes\Stats\Counters;
 use WenPai\ChinaYes\Stats\Events;
 
-if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
+if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
