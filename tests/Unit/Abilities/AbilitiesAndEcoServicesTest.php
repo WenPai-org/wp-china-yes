@@ -10,6 +10,10 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Tests\Unit\Abilities;
 
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', dirname( __DIR__, 3 ) . '/' );
+}
+
 use PHPUnit\Framework\TestCase;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Core\Abilities;
