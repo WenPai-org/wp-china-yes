@@ -304,9 +304,9 @@ final class WorkspaceSection {
 			return (string) $provider['workspace_url'];
 		}
 		if ( is_array( $status ) && '' !== (string) ( $status['workspace_url'] ?? '' ) ) {
-			return (string) $status['workspace_url'];
+			return WorkspaceBridge::with_default_handoff_params( (string) $status['workspace_url'] );
 		}
-		return (string) ( $provider['workspace_url'] ?? '' );
+		return WorkspaceBridge::with_default_handoff_params( (string) ( $provider['workspace_url'] ?? '' ) );
 	}
 
 	/**
