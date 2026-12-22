@@ -326,15 +326,23 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 		/**
 		 * Return empty state markup.
 		 *
+		 * Supports an optional bundled illustration slot (kit 0.17.0) with automatic
+		 * fallback to icon tile when omitted, invalid, or under white-label mode.
+		 *
 		 * @param array $args {
 		 *     Helper arguments.
 		 *
-		 *     @type string $text   Main line.
-		 *     @type string $meta   Secondary line.
-		 *     @type string $icon   Optional tile.
-		 *     @type array  $action Optional button args.
-		 *     @type string $class  Extra classes.
-		 *     @type array  $attrs  Extra attributes.
+		 *     @type string $text                Main line.
+		 *     @type string $meta                Secondary line.
+		 *     @type string $icon                Optional tile icon (also used as fallback).
+		 *     @type string $illustration_url    Optional bundled illustration image URL.
+		 *     @type string $illustration_alt    Optional illustration alt text. Default ''.
+		 *     @type int    $illustration_width  Explicit width for zero CLS. Default 180.
+		 *     @type int    $illustration_height Explicit height for zero CLS. Default 120.
+		 *     @type bool   $whitelabel          Suppress illustration and fall back to icon.
+		 *     @type array  $action              Optional button args.
+		 *     @type string $class               Extra classes.
+		 *     @type array  $attrs               Extra attributes.
 		 * }
 		 * @return string
 		 */
@@ -342,7 +350,28 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 			$args  = self::args( $args, 'Wenpai_Admin_UI::empty_state' );
 			$class = self::classes( array( 'empty', self::extra_class( $args ) ) );
 			$html  = '<div class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>';
-			if ( isset( $args['icon'] ) && '' !== (string) $args['icon'] ) {
+
+			$illus_url = '';
+			if ( isset( $args['illustration_url'] ) && '' !== trim( (string) $args['illustration_url'] )
+				&& ! self::whitelabel_hide_links( $args ) ) {
+				$illus_url = self::ms_safe_url( (string) $args['illustration_url'] );
+			}
+
+			if ( '' !== $illus_url ) {
+				$illus_alt = isset( $args['illustration_alt'] ) ? (string) $args['illustration_alt'] : '';
+				$illus_w   = isset( $args['illustration_width'] ) ? max( 1, min( 360, (int) $args['illustration_width'] ) ) : 180;
+				$illus_h   = isset( $args['illustration_height'] ) ? max( 1, min( 240, (int) $args['illustration_height'] ) ) : 120;
+				$html     .= '<figure class="wenpai-empty__illustration">'
+					. '<img class="wenpai-empty__img"'
+					. ' src="' . $illus_url . '"'
+					. ' alt="' . esc_attr( $illus_alt ) . '"'
+					. ' width="' . esc_attr( (string) $illus_w ) . '"'
+					. ' height="' . esc_attr( (string) $illus_h ) . '"'
+					. ' loading="lazy" decoding="async"'
+					. ( '' === $illus_alt ? ' aria-hidden="true"' : '' )
+					. ' />'
+					. '</figure>';
+			} elseif ( isset( $args['icon'] ) && '' !== (string) $args['icon'] ) {
 				$html .= self::tile_html(
 					array(
 						'icon'      => $args['icon'],

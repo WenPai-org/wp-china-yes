@@ -1,11 +1,10 @@
-# kit-version: 0.16.2
-# kit-ref: v0.16.2
-# kit-commit: d155e06a32b2e37a40cd1c7bd21f9bb03e51bf5a
+# kit-version: 0.17.0
+# kit-ref: v0.17.0
+# kit-commit: 9882fbf0bcfa0e4e13059a71fda1fa1f8fab8e8c
 # core-version: 0.2.0
-# core-commit: c73d7136cd6087eecb4266ccea01f088853e4021
 4172d0a9b12eaab638e4a098d59560b2dc388f4d86889596084a86d2b56f065b  LICENSE
 feac541b6036a5dc9f435d79e0d41fb51ef3f8f76cec156896b0bf4ba70e5635  NOTICE
-0d2f4b8beffd0ba7cc705047c5e18ace93d071c55254b38da6ba39ad66e3f201  VERSION
+02d38e98e88f4a8dc2ea40dbb769338601066fc94920b52882a14f21ad97f7ee  VERSION
 8af603a7525aa777151f8e79deb3d64260186099ff58f3af91a0d9d1282a92b8  assets/SHA256SUMS
 a2193311a3f90d923190aaef1ed1dd6c536fc1394942e8a897c48f5aaadd713b  assets/cravatar-mp.webp
 ecb634cf07b1da4a062bcebb02272e72f60b7d3eeea55a949728262f8cd4fc55  core/Abilities/AbilityContract.php
@@ -43,14 +42,14 @@ fbc8b67ba8560acfd62f2650069b731ad6e08fa198af2856837c556ec52e465f  core/Wallet/Ca
 dd1c670ec2fb58dd0b1884220a0adf294170bee72ce004d7e0191d8eec00d27e  core/load.php
 5d844521fd04079f6f65bdef6a5ce193ad5036ef41a5801575515d7aafedf493  core/manifest.php
 2877ec34ca7b335b2722412620214cad4cd408ff7ee92563667c5886647c0853  css/wenpai-admin-wp.css
-1c9022a47d41b4fae74df99b9dfafeeeb6741a9b68dbfb85317ddfac7d703fb8  css/wenpai-admin.css
+735b51185fdff3bed9ac772467f7e92f87830e47e8d9017d0818ab327101408c  css/wenpai-admin.css
 f33e8b03fc62079b79f282c46aad4021873c84c86c76937183f0270d35905416  css/wenpai-tokens.css
 f93da86439e6987ed7807ff6bcfe1eca16341396b3f66ac1a7f3738d3d96bfed  css/wpcy-tokens.css
 3a3120a8c937f003a0c37af9b0a253c8c3ae84cb198b603a33c60e5cb0197e2c  icons/NOTICE
 8cce71497f4f5fd31d237781256b70b8378242c14f5a11772a11354f3c5862a4  icons/map.json
 6cdc332c3926b2cc36665038806504d3e040eaa34894472f2272507606da689a  icons/paths.php
 8fff7e70d1d0b1690e7811ca872ad9e467511c79c6aff14a3561dff508069cd6  icons/svg/.gitkeep
-97d3554fc964d28f687ae9ca4685d5250b57a01f4b95d0af109b6699ae8e3f00  js/wenpai-admin.js
+d560dda7ac67773ab59150449836b0bd8bbbfc857c0c2d9ba6320b1cbe5c7570  js/wenpai-admin.js
 b0d8f28e3f5781494c802d2ca34490ec215fee263bcd13c0b13e139c43e972f1  php/class-wenpai-admin-action.php
 668f264133207c542854d82b755afa7653f0977f5cf96a5e31682227a3f735f5  php/class-wenpai-admin-capability.php
 c15b03b786af4fb6bcd75cdf46560f01b09b732a9ff8e168c34db72fcb4ce932  php/class-wenpai-admin-collection.php
@@ -60,14 +59,14 @@ ef050f8a4f2da805fe50c464b3130bc0c177bfc112587b947650c6dbdad166d4  php/class-wenp
 f3410ebec49729ad389d09a33741396f9e344d0fc3ada45f83030d81b3c6c571  php/class-wenpai-admin-settings.php
 b1c7a5186578de353d974f4e70f22be9858afb6503e9b1b070415d709eb70299  php/class-wenpai-admin-shell.php
 980152a5e9bacd87c11f028de8978b394147f178f5f4830f6a3332dad8cd76fa  php/class-wenpai-admin-tools.php
-b948dfd2274fb85e64c596879eb8acf24a8d5cdae5d13e3985f8a382a28467fd  php/class-wenpai-admin-ui.php
+a2dc46169444b24b7bf732c76f4337e9a5872d8e18beffa729b9131b3c14f32c  php/class-wenpai-admin-ui.php
 f30ec7054288c22d37470f62cbe994eb0ce5d56eb20088f7ae64b5ba17e1631f  php/data/ecosystem-catalog.php
 25a10cb7d6d050c2ab5c25c368c5b131ee4accef264e6c711395b9b92dc3454e  php/load.php
 89571040cd6e5a3ad7331f0db81631bce9ac649f6050e63cf0a59c02dc3f7fa0  php/traits/trait-wenpai-admin-capability-helpers.php
 bece8290f7a3e8c0d7be02fbe2f2de6d87473863690116af72b5e5600698fb93  php/traits/trait-wenpai-admin-collection-helpers.php
 125067c4b6b92855ca93c55490ef312ea4d64f2b566081123ea3c3fda540816d  php/traits/trait-wenpai-admin-settings-ajax-pickers.php
 fe0adfe671fda0f73153f5bb5d03f6de5577dac5da52fa785158ee90d9ed6a80  php/traits/trait-wenpai-admin-settings-ajax.php
-b2f2d3f2f25a0e8708025b084eb748eeafc6278cff07faf6205b4403071f1674  php/traits/trait-wenpai-admin-settings-controls.php
+9720c2ed17367074efe76e0893f70c7b7b17158ace00811536140b39b4ad214a  php/traits/trait-wenpai-admin-settings-controls.php
 5c039d010018244e2aff9b7014110d3544f5408d1011faf02e07090169c0c5f0  php/traits/trait-wenpai-admin-settings-core-helpers.php
 6b22b2369f3547bff9c62195861fcf2e363f8db343f805be1131f64795d962a2  php/traits/trait-wenpai-admin-settings-depends.php
 9e5d797f88a35f1bf3efa6acca713c420426e45cc6ce3bd8c18cdf773b1149c6  php/traits/trait-wenpai-admin-settings-network.php
@@ -79,7 +78,7 @@ f3e2613e60e594c261d53179fc0811b178e56a917be4d301c609ec4c76a8d261  php/traits/tra
 528f29e82b55a382aaebc6658ff3b108f362d3a51b545614933bd7c847b90b1a  php/traits/trait-wenpai-admin-settings-sanitize.php
 4602d2604d18867643adf01a30e6bc623cd9662b73fa7bb32f20bcf330f94e05  php/traits/trait-wenpai-admin-settings-storage-paths.php
 7f7dac34f2f620bfdc77d7e8133b95e37deffc6e3f931587d0751bf5f5f06437  php/traits/trait-wenpai-admin-settings-storage.php
-e77759ffc237aa24be9b8707a861ce484e6d6508e5b1ec78c990b7fbc4a6f7d1  php/traits/trait-wenpai-admin-settings-widgets.php
+e575cca48abc9cc0c4f88c1ed57ff6bd2d5b6f10576a7947375067293a6ca94c  php/traits/trait-wenpai-admin-settings-widgets.php
 531b5f76443e946958ff59efbe08593fbfaefc0251503ccd0218fae0a413cf2e  php/traits/trait-wenpai-admin-shell-feedback.php
 b4f4d8631fccfedef3459d02db91e03c3bc733069a929112f79cb77d61a22be9  php/traits/trait-wenpai-admin-tools-cards.php
 e3b737443b0cbd6a724a899926ad0154acc431ab95403cb7f7613c21206279f6  php/traits/trait-wenpai-admin-ui-affiliated.php
@@ -92,11 +91,12 @@ b9f4d6a245f8c463fcb51ca3dbc34e8a6f21a48f7e5b1a8e5ca0b250c8828de1  php/traits/tra
 5e68b7d8b57be950ae7d3faa7d2a0991be4b60dcdb5cf3dad23eea59c194277d  php/traits/trait-wenpai-admin-ui-ecosystem-services.php
 7113b6fb0824826f6b2cb1b1b2ed27f0ddc18e6e5e368c93b948d3cd49c32a6e  php/traits/trait-wenpai-admin-ui-help-telemetry.php
 5f7051189d1e93d6c535722eef0cf38f6be0c398f118c73b3253ef6f5075134d  php/traits/trait-wenpai-admin-ui-layout-metrics.php
-8ef17c12c0c0b69066192e48fe848abce80138c342b15fd6555667c5e2cd20d1  php/traits/trait-wenpai-admin-ui-layout.php
-4641c5600397e912f136c307d45aa083195b3a81f51dc8ac10b2607ae705950b  php/traits/trait-wenpai-admin-ui-multisite.php
+65ace7887786a74cedcfc73179d847591bf58aab78c051b90bfad09446aa6628  php/traits/trait-wenpai-admin-ui-layout.php
+005a23c70d695192f02c14e224a96a88b28477d1f6aa430b9342ab4b2a4f8f8f  php/traits/trait-wenpai-admin-ui-multisite-pickers.php
+825d175d9e5862b889d113e53e94e058d74972c5ea16563ebd920dc623c59e97  php/traits/trait-wenpai-admin-ui-multisite.php
 f4b4c92479cb91a3f939fe548977a8ff12e042e5645cdee28557d5f1cd113d38  php/traits/trait-wenpai-admin-ui-navigation.php
 4499312a1ac6f4bf5828a9ec67380cf1f9e5c8010fabc6fadb486b02c84ca872  php/traits/trait-wenpai-admin-ui-overview-feeds.php
-84e562985c3a54fc8c9365a971d1b64ef6c4f22eaf7c2ddedd75393c09064ae3  php/traits/trait-wenpai-admin-ui-overview.php
+6490c37833a559a20637b9b04fffbaa09ee4faef54ba6e744d3bb276ebd810f6  php/traits/trait-wenpai-admin-ui-overview.php
 67629b133136fc35a6b2c449055731979567ea69e0422b92f0a02fcee4483440  php/traits/trait-wenpai-admin-ui-patterns-helpers.php
 1a8de60d615e2d2621a9a3c76e1b06bb47316ede3122c12dfb0fc2fc803bd714  php/traits/trait-wenpai-admin-ui-patterns.php
 4c7e4c3ab0e30364e952fc00edc463ad7580fa86c0e7247bbe26cb5c96d7b1d3  php/traits/trait-wenpai-admin-ui-primitives-helpers.php

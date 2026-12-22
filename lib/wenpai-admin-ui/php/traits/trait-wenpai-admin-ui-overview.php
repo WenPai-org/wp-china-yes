@@ -42,6 +42,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Overview', false ) ) {
 		 *     @type string $submit_label Submit button label (default 「保存设置」).
 		 *     @type string $busy_label   Optional data-wenpai-busy label on submit button.
 		 *     @type string $form         Optional target form id when rendered outside <form>.
+		 *     @type bool   $sticky_dirty Emit data-wenpai-sticky-dirty="1" for enhanced dirty reveal (kit 0.17.0).
 		 *     @type string $class        Extra classes.
 		 *     @type array  $attrs        Extra attributes.
 		 * }
@@ -55,7 +56,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Overview', false ) ) {
 			$form   = isset( $args['form'] ) ? (string) $args['form'] : '';
 			$cls    = self::classes( array( 'wenpai-savebar', self::extra_class( $args ) ) );
 			$f_attr = '' !== $form ? ' data-wenpai-savebar-for="' . esc_attr( $form ) . '"' : '';
-			$html   = '<div class="' . esc_attr( $cls ) . '" data-wenpai-savebar' . $f_attr . self::extra_attrs( $args, array( 'hidden' ) ) . ' hidden>';
+			$s_attr = ! empty( $args['sticky_dirty'] ) ? ' data-wenpai-sticky-dirty="1"' : '';
+			$html   = '<div class="' . esc_attr( $cls ) . '" data-wenpai-savebar' . $f_attr . $s_attr . self::extra_attrs( $args, array( 'hidden' ) ) . ' hidden>';
 			$html  .= '<span class="wenpai-savebar__msg">' . esc_html( $msg ) . '</span>';
 			$html  .= '<div class="wenpai-savebar__actions">';
 			if ( '' !== $reset ) {

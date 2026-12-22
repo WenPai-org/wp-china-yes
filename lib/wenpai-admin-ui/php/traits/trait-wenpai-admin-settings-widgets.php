@@ -346,7 +346,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Widgets', false ) ) {
 					return $this->media_html( $sf, $cid, $name, is_scalar( $val ) ? (int) $val : 0, '', '' );
 				case 'secret':
 					$saved = is_scalar( $val ) && '' !== (string) $val;
-					return '<input type="password" id="' . esc_attr( $cid ) . '" name="' . esc_attr( $name ) . '" value=""' . self::placeholder_attr( $sf ) . ' autocomplete="new-password" spellcheck="false"' . ( $saved ? ' data-wenpai-saved' : '' ) . '>';
+					return '<input type="password" id="' . esc_attr( $cid ) . '" name="' . esc_attr( $name ) . '" value=""' . self::placeholder_attr( $sf ) . ' autocomplete="new-password" spellcheck="false" data-wenpai-secret="1"' . ( $saved ? ' data-wenpai-saved' : '' ) . '>';
 				default:
 					return '<input type="text" id="' . esc_attr( $cid ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( is_scalar( $val ) ? $val : '' ) . '"' . self::placeholder_attr( $sf ) . ' autocomplete="off">';
 			}
