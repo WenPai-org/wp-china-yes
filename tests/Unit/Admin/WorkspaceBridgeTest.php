@@ -46,7 +46,10 @@ class WorkspaceBridgeTest extends TestCase {
 		$this->assertSame( 'weixiaoduo', $provider['slug'] );
 		$this->assertFalse( $provider['is_whitelabel'] );
 		$this->assertFalse( $provider['hidden'] );
-		$this->assertSame( 'https://account.weixiaoduo.com/sites', $provider['workspace_url'] );
+		$this->assertStringStartsWith( 'https://account.weixiaoduo.com/sites?source=wpcy', $provider['workspace_url'] );
+		if ( function_exists( 'home_url' ) ) {
+			$this->assertStringContainsString( 'site_url=', $provider['workspace_url'] );
+		}
 
 		ob_start();
 		WorkspaceSection::render_services_card( $settings );
@@ -54,7 +57,7 @@ class WorkspaceBridgeTest extends TestCase {
 
 		$this->assertStringContainsString( '站点工作空间与增长服务', $html );
 		$this->assertStringContainsString( '薇晓朵站点工作空间', $html );
-		$this->assertStringContainsString( 'https://account.weixiaoduo.com/sites', $html );
+		$this->assertStringContainsString( 'https://account.weixiaoduo.com/sites?source=wpcy', $html );
 		$this->assertStringContainsString( 'https://modiqi.com', $html );
 		$this->assertStringContainsString( 'https://xunlu.cn/geo', $html );
 	}

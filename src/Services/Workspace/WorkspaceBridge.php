@@ -106,7 +106,7 @@ final class WorkspaceBridge {
 				'slug'            => 'weixiaoduo',
 				'name'            => __( '薇晓朵站点工作空间', 'wp-china-yes' ),
 				'tagline'         => __( '免费接入 2 站，提供站外巡检、状态页与长期托管入口', 'wp-china-yes' ),
-				'workspace_url'   => 'https://account.weixiaoduo.com/sites',
+				'workspace_url'   => self::build_default_workspace_url(),
 				'status_page_url' => 'https://status.weixiaoduo.com',
 				'ticket_url'      => 'https://account.weixiaoduo.com/tickets',
 				'is_whitelabel'   => false,
@@ -232,6 +232,49 @@ final class WorkspaceBridge {
 			'geo_summary'   => is_scalar( $merged['geo_summary'] ?? null ) ? trim( (string) $merged['geo_summary'] ) : '',
 			'geo_url'       => self::clean_http_url( is_scalar( $merged['geo_url'] ?? null ) ? (string) $merged['geo_url'] : '' ),
 		);
+	}
+
+	/**
+	 * Append WPCY handoff query parameters when targeting the default Weixiaoduo /sites hub.
+	 *
+	 * @param string $url Candidate destination URL.
+	 */
+	public static function with_default_handoff_params( string $url ): string {
+		$clean = self::clean_http_url( $url );
+		if ( '' === $clean ) {
+			return '';
+		}
+		$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $clean ) : parse_url( $clean ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		if ( ! is_array( $parts ) ) {
+			return $clean;
+		}
+		$host = strtolower( (string) ( $parts['host'] ?? '' ) );
+		$path = rtrim( (string) ( $parts['path'] ?? '' ), '/' );
+		if ( 'account.weixiaoduo.com' !== $host || '/sites' !== $path ) {
+			return $clean;
+		}
+		$query = array();
+		if ( ! empty( $parts['query'] ) ) {
+			parse_str( (string) $parts['query'], $query );
+		}
+		if ( empty( $query['source'] ) ) {
+			$query['source'] = 'wpcy';
+		}
+		if ( empty( $query['site_url'] ) && function_exists( 'home_url' ) ) {
+			$site_url = self::clean_http_url( (string) home_url( '/' ) );
+			if ( '' !== $site_url ) {
+				$query['site_url'] = rtrim( $site_url, '/' );
+			}
+		}
+		$scheme = (string) ( $parts['scheme'] ?? 'https' );
+		return $scheme . '://' . $host . '/sites?' . http_build_query( $query, '', '&', PHP_QUERY_RFC3986 );
+	}
+
+	/**
+	 * Build the default Weixiaoduo Workspace URL with WPCY handoff query parameters.
+	 */
+	private static function build_default_workspace_url(): string {
+		return self::with_default_handoff_params( 'https://account.weixiaoduo.com/sites' );
 	}
 
 	/**
