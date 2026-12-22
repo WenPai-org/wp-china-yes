@@ -154,11 +154,13 @@ final class MultisiteUi {
 
 		\Wenpai_Admin_UI::network_hide_subsite_menu_row(
 			array(
+				'layout'  => 'row',
 				'name'    => '_wenpai_hide_subsite_menu',
 				'id'      => 'wpcy-hide-subsite-menu',
 				'checked' => $hide_menu,
 				'title'   => __( '对子站管理员隐藏文派叶子菜单', 'wp-china-yes' ),
-				'desc'    => __( '开启后子站管理员在子站后台将看不到本插件菜单；拥有网络管理权限的超级管理员仍可见。', 'wp-china-yes' ),
+				'desc'    => '',
+				'tip'     => __( '开启后子站管理员在子站后台将看不到本插件菜单；拥有网络管理权限的超级管理员仍可见。', 'wp-china-yes' ),
 			)
 		);
 
