@@ -31,6 +31,8 @@ rsync -a "$ROOT/" "$PACKAGE_DIR/" \
   --exclude '.gitignore' \
   --exclude '.github/' \
   --exclude '.codex/' \
+  --exclude '.tushuo/' \
+  --exclude '.distignore' \
   --exclude '.wp-env.json' \
   --exclude 'dist/' \
   --exclude 'tests/' \
@@ -82,7 +84,7 @@ if ! printf '%s\n' "$CONTENTS" | grep -q '^wp-china-yes/assets/js/wpcy-admin.js$
 	echo "release archive missing wp-china-yes/assets/js/wpcy-admin.js" >&2
 	exit 1
 fi
-if printf '%s\n' "$CONTENTS" | grep -Eq '(^wp-china-yes/\.git(/|$)|/tests/|/docs/|/prototypes/|/src/Admin/app/|/packages/)'; then
+if printf '%s\n' "$CONTENTS" | grep -Eq '(^wp-china-yes/\.git(/|$)|^wp-china-yes/\.tushuo(/|$)|/tests/|/docs/|/prototypes/|/src/Admin/app/|/packages/)'; then
 	echo "release archive contains excluded paths (.git, tests/, docs/, prototypes/, src/Admin/app/, or packages/)" >&2
 	exit 1
 fi

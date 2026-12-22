@@ -36,5 +36,8 @@ $wpcy_checker = new \WenPai\ChinaYes\Diagnostics\Checker( null, null, null, $wpc
 \WP_CLI::add_command( 'wpcy doctor', new \WenPai\ChinaYes\Cli\DoctorCommand( $wpcy_checker, $wpcy_config ) );
 \WP_CLI::add_command( 'wpcy config', new \WenPai\ChinaYes\Cli\ConfigCommand( $wpcy_config ) );
 \WP_CLI::add_command( 'wpcy migrate', new \WenPai\ChinaYes\Cli\MigrateCommand() );
+$wpcy_demo = new \WenPai\ChinaYes\Demo\DemoCliCommand();
+\WP_CLI::add_command( 'wp-china-yes demo', $wpcy_demo );
+\WP_CLI::add_command( 'wpcy demo', $wpcy_demo );
 
 ( new \WenPai\ChinaYes\Diagnostics\SiteHealth( $wpcy_checker ) )->register();

@@ -179,7 +179,10 @@ trait RepositoryInternalsTrait {
 			return false;
 		}
 
-		return 'recovery_mode' !== explode( '.', $path )[0] && ! $this->allows_site_override();
+		if ( 'recovery_mode' === explode( '.', $path )[0] ) {
+			return false;
+		}
+		return ! $this->allows_site_override() || MultisiteStore::is_key_locked( $path );
 	}
 
 	/**

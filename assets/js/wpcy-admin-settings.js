@@ -62,6 +62,8 @@
 					if (iconEl) iconEl.classList.toggle('ok', checked);
 				} else if (input.name === 'admin_group_suite_menus') {
 					patch.admin = { group_suite_menus: checked };
+				} else if (input.name === 'allow_site_override') {
+					patch.allow_site_override = checked;
 				}
 				api(settingsEndpoint(isNetwork), { method: 'PUT', body: patch })
 					.then(function () {
@@ -161,6 +163,22 @@
 				apply_defaults: false,
 				connectivity: connPatch
 			};
+			if (isNetwork) {
+				const allowOverrideEl = form.querySelector('input[name="allow_site_override"]');
+				if (allowOverrideEl) {
+					payload.allow_site_override = !!allowOverrideEl.checked;
+				}
+				const lockInputs = form.querySelectorAll('input[name="_wenpai_locked_keys[]"]');
+				if (lockInputs.length > 0) {
+					payload._wenpai_locked_keys = Array.prototype.slice.call(lockInputs)
+						.filter(function (el) { return el.checked; })
+						.map(function (el) { return el.value; });
+				}
+				const hideMenuEl = form.querySelector('input[type="checkbox"][name="_wenpai_hide_subsite_menu"]');
+				if (hideMenuEl) {
+					payload._wenpai_hide_subsite_menu = !!hideMenuEl.checked;
+				}
+			}
 			if (form.querySelector('input[name="noise_form"]')) {
 				payload.modules = { notice_control: !!fd.get('notice_control') };
 				payload.admin = { hide_promo: !!fd.get('hide_promo') };

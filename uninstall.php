@@ -181,6 +181,7 @@ function wpcy_uninstall_cron_hooks(): void {
 			'wpcy_mirror_manifest_sync',
 			'wpcy_sync_public_catalog',
 			'wpcy_binding_confirm',
+			'wpcy_usage_beacon',
 		);
 
 	foreach ( $hooks as $hook ) {
@@ -200,6 +201,21 @@ function wpcy_uninstall_cron_hooks(): void {
  *
  * @return void
  */
+/**
+ * Delete opt-in telemetry flag, MultisiteOptionStore bridge, and demo fixture keys.
+ *
+ * @since 3.9.3
+ *
+ * @return void
+ */
+function wpcy_uninstall_golden_extras(): void {
+	delete_option( 'wpcy_telemetry_opt_in' );
+	delete_option( 'wpcy_ms_store' );
+	delete_option( '_wpcy_demo_backup' );
+	delete_option( '_wpcy_demo_state' );
+	delete_option( '_wpcy_demo_stats' );
+}
+
 function wpcy_uninstall_blog(): void {
 	wpcy_uninstall_providers();
 	wpcy_uninstall_onboarding();
@@ -208,6 +224,7 @@ function wpcy_uninstall_blog(): void {
 	wpcy_uninstall_signed_caches();
 	wpcy_uninstall_mirror_manifest();
 	wpcy_uninstall_service_provisioning();
+	wpcy_uninstall_golden_extras();
 	wpcy_uninstall_cron_hooks();
 }
 
@@ -224,5 +241,9 @@ if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'ge
 		switch_to_blog( (int) $wpcy_site_id );
 		wpcy_uninstall_blog();
 		restore_current_blog();
+	}
+	if ( function_exists( 'delete_site_option' ) ) {
+		delete_site_option( 'wpcy_ms_store' );
+		delete_site_option( 'wenpai_core_hide_subsite_menu_wp-china-yes' );
 	}
 }

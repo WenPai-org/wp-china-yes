@@ -70,6 +70,7 @@ final class SettingsView {
 		\Wenpai_Admin_Shell::page_head( __( '设置', 'wp-china-yes' ), $lede, $aside );
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="settings">';
+		MultisiteUi::render_scope_banner( $network );
 		if ( $locked ) {
 			\Wenpai_Admin_UI::notice(
 				array(
@@ -82,9 +83,11 @@ final class SettingsView {
 		echo '<form id="wpcy-settings-form" class="wenpai-stack" data-wpcy-network="' . ( $network ? '1' : '0' ) . '">';
 
 		\Wenpai_Admin_UI::card_open();
+		$profile_disabled = MultisiteUi::is_field_disabled( 'profile', $locked, $network );
 		\Wenpai_Admin_UI::section_title(
 			array(
-				'title' => __( '站点场景', 'wp-china-yes' ),
+				'title'        => __( '站点场景', 'wp-china-yes' ),
+				'control_html' => MultisiteUi::field_control_suffix( 'profile', $network ),
 			)
 		);
 		echo '<div class="choice-cards">';
@@ -94,7 +97,7 @@ final class SettingsView {
 			$cls   = $is_on ? 'choice is-on' : 'choice';
 			echo '<label class="' . esc_attr( $cls ) . '"><input type="radio" name="profile" value="' . esc_attr( $key ) . '"';
 			checked( $is_on );
-			disabled( $locked );
+			disabled( $profile_disabled );
 			echo '><span><span class="t">' . esc_html( $info[0] ) . '</span><span class="d">' . esc_html( $info[1] ) . '</span></span></label>';
 		}
 		echo '</div>';
@@ -140,12 +143,15 @@ final class SettingsView {
 				'head_control_html' => $preset_btn,
 			)
 		);
-		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover ) use ( $locked ): void {
-			$row_args = array(
+		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover, string $lock_key ) use ( $locked, $network ): void {
+			$row_disabled = MultisiteUi::is_field_disabled( $lock_key, $locked, $network );
+			$suffix       = MultisiteUi::field_control_suffix( $lock_key, $network );
+			$ctl_html     = null !== $takeover ? $takeover['control'] : KitUi::toggle_control( $toggle_name, $checked, $row_disabled );
+			$row_args     = array(
 				'icon'         => $icon,
 				'title'        => $title,
 				'tip'          => $tip,
-				'control_html' => null !== $takeover ? $takeover['control'] : KitUi::toggle_control( $toggle_name, $checked, $locked ),
+				'control_html' => $ctl_html . $suffix,
 			);
 			if ( null !== $takeover ) {
 				$row_args['pill'] = $takeover['pill'];
@@ -166,7 +172,8 @@ final class SettingsView {
 				: __( '加速核心、插件、主题更新与简体中文语言包，异常自动回退官方源。', 'wp-china-yes' ),
 			'wporg_enabled',
 			'off' !== $mirror,
-			$wporg_tk
+			$wporg_tk,
+			'connectivity.wordpress_org'
 		);
 		$render_core_row(
 			'flash',
@@ -176,7 +183,8 @@ final class SettingsView {
 				: __( '加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。', 'wp-china-yes' ),
 			'public_assets_enabled',
 			'off' !== $scope,
-			$static_tk
+			$static_tk,
+			'connectivity.public_assets.scope'
 		);
 		$render_core_row(
 			'image',
@@ -186,7 +194,8 @@ final class SettingsView {
 				: __( '替代 Gravatar，提升评论区与后台头像加载速度。', 'wp-china-yes' ),
 			'avatar_enabled',
 			'off' !== $avatar,
-			$avatar_tk
+			$avatar_tk,
+			'connectivity.avatar'
 		);
 		$render_core_row(
 			'sparkle',
@@ -196,7 +205,8 @@ final class SettingsView {
 				: __( '加速编辑器矢量图标与免版权图库检索接口。', 'wp-china-yes' ),
 			'icon_photos_enabled',
 			'off' !== $icon_mode,
-			$photo_tk
+			$photo_tk,
+			'connectivity.icon_photos.enabled'
 		);
 
 		$adv_html  = KitUi::field_row_select(
@@ -208,7 +218,7 @@ final class SettingsView {
 				'off'  => __( '直连 WordPress.org 官方源', 'wp-china-yes' ),
 			),
 			$mirror,
-			$locked
+			MultisiteUi::is_field_disabled( 'connectivity.wordpress_org', $locked, $network )
 		);
 		$adv_html .= KitUi::field_row_select(
 			'public_assets_scope',
@@ -221,7 +231,7 @@ final class SettingsView {
 				'off'      => __( '未开启', 'wp-china-yes' ),
 			),
 			$scope,
-			$locked
+			MultisiteUi::is_field_disabled( 'connectivity.public_assets.scope', $locked, $network )
 		);
 		$adv_html .= KitUi::field_row_select(
 			'avatar_source',
@@ -233,7 +243,7 @@ final class SettingsView {
 				'off'             => __( '未开启（使用原始 Gravatar）', 'wp-china-yes' ),
 			),
 			$avatar,
-			$locked
+			MultisiteUi::is_field_disabled( 'connectivity.avatar', $locked, $network )
 		);
 		$adv_html .= KitUi::field_row_select(
 			'icon_photos_mode',
@@ -245,10 +255,10 @@ final class SettingsView {
 				'off'   => __( '未开启', 'wp-china-yes' ),
 			),
 			$icon_mode,
-			$locked
+			MultisiteUi::is_field_disabled( 'connectivity.icon_photos.enabled', $locked, $network )
 		);
-		$adv_html .= KitUi::field_row_checkbox( 'heartbeat', __( '降低后台心跳频率', 'wp-china-yes' ), __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒', 'wp-china-yes' ), $heartbeat, $locked );
-		$adv_html .= KitUi::field_row_checkbox( 'dashboard_feeds', __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ), __( '跳过后台首页对海外官方活动与英文新闻源的连接', 'wp-china-yes' ), $feeds, $locked );
+		$adv_html .= KitUi::field_row_checkbox( 'heartbeat', __( '降低后台心跳频率', 'wp-china-yes' ), __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒', 'wp-china-yes' ), $heartbeat, MultisiteUi::is_field_disabled( 'connectivity.heartbeat', $locked, $network ) );
+		$adv_html .= KitUi::field_row_checkbox( 'dashboard_feeds', __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ), __( '跳过后台首页对海外官方活动与英文新闻源的连接', 'wp-china-yes' ), $feeds, MultisiteUi::is_field_disabled( 'connectivity.dashboard_feeds', $locked, $network ) );
 
 		$summary = ( 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : __( '国内镜像', 'wp-china-yes' ) )
 			. ' · ' . ( 'off' === $scope ? __( '前端库未开启', 'wp-china-yes' ) : __( '前端库已开启', 'wp-china-yes' ) )
@@ -268,7 +278,9 @@ final class SettingsView {
 		);
 		\Wenpai_Admin_UI::card_close();
 
-		if ( ! $network ) {
+		if ( $network ) {
+			MultisiteUi::render_network_policy_card( $settings );
+		} else {
 			$wl        = WhiteLabel::resolve( $settings );
 			$suite_lbl = ( $wl['enabled'] && '' !== $wl['brand_name'] )
 				? $wl['brand_name']

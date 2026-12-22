@@ -163,11 +163,13 @@ final class Repository implements \WenPai\ChinaYes\Core\Config {
 					: array();
 			}
 			$overrides = $this->strip_network_only_keys( $overrides );
-			return $this->deep_merge( $base, $overrides );
+			$merged    = $this->deep_merge( $base, $overrides );
+			return MultisiteStore::apply_effective_locks( $merged, $base );
 		}
 
 		$stored = $this->load_option( Schema::SETTINGS );
-		return $this->deep_merge( Defaults::settings(), $stored );
+		$merged = $this->deep_merge( Defaults::settings(), $stored );
+		return MultisiteStore::apply_effective_locks( $merged, null );
 	}
 
 	/**

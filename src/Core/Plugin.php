@@ -15,6 +15,7 @@ use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\NoticeControl\NoticeControlModule;
 use WenPai\ChinaYes\Apps\AppsModule;
 use WenPai\ChinaYes\Apps\CachedEntitlements;
+use WenPai\ChinaYes\Config\MultisiteStore;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Connectivity\AdminLocale\AdminLocaleModule;
@@ -81,6 +82,7 @@ final class Plugin {
 		Manifest::CRON_HOOK,
 		PublicCatalog::CRON_HOOK,
 		SiteBindingModule::CRON_HOOK,
+		SuiteTelemetry::CRON_HOOK,
 	);
 
 	/**
@@ -125,11 +127,33 @@ final class Plugin {
 		self::load_textdomain();
 		self::load_cli();
 		self::register_self_updater();
+		self::register_golden_hooks();
 		Abilities::register_hooks();
 
 		$plugin = self::create();
 		$plugin->register_lifecycle_hooks();
 		$plugin->run();
+	}
+
+	/**
+	 * Wire MultisiteStore cleanup/menu guard and SuiteRegistrar telemetry after core boots.
+	 *
+	 * @since 3.9.3
+	 */
+	private static function register_golden_hooks(): void {
+		$wire = static function (): void {
+			MultisiteStore::register_cleanup_hook();
+			MultisiteStore::register_menu_guard();
+			SuiteTelemetry::init();
+			SuiteTelemetry::register_suite();
+		};
+		if ( function_exists( 'did_action' ) && did_action( 'plugins_loaded' ) ) {
+			$wire();
+		} elseif ( function_exists( 'add_action' ) ) {
+			add_action( 'plugins_loaded', $wire, 5 );
+		} else {
+			$wire();
+		}
 	}
 
 	/**

@@ -37,6 +37,9 @@ run_test() {
   php tests/unit-autoload-fallback.php
   php tests/unit-self-updater.php
   php tests/unit-slow-resource-ruleset.php
+  if [ -f tests/unit-golden-template-v0162.php ]; then
+    php tests/unit-golden-template-v0162.php
+  fi
   if [ -x vendor/bin/phpunit ]; then
     composer test:unit
   fi
@@ -58,6 +61,8 @@ run_package() {
       --exclude '.git' \
       --exclude '.gitignore' \
       --exclude '.github/' \
+      --exclude '.tushuo/' \
+      --exclude '.distignore' \
       --exclude '.wp-env.json' \
       --exclude 'dist/' \
       --exclude 'build/' \

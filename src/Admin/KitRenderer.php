@@ -14,6 +14,7 @@ namespace WenPai\ChinaYes\Admin;
 
 use WenPai\ChinaYes\Admin\Views\DiagnoseView;
 use WenPai\ChinaYes\Admin\Views\FeaturesView;
+use WenPai\ChinaYes\Admin\Views\HelpView;
 use WenPai\ChinaYes\Admin\Views\KitUi;
 use WenPai\ChinaYes\Admin\Views\LicensesView;
 use WenPai\ChinaYes\Admin\Views\OverviewSuggestions;
@@ -71,7 +72,7 @@ final class KitRenderer {
 		\Wenpai_Admin_Shell::open( $shell );
 
 		if ( 'help' === $current ) {
-			DiagnoseView::render_help( $links, $settings, $version );
+			HelpView::render( $links, $settings, $version );
 		} elseif ( 'settings' === $current ) {
 			SettingsView::render( $settings, $locked, $network );
 		} elseif ( 'features' === $current ) {

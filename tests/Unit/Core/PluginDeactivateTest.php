@@ -15,6 +15,7 @@ use WenPai\ChinaYes\Admin\Announcements\AnnouncementsModule;
 use WenPai\ChinaYes\Connectivity\PublicAssets\Manifest;
 use WenPai\ChinaYes\Connectivity\PublicAssets\SlowResourceRuleset;
 use WenPai\ChinaYes\Core\Plugin;
+use WenPai\ChinaYes\Core\SuiteTelemetry;
 use WenPai\ChinaYes\Diagnostics\DiagnosticsModule;
 use WenPai\ChinaYes\Services\Catalog\PublicCatalog;
 use WenPai\ChinaYes\Services\SiteBinding\SiteBindingModule;
@@ -81,6 +82,7 @@ class PluginDeactivateTest extends TestCase {
 			'wpcy_mirror_manifest_sync',
 			'wpcy_sync_public_catalog',
 			'wpcy_binding_confirm',
+			'wpcy_usage_beacon',
 		);
 
 		$this->assertSame( $expected, Plugin::CRON_HOOKS );
@@ -93,6 +95,7 @@ class PluginDeactivateTest extends TestCase {
 				Manifest::CRON_HOOK,
 				PublicCatalog::CRON_HOOK,
 				SiteBindingModule::CRON_HOOK,
+				SuiteTelemetry::CRON_HOOK,
 			),
 			Plugin::CRON_HOOKS
 		);
