@@ -13,6 +13,11 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Core;
 
+
+if ( ! defined( ABSPATH ) ) {
+	exit;
+}
+
 use WenPai\ChinaYes\Admin\Views\KitUi;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\MultisiteStore;

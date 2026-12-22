@@ -12,6 +12,11 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+
+if ( ! defined( ABSPATH ) ) {
+	exit;
+}
+
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Core\SuiteTelemetry;
 
