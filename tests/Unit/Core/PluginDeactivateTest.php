@@ -71,7 +71,7 @@ class PluginDeactivateTest extends TestCase {
 	}
 
 	/**
-	 * Plugin::CRON_HOOKS enumerates all 7 scheduled hooks and plugin header keeps 3.9.3 + /languages.
+	 * Plugin::CRON_HOOKS enumerates all 7 scheduled hooks and plugin header keeps 4.0.0 + /languages.
 	 */
 	public function test_cron_hooks_constant_and_plugin_headers() {
 		$expected = array(
@@ -102,7 +102,7 @@ class PluginDeactivateTest extends TestCase {
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading local plugin source file in unit test.
 		$main_file = (string) file_get_contents( dirname( __DIR__, 3 ) . '/wp-china-yes.php' );
-		$this->assertStringContainsString( ' * Version: 3.9.3', $main_file );
+		$this->assertStringContainsString( ' * Version: 4.0.0', $main_file );
 		$this->assertStringContainsString( ' * Requires PHP: 8.0', $main_file );
 		$this->assertStringContainsString( ' * Domain Path: /languages', $main_file );
 
@@ -110,7 +110,7 @@ class PluginDeactivateTest extends TestCase {
 		$this->assertFileExists( $pot_path );
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading local POT file in unit test.
 		$pot = (string) file_get_contents( $pot_path );
-		$this->assertStringContainsString( 'Project-Id-Version: 文派叶子 3.9.3', $pot );
+		$this->assertStringContainsString( 'Project-Id-Version: 文派叶子 4.0.0', $pot );
 		$this->assertStringContainsString( 'X-Domain: wp-china-yes', $pot );
 		$this->assertStringNotContainsString( 'gapp-', $pot );
 	}

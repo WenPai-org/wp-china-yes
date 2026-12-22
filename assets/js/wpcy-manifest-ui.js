@@ -110,7 +110,7 @@
 		}
 		var enabled = !!input.checked;
 		var wrap = input.closest ? input.closest( '.wenpai-switch' ) : null;
-		var labelEl = wrap ? wrap.querySelector( '.wenpai-switch__label' ) : null;
+		var labelEl = wrap ? wrap.querySelector( '.wenpai-switch__state' ) : null;
 		if ( labelEl ) {
 			labelEl.textContent = enabled ? '已开启' : '未开启';
 		}

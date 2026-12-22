@@ -30,7 +30,7 @@
 		document.querySelectorAll('input[data-wpcy-instant="1"]').forEach(function (input) {
 			input.addEventListener('change', function () {
 				const checked = input.checked;
-				const labelEl = input.parentElement && input.parentElement.querySelector('.wenpai-switch__label');
+				const labelEl = input.parentElement && input.parentElement.querySelector('.wenpai-switch__state');
 				if (labelEl) labelEl.textContent = checked ? '已开启' : '未开启';
 
 				const patch = {};
@@ -122,7 +122,7 @@
 			wlToggleEl.addEventListener('change', function () {
 				const on = wlToggleEl.checked;
 				wlFieldsEl.hidden = !on;
-				const lbl = wlToggleEl.parentElement && wlToggleEl.parentElement.querySelector('.wenpai-switch__label');
+				const lbl = wlToggleEl.parentElement && wlToggleEl.parentElement.querySelector('.wenpai-switch__state');
 				if (lbl) lbl.textContent = on ? '已开启' : '未开启';
 			});
 		}

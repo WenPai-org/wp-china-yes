@@ -151,7 +151,7 @@ final class SuiteTelemetry {
 			return false;
 		}
 
-		$version = defined( 'CHINA_YES_VERSION' ) ? (string) CHINA_YES_VERSION : '3.9.3';
+		$version = defined( 'CHINA_YES_VERSION' ) ? (string) CHINA_YES_VERSION : '4.0.0';
 		SuiteRegistrar::register(
 			array(
 				'slug'              => 'wp-china-yes',
@@ -192,7 +192,7 @@ final class SuiteTelemetry {
 		);
 
 		return array(
-			'version' => defined( 'CHINA_YES_VERSION' ) ? (string) CHINA_YES_VERSION : '3.9.3',
+			'version' => defined( 'CHINA_YES_VERSION' ) ? (string) CHINA_YES_VERSION : '4.0.0',
 			'health'  => $recovery ? 'warn' : 'ok',
 			'summary' => implode( ' · ', $channels ),
 			'details' => array(

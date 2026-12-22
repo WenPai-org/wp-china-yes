@@ -545,7 +545,7 @@
 				const iconEl = card && card.querySelector('.tile, .wenpai-row-ico');
 				const dotEl = card && card.querySelector('.wenpai-module-card__dot');
 				const metricEl = card && card.querySelector('[data-wpcy-core-metric-text]');
-				const labelEl = input.parentElement && input.parentElement.querySelector('.wenpai-switch__label');
+				const labelEl = input.parentElement && input.parentElement.querySelector('.wenpai-switch__state');
 
 				let patch = {};
 				let nextMetric = '';

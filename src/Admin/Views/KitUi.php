@@ -322,7 +322,7 @@ final class KitUi {
 			$extra .= ' ' . esc_attr( $k ) . '="' . esc_attr( $v ) . '"';
 		}
 		$label = $show_label
-			? '<span class="wenpai-switch__label">' . esc_html( $txt ) . '</span>'
+			? '<span class="wenpai-switch__state">' . esc_html( $txt ) . '</span>'
 			: '<span class="screen-reader-text">' . esc_html( $txt ) . '</span>';
 		return '<span class="wenpai-switch">'
 			. '<input type="checkbox" class="wenpai-switch__input" name="' . esc_attr( $name ) . '" value="1"' . $extra . $chk . $dis . '>'

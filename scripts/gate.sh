@@ -55,7 +55,7 @@ run_package() {
     unzip -tq "$tmp_dir"/wp-china-yes-*.zip >/dev/null
   else
     pkg_dir="$tmp_dir/wp-china-yes"
-    zip_out="$tmp_dir/wp-china-yes-3.9.3.zip"
+    zip_out="$tmp_dir/wp-china-yes-4.0.0.zip"
     mkdir -p "$pkg_dir"
     rsync -a "$ROOT/" "$pkg_dir/" \
       --exclude '.git' \

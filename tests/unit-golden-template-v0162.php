@@ -221,8 +221,8 @@ function wpcy_gt_assert( bool $cond, string $label ): void {
 
 // --- 1. Version Freeze & Packaging Guardrails ---
 $plugin_hdr = (string) file_get_contents( $root . '/wp-china-yes.php' );
-wpcy_gt_assert( false !== strpos( $plugin_hdr, 'Version: 3.9.3' ), 'wp-china-yes.php Version frozen at 3.9.3' );
-wpcy_gt_assert( '3.9.3' === CHINA_YES_VERSION, 'CHINA_YES_VERSION constant frozen at 3.9.3' );
+wpcy_gt_assert( false !== strpos( $plugin_hdr, 'Version: 4.0.0' ), 'wp-china-yes.php Version aligned to 4.0.0' );
+wpcy_gt_assert( '4.0.0' === CHINA_YES_VERSION, 'CHINA_YES_VERSION constant aligned to 4.0.0' );
 wpcy_gt_assert( function_exists( 'wpcy_is_available' ) && wpcy_is_available(), 'wpcy_is_available() preserved' );
 
 // --- 2. SuiteRegistrar + D-54 Opt-In Telemetry ---
@@ -234,7 +234,7 @@ wpcy_gt_assert( SuiteTelemetry::register_suite(), 'SuiteRegistrar::register() su
 $meta = SuiteRegistrar::display_meta( 'wp-china-yes' );
 wpcy_gt_assert( '文派叶子' === ( $meta['name'] ?? '' ) && 'https://wpcy.com' === ( $meta['homepage_url'] ?? '' ), 'SuiteRegistrar::display_meta() exposes 文派叶子 and wpcy.com' );
 $diag_entries = apply_filters( 'wenpai_site_diagnostics', array() );
-wpcy_gt_assert( isset( $diag_entries['wp-china-yes'] ) && '3.9.3' === ( $diag_entries['wp-china-yes']['version'] ?? '' ), 'SuiteRegistrar wires wenpai_site_diagnostics for wp-china-yes' );
+wpcy_gt_assert( isset( $diag_entries['wp-china-yes'] ) && '4.0.0' === ( $diag_entries['wp-china-yes']['version'] ?? '' ), 'SuiteRegistrar wires wenpai_site_diagnostics for wp-china-yes' );
 $beacon = SuiteRegistrar::beacon( 'wp-china-yes' );
 wpcy_gt_assert( null !== $beacon && SuiteTelemetry::CRON_HOOK === $beacon->cron_hook(), 'UsageBeacon wired with wpcy_usage_beacon cron hook' );
 wpcy_gt_assert( false === $beacon->is_opted_in(), 'UsageBeacon::is_opted_in() strictly defaults to false' );
@@ -246,7 +246,7 @@ wpcy_gt_assert( in_array( 'profile_domestic', $features, true ), 'enabled_featur
 wpcy_gt_assert( false === strpos( $joined, '@' ) && false === strpos( $joined, 'http' ), 'enabled_features() has zero PII or URLs' );
 
 ob_start();
-HelpView::render( array( 'help' => 'https://wpcy.com/go/support' ), Defaults::settings(), '3.9.3' );
+HelpView::render( array( 'help' => 'https://wpcy.com/go/support' ), Defaults::settings(), '4.0.0' );
 $help_html = (string) ob_get_clean();
 wpcy_gt_assert( false !== strpos( $help_html, 'data-wenpai-telemetry-card="1"' ), 'HelpView renders D-54 telemetry opt-in card' );
 wpcy_gt_assert( false === strpos( $help_html, 'name="wpcy_telemetry_opt_in" value="1"' ) || false === strpos( $help_html, 'checked="checked"' ), 'HelpView telemetry switch unchecked by default' );
@@ -255,7 +255,7 @@ $wl_settings                                   = Defaults::settings();
 $wl_settings['admin']['whitelabel']['enabled'] = true;
 $GLOBALS['wpcy_gt']['filters']['wpcy_whitelabel_entitled'] = array( array( static fn () => true, 10, 1 ) );
 ob_start();
-HelpView::render( array( 'help' => 'https://wpcy.com/go/support' ), $wl_settings, '3.9.3' );
+HelpView::render( array( 'help' => 'https://wpcy.com/go/support' ), $wl_settings, '4.0.0' );
 $help_wl_html = (string) ob_get_clean();
 unset( $GLOBALS['wpcy_gt']['filters']['wpcy_whitelabel_entitled'] );
 wpcy_gt_assert( false === strpos( $help_wl_html, 'data-wenpai-telemetry-card="1"' ), 'HelpView suppresses telemetry card in white-label mode' );

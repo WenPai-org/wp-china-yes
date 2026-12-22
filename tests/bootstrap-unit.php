@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'CHINA_YES_VERSION' ) ) {
-	define( 'CHINA_YES_VERSION', '3.9.3' );
+	define( 'CHINA_YES_VERSION', '4.0.0' );
 }
 
 if ( ! defined( 'CHINA_YES_PLUGIN_FILE' ) ) {
