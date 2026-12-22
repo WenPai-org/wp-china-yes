@@ -103,6 +103,7 @@ final class Plugin {
 		self::load_textdomain();
 		self::load_cli();
 		self::register_self_updater();
+		Abilities::register_hooks();
 
 		$plugin = self::create();
 		$plugin->register_lifecycle_hooks();

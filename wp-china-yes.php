@@ -39,6 +39,9 @@ if ( ! function_exists( 'wpcy_is_available' ) ) {
 if ( file_exists( CHINA_YES_PLUGIN_PATH . 'lib/wenpai-admin-ui/php/load.php' ) ) {
 	require_once CHINA_YES_PLUGIN_PATH . 'lib/wenpai-admin-ui/php/load.php';
 }
+if ( file_exists( CHINA_YES_PLUGIN_PATH . 'lib/wenpai-admin-ui/core/load.php' ) ) {
+	require_once CHINA_YES_PLUGIN_PATH . 'lib/wenpai-admin-ui/core/load.php';
+}
 
 if ( ! function_exists( 'wpcy_register_fallback_autoloader' ) ) {
 	/**
