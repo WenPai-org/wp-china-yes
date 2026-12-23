@@ -23,6 +23,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BrandIcons {
 
 	/**
+	 * WordPress 7.2+ icon collection slug shared by WenPai ecosystem plugins.
+	 *
+	 * @var string
+	 */
+	public const WP_ICON_COLLECTION = 'wenpai';
+
+	/**
+	 * WordPress 7.2+ namespaced admin sidebar icon name for WPCY.COM.
+	 *
+	 * @var string
+	 */
+	public const WP_MENU_ICON_NAME = 'wenpai/wpcy';
+
+	/**
 	 * Canonical brand keys supported by bundled local assets.
 	 *
 	 * @var list<string>
@@ -58,6 +72,7 @@ final class BrandIcons {
 		'rounded',
 		'outline',
 		'menu',
+		'menu-wp72',
 	);
 
 	/**
@@ -209,6 +224,138 @@ final class BrandIcons {
 	}
 
 	/**
+	 * WordPress `init` hook wrapper for registering the native WP 7.2+ sidebar icon.
+	 *
+	 * @return void
+	 */
+	public static function register_wp_menu_icon_hook(): void {
+		self::register_wp_menu_icon();
+	}
+
+	/**
+	 * Register the native WordPress 7.2+ `wenpai/wpcy` admin sidebar icon via `WP_Icons_Registry`.
+	 *
+	 * Requires WordPress 7.2+ (`wp_is_valid_icon_name()` and namespaced menu icons in `menu-header.php`).
+	 * Safe to call repeatedly across `init` and `admin_menu`; returns `false` on WP < 7.2.
+	 *
+	 * @return bool True when `wenpai/wpcy` is registered and ready for `Wenpai_Admin_Menu::register()`.
+	 */
+	public static function register_wp_menu_icon(): bool {
+		if (
+			! function_exists( 'wp_is_valid_icon_name' )
+			|| ! function_exists( 'wp_register_icon_collection' )
+			|| ! function_exists( 'wp_register_icon' )
+			|| ! function_exists( 'wp_get_icon' )
+		) {
+			return false;
+		}
+
+		if ( self::is_wp_menu_icon_registered() ) {
+			return true;
+		}
+
+		if ( ! self::is_wp72_registry_item_registered( '\\WP_Icon_Collections_Registry', self::WP_ICON_COLLECTION ) ) {
+			self::call_wp72_function(
+				'wp_register_icon_collection',
+				array(
+					self::WP_ICON_COLLECTION,
+					array(
+						'label'  => 'WenPai',
+						'public' => false,
+					),
+				)
+			);
+		}
+
+		$raw = self::load_raw( 'wpcy', 'menu-wp72' );
+		$svg = '' !== $raw ? self::clean_svg( $raw ) : '';
+		if ( '' === $svg ) {
+			return false;
+		}
+
+		$registered = (bool) self::call_wp72_function(
+			'wp_register_icon',
+			array(
+				self::WP_MENU_ICON_NAME,
+				array(
+					'label'   => 'WPCY.COM',
+					'content' => $svg,
+				),
+			)
+		);
+
+		return $registered;
+	}
+
+	/**
+	 * Check whether the native WordPress 7.2+ `wenpai/wpcy` sidebar icon is currently registered.
+	 *
+	 * @return bool
+	 */
+	public static function is_wp_menu_icon_registered(): bool {
+		if ( ! function_exists( 'wp_is_valid_icon_name' ) || ! function_exists( 'wp_get_icon' ) ) {
+			return false;
+		}
+
+		if ( self::is_wp72_registry_item_registered( '\\WP_Icons_Registry', self::WP_MENU_ICON_NAME ) ) {
+			return true;
+		}
+
+		$markup = self::call_wp72_function( 'wp_get_icon', array( self::WP_MENU_ICON_NAME ) );
+		return is_string( $markup ) && '' !== $markup;
+	}
+
+	/**
+	 * Resolve the WordPress admin sidebar menu icon argument for `Wenpai_Admin_Menu::register()`.
+	 *
+	 * Returns `wenpai/wpcy` on WordPress 7.2+ (rendered natively as `.wp-menu-image.svg-icon > svg`),
+	 * and falls back directly to the monochrome white data-URI SVG on WordPress < 7.2.
+	 *
+	 * @return string Namespaced icon name or base64 SVG data URI.
+	 */
+	public static function wp_menu_icon(): string {
+		if ( self::register_wp_menu_icon() && self::is_wp_menu_icon_registered() ) {
+			return self::WP_MENU_ICON_NAME;
+		}
+
+		return self::menu_icon_data_uri( 'wpcy' );
+	}
+
+	/**
+	 * Invoke a WordPress 7.2+ global Icons API function dynamically when available at runtime.
+	 *
+	 * @param string            $func Global function name.
+	 * @param array<int, mixed> $args Positional arguments.
+	 * @return mixed
+	 */
+	private static function call_wp72_function( string $func, array $args = array() ) {
+		if ( ! is_callable( $func ) ) {
+			return null;
+		}
+		return call_user_func_array( $func, $args );
+	}
+
+	/**
+	 * Check whether a WordPress 7.2+ icon registry singleton already contains the given key.
+	 *
+	 * @param string $class_name Fully-qualified registry class name.
+	 * @param string $key        Collection slug or namespaced icon name.
+	 * @return bool
+	 */
+	private static function is_wp72_registry_item_registered( string $class_name, string $key ): bool {
+		$getter = array( $class_name, 'get_instance' );
+		if ( ! class_exists( $class_name ) || ! is_callable( $getter ) ) {
+			return false;
+		}
+		$registry = call_user_func( $getter );
+		if ( ! is_object( $registry ) ) {
+			return false;
+		}
+		$checker = array( $registry, 'is_registered' );
+		return is_callable( $checker ) && (bool) call_user_func( $checker, $key );
+	}
+
+	/**
 	 * Build a monochrome white `data:image/svg+xml;base64,...` URI for WP admin sidebar menu.
 	 *
 	 * WordPress `svg-painter.js` replaces every `fill="..."` attribute (including `fill="none"`)
@@ -234,11 +381,6 @@ final class BrandIcons {
 			if ( '' !== $svg ) {
 				return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI, not obfuscation.
 			}
-		}
-
-		$evenodd = self::build_evenodd_menu_svg( $brand );
-		if ( '' !== $evenodd ) {
-			return 'data:image/svg+xml;base64,' . base64_encode( $evenodd ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI, not obfuscation.
 		}
 
 		return '';
@@ -276,43 +418,6 @@ final class BrandIcons {
 			$svg = (string) preg_replace( '/<svg\b/', '<svg fill="white"', $svg, 1 );
 		}
 		return $svg;
-	}
-
-	/**
-	 * Merge a two-path outer+cavity mark (such as `wpcy-mark.svg`) into a WP-safe evenodd outline.
-	 *
-	 * @param string $brand Canonical brand key.
-	 * @return string SVG string or empty string when not applicable.
-	 */
-	private static function build_evenodd_menu_svg( string $brand ): string {
-		if ( 'wpcy' !== self::resolve( $brand ) ) {
-			return '';
-		}
-
-		$raw = self::load_raw( 'wpcy', 'mark' );
-		if ( '' === $raw ) {
-			return '';
-		}
-
-		$svg = self::clean_svg( $raw );
-		if ( '' === $svg ) {
-			return '';
-		}
-
-		if ( 1 !== preg_match( '/<g\b[^>]*\btransform="([^"]+)"[^>]*>/', $svg, $g_match ) ) {
-			return '';
-		}
-		if ( ! preg_match_all( '/<path\b[^>]*\bd="([^"]+)"[^>]*>/', $svg, $p_matches ) || count( $p_matches[1] ) < 2 ) {
-			return '';
-		}
-
-		$transform = self::escape_attr( $g_match[1] );
-		$combined  = self::escape_attr( trim( $p_matches[1][0] ) . ' ' . trim( $p_matches[1][1] ) );
-
-		return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">'
-			. '<g transform="' . $transform . '">'
-			. '<path d="' . $combined . '" fill="white" fill-rule="evenodd"/>'
-			. '</g></svg>';
 	}
 
 	/**

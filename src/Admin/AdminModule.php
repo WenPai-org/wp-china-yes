@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin;
 
 use WenPai\ChinaYes\Admin\Announcements\AnnouncementsModule;
+use WenPai\ChinaYes\Admin\Views\BrandIcons;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Core\Environment;
 use WenPai\ChinaYes\Core\Module;
@@ -144,6 +145,7 @@ final class AdminModule implements Module {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_news_widget' ), 20 );
 		add_action( 'init', array( $this, 'register_user_meta' ) );
+		add_action( 'init', array( BrandIcons::class, 'register_wp_menu_icon_hook' ), 20 );
 		add_filter( 'parent_file', array( $this, 'highlight_parent_menu_for_grouped' ) );
 		add_filter( 'submenu_file', array( $this, 'highlight_parent_submenu_for_tabs' ) );
 		add_action( 'in_admin_header', array( SuiteMenuHelper::class, 'restore_pagenow' ), 1 );
