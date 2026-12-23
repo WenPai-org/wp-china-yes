@@ -155,7 +155,7 @@ final class SuiteTelemetry {
 		SuiteRegistrar::register(
 			array(
 				'slug'              => 'wp-china-yes',
-				'name'              => __( '文派叶子', 'wp-china-yes' ),
+				'name'              => ( function_exists( 'did_action' ) && did_action( 'init' ) ) ? __( '文派叶子', 'wp-china-yes' ) : '文派叶子',
 				'plugin_name'       => 'WPCY',
 				'version'           => $version,
 				'homepage_url'      => 'https://wpcy.com',
