@@ -1,6 +1,6 @@
 <?php
 /**
- * Native S2 ecosystem unlock gate component for WP-China-Yes and WPMind linkage.
+ * Native S2 ecosystem unlock gate component for WPCY.COM and WPMind linkage.
  *
  * @package Wenpai_Admin_UI
  * @since   0.18.0

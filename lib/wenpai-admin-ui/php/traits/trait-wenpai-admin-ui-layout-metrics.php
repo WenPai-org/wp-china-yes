@@ -25,20 +25,23 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 		 *     @type string $unit   Optional unit beside value.
 		 *     @type string $delta  Optional positive delta text (.delta; color --wenpai-ok-ink).
 		 *     @type string $desc   Description (.d); when empty, say when data appears.
-		 *     @type array  $points Number list for Area sparkline.
-		 *     @type bool   $empty  True → .v.none, no SVG.
-		 *     @type bool   $busy   True → .is-busy + spin line (no .btn.is-loading).
-		 *     @type string $icon   Optional icon name for .k.
-		 *     @type string $class  Extra classes.
-		 *     @type array  $attrs  Extra attributes.
+		 *     @type array  $points     Number list for Area sparkline.
+		 *     @type bool   $empty      True → .v.none.is-empty with em-dash "—", no SVG.
+		 *     @type string $empty_text Optional fallback note for .d when empty and desc is blank.
+		 *     @type string $value_type Optional explicit KPI value type ("text" forces downgraded display).
+		 *     @type bool   $busy       True → .is-busy + spin line (no .btn.is-loading).
+		 *     @type string $icon       Optional icon name for .k.
+		 *     @type string $class      Extra classes.
+		 *     @type array  $attrs      Extra attributes.
 		 * }
 		 * @return string
 		 */
 		private static function render_stat_area_html( $args = array() ) {
-			$args  = self::args( $args, 'Wenpai_Admin_UI::stat_area' );
-			$empty = ! empty( $args['empty'] );
-			$busy  = ! empty( $args['busy'] );
-			$class = self::classes(
+			$args     = self::args( $args, 'Wenpai_Admin_UI::stat_area' );
+			$kpi      = self::classify_kpi_value( $args );
+			$is_empty = 'empty' === $kpi['kind'];
+			$busy     = ! empty( $args['busy'] );
+			$class    = self::classes(
 				array(
 					'card',
 					'stat-a',
@@ -46,7 +49,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 					self::extra_class( $args ),
 				)
 			);
-			$attrs = $args;
+			$attrs    = $args;
 			if ( $busy ) {
 				if ( ! isset( $attrs['attrs'] ) || ! is_array( $attrs['attrs'] ) ) {
 					$attrs['attrs'] = array();
@@ -61,11 +64,17 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 			$html .= esc_html( isset( $args['label'] ) ? (string) $args['label'] : '' );
 			$html .= '</div>';
 
-			$value = isset( $args['value'] ) ? (string) $args['value'] : '';
-			if ( $empty ) {
-				$html .= '<div class="v none">' . esc_html( $value ) . '</div>';
+			if ( $is_empty ) {
+				$html .= '<div class="v none is-empty">' . esc_html( $kpi['display'] ) . '</div>';
 			} else {
-				$html .= '<div class="v">' . esc_html( $value );
+				$val_class = self::classes(
+					array(
+						'v',
+						'text' === $kpi['kind'] ? 'wenpai-stat__val--text' : '',
+						'zero' === $kpi['kind'] ? 'is-zero' : '',
+					)
+				);
+				$html     .= '<div class="' . esc_attr( $val_class ) . '">' . esc_html( $kpi['display'] );
 				if ( isset( $args['unit'] ) && '' !== (string) $args['unit'] ) {
 					$html .= '<small>' . esc_html( (string) $args['unit'] ) . '</small>';
 				}
@@ -75,14 +84,18 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 				$html .= '</div>';
 			}
 
-			$html .= '<div class="d">' . esc_html( isset( $args['desc'] ) ? (string) $args['desc'] : '' ) . '</div>';
+			$desc = isset( $args['desc'] ) ? (string) $args['desc'] : '';
+			if ( $is_empty && '' === $desc && isset( $args['empty_text'] ) && '' !== (string) $args['empty_text'] ) {
+				$desc = (string) $args['empty_text'];
+			}
+			$html .= '<div class="d">' . esc_html( $desc ) . '</div>';
 
 			if ( $busy ) {
 				$html .= '<div class="stat-a-busy"><span class="spin" aria-hidden="true"></span>' . esc_html( '正在…' ) . '</div>';
 			}
 
 			$points = isset( $args['points'] ) && is_array( $args['points'] ) ? $args['points'] : array();
-			if ( ! $empty && count( $points ) >= 2 ) {
+			if ( ! $is_empty && count( $points ) >= 2 ) {
 				$html .= self::area_svg_html( $points );
 			}
 

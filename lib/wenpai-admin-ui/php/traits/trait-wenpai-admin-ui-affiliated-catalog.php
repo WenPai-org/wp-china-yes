@@ -108,23 +108,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 				|| class_exists( 'FluentCart\\App\\App', false )
 				|| self::affiliated_plugin_is_active(
 					array(
-						'detect_files'     => array(
-							'woocommerce/woocommerce.php',
-							'easy-digital-downloads/easy-digital-downloads.php',
-							'easy-digital-downloads-pro/easy-digital-downloads.php',
-							'surecart/surecart.php',
-							'fluent-cart/fluent-cart.php',
-							'bigcommerce/bigcommerce.php',
-							'wp-e-commerce/wp-shopping-cart.php',
-						),
-						'detect_classes'   => array(
-							'WooCommerce',
-							'Easy_Digital_Downloads',
-							'SureCart',
-							'FluentCart\\App\\App',
-							'BigCommerce\\Plugin',
-							'WP_eCommerce',
-						),
+						'detect_files'     => array( 'woocommerce/woocommerce.php', 'easy-digital-downloads/easy-digital-downloads.php', 'easy-digital-downloads-pro/easy-digital-downloads.php', 'surecart/surecart.php', 'fluent-cart/fluent-cart.php', 'bigcommerce/bigcommerce.php', 'wp-e-commerce/wp-shopping-cart.php' ),
+						'detect_classes'   => array( 'WooCommerce', 'Easy_Digital_Downloads', 'SureCart', 'FluentCart\\App\\App', 'BigCommerce\\Plugin', 'WP_eCommerce' ),
 						'detect_constants' => array( 'WC_VERSION', 'EDD_VERSION', 'SURECART_PLUGIN_FILE', 'FLUENTCART_VERSION' ),
 					)
 				);
@@ -318,16 +303,26 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 				$url = '';
 			}
 
-			$scenes   = self::normalize_string_list( isset( $raw['scenes'] ) ? $raw['scenes'] : array( 'all' ) );
-			$requires = self::normalize_string_list( isset( $raw['requires_plugins'] ) ? $raw['requires_plugins'] : array() );
-			$group    = isset( $raw['group'] ) && is_scalar( $raw['group'] ) ? sanitize_key( (string) $raw['group'] ) : 'wenpai';
-			$partner  = isset( $raw['partner'] ) && is_scalar( $raw['partner'] ) ? trim( (string) $raw['partner'] ) : '';
-			$category = isset( $raw['category'] ) && is_scalar( $raw['category'] ) ? sanitize_key( (string) $raw['category'] ) : 'ops';
+			$scenes           = self::normalize_string_list( isset( $raw['scenes'] ) ? $raw['scenes'] : array( 'all' ) );
+			$requires         = self::normalize_string_list( isset( $raw['requires_plugins'] ) ? $raw['requires_plugins'] : array() );
+			$group            = isset( $raw['group'] ) && is_scalar( $raw['group'] ) ? sanitize_key( (string) $raw['group'] ) : 'wenpai';
+			$partner          = isset( $raw['partner'] ) && is_scalar( $raw['partner'] ) ? trim( (string) $raw['partner'] ) : '';
+			$category         = isset( $raw['category'] ) && is_scalar( $raw['category'] ) ? sanitize_key( (string) $raw['category'] ) : 'ops';
+			$is_wenpai_prefix = 0 === strpos( $slug, 'wenpai-' );
+			$distribution     = isset( $raw['distribution'] ) && is_scalar( $raw['distribution'] ) ? sanitize_key( (string) $raw['distribution'] ) : '';
+			if ( ! in_array( $distribution, array( 'public', 'internal_first' ), true ) ) {
+				$distribution = $is_wenpai_prefix ? 'internal_first' : 'public';
+			}
+			$public_catalog = $is_wenpai_prefix
+				? ( isset( $raw['public_catalog'] ) && true === $raw['public_catalog'] )
+				: ( array_key_exists( 'public_catalog', $raw ) && is_bool( $raw['public_catalog'] ) ? $raw['public_catalog'] : 'internal_first' !== $distribution );
 
 			$entry  = array(
 				'slug'             => $slug,
 				'label'            => '' !== $label ? $label : $slug,
 				'group'            => '' !== $group ? $group : 'wenpai',
+				'distribution'     => $distribution,
+				'public_catalog'   => $public_catalog,
 				'partner'          => $partner,
 				'category'         => '' !== $category ? $category : 'ops',
 				'scenes'           => $scenes,
@@ -368,6 +363,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 		 * @return bool
 		 */
 		private static function is_plugin_recommended_for_site( array $entry, array $context ) {
+			if ( isset( $entry['public_catalog'] ) && false === $entry['public_catalog'] ) {
+				return false;
+			}
 			$requires = isset( $entry['requires_plugins'] ) && is_array( $entry['requires_plugins'] ) ? $entry['requires_plugins'] : array();
 			if ( in_array( 'woocommerce', $requires, true ) && empty( $context['is_shop'] ) ) {
 				return false;
@@ -466,7 +464,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 				}
 			} else {
 				foreach ( $catalog as $slug => $item ) {
-					if ( $slug !== $current_slug ) {
+					if ( $slug !== $current_slug && ( ! empty( $item['active'] ) || ! empty( $item['installed'] ) || ! isset( $item['public_catalog'] ) || false !== $item['public_catalog'] ) ) {
 						$selected[] = $item;
 					}
 				}
