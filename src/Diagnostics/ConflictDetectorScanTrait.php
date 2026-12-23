@@ -34,13 +34,20 @@ trait ConflictDetectorScanTrait {
 		if ( ! class_exists( '\Wenpai_Admin_UI', false ) ) {
 			return $map;
 		}
-		$ssot = \Wenpai_Admin_UI::affiliated_plugins_catalog();
+		$canonical_names = array(
+			'wpslug'         => '文派素格（WPSlug）',
+			'wpcomments'     => '文派品注（WPComments）',
+			'wenpai-ambient' => '文派小朵氛围（WenPai Ambient）',
+		);
+		$ssot            = \Wenpai_Admin_UI::affiliated_plugins_catalog();
 		foreach ( $ssot as $slug => $entry ) {
 			if ( 'wp-china-yes' === $slug ) {
 				continue;
 			}
 			if ( isset( $map[ $slug ] ) ) {
-				if ( ! empty( $entry['label'] ) ) {
+				if ( isset( $canonical_names[ $slug ] ) ) {
+					$map[ $slug ]['name'] = $canonical_names[ $slug ];
+				} elseif ( ! empty( $entry['label'] ) ) {
 					$map[ $slug ]['name'] = (string) $entry['label'];
 				}
 				if ( ! empty( $entry['url'] ) ) {
@@ -52,10 +59,13 @@ trait ConflictDetectorScanTrait {
 			$detect_constants = isset( $entry['detect_constants'] ) && is_array( $entry['detect_constants'] ) ? $entry['detect_constants'] : array();
 			$menu_slug        = ! empty( $entry['menu_slug'] ) ? sanitize_key( (string) $entry['menu_slug'] ) : $slug;
 			$pages            = array_values( array_unique( array_filter( array( $menu_slug, $slug ) ) ) );
+			$resolved_name    = isset( $canonical_names[ $slug ] )
+				? $canonical_names[ $slug ]
+				: ( ! empty( $entry['label'] ) ? (string) $entry['label'] : $slug );
 			$map[ $slug ]     = array(
 				'file'        => ! empty( $detect_files[0] ) ? (string) $detect_files[0] : $slug . '/' . $slug . '.php',
 				'const'       => ! empty( $detect_constants[0] ) ? (string) $detect_constants[0] : strtoupper( str_replace( '-', '_', $slug ) ) . '_VERSION',
-				'name'        => ! empty( $entry['label'] ) ? (string) $entry['label'] : $slug,
+				'name'        => $resolved_name,
 				'top'         => false,
 				'pages'       => $pages,
 				'installable' => false,
@@ -227,7 +237,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpslug',
 				'file'        => 'wpslug/wpslug.php',
 				'icon'        => 'equalizer',
-				'name'        => '文派别名（WPSlug）',
+				'name'        => '文派素格（WPSlug）',
 				'short_desc'  => '中文文章标题、分类与上传媒体文件名自动生成干净拼音或英文别名',
 				'recommended' => true,
 			),

@@ -59,12 +59,12 @@ final class ConflictDetector {
 		'wpslug'               => array(
 			'file'        => 'wpslug/wpslug.php',
 			'const'       => 'WPSLUG_VERSION',
-			'name'        => '文派别名（WPSlug）',
+			'name'        => '文派素格（WPSlug）',
 			'top'         => false,
 			'pages'       => array( 'wpslug' ),
 			'installable' => true,
 			'url'         => 'https://wpcy.com/slug',
-			'synergy'     => '中文标题与媒体文件名转别名已由文派别名协同管理。',
+			'synergy'     => '中文标题与媒体文件名转别名已由文派素格协同管理。',
 		),
 		'wpmind'               => array(
 			'file'        => 'wpmind/wpmind.php',
@@ -99,12 +99,12 @@ final class ConflictDetector {
 		'wpcomments'           => array(
 			'file'        => 'wpcomments/wpcomments.php',
 			'const'       => 'WPCOMMENTS_VERSION',
-			'name'        => '文派评论（WPComments）',
+			'name'        => '文派品注（WPComments）',
 			'top'         => false,
 			'pages'       => array( 'wpcomments-settings', 'wpcomments' ),
 			'installable' => true,
 			'url'         => 'https://wpcy.com/comments',
-			'synergy'     => '评论审核流转与快捷回复模板已由文派评论接管。',
+			'synergy'     => '评论审核流转与快捷回复模板已由文派品注接管。',
 		),
 		'wp-chinese-converter' => array(
 			'file'        => 'wp-chinese-converter/wp-chinese-converter.php',
@@ -277,19 +277,19 @@ final class ConflictDetector {
 			'name'      => 'WP Pinyin Slug',
 			'companion' => 'wpslug',
 			'level'     => 'warn',
-			'reason'    => '与文派别名同挂 sanitize_title 钩子，双插件并存会导致文章或媒体别名被重复转写。',
+			'reason'    => '与文派素格同挂 sanitize_title 钩子，双插件并存会导致文章或媒体别名被重复转写。',
 		),
 		'so-pinyin-slugs'      => array(
 			'name'      => 'SO Pinyin Slugs',
 			'companion' => 'wpslug',
 			'level'     => 'warn',
-			'reason'    => '与文派别名功能重叠，建议只保留一款拼音别名转换插件。',
+			'reason'    => '与文派素格功能重叠，建议只保留一款拼音别名转换插件。',
 		),
 		'wenprise-pinyin-slug' => array(
 			'name'      => 'Wenprise Pinyin Slug',
 			'companion' => 'wpslug',
 			'level'     => 'warn',
-			'reason'    => '与文派别名同为标题转拼音插件，同时启用易引发固定链接二次截断。',
+			'reason'    => '与文派素格同为标题转拼音插件，同时启用易引发固定链接二次截断。',
 		),
 		'aliyun-oss'           => array(
 			'name'      => 'Aliyun OSS 第三方卸载插件',

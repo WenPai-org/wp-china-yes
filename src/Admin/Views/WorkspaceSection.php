@@ -241,7 +241,7 @@ final class WorkspaceSection {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'search',
-				'icon_html'    => BrandIcons::svg( 'modiqi', 'mark', 'wpcy-brand-svg wpcy-brand-svg--row' ),
+				'icon_html'    => BrandIcons::ui_svg( 'modiqi', 'wpcy-brand-svg wpcy-brand-svg--row' ),
 				'title'        => __( '搜索优化与收录增长', 'wp-china-yes' ),
 				'tip'          => $seo_tip,
 				'pill'         => array(

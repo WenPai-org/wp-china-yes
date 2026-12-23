@@ -201,7 +201,7 @@ final class ServiceDetailView {
 		$can_act     = ! function_exists( 'current_user_can' ) || current_user_can( 'activate_plugins' );
 		$clean_name  = (string) preg_replace( '/（[^）]+）$/u', '', $spec['plugin_name'] );
 		$brand_key   = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
-		$brand_svg   = BrandIcons::svg( $brand_key, 'mark', 'wpcy-brand-svg wpcy-brand-svg--row' );
+		$brand_svg   = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--row' );
 		$row_icon    = ( '' !== $spec['plugin_slug'] && class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( $spec['plugin_slug'] ) )
 			? $spec['plugin_slug']
 			: 'wpcy';

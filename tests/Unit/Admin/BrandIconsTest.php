@@ -104,6 +104,15 @@ class BrandIconsTest extends TestCase {
 		$topbar = KitUi::leaf_mark();
 		$this->assertStringContainsString( 'wpcy-brand-svg--topbar', $topbar );
 		$this->assertStringContainsString( '#8BC53F', $topbar );
+		$this->assertStringNotContainsString( '<rect', $topbar, 'Topbar mark must be transparent wpcy-mark without rounded green background box.' );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'windfonts' ) );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'motucloud' ) );
+		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'cravatar' ) );
+		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'admincdn' ) );
+		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'modiqi' ) );
+		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpcy' ) );
+		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpbridge' ) );
+		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpmind' ) );
 
 		$catalog = ServiceCatalog::catalog();
 		$this->assertSame( 'cravatar', $catalog['cravatar']['brand_icon'] ?? '' );

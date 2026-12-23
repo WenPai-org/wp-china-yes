@@ -22,10 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class KitUi {
 
 	/**
-	 * Topbar WPCY.COM brand mark SVG (bundled rounded twin-leaf badge with monochrome fallback).
+	 * Topbar WPCY.COM transparent twin-leaf brand mark SVG (zero green box background, monochrome fallback).
 	 */
 	public static function leaf_mark(): string {
-		$brand_svg = BrandIcons::svg( 'wpcy', 'rounded', 'wpcy-brand-svg wpcy-brand-svg--topbar' );
+		$brand_svg = BrandIcons::svg( 'wpcy', 'mark', 'wpcy-brand-svg wpcy-brand-svg--topbar' );
 		if ( '' !== $brand_svg ) {
 			return $brand_svg;
 		}

@@ -57,6 +57,20 @@ final class BrandIcons {
 		'mark',
 		'rounded',
 		'outline',
+		'menu',
+	);
+
+	/**
+	 * Brands that use the steady `rounded` badge variant at 20–24px inside plugin cards/rows/grids.
+	 *
+	 * Brands with strong self-contained silhouettes (`wpcy`, `wpbridge`, `wpmind`, `bisheng`,
+	 * `wpbee`, `wapuu`) default to `mark`.
+	 *
+	 * @var list<string>
+	 */
+	private const ROUNDED_UI_BRANDS = array(
+		'windfonts',
+		'motucloud',
 	);
 
 	/**
@@ -127,10 +141,35 @@ final class BrandIcons {
 	}
 
 	/**
+	 * Return the preferred in-page UI variant (`rounded` or `mark`) for a brand key/slug.
+	 *
+	 * @param string $key Brand key, service id, or plugin slug.
+	 * @return string `'rounded'` or `'mark'`.
+	 */
+	public static function preferred_variant( string $key ): string {
+		$brand = self::resolve( $key );
+		if ( '' !== $brand && in_array( $brand, self::ROUNDED_UI_BRANDS, true ) ) {
+			return 'rounded';
+		}
+		return 'mark';
+	}
+
+	/**
+	 * Render an inline SVG using each brand's preferred in-page UI variant (`rounded` vs `mark`).
+	 *
+	 * @param string $key       Brand key, service id, or plugin slug.
+	 * @param string $css_class CSS class list attached to the root `<svg>` element.
+	 * @return string Sanitized inline SVG markup, or empty string if unavailable.
+	 */
+	public static function ui_svg( string $key, string $css_class = 'wpcy-brand-svg' ): string {
+		return self::svg( $key, self::preferred_variant( $key ), $css_class );
+	}
+
+	/**
 	 * Check whether a bundled local SVG exists for the given key and variant.
 	 *
 	 * @param string $key     Brand key, service id, or plugin slug.
-	 * @param string $variant Variant (`mark`, `rounded`, or `outline`).
+	 * @param string $variant Variant (`mark`, `rounded`, `outline`, or `menu`).
 	 * @return bool
 	 */
 	public static function has( string $key, string $variant = 'mark' ): bool {
@@ -141,7 +180,7 @@ final class BrandIcons {
 	 * Render an inline SVG string for use in kit `mark_html` / `icon_html` slots.
 	 *
 	 * @param string $key       Brand key, service id, or plugin slug.
-	 * @param string $variant   Variant (`mark`, `rounded`, or `outline`).
+	 * @param string $variant   Variant (`mark`, `rounded`, `outline`, or `menu`).
 	 * @param string $css_class CSS class list attached to the root `<svg>` element.
 	 * @return string Sanitized inline SVG markup, or empty string if unavailable.
 	 */
@@ -172,35 +211,36 @@ final class BrandIcons {
 	 * Build a monochrome white `data:image/svg+xml;base64,...` URI for WP admin sidebar menu.
 	 *
 	 * WordPress `svg-painter.js` replaces every `fill="..."` attribute (including `fill="none"`)
-	 * with the active admin color scheme and ignores `stroke` attributes. To guarantee a crisp
-	 * hollow outline across all WP admin themes, two-layer marks (outer contour + inner cavity)
-	 * are merged into a single `fill="white" fill-rule="evenodd"` path with zero `fill="none"`.
+	 * with the active admin color scheme and ignores `stroke` attributes. We prefer a dedicated
+	 * bold `fill="white" fill-rule="evenodd"` hollow outline (`*-menu.svg` or a `fill-only`
+	 * `*-outline.svg` without `fill="none"`), matching WP 7.2 sidebar icon stroke weight.
 	 *
 	 * @param string $brand Canonical brand key (default `wpcy`).
 	 * @return string Data URI string, or empty string if unavailable.
 	 */
 	public static function menu_icon_data_uri( string $brand = 'wpcy' ): string {
+		$menu_raw = self::load_raw( $brand, 'menu' );
+		if ( '' !== $menu_raw ) {
+			$svg = self::normalize_wp_menu_svg( $menu_raw );
+			if ( '' !== $svg ) {
+				return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI, not obfuscation.
+			}
+		}
+
+		$outline_raw = self::load_raw( $brand, 'outline' );
+		if ( '' !== $outline_raw && false === stripos( $outline_raw, 'fill="none"' ) ) {
+			$svg = self::normalize_wp_menu_svg( $outline_raw );
+			if ( '' !== $svg ) {
+				return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI, not obfuscation.
+			}
+		}
+
 		$evenodd = self::build_evenodd_menu_svg( $brand );
 		if ( '' !== $evenodd ) {
 			return 'data:image/svg+xml;base64,' . base64_encode( $evenodd ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI, not obfuscation.
 		}
 
-		$raw = self::load_raw( $brand, 'outline' );
-		if ( '' === $raw ) {
-			return '';
-		}
-
-		$svg = self::clean_svg( $raw );
-		if ( '' === $svg ) {
-			return '';
-		}
-
-		$svg = (string) preg_replace( '/\bcurrentColor\b/i', 'white', $svg );
-		if ( false === stripos( $svg, 'fill=' ) && false === stripos( $svg, 'stroke=' ) ) {
-			$svg = (string) preg_replace( '/<svg\b/', '<svg fill="white"', $svg, 1 );
-		}
-
-		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- menu icon data URI, not obfuscation.
+		return '';
 	}
 
 	/**
@@ -217,6 +257,24 @@ final class BrandIcons {
 	 */
 	public static function clear_cache(): void {
 		self::$cache = array();
+	}
+
+	/**
+	 * Normalize a filled-outline SVG for WordPress `svg-painter.js` (`currentColor` -> `white`).
+	 *
+	 * @param string $raw Raw SVG file contents.
+	 * @return string
+	 */
+	private static function normalize_wp_menu_svg( string $raw ): string {
+		$svg = self::clean_svg( $raw );
+		if ( '' === $svg ) {
+			return '';
+		}
+		$svg = (string) preg_replace( '/\bcurrentColor\b/i', 'white', $svg );
+		if ( false === stripos( $svg, 'fill=' ) ) {
+			$svg = (string) preg_replace( '/<svg\b/', '<svg fill="white"', $svg, 1 );
+		}
+		return $svg;
 	}
 
 	/**

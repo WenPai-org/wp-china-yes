@@ -99,7 +99,7 @@ trait OverviewWidgetsToolsTrait {
 				array(
 					'label'     => __( '外链体检', 'wp-china-yes' ),
 					'icon'      => 'link',
-					'icon_html' => BrandIcons::svg( 'admincdn', 'mark', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
+					'icon_html' => BrandIcons::ui_svg( 'admincdn', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
 					'title'     => __( 'adminCDN 外部慢资源与阻断排查工具', 'wp-china-yes' ),
 					'href'      => 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=overview',
 					'target'    => '_blank',
@@ -107,7 +107,7 @@ trait OverviewWidgetsToolsTrait {
 				array(
 					'label'     => __( '数聚 API', 'wp-china-yes' ),
 					'icon'      => 'server',
-					'icon_html' => BrandIcons::svg( 'wenpai', 'mark', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
+					'icon_html' => BrandIcons::ui_svg( 'wenpai', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
 					'title'     => __( '文派数聚开源静态镜像与 WordPress 开放数据接口', 'wp-china-yes' ),
 					'href'      => 'https://data.wenpai.net/?utm_source=wpcy_plugin&utm_medium=overview',
 					'target'    => '_blank',
@@ -122,7 +122,7 @@ trait OverviewWidgetsToolsTrait {
 				array(
 					'label'     => __( '矢量图标', 'wp-china-yes' ),
 					'icon'      => 'sparkle',
-					'icon_html' => BrandIcons::svg( 'motucloud', 'mark', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
+					'icon_html' => BrandIcons::ui_svg( 'motucloud', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
 					'title'     => __( '墨图爱可免费开源矢量图标检索与 SVG 复制', 'wp-china-yes' ),
 					'href'      => 'https://icons.motucloud.com/?utm_source=wpcy_plugin&utm_medium=overview',
 					'target'    => '_blank',
@@ -185,7 +185,7 @@ trait OverviewWidgetsToolsTrait {
 			),
 			array(
 				'svc'   => 'slug',
-				'label' => __( '文派别名', 'wp-china-yes' ),
+				'label' => __( '文派素格', 'wp-china-yes' ),
 				'icon'  => 'equalizer',
 			),
 			array(
@@ -200,7 +200,7 @@ trait OverviewWidgetsToolsTrait {
 			),
 			array(
 				'svc'   => 'noise',
-				'label' => __( '文派评论', 'wp-china-yes' ),
+				'label' => __( '文派品注', 'wp-china-yes' ),
 				'icon'  => 'feedback',
 			),
 			array(
@@ -228,7 +228,7 @@ trait OverviewWidgetsToolsTrait {
 			}
 			$spec      = $catalog[ $svc_id ];
 			$brand_key = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $svc_id );
-			$brand_svg = BrandIcons::svg( $brand_key, 'mark', 'wpcy-brand-svg wpcy-brand-svg--grid' );
+			$brand_svg = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--grid' );
 			$report    = isset( $reports[ $svc_id ] ) ? $reports[ $svc_id ] : array();
 			$pstate    = ServiceCatalog::detect_companion_plugin( $spec['plugin_file'], $spec['plugin_slug'] );
 

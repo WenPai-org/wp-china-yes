@@ -237,7 +237,7 @@ final class ServicesView {
 			}
 
 			$brand_key   = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
-			$brand_svg   = BrandIcons::svg( $brand_key, 'mark', 'wpcy-brand-svg wpcy-brand-svg--card' );
+			$brand_svg   = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--card' );
 			$svc_items[] = array(
 				'title'          => $spec['title'],
 				'desc'           => $spec['short_desc'],
@@ -438,7 +438,7 @@ final class ServicesView {
 				$btn_args['target'] = $item['target'];
 			}
 			$app_brand_svg = ! empty( $item['brand'] )
-				? BrandIcons::svg( (string) $item['brand'], 'mark', 'wpcy-brand-svg wpcy-brand-svg--row' )
+				? BrandIcons::ui_svg( (string) $item['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
 				: '';
 			\Wenpai_Admin_UI::row(
 				array(

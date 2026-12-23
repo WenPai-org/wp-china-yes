@@ -182,7 +182,7 @@ final class DiagnoseView {
 						'steps' => array(
 							array(
 								'title' => __( '「功能」与「服务」两个页面有什么区别？', 'wp-china-yes' ),
-								'body'  => __( '「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派别名、文派头像、文派字库等独立插件联动。', 'wp-china-yes' ),
+								'body'  => __( '「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派素格、文派头像、文派字库等独立插件联动。', 'wp-china-yes' ),
 							),
 							array(
 								'title' => __( '安装独立插件后会与文派叶子的基础加速冲突吗？', 'wp-china-yes' ),
@@ -863,7 +863,7 @@ final class DiagnoseView {
 
 		foreach ( $scan['synergies'] as $syn ) {
 			$syn_slug      = $syn['slug'];
-			$syn_brand_svg = BrandIcons::svg( $syn_slug, 'mark', 'wpcy-brand-svg wpcy-brand-svg--row' );
+			$syn_brand_svg = BrandIcons::ui_svg( $syn_slug, 'wpcy-brand-svg wpcy-brand-svg--row' );
 			$syn_icon      = ( '' !== $syn_slug && class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( $syn_slug ) )
 				? $syn_slug
 				: 'wpcy';

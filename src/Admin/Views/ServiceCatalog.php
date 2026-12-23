@@ -115,13 +115,13 @@ final class ServiceCatalog {
 				'icon'          => 'feedback',
 				'short_desc'    => __( '评论审核工作流、常用回复模板与垃圾评论拦截 · WPComments', 'wp-china-yes' ),
 				'desc'          => __( '为站点评论区提供高效的审核流转、快捷回复模板与垃圾信息过滤。', 'wp-china-yes' ),
-				'plugin_name'   => __( '文派评论（WPComments）', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派品注（WPComments）', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpcomments',
 				'plugin_file'   => 'wpcomments/wpcomments.php',
 				'plugin_admin'  => $opt_entry . 'wpcomments-settings',
 				'plugin_url'    => 'https://wpcy.com/comments',
 				'plugin_pitch'  => __( '提供常用回复短语、评论者身份标识与自动化垃圾评论拦截能力。', 'wp-china-yes' ),
-				'takeover_desc' => __( '评论审核与常用回复工作流已由文派评论（WPComments）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '评论审核与常用回复工作流已由文派品注（WPComments）接管。', 'wp-china-yes' ),
 			),
 			'ai'         => array(
 				'group'         => 'ext',
@@ -208,13 +208,13 @@ final class ServiceCatalog {
 				'icon'          => 'equalizer',
 				'short_desc'    => __( '中文标题自动转拼音或英文固定链接别名 · WPSlug', 'wp-china-yes' ),
 				'desc'          => __( '自动将文章、分类法与上传媒体的中文名称转换为干净的拼音或英文别名。', 'wp-china-yes' ),
-				'plugin_name'   => __( '文派别名（WPSlug）', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派素格（WPSlug）', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpslug',
 				'plugin_file'   => 'wpslug/wpslug.php',
 				'plugin_admin'  => $opt_entry . 'wpslug',
 				'plugin_url'    => 'https://wpcy.com/slug',
 				'plugin_pitch'  => __( '支持本地拼音、多语种翻译与音译别名生成，内置历史文章批量转换与自定义词表。', 'wp-china-yes' ),
-				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派别名（WPSlug）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派素格（WPSlug）接管。', 'wp-china-yes' ),
 			),
 			'converter'  => array(
 				'group'         => 'ext',
@@ -336,9 +336,15 @@ final class ServiceCatalog {
 				if ( 'wp-china-yes' === $slug || self::is_internal_first_entry( $slug, $entry ) ) {
 					continue;
 				}
+				$canonical_labels = array(
+					'wpslug'     => __( '文派素格（WPSlug）', 'wp-china-yes' ),
+					'wpcomments' => __( '文派品注（WPComments）', 'wp-china-yes' ),
+				);
 				if ( isset( $slug_to_id[ $slug ] ) ) {
 					$cid = $slug_to_id[ $slug ];
-					if ( ! empty( $entry['label'] ) ) {
+					if ( isset( $canonical_labels[ $slug ] ) ) {
+						$catalog[ $cid ]['plugin_name'] = $canonical_labels[ $slug ];
+					} elseif ( ! empty( $entry['label'] ) ) {
 						$catalog[ $cid ]['plugin_name'] = (string) $entry['label'];
 					}
 					if ( ! empty( $entry['url'] ) ) {
