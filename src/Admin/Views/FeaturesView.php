@@ -98,6 +98,7 @@ final class FeaturesView {
 			array(
 				'id'     => 'news',
 				'icon'   => 'feedback',
+				'brand'  => ( $wl['enabled'] && '' !== $wl['news_feed_url'] ) ? '' : 'wptea',
 				'title'  => __( '资讯与公告源', 'wp-china-yes' ),
 				'desc'   => __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
 				'active' => $news_enabled,
@@ -154,7 +155,7 @@ final class FeaturesView {
 		if ( ! empty( $active_mods ) ) {
 			$grid_items = array();
 			foreach ( $active_mods as $mod ) {
-				$ctl_html     = ! empty( $mod['toggle'] )
+				$ctl_html      = ! empty( $mod['toggle'] )
 					? KitUi::switch_control( (string) $mod['toggle'], true, $locked, array( 'data-wpcy-instant' => '1' ), false )
 					: \Wenpai_Admin_UI::pill_html(
 						array(
@@ -162,10 +163,14 @@ final class FeaturesView {
 							'state' => 'ok',
 						)
 					);
-				$grid_items[] = array(
+				$mod_brand_svg = ! empty( $mod['brand'] )
+					? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--card' )
+					: '';
+				$grid_items[]  = array(
 					'title'          => $mod['title'],
 					'desc'           => $mod['desc'],
 					'icon'           => $mod['icon'],
+					'icon_html'      => $mod_brand_svg,
 					'tone'           => '',
 					'control_html'   => $ctl_html,
 					'status'         => $mod['metric'],
@@ -207,10 +212,14 @@ final class FeaturesView {
 			)
 		);
 		foreach ( $inactive_mods as $mod ) {
-			$is_gated = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
+			$is_gated      = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
+			$mod_brand_svg = ! empty( $mod['brand'] )
+				? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
+				: '';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $mod['icon'],
+					'icon_html'    => $mod_brand_svg,
 					'title'        => $mod['title'],
 					'desc'         => $mod['desc'],
 					'pill'         => array(
@@ -273,9 +282,13 @@ final class FeaturesView {
 				'tile'  => false,
 			)
 		);
+		$news_brand_svg = ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
+			? ''
+			: BrandIcons::ui_svg( 'wptea', 'wpcy-brand-svg wpcy-brand-svg--row' );
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'feedback',
+				'icon_html'    => $news_brand_svg,
 				'state'        => $news_enabled ? 'ok' : '',
 				'title'        => __( '启用资讯与公告推送', 'wp-china-yes' ),
 				'desc'         => __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),

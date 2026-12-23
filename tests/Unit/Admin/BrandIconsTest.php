@@ -93,6 +93,10 @@ class BrandIconsTest extends TestCase {
 		$this->assertStringContainsString( 'fill-rule="evenodd"', $decoded );
 		$this->assertStringNotContainsString( 'fill="none"', $decoded );
 		$this->assertStringNotContainsString( 'currentColor', $decoded );
+		$this->assertSame( 5, substr_count( $decoded, '<path' ), 'Sidebar menu SVG should omit the small top-right leaf inner vein.' );
+
+		$outline = BrandIcons::svg( 'wpcy', 'outline' );
+		$this->assertSame( 5, substr_count( $outline, '<path' ), 'Outline SVG should omit the small top-right leaf inner vein.' );
 	}
 
 	/**
@@ -107,7 +111,8 @@ class BrandIconsTest extends TestCase {
 		$this->assertStringNotContainsString( '<rect', $topbar, 'Topbar mark must be transparent wpcy-mark without rounded green background box.' );
 		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'windfonts' ) );
 		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'motucloud' ) );
-		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'cravatar' ) );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'cravatar' ) );
+		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wptea' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'admincdn' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'modiqi' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpcy' ) );
@@ -134,5 +139,11 @@ class BrandIconsTest extends TestCase {
 
 		$detail = $this->render_page( 'wpcy-services', array(), array( 'service' => 'cravatar' ) );
 		$this->assertStringContainsString( 'wpcy-brand-svg--row', $detail );
+
+		$features = $this->render_page( 'wpcy-features' );
+		$this->assertStringContainsString( 'wpcy-brand-svg--card', $features );
+
+		$news_detail = $this->render_page( 'wpcy-features', array(), array( 'module' => 'news' ) );
+		$this->assertStringContainsString( 'wpcy-brand-svg--row', $news_detail );
 	}
 }

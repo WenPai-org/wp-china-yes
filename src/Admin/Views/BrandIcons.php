@@ -71,6 +71,7 @@ final class BrandIcons {
 	private const ROUNDED_UI_BRANDS = array(
 		'windfonts',
 		'motucloud',
+		'cravatar',
 	);
 
 	/**
