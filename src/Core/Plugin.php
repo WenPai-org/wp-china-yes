@@ -146,7 +146,7 @@ final class Plugin {
 			MultisiteStore::register_menu_guard();
 			SuiteTelemetry::init();
 			if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'init' ) ) {
-				add_action( 'init', array( SuiteTelemetry::class, 'register_suite' ), 5 );
+				add_action( 'init', static function (): void { SuiteTelemetry::register_suite(); }, 5 );
 			} else {
 				SuiteTelemetry::register_suite();
 			}
