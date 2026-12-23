@@ -862,13 +862,15 @@ final class DiagnoseView {
 		}
 
 		foreach ( $scan['synergies'] as $syn ) {
-			$syn_slug = $syn['slug'];
-			$syn_icon = ( '' !== $syn_slug && class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( $syn_slug ) )
+			$syn_slug      = $syn['slug'];
+			$syn_brand_svg = BrandIcons::svg( $syn_slug, 'mark', 'wpcy-brand-svg wpcy-brand-svg--row' );
+			$syn_icon      = ( '' !== $syn_slug && class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( $syn_slug ) )
 				? $syn_slug
 				: 'wpcy';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $syn_icon,
+					'icon_html'    => $syn_brand_svg,
 					'state'        => 'ok',
 					'title'        => $syn['name'],
 					'tip'          => $syn['synergy'],

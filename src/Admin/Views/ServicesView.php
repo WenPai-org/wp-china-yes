@@ -236,10 +236,13 @@ final class ServicesView {
 				$status_tone = 'mute';
 			}
 
+			$brand_key   = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
+			$brand_svg   = BrandIcons::svg( $brand_key, 'mark', 'wpcy-brand-svg wpcy-brand-svg--card' );
 			$svc_items[] = array(
 				'title'          => $spec['title'],
 				'desc'           => $spec['short_desc'],
 				'icon'           => $spec['icon'],
+				'icon_html'      => $brand_svg,
 				'tone'           => $icon_tone,
 				'control_html'   => $ctl_html,
 				'status'         => $metric_text,
@@ -377,6 +380,7 @@ final class ServicesView {
 			),
 			array(
 				'icon'       => 'link',
+				'brand'      => 'admincdn',
 				'title'      => __( 'adminCDN 外链体检', 'wp-china-yes' ),
 				'tip'        => __( '检测任意网页中的海外慢资源、失联脚本与字体外链，并给出国内镜像替代建议。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
@@ -388,6 +392,7 @@ final class ServicesView {
 			),
 			array(
 				'icon'       => 'server',
+				'brand'      => 'wenpai',
 				'title'      => __( '文派数聚开放数据', 'wp-china-yes' ),
 				'tip'        => __( '提供 WordPress 版本、中文语言包、PHP 生命周期与安全摘要等公开静态数据接口。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
@@ -410,6 +415,7 @@ final class ServicesView {
 			),
 			array(
 				'icon'       => 'sparkle',
+				'brand'      => 'motucloud',
 				'title'      => __( '墨图爱可矢量图标库', 'wp-china-yes' ),
 				'tip'        => __( '免费检索开源 SVG 矢量图标，支持一键复制代码或按品牌配色导出。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
@@ -431,9 +437,13 @@ final class ServicesView {
 			if ( '' !== $item['target'] ) {
 				$btn_args['target'] = $item['target'];
 			}
+			$app_brand_svg = ! empty( $item['brand'] )
+				? BrandIcons::svg( (string) $item['brand'], 'mark', 'wpcy-brand-svg wpcy-brand-svg--row' )
+				: '';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $item['icon'],
+					'icon_html'    => $app_brand_svg,
 					'title'        => $item['title'],
 					'tip'          => $item['tip'],
 					'pill'         => array(
