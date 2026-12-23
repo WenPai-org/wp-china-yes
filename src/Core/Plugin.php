@@ -145,7 +145,17 @@ final class Plugin {
 			MultisiteStore::register_cleanup_hook();
 			MultisiteStore::register_menu_guard();
 			SuiteTelemetry::init();
-			SuiteTelemetry::register_suite();
+			if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'init' ) ) {
+				add_action(
+					'init',
+					static function (): void {
+						SuiteTelemetry::register_suite();
+					},
+					5
+				);
+			} else {
+				SuiteTelemetry::register_suite();
+			}
 		};
 		if ( function_exists( 'did_action' ) && did_action( 'plugins_loaded' ) ) {
 			$wire();
