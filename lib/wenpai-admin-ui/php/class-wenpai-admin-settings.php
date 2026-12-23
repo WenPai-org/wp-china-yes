@@ -381,39 +381,41 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 				$f = wp_parse_args(
 					$f,
 					array(
-						'type'         => 'text',
-						'default'      => '',
-						'label'        => $id,
-						'desc'         => '',
-						'tip'          => '',
-						'tip_html'     => '',
-						'icon'         => '',
-						'icon_html'    => '',
-						'show_state'   => true,
-						'choices'      => array(),
-						'choices_from' => '',
-						'rows'         => array(),
-						'row_label'    => '',
-						'col_label'    => '',
-						'unset_value'  => null,
-						'secret'       => false,
-						'path'         => null,
-						'validate'     => null,
-						'depends_on'   => array(),
-						'tab'          => '',
-						'layout'       => $layout,
-						'actions'      => array(),
-						'generate'     => null,
-						'instant'      => '',
-						'status'       => null,
-						'render'       => null,
-						'fields'       => array(),
-						'max_rows'     => 20,
-						'presentation' => '',
-						'prefix'       => '',
-						'suffix'       => '',
-						'mode'         => '',
-						'group'        => '',
+						'type'                 => 'text',
+						'default'              => '',
+						'label'                => $id,
+						'desc'                 => '',
+						'tip'                  => '',
+						'tip_html'             => '',
+						'icon'                 => '',
+						'icon_html'            => '',
+						'show_state'           => true,
+						'choices'              => array(),
+						'choices_from'         => '',
+						'rows'                 => array(),
+						'row_label'            => '',
+						'col_label'            => '',
+						'unset_value'          => null,
+						'secret'               => false,
+						'path'                 => null,
+						'validate'             => null,
+						'depends_on'           => array(),
+						'tab'                  => '',
+						'layout'               => $layout,
+						'actions'              => array(),
+						'generate'             => null,
+						'instant'              => '',
+						'status'               => null,
+						'render'               => null,
+						'fields'               => array(),
+						'max_rows'             => 20,
+						'presentation'         => '',
+						'prefix'               => '',
+						'suffix'               => '',
+						'mode'                 => '',
+						'group'                => '',
+						'requires_plugin'      => '',
+						'requires_plugin_args' => array(),
 					)
 				);
 				if ( 'secret' === $f['type'] ) {
@@ -459,9 +461,11 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 					self::doing_it_wrong( sprintf( 'Field 「%s」: mode must be 「simple」 or 「advanced」; ignored.', $id ) );
 					$vmode = '';
 				}
-				$f['mode']           = $vmode;
-				$f['group']          = sanitize_key( (string) $f['group'] );
-				$this->fields[ $id ] = $f;
+				$f['mode']                 = $vmode;
+				$f['group']                = sanitize_key( (string) $f['group'] );
+				$f['requires_plugin']      = is_scalar( $f['requires_plugin'] ) ? sanitize_key( (string) $f['requires_plugin'] ) : '';
+				$f['requires_plugin_args'] = is_array( $f['requires_plugin_args'] ) ? $f['requires_plugin_args'] : array();
+				$this->fields[ $id ]       = $f;
 			}
 			$this->version_explicit = array_key_exists( 'version', $args );
 			$this->version          = $this->version_explicit ? max( 1, (int) $args['version'] ) : 1;

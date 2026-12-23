@@ -2,9 +2,8 @@
 /**
  * Ordered class file manifest for WenPai Plugin Core.
  *
- * Returned as a plain relative-path array so both wenpai_plugin_core_boot()
- * and wenpai_plugin_core_complete() load classes in deterministic dependency
- * order without relying on Composer autoloaders or unordered glob() scans.
+ * Returned as a plain relative-path array so wenpai_plugin_core_boot() builds
+ * a deterministic PSR-4 classmap without unordered glob() scans or Composer.
  *
  * @package WenPai\PluginCore
  * @since   0.1.0
@@ -44,4 +43,5 @@ return array(
 	'Abilities/AbilityContract.php',
 	'Abilities/WriteGuardStore.php',
 	'Abilities/WriteGuard.php',
+	'Environment/EnvironmentGuard.php',
 );

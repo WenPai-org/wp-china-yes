@@ -356,5 +356,54 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns_Helpers', false ) ) {
 			$html .= '<div class="wenpai-disclosure__body">' . $body . '</div>';
 			return $html . '</details>';
 		}
+
+		/**
+		 * Classify a KPI display value for statbar / stat_hub / metric_tiles auto-routing (v0.18.0).
+		 *
+		 * Rules:
+		 *  - empty (explicit empty=true, "", null, "-", "--", "—"): em-dash "—" + .is-empty
+		 *  - text (value_type="text" or contains Han characters /\p{Han}/u): downgraded 16px text class
+		 *  - zero (numeric 0 / 0.0 / 0%): large tabular-nums + .is-zero muted color
+		 *  - number (non-zero numeric): standard large tabular-nums
+		 *
+		 * @since 0.18.0
+		 *
+		 * @param array $item KPI item array.
+		 * @return array{kind: string, display: string}
+		 */
+		private static function classify_kpi_value( array $item ) {
+			$raw = array_key_exists( 'value', $item ) && null !== $item['value']
+				? trim( (string) $item['value'] )
+				: '';
+
+			if ( ! empty( $item['empty'] ) || '' === $raw || in_array( $raw, array( '—', '-', '--', '–' ), true ) ) {
+				return array(
+					'kind'    => 'empty',
+					'display' => '—',
+				);
+			}
+
+			$explicit_type = isset( $item['value_type'] ) && is_scalar( $item['value_type'] )
+				? strtolower( trim( (string) $item['value_type'] ) )
+				: '';
+			if ( 'text' === $explicit_type || 1 === preg_match( '/\p{Han}/u', $raw ) ) {
+				return array(
+					'kind'    => 'text',
+					'display' => $raw,
+				);
+			}
+
+			if ( 1 === preg_match( '/^[+-]?0+(?:\.0+)?(?:\s*%|\s*ms|\s*s|\s*px)?$/i', $raw ) ) {
+				return array(
+					'kind'    => 'zero',
+					'display' => $raw,
+				);
+			}
+
+			return array(
+				'kind'    => 'number',
+				'display' => $raw,
+			);
+		}
 	}
 }

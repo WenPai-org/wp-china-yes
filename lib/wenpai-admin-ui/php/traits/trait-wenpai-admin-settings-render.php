@@ -117,6 +117,27 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 		}
 
 		/**
+		 * Whether a field is locked because its `requires_plugin` hub plugin is inactive.
+		 *
+		 * @since 0.18.0
+		 *
+		 * @param array $f Normalized field schema.
+		 * @return bool
+		 */
+		private function field_requires_plugin_locked( array $f ) {
+			$req = isset( $f['requires_plugin'] ) ? (string) $f['requires_plugin'] : '';
+			if ( '' === $req ) {
+				return false;
+			}
+			self::ensure_ui();
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'is_required_plugin_active' ) ) {
+				return true;
+			}
+			$extra = isset( $f['requires_plugin_args'] ) && is_array( $f['requires_plugin_args'] ) ? $f['requires_plugin_args'] : array();
+			return ! Wenpai_Admin_UI::is_required_plugin_active( $req, $extra );
+		}
+
+		/**
 		 * Disable every form control in a block of field HTML, hidden companions
 		 * included, so a field disabled by depends_on submits nothing.
 		 *
@@ -168,6 +189,10 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				$attrs .= ' data-wenpai-dep-disabled';
 			} elseif ( null !== $off ) {
 				$attrs .= ' hidden inert data-wenpai-dep-hidden';
+			}
+			if ( $this->field_requires_plugin_locked( $f ) ) {
+				$inner  = self::disable_controls( $inner );
+				$attrs .= ' data-wenpai-requires-plugin="' . esc_attr( (string) $f['requires_plugin'] ) . '" data-wenpai-plugin-locked="1"';
 			}
 			return '<span class="wenpai-control" data-wenpai-field="' . esc_attr( $id ) . '"' . $attrs . $this->dev_audit_field_attrs( 'settings_control' ) . '>' . $inner . '</span>';
 		}
@@ -326,7 +351,8 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				$after .= $acts;
 			}
 
-			$state = '';
+			$plugin_locked = $this->field_requires_plugin_locked( $f );
+			$state         = '';
 			if ( null !== $off && 'exclude' === $off['mode'] ) {
 				// Hidden and not submitted (0.7): controls disabled like mode=disable, plus hidden like mode=hide.
 				$control = self::disable_controls( $control );
@@ -340,6 +366,19 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 			} elseif ( null !== $off ) {
 				$state = ' hidden inert data-wenpai-dep-hidden';
 			}
+			if ( $plugin_locked ) {
+				$control = self::disable_controls( $control );
+				$after   = self::disable_controls( $after );
+				$state  .= ' data-wenpai-requires-plugin="' . esc_attr( (string) $f['requires_plugin'] ) . '" data-wenpai-plugin-locked="1"';
+				self::ensure_ui();
+				if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'unlock_gate_html' ) ) {
+					$gate_args                    = isset( $f['requires_plugin_args'] ) && is_array( $f['requires_plugin_args'] ) ? $f['requires_plugin_args'] : array();
+					$gate_args['requires_plugin'] = (string) $f['requires_plugin'];
+					$gate_args['active']          = false;
+					$gate_args['inline']          = true;
+					$after                       .= Wenpai_Admin_UI::unlock_gate_html( $gate_args );
+				}
+			}
 			$single_line_types = array( 'toggle', 'select', 'text', 'url', 'email', 'number', 'date', 'time', 'datetime-local', 'week', 'color', 'schedule', 'range', 'icon' );
 			$center            = $row && ! $inline && '' === $after && in_array( $f['type'], $single_line_types, true );
 			$cls               = 'wenpai-field wenpai-field--' . $f['type']
@@ -347,7 +386,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				. ( $inline ? ' wenpai-field--inline' : '' )
 				. ( $center ? ' wenpai-field--center' : '' )
 				. ( '' !== $err ? ' is-invalid' : '' )
-				. ( '' !== $state && null !== $off && in_array( $off['mode'], array( 'disable', 'exclude' ), true ) ? ' is-disabled' : '' );
+				. ( $plugin_locked || ( '' !== $state && null !== $off && in_array( $off['mode'], array( 'disable', 'exclude' ), true ) ) ? ' is-disabled' : '' );
 
 			// View rules (0.10): schema fields join the same mode/group contract
 			// as hand-written mode_attrs()/group_attrs(). Hidden stays submitted;

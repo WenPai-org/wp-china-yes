@@ -335,11 +335,13 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 		 *     @type string $text                Main line.
 		 *     @type string $meta                Secondary line.
 		 *     @type string $icon                Optional tile icon (also used as fallback).
-		 *     @type string $illustration_url    Optional bundled illustration image URL.
+		 *     @type string $illustration        Optional local safe SVG markup or image URL (0.18.0+).
+		 *     @type string $illustration_url    Optional bundled illustration image URL (0.17.0+).
 		 *     @type string $illustration_alt    Optional illustration alt text. Default ''.
 		 *     @type int    $illustration_width  Explicit width for zero CLS. Default 180.
 		 *     @type int    $illustration_height Explicit height for zero CLS. Default 120.
-		 *     @type bool   $whitelabel          Suppress illustration and fall back to icon.
+		 *     @type string $whitelabel_icon     Monochrome neutral fallback icon under white-label. Default 'inbox'.
+		 *     @type bool   $whitelabel          Suppress illustration and fall back to neutral icon.
 		 *     @type array  $action              Optional button args.
 		 *     @type string $class               Extra classes.
 		 *     @type array  $attrs               Extra attributes.
@@ -347,17 +349,41 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 		 * @return string
 		 */
 		public static function empty_state_html( $args = array() ) {
-			$args  = self::args( $args, 'Wenpai_Admin_UI::empty_state' );
-			$class = self::classes( array( 'empty', self::extra_class( $args ) ) );
-			$html  = '<div class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>';
+			$args          = self::args( $args, 'Wenpai_Admin_UI::empty_state' );
+			$class         = self::classes( array( 'empty', self::extra_class( $args ) ) );
+			$html          = '<div class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>';
+			$is_whitelabel = self::whitelabel_hide_links( $args );
+			$raw_illus     = isset( $args['illustration'] ) && is_scalar( $args['illustration'] )
+				? trim( (string) $args['illustration'] )
+				: '';
+			$raw_illus_url = isset( $args['illustration_url'] ) && is_scalar( $args['illustration_url'] )
+				? trim( (string) $args['illustration_url'] )
+				: '';
+			$has_illus_arg = '' !== $raw_illus || '' !== $raw_illus_url;
 
+			$illus_svg = '';
 			$illus_url = '';
-			if ( isset( $args['illustration_url'] ) && '' !== trim( (string) $args['illustration_url'] )
-				&& ! self::whitelabel_hide_links( $args ) ) {
-				$illus_url = self::ms_safe_url( (string) $args['illustration_url'] );
+			if ( ! $is_whitelabel ) {
+				if ( '' !== $raw_illus ) {
+					if ( false !== stripos( $raw_illus, '<svg' ) ) {
+						$sanitized = self::kses( $raw_illus, 'svg' );
+						if ( false !== stripos( $sanitized, '<svg' ) ) {
+							$illus_svg = $sanitized;
+						}
+					} else {
+						$illus_url = self::ms_safe_url( $raw_illus );
+					}
+				}
+				if ( '' === $illus_svg && '' === $illus_url && '' !== $raw_illus_url ) {
+					$illus_url = self::ms_safe_url( $raw_illus_url );
+				}
 			}
 
-			if ( '' !== $illus_url ) {
+			if ( '' !== $illus_svg ) {
+				$html .= '<figure class="wenpai-empty__illustration wenpai-empty__illustration--svg" aria-hidden="true">'
+					. $illus_svg
+					. '</figure>';
+			} elseif ( '' !== $illus_url ) {
 				$illus_alt = isset( $args['illustration_alt'] ) ? (string) $args['illustration_alt'] : '';
 				$illus_w   = isset( $args['illustration_width'] ) ? max( 1, min( 360, (int) $args['illustration_width'] ) ) : 180;
 				$illus_h   = isset( $args['illustration_height'] ) ? max( 1, min( 240, (int) $args['illustration_height'] ) ) : 120;
@@ -371,14 +397,31 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 					. ( '' === $illus_alt ? ' aria-hidden="true"' : '' )
 					. ' />'
 					. '</figure>';
-			} elseif ( isset( $args['icon'] ) && '' !== (string) $args['icon'] ) {
-				$html .= self::tile_html(
-					array(
-						'icon'      => $args['icon'],
-						'state'     => isset( $args['state'] ) ? $args['state'] : '',
-						'icon_html' => isset( $args['icon_html'] ) ? $args['icon_html'] : '',
-					)
-				);
+			} else {
+				$wl_icon    = isset( $args['whitelabel_icon'] ) && is_scalar( $args['whitelabel_icon'] ) && '' !== trim( (string) $args['whitelabel_icon'] )
+					? sanitize_key( (string) $args['whitelabel_icon'] )
+					: 'inbox';
+				$raw_icon   = isset( $args['icon'] ) ? (string) $args['icon'] : '';
+				$brand_keys = array( 'wpcy', 'wpmind', 'bisheng' );
+				$use_icon   = $raw_icon;
+				if ( $is_whitelabel ) {
+					if ( $has_illus_arg || in_array( $raw_icon, $brand_keys, true ) ) {
+						// Honor explicit icon when non-brand and no explicit whitelabel_icon was passed, otherwise use neutral whitelabel_icon (default inbox).
+						if ( ! empty( $args['whitelabel_icon'] ) || '' === $raw_icon || in_array( $raw_icon, $brand_keys, true ) ) {
+							$use_icon = $wl_icon;
+						}
+					}
+				}
+				if ( '' !== $use_icon ) {
+					$tile_args = array(
+						'icon'  => $use_icon,
+						'state' => isset( $args['state'] ) ? $args['state'] : '',
+					);
+					if ( ! $is_whitelabel && isset( $args['icon_html'] ) ) {
+						$tile_args['icon_html'] = $args['icon_html'];
+					}
+					$html .= self::tile_html( $tile_args );
+				}
 			}
 			$html .= '<p>' . esc_html( isset( $args['text'] ) ? (string) $args['text'] : '' ) . '</p>';
 			if ( isset( $args['meta'] ) && '' !== (string) $args['meta'] ) {

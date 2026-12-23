@@ -134,57 +134,135 @@ if ( ! function_exists( 'wenpai_plugin_core_compare' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wenpai_plugin_core_default_manifest' ) ) {
+	/**
+	 * Fallback ordered manifest list when core/manifest.php is unavailable.
+	 *
+	 * @return array<int, string>
+	 */
+	function wenpai_plugin_core_default_manifest() {
+		return array(
+			'Registry/EcosystemCatalog.php',
+			'Security/SecretBox.php',
+			'Security/LogScrubberPatterns.php',
+			'Security/LogScrubber.php',
+			'Security/CryptoAndScrubber.php',
+			'Http/UrlValidator.php',
+			'Http/CircuitBreaker.php',
+			'Http/SignedRequestBuilder.php',
+			'Http/SafeHttpClient.php',
+			'Storage/OptionMergeHelper.php',
+			'Storage/MultisiteOptionStore.php',
+			'Jobs/BatchLock.php',
+			'Storage/SchemaMigrator.php',
+			'Ecosystem/AllowlistExporter.php',
+			'Ecosystem/EcoServiceGuard.php',
+			'Passport/IdentitySanitizer.php',
+			'Passport/PassportClient.php',
+			'Wallet/CardCodeNormalizer.php',
+			'Wallet/WalletStatusParser.php',
+			'Wallet/WalletClient.php',
+			'Updater/UpdaterIntegrityGuard.php',
+			'Updater/UpdaterInfoFormatter.php',
+			'Updater/UpdaterClient.php',
+			'ControlPlane/AgentControlState.php',
+			'Telemetry/UsageBeacon.php',
+			'Ecosystem/SuiteRegistrar.php',
+			'Abilities/AbilityContract.php',
+			'Abilities/WriteGuardStore.php',
+			'Abilities/WriteGuard.php',
+			'Environment/EnvironmentGuard.php',
+		);
+	}
+}
+
+if ( ! function_exists( 'wenpai_plugin_core_build_classmap' ) ) {
+	/**
+	 * Build a static FQCN => absolute file path classmap from the winning copy manifest.
+	 *
+	 * @param string $winner_dir Winning copy root directory.
+	 * @return array<string, string>
+	 */
+	function wenpai_plugin_core_build_classmap( $winner_dir ) {
+		$core_dir      = rtrim( (string) $winner_dir, '/\\' ) . '/core/';
+		$manifest_file = $core_dir . 'manifest.php';
+		$files         = is_readable( $manifest_file ) ? require $manifest_file : array();
+		if ( ! is_array( $files ) || array() === $files ) {
+			$files = wenpai_plugin_core_default_manifest();
+		}
+
+		$classmap = array();
+		foreach ( $files as $rel ) {
+			if ( ! is_string( $rel ) || '' === $rel ) {
+				continue;
+			}
+			$clean_rel = ltrim( str_replace( '\\', '/', $rel ), '/' );
+			if ( '.php' !== substr( $clean_rel, -4 ) ) {
+				continue;
+			}
+			$fqcn              = 'WenPai\\PluginCore\\' . str_replace( '/', '\\', substr( $clean_rel, 0, -4 ) );
+			$classmap[ $fqcn ] = $core_dir . $clean_rel;
+		}
+		return $classmap;
+	}
+}
+
+if ( ! function_exists( 'wenpai_plugin_core_autoload' ) ) {
+	/**
+	 * Lazy-load WenPai\PluginCore\* classes on demand from the active classmap.
+	 *
+	 * @param string $class_name Fully-qualified class name.
+	 * @return void
+	 */
+	function wenpai_plugin_core_autoload( $class_name ) {
+		$fqcn = ltrim( (string) $class_name, '\\' );
+		if ( 0 !== strpos( $fqcn, 'WenPai\\PluginCore\\' ) ) {
+			return;
+		}
+		if ( isset( $GLOBALS['wenpai_plugin_core_classmap'][ $fqcn ] ) ) {
+			$path = (string) $GLOBALS['wenpai_plugin_core_classmap'][ $fqcn ];
+			if ( is_readable( $path ) ) {
+				require_once $path;
+			}
+		}
+	}
+}
+
+if ( ! function_exists( 'wenpai_plugin_core_register_autoloader' ) ) {
+	/**
+	 * Register or refresh the winning copy classmap autoloader (idempotent).
+	 *
+	 * @param string $winner_dir Winning copy root directory.
+	 * @return void
+	 */
+	function wenpai_plugin_core_register_autoloader( $winner_dir ) {
+		$clean_dir = rtrim( (string) $winner_dir, '/\\' );
+		if ( '' === $clean_dir ) {
+			return;
+		}
+		$GLOBALS['wenpai_plugin_core_classmap']        = wenpai_plugin_core_build_classmap( $clean_dir );
+		$GLOBALS['wenpai_plugin_core_autoload_winner'] = $clean_dir;
+		if ( empty( $GLOBALS['wenpai_plugin_core_autoload_registered'] ) ) {
+			spl_autoload_register( 'wenpai_plugin_core_autoload' );
+			$GLOBALS['wenpai_plugin_core_autoload_registered'] = true;
+		}
+	}
+}
+
 if ( ! function_exists( 'wenpai_plugin_core_require_manifest' ) ) {
 	/**
-	 * Require ordered runtime class files from the winning copy's core/manifest.php.
+	 * Eagerly require ordered runtime class files from the winning copy manifest.
+	 *
+	 * Retained for backward compatibility; normal boot uses lazy classmap autoloading.
 	 *
 	 * @param string $winner_dir Winning copy root directory.
 	 * @return void
 	 */
 	function wenpai_plugin_core_require_manifest( $winner_dir ) {
-		$core_dir      = rtrim( (string) $winner_dir, '/\\' ) . '/core/';
-		$manifest_file = $core_dir . 'manifest.php';
-		$files         = is_readable( $manifest_file ) ? require $manifest_file : array();
-		if ( ! is_array( $files ) || array() === $files ) {
-			$files = array(
-				'Registry/EcosystemCatalog.php',
-				'Security/SecretBox.php',
-				'Security/LogScrubberPatterns.php',
-				'Security/LogScrubber.php',
-				'Security/CryptoAndScrubber.php',
-				'Http/UrlValidator.php',
-				'Http/CircuitBreaker.php',
-				'Http/SignedRequestBuilder.php',
-				'Http/SafeHttpClient.php',
-				'Storage/OptionMergeHelper.php',
-				'Storage/MultisiteOptionStore.php',
-				'Jobs/BatchLock.php',
-				'Storage/SchemaMigrator.php',
-				'Ecosystem/AllowlistExporter.php',
-				'Ecosystem/EcoServiceGuard.php',
-				'Passport/IdentitySanitizer.php',
-				'Passport/PassportClient.php',
-				'Wallet/CardCodeNormalizer.php',
-				'Wallet/WalletStatusParser.php',
-				'Wallet/WalletClient.php',
-				'Updater/UpdaterIntegrityGuard.php',
-				'Updater/UpdaterInfoFormatter.php',
-				'Updater/UpdaterClient.php',
-				'ControlPlane/AgentControlState.php',
-				'Telemetry/UsageBeacon.php',
-				'Ecosystem/SuiteRegistrar.php',
-				'Abilities/AbilityContract.php',
-				'Abilities/WriteGuardStore.php',
-				'Abilities/WriteGuard.php',
-			);
-		}
-
-		foreach ( $files as $rel ) {
-			if ( is_string( $rel ) && '' !== $rel ) {
-				$path = $core_dir . ltrim( $rel, '/\\' );
-				if ( is_readable( $path ) ) {
-					require_once $path;
-				}
+		$classmap = wenpai_plugin_core_build_classmap( $winner_dir );
+		foreach ( $classmap as $path ) {
+			if ( is_readable( $path ) ) {
+				require_once $path;
 			}
 		}
 	}
@@ -192,7 +270,7 @@ if ( ! function_exists( 'wenpai_plugin_core_require_manifest' ) ) {
 
 if ( ! function_exists( 'wenpai_plugin_core_boot' ) ) {
 	/**
-	 * Arbitrate and boot the highest-SemVer candidate. Idempotent.
+	 * Arbitrate and boot the highest-SemVer candidate via lazy classmap autoloader. Idempotent.
 	 *
 	 * @return void
 	 */
@@ -212,13 +290,16 @@ if ( ! function_exists( 'wenpai_plugin_core_boot' ) ) {
 		$GLOBALS['wenpai_plugin_core_winner'] = $winner;
 		$GLOBALS['wenpai_plugin_core_booted'] = true;
 
-		wenpai_plugin_core_require_manifest( (string) $winner['dir'] );
+		wenpai_plugin_core_register_autoloader( (string) $winner['dir'] );
 	}
 }
 
 if ( ! function_exists( 'wenpai_plugin_core_complete' ) ) {
 	/**
-	 * Backfill missing manifest files from the winning copy if an older load.php ran first.
+	 * Ensure winning copy autoloader is registered when an older load.php booted first.
+	 *
+	 * Short-circuits with zero filesystem scans when the autoloader is already active
+	 * for the winning directory.
 	 *
 	 * @return void
 	 */
@@ -226,23 +307,13 @@ if ( ! function_exists( 'wenpai_plugin_core_complete' ) ) {
 		if ( empty( $GLOBALS['wenpai_plugin_core_winner']['dir'] ) ) {
 			return;
 		}
-		$winner_dir    = rtrim( (string) $GLOBALS['wenpai_plugin_core_winner']['dir'], '/\\' );
-		$manifest_file = $winner_dir . '/core/manifest.php';
-		if ( ! is_readable( $manifest_file ) ) {
+		$winner_dir = rtrim( (string) $GLOBALS['wenpai_plugin_core_winner']['dir'], '/\\' );
+		if ( ! empty( $GLOBALS['wenpai_plugin_core_autoload_registered'] )
+			&& isset( $GLOBALS['wenpai_plugin_core_autoload_winner'] )
+			&& $GLOBALS['wenpai_plugin_core_autoload_winner'] === $winner_dir ) {
 			return;
 		}
-		$files = require $manifest_file;
-		if ( ! is_array( $files ) ) {
-			return;
-		}
-		foreach ( $files as $rel ) {
-			if ( is_string( $rel ) && '' !== $rel ) {
-				$path = $winner_dir . '/core/' . ltrim( $rel, '/\\' );
-				if ( is_readable( $path ) ) {
-					require_once $path;
-				}
-			}
-		}
+		wenpai_plugin_core_register_autoloader( $winner_dir );
 	}
 }
 

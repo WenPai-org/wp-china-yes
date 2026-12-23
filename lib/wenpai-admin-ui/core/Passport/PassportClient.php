@@ -410,7 +410,7 @@ final class PassportClient {
 			return '';
 		}
 		$trimmed = trim( $raw );
-		if ( 0 === strpos( $trimmed, SecretBox::PREFIX_SODIUM ) || 0 === strpos( $trimmed, SecretBox::PREFIX_OPENSSL ) ) {
+		if ( SecretBox::is_ciphertext( $trimmed ) ) {
 			$opened = $this->secret_box->open( $trimmed );
 			return is_string( $opened ) ? trim( $opened ) : '';
 		}

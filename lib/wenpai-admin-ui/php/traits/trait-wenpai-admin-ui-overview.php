@@ -193,9 +193,17 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Overview', false ) ) {
 					if ( $idx === $last ) {
 						$html .= '<button type="button" class="wenpai-stat-hub__collapse" data-wenpai-drawer-close="' . esc_attr( $drawer_id ) . '">' . esc_html( $collapse_label ) . $chevron . '</button>';
 					}
-					$html .= '</div>';
-					$html .= '<span class="wenpai-stat-hub__v"' . $vattrs . '>' . esc_html( isset( $ch['value'] ) ? (string) $ch['value'] : '' ) . '</span>';
-					$html .= '</div>';
+					$html  .= '</div>';
+					$ch_kpi = self::classify_kpi_value( $ch );
+					$ch_cls = self::classes(
+						array(
+							'wenpai-stat-hub__v',
+							'empty' === $ch_kpi['kind'] ? 'is-empty' : '',
+							'zero' === $ch_kpi['kind'] ? 'is-zero' : '',
+						)
+					);
+					$html  .= '<span class="' . esc_attr( $ch_cls ) . '"' . $vattrs . '>' . esc_html( $ch_kpi['display'] ) . '</span>';
+					$html  .= '</div>';
 				}
 				$html .= '</div>';
 			}
@@ -348,13 +356,26 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Overview', false ) ) {
 					$html .= '<span class="wenpai-metric-tile__badge">' . esc_html( (string) $item['badge'] ) . '</span>';
 				}
 				$html .= '</div>';
-				$html .= '<div class="wenpai-metric-tile__val"' . $vattrs . '>' . esc_html( isset( $item['value'] ) ? (string) $item['value'] : '' );
-				if ( isset( $item['unit'] ) && '' !== (string) $item['unit'] ) {
+				$kpi   = self::classify_kpi_value( $item );
+				$vcls  = self::classes(
+					array(
+						'wenpai-metric-tile__val',
+						'empty' === $kpi['kind'] ? 'is-empty' : '',
+						'zero' === $kpi['kind'] ? 'is-zero' : '',
+						'text' === $kpi['kind'] ? 'wenpai-metric__val--text' : '',
+					)
+				);
+				$html .= '<div class="' . esc_attr( $vcls ) . '"' . $vattrs . '>' . esc_html( $kpi['display'] );
+				if ( 'empty' !== $kpi['kind'] && isset( $item['unit'] ) && '' !== (string) $item['unit'] ) {
 					$html .= '<small>' . esc_html( (string) $item['unit'] ) . '</small>';
 				}
 				$html .= '</div>';
-				if ( isset( $item['sub'] ) && '' !== (string) $item['sub'] ) {
-					$html .= '<span class="wenpai-metric-tile__sub"' . $sattrs . '><i aria-hidden="true"></i><span>' . esc_html( (string) $item['sub'] ) . '</span></span>';
+				$sub   = isset( $item['sub'] ) && '' !== (string) $item['sub'] ? (string) $item['sub'] : '';
+				if ( 'empty' === $kpi['kind'] && '' === $sub && isset( $item['empty_text'] ) && '' !== (string) $item['empty_text'] ) {
+					$sub = (string) $item['empty_text'];
+				}
+				if ( '' !== $sub ) {
+					$html .= '<span class="wenpai-metric-tile__sub"' . $sattrs . '><i aria-hidden="true"></i><span>' . esc_html( $sub ) . '</span></span>';
 				}
 				$html .= '</div>';
 			}

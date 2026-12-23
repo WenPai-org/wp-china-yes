@@ -1,0 +1,43 @@
+/* wenpai-admin-ui standalone out-of-shell embed styles (< 3KB, scoped tokens). */
+.wenpai-embed, .wenpai-embed-pill, .wenpai-embed-btn, .wenpai-embed-meta, .wenpai-embed-notice, .wenpai-native {
+  --we-accent: #3858e9;
+  --we-ink: #1e1e1e;
+  --we-mute: #646970;
+  --we-line: #d4d7dc;
+  --we-ok: #007017;
+  --we-warn: #7a5a06;
+  --we-bad: #b32d2e;
+  --we-r: 6px;
+  --we-bg: #f6f7f9;
+  --we-card: #ffffff;
+  --we-accent-bg: #eef1fd;
+  --we-ok-bg: #edfaef;
+  --we-warn-bg: #fbf3dc;
+  --we-bad-bg: #fbe9ea;
+}
+.wenpai-embed, .wenpai-native { color: var(--we-ink); font-weight: 400; box-sizing: border-box; }
+.wenpai-embed-pill, .wenpai-embed-pill--mute, :where(.wenpai-embed, .wenpai-native) .pill {
+  display: inline-flex; align-items: center; gap: 0.35em; padding: 0.15em 0.65em; border-radius: 12px;
+  font-size: 12px; line-height: 1.5; font-weight: 400; white-space: nowrap; background: var(--we-bg); color: var(--we-mute);
+}
+.wenpai-embed-pill--ok, :where(.wenpai-embed, .wenpai-native) .pill.ok { background: var(--we-ok-bg); color: var(--we-ok); }
+.wenpai-embed-pill--warn, :where(.wenpai-embed, .wenpai-native) .pill.warn { background: var(--we-warn-bg); color: var(--we-warn); }
+.wenpai-embed-pill--bad, :where(.wenpai-embed, .wenpai-native) .pill.bad { background: var(--we-bad-bg); color: var(--we-bad); }
+.wenpai-embed-pill--accent, :where(.wenpai-embed, .wenpai-native) .pill.accent { background: var(--we-accent-bg); color: var(--we-accent); }
+.wenpai-embed-btn, .wenpai-embed-btn--secondary, :where(.wenpai-embed, .wenpai-native) .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35em; min-height: 30px; padding: 0.25em 0.8em;
+  border: 1px solid var(--we-line); border-radius: var(--we-r); background: var(--we-card); color: var(--we-ink);
+  font-size: 13px; line-height: 1.4; font-weight: 400; text-decoration: none; cursor: pointer;
+}
+.wenpai-embed-btn--primary, :where(.wenpai-embed, .wenpai-native) .btn.btn-primary { background: var(--we-accent); border-color: var(--we-accent); color: var(--we-card); }
+.wenpai-embed-btn--ghost, :where(.wenpai-embed, .wenpai-native) .btn.btn-ghost { background: transparent; border-color: transparent; color: var(--we-accent); }
+.wenpai-embed-meta, :where(.wenpai-embed, .wenpai-native) .meta { font-size: 12px; line-height: 1.5; font-weight: 400; color: var(--we-mute); }
+.wenpai-embed-notice {
+  display: flex; align-items: center; gap: 0.5em; padding: 0.5em 0.75em; border: 1px solid var(--we-line);
+  border-radius: var(--we-r); background: var(--we-bg); color: var(--we-ink); font-size: 13px; line-height: 1.5; font-weight: 400;
+}
+.wenpai-embed-notice--ok { background: var(--we-ok-bg); color: var(--we-ok); }
+.wenpai-embed-notice--warn { background: var(--we-warn-bg); color: var(--we-warn); }
+.wenpai-embed-notice--bad { background: var(--we-bad-bg); color: var(--we-bad); }
+.wenpai-native-col, .wenpai-native-metabox { display: flex; flex-direction: column; gap: 0.45em; }
+.wenpai-native-metabox .actions { display: flex; flex-wrap: wrap; gap: 0.5em; }

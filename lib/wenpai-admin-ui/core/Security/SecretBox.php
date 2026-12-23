@@ -2,8 +2,10 @@
 /**
  * Purpose-isolated authenticated encryption (Sodium secretbox primary, OpenSSL AES-256-GCM fallback).
  *
- * Fails closed (`null`) when cryptographic extensions or WordPress auth salt
- * material are unavailable; never falls back to hardcoded test salts or plaintext.
+ * Fails closed (`null`) when cryptographic extensions or key material are
+ * unavailable; never falls back to hardcoded test salts or plaintext.
+ * Supports `WENPAI_ENCRYPTION_KEY` override, 8-hex-char key fingerprints, and
+ * explicit `salt_rotated` detection via `open_with_status()`.
  *
  * @package WenPai\PluginCore\Security
  * @since   0.1.0
@@ -20,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
  */
 final class SecretBox {
 
+	public const PREFIX_WPENC          = 'wpenc:v1:';
 	public const PREFIX_SODIUM         = 'v1:sodium:';
 	public const PREFIX_OPENSSL        = 'v1:openssl:';
 	public const WP_PLACEHOLDER_PHRASE = 'put your unique phrase here';
@@ -98,23 +101,63 @@ final class SecretBox {
 	}
 
 	/**
-	 * Encrypt plaintext into a purpose-bound authenticated token, or null on failure.
+	 * Check whether a string carries a recognized SecretBox ciphertext prefix.
+	 *
+	 * @param string $value Candidate stored string.
+	 * @return bool
+	 */
+	public static function is_ciphertext( string $value ): bool {
+		return 0 === strpos( $value, self::PREFIX_WPENC )
+			|| 0 === strpos( $value, self::PREFIX_SODIUM )
+			|| 0 === strpos( $value, self::PREFIX_OPENSSL );
+	}
+
+	/**
+	 * Compute the 8-hex-char fingerprint of the active key material, or null when unconfigured.
+	 *
+	 * @return string|null
+	 */
+	public static function key_fingerprint(): ?string {
+		$material = self::resolve_key_material();
+		return null !== $material ? substr( hash( 'sha256', $material ), 0, 8 ) : null;
+	}
+
+	/**
+	 * Resolve encryption key material: `WENPAI_ENCRYPTION_KEY` first, then WordPress auth salt.
+	 *
+	 * @return string|null
+	 */
+	public static function resolve_key_material(): ?string {
+		if ( defined( 'WENPAI_ENCRYPTION_KEY' ) && is_string( constant( 'WENPAI_ENCRYPTION_KEY' ) ) ) {
+			$custom  = (string) constant( 'WENPAI_ENCRYPTION_KEY' );
+			$trimmed = trim( $custom );
+			if ( '' !== $trimmed && self::WP_PLACEHOLDER_PHRASE !== strtolower( $trimmed ) ) {
+				return $custom;
+			}
+		}
+		return self::resolve_auth_salt();
+	}
+
+	/**
+	 * Encrypt plaintext into a fingerprinted authenticated token (`wpenc:v1:<fp>:<algo>:<payload>`), or null on failure.
 	 *
 	 * @param string $plaintext Secret value (never logged).
 	 * @return string|null
 	 */
 	public function seal( string $plaintext ): ?string {
-		$key = '' !== $this->purpose ? $this->derive_key() : null;
-		if ( null === $key ) {
+		$material = '' !== $this->purpose ? self::resolve_key_material() : null;
+		if ( null === $material ) {
 			return null;
 		}
-
+		$fp     = substr( hash( 'sha256', $material ), 0, 8 );
+		$key    = hash( 'sha256', $material . '|' . $this->purpose, true );
 		$driver = self::active_driver();
+
 		try {
 			if ( 'sodium' === $driver && self::has_sodium() ) {
 				$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 				$box   = sodium_crypto_secretbox( $plaintext, $nonce, $key );
-				return self::PREFIX_SODIUM . base64_encode( $nonce . $box ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Binary ciphertext serialization.
+				return self::PREFIX_WPENC . $fp . ':sodium:' . base64_encode( $nonce . $box ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Binary ciphertext serialization.
 			}
 			if ( 'openssl' === $driver && self::has_openssl_gcm() ) {
 				$this->emit_downgrade_warning();
@@ -124,7 +167,7 @@ final class SecretBox {
 				if ( ! is_string( $ct ) || self::GCM_TAG_BYTES !== strlen( $tag ) ) {
 					return null;
 				}
-				return self::PREFIX_OPENSSL . base64_encode( $iv . $tag . $ct ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Binary ciphertext serialization.
+				return self::PREFIX_WPENC . $fp . ':openssl:' . base64_encode( $iv . $tag . $ct ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Binary ciphertext serialization.
 			}
 		} catch ( \Throwable $e ) {
 			unset( $e );
@@ -133,40 +176,62 @@ final class SecretBox {
 	}
 
 	/**
-	 * Decrypt a stored token ('v1:sodium:', 'v1:openssl:', or legacy WPCY unprefixed sodium base64).
+	 * Decrypt a stored token (`wpenc:v1:`, `v1:sodium:`, `v1:openssl:`, or legacy unprefixed sodium base64)
+	 * and return structured diagnostic status.
+	 *
+	 * @param string $ciphertext Stored ciphertext string.
+	 * @return array{ok: bool, plaintext: string|null, reason: string}
+	 */
+	public function open_with_status( string $ciphertext ): array {
+		if ( '' === $ciphertext ) {
+			return self::status( false, null, 'empty' );
+		}
+		$material = ( '' !== $this->purpose && 'none' !== self::active_driver() ) ? self::resolve_key_material() : null;
+		if ( null === $material ) {
+			return self::status( false, null, 'unsupported' );
+		}
+
+		$current_fp = substr( hash( 'sha256', $material ), 0, 8 );
+		$key        = hash( 'sha256', $material . '|' . $this->purpose, true );
+
+		try {
+			if ( 0 === strpos( $ciphertext, self::PREFIX_WPENC ) ) {
+				return $this->open_wpenc( substr( $ciphertext, strlen( self::PREFIX_WPENC ) ), $current_fp, $key );
+			}
+			if ( 0 === strpos( $ciphertext, self::PREFIX_SODIUM ) ) {
+				if ( ! self::has_sodium() ) {
+					return self::status( false, null, 'unsupported' );
+				}
+				$plain = $this->open_sodium_raw( substr( $ciphertext, strlen( self::PREFIX_SODIUM ) ), $key );
+				return is_string( $plain ) ? self::status( true, $plain, 'ok' ) : self::status( false, null, 'decrypt_failed' );
+			}
+			if ( 0 === strpos( $ciphertext, self::PREFIX_OPENSSL ) ) {
+				if ( ! self::has_openssl_gcm() ) {
+					return self::status( false, null, 'unsupported' );
+				}
+				$plain = $this->open_openssl_raw( substr( $ciphertext, strlen( self::PREFIX_OPENSSL ) ), $key );
+				return is_string( $plain ) ? self::status( true, $plain, 'ok' ) : self::status( false, null, 'decrypt_failed' );
+			}
+			if ( ! self::has_sodium() ) {
+				return self::status( false, null, 'unsupported' );
+			}
+			$plain = $this->open_sodium_raw( $ciphertext, $key );
+			return is_string( $plain ) ? self::status( true, $plain, 'ok' ) : self::status( false, null, 'decrypt_failed' );
+		} catch ( \Throwable $e ) {
+			unset( $e );
+			return self::status( false, null, 'decrypt_failed' );
+		}
+	}
+
+	/**
+	 * Decrypt a stored token (`wpenc:v1:`, `v1:sodium:`, `v1:openssl:`, or legacy WPCY unprefixed sodium base64).
 	 *
 	 * @param string $stored Stored ciphertext string.
 	 * @return string|null
 	 */
 	public function open( string $stored ): ?string {
-		$key = ( '' !== $this->purpose && '' !== $stored && 'none' !== self::active_driver() ) ? $this->derive_key() : null;
-		if ( null === $key ) {
-			return null;
-		}
-
-		try {
-			if ( 0 === strpos( $stored, self::PREFIX_SODIUM ) ) {
-				return self::has_sodium() ? $this->open_sodium_raw( substr( $stored, strlen( self::PREFIX_SODIUM ) ), $key ) : null;
-			}
-			if ( 0 === strpos( $stored, self::PREFIX_OPENSSL ) ) {
-				if ( ! self::has_openssl_gcm() ) {
-					return null;
-				}
-				$raw     = base64_decode( substr( $stored, strlen( self::PREFIX_OPENSSL ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Binary ciphertext deserialization.
-				$min_len = self::GCM_IV_BYTES + self::GCM_TAG_BYTES;
-				if ( ! is_string( $raw ) || strlen( $raw ) < $min_len ) {
-					return null;
-				}
-				$iv    = substr( $raw, 0, self::GCM_IV_BYTES );
-				$tag   = substr( $raw, self::GCM_IV_BYTES, self::GCM_TAG_BYTES );
-				$plain = openssl_decrypt( substr( $raw, $min_len ), self::OPENSSL_CIPHER, $key, OPENSSL_RAW_DATA, $iv, $tag, 'wenpai-secretbox-v1|' . $this->purpose );
-				return is_string( $plain ) ? $plain : null;
-			}
-			return self::has_sodium() ? $this->open_sodium_raw( $stored, $key ) : null;
-		} catch ( \Throwable $e ) {
-			unset( $e );
-			return null;
-		}
+		$result = $this->open_with_status( $stored );
+		return $result['ok'] ? $result['plaintext'] : null;
 	}
 
 	/**
@@ -206,6 +271,46 @@ final class SecretBox {
 	}
 
 	/**
+	 * Parse and open a `wpenc:v1:<fp>:<algo>:<payload>` envelope body.
+	 *
+	 * @param string $body       Envelope substring after `wpenc:v1:`.
+	 * @param string $current_fp Active 8-hex-char key fingerprint.
+	 * @param string $key        Derived 32-byte key.
+	 * @return array{ok: bool, plaintext: string|null, reason: string}
+	 */
+	private function open_wpenc( string $body, string $current_fp, string $key ): array {
+		$parts = explode( ':', $body, 3 );
+		if ( 3 !== count( $parts ) ) {
+			return self::status( false, null, 'decrypt_failed' );
+		}
+		$stored_fp = $parts[0];
+		$algo      = $parts[1];
+		$payload   = $parts[2];
+
+		if ( 1 !== preg_match( '/^[0-9a-f]{8}$/', $stored_fp ) ) {
+			return self::status( false, null, 'decrypt_failed' );
+		}
+		if ( ! hash_equals( $current_fp, $stored_fp ) ) {
+			return self::status( false, null, 'salt_rotated' );
+		}
+		if ( 'sodium' === $algo ) {
+			if ( ! self::has_sodium() ) {
+				return self::status( false, null, 'unsupported' );
+			}
+			$plain = $this->open_sodium_raw( $payload, $key );
+			return is_string( $plain ) ? self::status( true, $plain, 'ok' ) : self::status( false, null, 'decrypt_failed' );
+		}
+		if ( 'openssl' === $algo ) {
+			if ( ! self::has_openssl_gcm() ) {
+				return self::status( false, null, 'unsupported' );
+			}
+			$plain = $this->open_openssl_raw( $payload, $key );
+			return is_string( $plain ) ? self::status( true, $plain, 'ok' ) : self::status( false, null, 'decrypt_failed' );
+		}
+		return self::status( false, null, 'unsupported' );
+	}
+
+	/**
 	 * Read a non-empty, non-placeholder wp-config.php secret constant.
 	 *
 	 * @param string $name Constant name.
@@ -239,13 +344,38 @@ final class SecretBox {
 	}
 
 	/**
-	 * Derive 32-byte purpose-isolated key.
+	 * Open raw base64(iv || tag || ciphertext) OpenSSL AES-256-GCM payload.
 	 *
+	 * @param string $encoded Base64 string.
+	 * @param string $key     32-byte key.
 	 * @return string|null
 	 */
-	private function derive_key(): ?string {
-		$salt = self::resolve_auth_salt();
-		return null !== $salt ? hash( 'sha256', $salt . '|' . $this->purpose, true ) : null;
+	private function open_openssl_raw( string $encoded, string $key ): ?string {
+		$raw     = base64_decode( $encoded, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Binary ciphertext deserialization.
+		$min_len = self::GCM_IV_BYTES + self::GCM_TAG_BYTES;
+		if ( ! is_string( $raw ) || strlen( $raw ) < $min_len ) {
+			return null;
+		}
+		$iv    = substr( $raw, 0, self::GCM_IV_BYTES );
+		$tag   = substr( $raw, self::GCM_IV_BYTES, self::GCM_TAG_BYTES );
+		$plain = openssl_decrypt( substr( $raw, $min_len ), self::OPENSSL_CIPHER, $key, OPENSSL_RAW_DATA, $iv, $tag, 'wenpai-secretbox-v1|' . $this->purpose );
+		return is_string( $plain ) ? $plain : null;
+	}
+
+	/**
+	 * Build a standardized `open_with_status()` return tuple.
+	 *
+	 * @param bool        $ok        Whether decryption succeeded.
+	 * @param string|null $plaintext Decrypted plaintext or null.
+	 * @param string      $reason    Status code.
+	 * @return array{ok: bool, plaintext: string|null, reason: string}
+	 */
+	private static function status( bool $ok, ?string $plaintext, string $reason ): array {
+		return array(
+			'ok'        => $ok,
+			'plaintext' => $plaintext,
+			'reason'    => $reason,
+		);
 	}
 
 	/**
