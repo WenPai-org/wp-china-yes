@@ -325,7 +325,7 @@ final class ServiceCatalog {
 				$slug_to_id[ $cspec['plugin_slug'] ] = $cid;
 			}
 			foreach ( $ssot as $slug => $entry ) {
-				if ( 'wp-china-yes' === $slug ) {
+				if ( 'wp-china-yes' === $slug || self::is_internal_first_entry( $slug, $entry ) ) {
 					continue;
 				}
 				if ( isset( $slug_to_id[ $slug ] ) ) {
@@ -378,7 +378,10 @@ final class ServiceCatalog {
 					if ( '' === $rid || isset( $catalog[ $rid ] ) ) {
 						continue;
 					}
-					$slug            = ! empty( $row['plugin_slug'] ) ? sanitize_key( (string) $row['plugin_slug'] ) : $rid;
+					$slug = ! empty( $row['plugin_slug'] ) ? sanitize_key( (string) $row['plugin_slug'] ) : $rid;
+					if ( self::is_internal_first_entry( $rid, $row ) || self::is_internal_first_entry( $slug, $row ) ) {
+						continue;
+					}
 					$catalog[ $rid ] = array(
 						'group'         => 'ext',
 						'category'      => ! empty( $row['category'] ) ? sanitize_key( (string) $row['category'] ) : 'ops',
@@ -406,6 +409,30 @@ final class ServiceCatalog {
 		}
 
 		return $catalog;
+	}
+
+	/**
+	 * Check whether a catalog entry is platform internal-first (`wenpai-*` prefix,
+	 * `public_catalog === false`, or `distribution === 'internal_first'`) and must
+	 * stay out of the public Services directory.
+	 *
+	 * Owned sites with such plugins installed retain SuiteMenuHelper menu grouping.
+	 *
+	 * @param string               $slug  Plugin or service slug.
+	 * @param array<string, mixed> $entry Raw catalog entry.
+	 * @return bool
+	 */
+	private static function is_internal_first_entry( string $slug, array $entry ): bool {
+		if ( 0 === strpos( $slug, 'wenpai-' ) ) {
+			return true;
+		}
+		if ( isset( $entry['public_catalog'] ) && false === $entry['public_catalog'] ) {
+			return true;
+		}
+		if ( isset( $entry['distribution'] ) && 'internal_first' === $entry['distribution'] ) {
+			return true;
+		}
+		return false;
 	}
 
 	/**
