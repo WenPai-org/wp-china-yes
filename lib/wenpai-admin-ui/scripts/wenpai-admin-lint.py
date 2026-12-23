@@ -23,6 +23,7 @@ from lib.lint.css_rules import _FALLBACK, _spacing_finding, _typography_finding 
 from lib.lint.kit_lint import *  # noqa: E402,F401,F403
 from lib.lint.copy_and_tier import *  # noqa: E402,F401,F403
 from lib.lint.anti_clone import lint_plugin_anti_clone  # noqa: E402
+from lib.lint.surface_checks import lint_plugin_surfaces  # noqa: E402
 from lib.lint.v016_rules import (  # noqa: E402
     lint_v016_kit,
     lint_v016_plugin,
@@ -41,6 +42,7 @@ def main() -> int:
     ap.add_argument("--strict-spacing", action="store_true", help="with --plugin-root: hand-written on-scale spacing in product CSS FAIL instead of WARN")
     ap.add_argument("--strict-typography", action="store_true", help="with --plugin-root: font-weight >400/bold or <12px font-size in product CSS FAIL instead of WARN")
     ap.add_argument("--strict", action="store_true", help="with --plugin-root: enable --strict-colors, --strict-spacing, and --strict-typography")
+    ap.add_argument("--check-surfaces", action="store_true", help="with --plugin-root: also run S1-S10 WordPress host-surface checks (HOST-SURFACES-STD-2026-24)")
     args = ap.parse_args()
 
     if args.prototype_dir:
@@ -108,7 +110,7 @@ def main() -> int:
     # kit; its spacing debt is the kit's, not the plugin's (same as colors).
     spacing_status: str | None = None
     if plugin_root is None:
-        kit_css = [f for f in sorted(css_dir.glob("*.css")) if f.name not in (TOKENS_CSS, WPCY_TOKENS_CSS)] if css_dir.is_dir() else []
+        kit_css = [f for f in sorted(css_dir.glob("*.css")) if f.name not in (TOKENS_CSS, WPCY_TOKENS_CSS, EMBED_CSS)] if css_dir.is_dir() else []
         if not scale or not kit_css:
             spacing_status = "SKIP"
         else:
@@ -139,6 +141,7 @@ def main() -> int:
     spacing_product: list[dict] = []
     typography_product: list[dict] = []
     anti_clone_warns: list[dict] = []
+    surface_findings: list[dict] = []
     if plugin_root is not None:
         page_findings, plugin_skip = lint_plugin_pages(plugin_root)
         findings.extend(page_findings)
@@ -150,6 +153,9 @@ def main() -> int:
         v16_hard, v16_warns = lint_v016_plugin(plugin_root)
         findings.extend(v16_hard)
         anti_clone_warns.extend(v16_warns)
+        if args.check_surfaces:
+            surface_findings = lint_plugin_surfaces(plugin_root)
+            findings.extend(surface_findings)
         color_findings = lint_plugin_colors(plugin_root)
         helper_findings = lint_plugin_helpers(plugin_root)
         typography_product = lint_plugin_typography(plugin_root)
@@ -171,7 +177,7 @@ def main() -> int:
         plugin_status = None
     elif plugin_skip:
         plugin_status = "SKIP"
-    elif any(item.get("why") in PAGE_FAILS for item in findings) or any(item.get("kind") in {"RULE", "COPY", "ANTI-CLONE"} for item in findings):
+    elif any(item.get("why") in PAGE_FAILS for item in findings) or any(item.get("kind") in {"RULE", "COPY", "ANTI-CLONE", "SURFACE"} for item in findings):
         plugin_status = "FAIL"
     else:
         plugin_status = "PASS"
@@ -195,6 +201,7 @@ def main() -> int:
         "product_typography": typography_product,
         "product_typography_level": ("FAIL" if strict_typography else "WARN") if plugin_root is not None else None,
         "anti_clone_warns": anti_clone_warns,
+        "surface_findings": surface_findings if args.check_surfaces else None,
         "prototype_notes": proto_notes,
     }
     if args.json:

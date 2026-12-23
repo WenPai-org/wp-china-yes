@@ -159,6 +159,23 @@ if ( ! function_exists( 'wenpai_admin_ui_class_map' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wenpai_admin_ui_trait_map' ) ) {
+	/**
+	 * Map of modularized UI trait names to relative php/traits/ filenames.
+	 *
+	 * @since 0.18.0
+	 *
+	 * @return array<string, string>
+	 */
+	function wenpai_admin_ui_trait_map() {
+		return array(
+			'Wenpai_Admin_UI_Affiliated_Catalog' => 'traits/trait-wenpai-admin-ui-affiliated-catalog.php',
+			'Wenpai_Admin_UI_Affiliated'         => 'traits/trait-wenpai-admin-ui-affiliated.php',
+			'Wenpai_Admin_UI_Unlock_Gate'        => 'traits/trait-wenpai-admin-ui-unlock-gate.php',
+		);
+	}
+}
+
 if ( ! function_exists( 'wenpai_admin_ui_register_autoloader' ) ) {
 	/**
 	 * Register an on-demand SPL autoloader for Wenpai_Admin_* classes on frontend requests.
@@ -177,6 +194,9 @@ if ( ! function_exists( 'wenpai_admin_ui_register_autoloader' ) ) {
 		spl_autoload_register(
 			static function ( $class_name ) {
 				$map = wenpai_admin_ui_class_map();
+				if ( ! isset( $map[ $class_name ] ) && function_exists( 'wenpai_admin_ui_trait_map' ) ) {
+					$map = wenpai_admin_ui_trait_map();
+				}
 				if ( ! isset( $map[ $class_name ] ) ) {
 					return;
 				}

@@ -184,13 +184,19 @@ def load_tiers() -> dict[str, str]:
 
 
 def color_files(plugin_root: Path) -> list[Path]:
-    skip_dirs = {"node_modules", "vendor", ".git", "dist"}
+    skip_dirs = {"node_modules", "vendor", ".git", "dist", "tests", "build"}
+    vendored_kit = (plugin_root / "lib" / "wenpai-admin-ui").resolve()
     found: list[Path] = []
     for path in plugin_root.rglob("*"):
         if not path.is_file() or path.suffix.lower() not in {".css", ".scss", ".php"}:
             continue
         if skip_dirs.intersection(path.parts):
             continue
+        try:
+            path.resolve().relative_to(vendored_kit)
+            continue
+        except ValueError:
+            pass
         found.append(path)
     return found
 
@@ -198,10 +204,21 @@ def color_files(plugin_root: Path) -> list[Path]:
 def lint_tier(plugin_root: Path, tier: str) -> list[dict]:
     findings: list[dict] = []
     if tier == "C":
+        has_accent_override = False
         for path in color_files(plugin_root):
             text = path.read_text(errors="replace").lower()
             if "3858e9" in text:
                 findings.append({"file": str(path), "kind": "CSS", "why": "C plugin uses wenpai blue"})
+            if path.suffix.lower() in {".css", ".scss"} and "--wenpai-accent:" in text:
+                has_accent_override = True
+        if (plugin_root / "lib" / "wenpai-admin-ui").is_dir() and not has_accent_override:
+            findings.append(
+                {
+                    "file": str(plugin_root),
+                    "kind": "CSS",
+                    "why": "C plugin vendors wenpai-admin-ui without a scoped Weixiaoduo --wenpai-accent override",
+                }
+            )
         return findings
     if tier == "B":
         shell = plugin_root / "lib" / "wenpai-admin-ui" / "php"

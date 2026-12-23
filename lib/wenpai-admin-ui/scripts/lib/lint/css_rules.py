@@ -12,6 +12,7 @@ TEMPLATE_SKIP_PARTS = ("gutenberg", "block-editor", "list-table")
 # Raw colors. Only token CSS generated from tokens/tokens.json may hold them.
 TOKENS_CSS = "wenpai-tokens.css"
 WPCY_TOKENS_CSS = "wpcy-tokens.css"
+EMBED_CSS = "wenpai-embed.css"
 _COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _URL = re.compile(r"url\([^)]*\)", re.I)
 _DECL = re.compile(r"([a-z-]+)\s*:\s*([^;{}]+)")

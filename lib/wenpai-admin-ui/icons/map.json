@@ -34,5 +34,6 @@
   "check": "check-line",
   "warn": "error-warning-line",
   "error": "close-circle-line",
-  "chevron-right": "arrow-right-s-line"
+  "chevron-right": "arrow-right-s-line",
+  "inbox": "inbox-line"
 }

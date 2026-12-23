@@ -1,6 +1,6 @@
 <?php
 /**
- * Enqueue the winning kit CSS/JS. Handle is always wenpai-admin-ui.
+ * Enqueue the winning kit CSS/JS. Handle is always wenpai-admin-ui (or wenpai-admin-ui-embed when full => false).
  *
  * @package Wenpai_Admin_UI
  */
@@ -18,6 +18,7 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 		const STYLE_HANDLE  = 'wenpai-admin-ui';
 		const SCRIPT_HANDLE = 'wenpai-admin-ui';
 		const TOKENS_HANDLE = 'wenpai-admin-ui-tokens';
+		const EMBED_HANDLE  = 'wenpai-admin-ui-embed';
 
 		/**
 		 * Extra admin body classes requested through enqueue( array( 'body' => ... ) ).
@@ -29,14 +30,20 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 		/**
 		 * Register and enqueue the kit stylesheet and script.
 		 *
+		 * When $full is false (out-of-shell WordPress host surfaces such as media library
+		 * columns or metaboxes), only the standalone < 3KB css/wenpai-embed.css is
+		 * registered and enqueued; never wenpai-admin.css, wenpai-admin-wp.css, or
+		 * js/wenpai-admin.js (v0.18.0).
+		 *
 		 * @param array $args {
 		 *     Optional. Enqueue arguments.
 		 *
-		 *     @type string $body Optional body class for the product's own CSS, e.g.
+		 *     @type string $body Optional body class for the product CSS, e.g.
 		 *                        wpsss-admin. Added to the admin body (0.3.0+); a
 		 *                        class the product already adds is not duplicated.
-		 *     @type bool   $full Whether to load the full-page shell CSS (default true).
-		 *                        Adds body.wenpai-ui-page.
+		 *     @type bool   $full Whether to load the full-page shell CSS/JS (default true).
+		 *                        Adds body.wenpai-ui-page when true; loads only
+		 *                        wenpai-embed.css when false.
 		 * }
 		 */
 		public static function enqueue( $args = array() ) {
@@ -52,12 +59,37 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 			$ver = isset( $GLOBALS['wenpai_admin_ui_winner']['version'] )
 				? (string) $GLOBALS['wenpai_admin_ui_winner']['version']
 				: '0.0.1';
+			$ref = $dir . '/VERSION';
+
+			if ( ! empty( $args['body'] ) && is_string( $args['body'] ) ) {
+				$extra = sanitize_html_class( $args['body'] );
+				if ( '' !== $extra && ! in_array( $extra, self::$body_classes, true ) ) {
+					self::$body_classes[] = $extra;
+				}
+				if ( false === has_filter( 'admin_body_class', array( __CLASS__, 'extra_body_class' ) ) ) {
+					add_filter( 'admin_body_class', array( __CLASS__, 'extra_body_class' ) );
+				}
+			}
+
+			$full = ! isset( $args['full'] ) || (bool) $args['full'];
+			if ( ! $full ) {
+				$embed_file = $dir . '/css/wenpai-embed.css';
+				if ( is_readable( $embed_file ) ) {
+					wp_register_style(
+						self::EMBED_HANDLE,
+						plugins_url( 'css/wenpai-embed.css', $ref ),
+						array(),
+						self::asset_ver( $ver, $embed_file )
+					);
+					wp_enqueue_style( self::EMBED_HANDLE );
+				}
+				return;
+			}
 
 			$tok_file = $dir . '/css/wenpai-tokens.css';
 			$css_file = $dir . '/css/wenpai-admin.css';
 			$wp_file  = $dir . '/css/wenpai-admin-wp.css';
 			$js_file  = $dir . '/js/wenpai-admin.js';
-			$ref      = $dir . '/VERSION';
 
 			// Tokens first: wenpai-admin.css reads every color and size from them.
 			$deps = array();
@@ -87,19 +119,9 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 				wp_enqueue_style( self::STYLE_HANDLE );
 			}
 
-			$full = ! isset( $args['full'] ) || $args['full'];
-			if ( $full && is_readable( $wp_file ) ) {
+			if ( is_readable( $wp_file ) ) {
 				wp_enqueue_style( self::STYLE_HANDLE . '-wp' );
 				add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
-			}
-			if ( ! empty( $args['body'] ) && is_string( $args['body'] ) ) {
-				$extra = sanitize_html_class( $args['body'] );
-				if ( '' !== $extra && ! in_array( $extra, self::$body_classes, true ) ) {
-					self::$body_classes[] = $extra;
-				}
-				if ( false === has_filter( 'admin_body_class', array( __CLASS__, 'extra_body_class' ) ) ) {
-					add_filter( 'admin_body_class', array( __CLASS__, 'extra_body_class' ) );
-				}
 			}
 
 			if ( is_readable( $js_file ) && function_exists( 'wp_register_script' ) ) {

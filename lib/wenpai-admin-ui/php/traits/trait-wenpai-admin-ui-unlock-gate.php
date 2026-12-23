@@ -1,0 +1,292 @@
+<?php
+/**
+ * Native S2 ecosystem unlock gate component for WP-China-Yes and WPMind linkage.
+ *
+ * @package Wenpai_Admin_UI
+ * @since   0.18.0
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
+	/**
+	 * S2 ecosystem unlock gate renderer and dependency activation detector.
+	 */
+	trait Wenpai_Admin_UI_Unlock_Gate {
+
+		/**
+		 * Detect whether a required ecosystem plugin (e.g. wp-china-yes or wpmind) is active.
+		 *
+		 * Exposes the `wenpai_is_<slug>_active` filter hook (plus underscore alias when slug
+		 * contains hyphens) so plugins and tests can override live detection cleanly.
+		 *
+		 * @since 0.18.0
+		 *
+		 * @param string $slug Target plugin slug (e.g. wp-china-yes, wpmind).
+		 * @param array  $args Optional context args (supports explicit bool `active` override).
+		 * @return bool
+		 */
+		public static function is_required_plugin_active( $slug, array $args = array() ) {
+			$clean = sanitize_key( (string) $slug );
+			if ( array_key_exists( 'active', $args ) && null !== $args['active'] ) {
+				return (bool) $args['active'];
+			}
+			if ( '' === $clean ) {
+				return false;
+			}
+
+			$active  = false;
+			$catalog = self::affiliated_plugins_catalog();
+			if ( isset( $catalog[ $clean ] ) ) {
+				$active = ! empty( $catalog[ $clean ]['active'] );
+			} else {
+				$partners = self::partner_plugins_catalog();
+				if ( isset( $partners[ $clean ] ) ) {
+					$active = ! empty( $partners[ $clean ]['active'] );
+				} else {
+					$active = self::affiliated_plugin_is_active(
+						array(
+							'detect_files' => array( $clean . '/' . $clean . '.php' ),
+						)
+					);
+				}
+			}
+
+			if ( function_exists( 'apply_filters' ) ) {
+				$active = (bool) apply_filters( 'wenpai_is_' . $clean . '_active', $active, $clean, $args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Documented per-plugin S2 unlock gate hook (wenpai_is_<slug>_active).
+				$alt    = str_replace( '-', '_', $clean );
+				if ( $alt !== $clean ) {
+					$active = (bool) apply_filters( 'wenpai_is_' . $alt . '_active', $active, $clean, $args ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound,WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Underscore alias for per-plugin S2 unlock gate hook.
+				}
+			}
+
+			return $active;
+		}
+
+		/**
+		 * Echo an S2 ecosystem unlock gate row.
+		 *
+		 * @since 0.18.0
+		 *
+		 * @param array $args See unlock_gate_html().
+		 */
+		public static function unlock_gate( array $args = array() ) {
+			self::emit( self::unlock_gate_html( $args ) );
+		}
+
+		/**
+		 * Return S2 ecosystem unlock gate HTML.
+		 *
+		 * Renders a restrained locked pill + secondary/ghost button when the required hub
+		 * plugin is inactive, or automatically switches to a semantic green linked pill +
+		 * management link when active. Suppresses official external links under white-label.
+		 *
+		 * @since 0.18.0
+		 *
+		 * @param array $args {
+		 *     Unlock gate options.
+		 *
+		 *     @type string $requires_plugin     Target plugin slug: wp-china-yes, wpmind, or custom.
+		 *     @type string $feature_title       Optional feature title.
+		 *     @type string $feature_desc        Optional feature description.
+		 *     @type string $cta_label           Optional CTA button label when locked.
+		 *     @type string $cta_url             Optional CTA button URL when locked.
+		 *     @type string $cta_variant         Button variant when locked: secondary or ghost.
+		 *     @type bool   $active              Optional explicit active override.
+		 *     @type string $active_status_label Semantic green pill label when active. Default '已联动'.
+		 *     @type string $manage_url          Optional management link URL when active.
+		 *     @type string $manage_label        Optional management link label. Default '前往管理'.
+		 *     @type bool   $whitelabel          Explicit white-label flag.
+		 *     @type bool   $inline              Compact inline rendering for settings fields.
+		 *     @type string $class               Extra CSS classes.
+		 *     @type array  $attrs               Extra HTML attributes.
+		 * }
+		 * @return string
+		 */
+		public static function unlock_gate_html( array $args = array() ): string {
+			$args = self::args( $args, 'Wenpai_Admin_UI::unlock_gate' );
+			$slug = isset( $args['requires_plugin'] ) && is_scalar( $args['requires_plugin'] )
+				? sanitize_key( (string) $args['requires_plugin'] )
+				: 'wp-china-yes';
+			if ( '' === $slug ) {
+				$slug = 'wp-china-yes';
+			}
+
+			$catalog = self::affiliated_plugins_catalog();
+			$entry   = isset( $catalog[ $slug ] ) ? $catalog[ $slug ] : null;
+			if ( null === $entry ) {
+				$partners = self::partner_plugins_catalog();
+				if ( isset( $partners[ $slug ] ) ) {
+					$entry = $partners[ $slug ];
+				}
+			}
+
+			$meta       = self::unlock_gate_defaults( $slug, $entry );
+			$is_active  = self::is_required_plugin_active( $slug, $args );
+			$whitelabel = self::whitelabel_hide_links( $args );
+			$inline     = ! empty( $args['inline'] );
+
+			$feature_title = isset( $args['feature_title'] ) && is_scalar( $args['feature_title'] )
+				? trim( (string) $args['feature_title'] )
+				: '';
+			$feature_desc  = isset( $args['feature_desc'] ) && is_scalar( $args['feature_desc'] )
+				? trim( (string) $args['feature_desc'] )
+				: '';
+
+			$classes = array(
+				'wenpai-unlock-gate',
+				$is_active ? 'is-unlocked' : 'is-locked',
+				$inline ? 'wenpai-unlock-gate--inline' : '',
+				self::extra_class( $args ),
+			);
+
+			$actions = '';
+			if ( $is_active ) {
+				$status_label = isset( $args['active_status_label'] ) && is_scalar( $args['active_status_label'] ) && '' !== trim( (string) $args['active_status_label'] )
+					? trim( (string) $args['active_status_label'] )
+					: '已联动';
+				$actions     .= self::pill_html(
+					array(
+						'text'  => $status_label,
+						'state' => 'ok',
+						'icon'  => 'check',
+					)
+				);
+
+				$manage_url = isset( $args['manage_url'] ) && is_scalar( $args['manage_url'] )
+					? trim( (string) $args['manage_url'] )
+					: '';
+				if ( '' === $manage_url && is_array( $entry ) && ! empty( $entry['settings_url'] ) ) {
+					$manage_url = (string) $entry['settings_url'];
+				}
+				$safe_manage = '' !== $manage_url ? self::ms_safe_url( $manage_url ) : '';
+				if ( '' !== $safe_manage && ( ! $whitelabel || ! self::unlock_gate_is_official_url( $manage_url ) ) ) {
+					$manage_label = isset( $args['manage_label'] ) && is_scalar( $args['manage_label'] ) && '' !== trim( (string) $args['manage_label'] )
+						? trim( (string) $args['manage_label'] )
+						: '前往管理';
+					$btn_args     = array(
+						'label'   => $manage_label,
+						'href'    => $manage_url,
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					);
+					if ( self::unlock_gate_is_official_url( $manage_url ) ) {
+						$btn_args['href']   = self::outbound_url( $manage_url, $slug, 'unlock_gate', array( 'whitelabel' => $whitelabel ) );
+						$btn_args['target'] = '_blank';
+					}
+					$actions .= self::button_html( $btn_args );
+				}
+			} else {
+				$lock_pill = $meta['lock_pill'];
+				$actions  .= self::pill_html(
+					array(
+						'text'  => $lock_pill,
+						'state' => 'mute',
+					)
+				);
+
+				$cta_url  = isset( $args['cta_url'] ) && is_scalar( $args['cta_url'] )
+					? trim( (string) $args['cta_url'] )
+					: $meta['cta_url'];
+				$safe_cta = '' !== $cta_url ? self::ms_safe_url( $cta_url ) : '';
+				if ( '' !== $safe_cta && ( ! $whitelabel || ! self::unlock_gate_is_official_url( $cta_url ) ) ) {
+					$cta_label   = isset( $args['cta_label'] ) && is_scalar( $args['cta_label'] ) && '' !== trim( (string) $args['cta_label'] )
+						? trim( (string) $args['cta_label'] )
+						: $meta['cta_label'];
+					$raw_variant = isset( $args['cta_variant'] ) && is_scalar( $args['cta_variant'] )
+						? sanitize_key( (string) $args['cta_variant'] )
+						: ( $inline ? 'ghost' : 'secondary' );
+					$variant     = in_array( $raw_variant, array( 'secondary', 'ghost' ), true ) ? $raw_variant : 'secondary';
+					$is_official = self::unlock_gate_is_official_url( $cta_url );
+					$btn_args    = array(
+						'label'   => $cta_label,
+						'href'    => $is_official
+							? self::outbound_url( $cta_url, $slug, 'unlock_gate', array( 'whitelabel' => $whitelabel ) )
+							: $cta_url,
+						'variant' => $variant,
+						'size'    => 'sm',
+					);
+					if ( $is_official ) {
+						$btn_args['target'] = '_blank';
+					}
+					$actions .= self::button_html( $btn_args );
+				}
+			}
+
+			$html = '<div class="' . esc_attr( self::classes( $classes ) ) . '"'
+				. ' data-wenpai-unlock-gate="' . esc_attr( $slug ) . '"'
+				. ' data-wenpai-unlock-state="' . ( $is_active ? 'unlocked' : 'locked' ) . '"'
+				. self::extra_attrs( $args, array( 'data-wenpai-unlock-gate', 'data-wenpai-unlock-state' ) )
+				. '>';
+
+			if ( '' !== $feature_title || '' !== $feature_desc ) {
+				$html .= '<div class="wenpai-unlock-gate__body">';
+				if ( '' !== $feature_title ) {
+					$html .= '<div class="wenpai-unlock-gate__title">' . esc_html( $feature_title ) . '</div>';
+				}
+				if ( '' !== $feature_desc ) {
+					$html .= '<div class="wenpai-unlock-gate__desc">' . esc_html( $feature_desc ) . '</div>';
+				}
+				$html .= '</div>';
+			}
+
+			$html .= '<div class="wenpai-unlock-gate__actions">' . $actions . '</div>';
+			return $html . '</div>';
+		}
+
+		/**
+		 * Resolve default Chinese product copy and official URL for an unlock gate slug.
+		 *
+		 * @param string     $slug  Normalized plugin slug.
+		 * @param array|null $entry Optional catalog entry.
+		 * @return array{lock_pill: string, cta_label: string, cta_url: string}
+		 */
+		private static function unlock_gate_defaults( $slug, $entry ) {
+			if ( 'wp-china-yes' === $slug ) {
+				return array(
+					'lock_pill' => '启用文派叶子后解锁',
+					'cta_label' => '了解文派叶子',
+					'cta_url'   => 'https://wpcy.com',
+				);
+			}
+			if ( 'wpmind' === $slug ) {
+				return array(
+					'lock_pill' => '启用文派心思（WPMind）后解锁',
+					'cta_label' => '了解文派心思（WPMind）',
+					'cta_url'   => 'https://wpcy.com/mind',
+				);
+			}
+
+			$name = is_array( $entry ) && ! empty( $entry['label'] ) ? (string) $entry['label'] : $slug;
+			$url  = is_array( $entry ) && ! empty( $entry['url'] ) ? (string) $entry['url'] : '';
+			return array(
+				'lock_pill' => sprintf( '启用%s后解锁', $name ),
+				'cta_label' => sprintf( '了解%s', $name ),
+				'cta_url'   => $url,
+			);
+		}
+
+		/**
+		 * Whether a URL points to an external official WenPai/partner site (hidden under white-label).
+		 *
+		 * @param string $url Candidate URL.
+		 * @return bool
+		 */
+		private static function unlock_gate_is_official_url( $url ) {
+			$raw = trim( (string) $url );
+			if ( '' === $raw || ! preg_match( '#^https?://([^/]+)#i', $raw, $m ) ) {
+				return false;
+			}
+			$host = strtolower( (string) $m[1] );
+			if ( function_exists( 'admin_url' ) ) {
+				$admin_base = (string) admin_url();
+				if ( preg_match( '#^https?://([^/]+)#i', $admin_base, $am ) && strtolower( (string) $am[1] ) === $host ) {
+					return false;
+				}
+			}
+			return true;
+		}
+	}
+}

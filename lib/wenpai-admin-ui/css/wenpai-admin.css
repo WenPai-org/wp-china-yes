@@ -2247,6 +2247,9 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 .wenpai-app .wenpai-statbar dd { margin: var(--wenpai-space-1) 0 0; color: var(--wenpai-ink); font-size: var(--wenpai-text-h1); line-height: var(--wenpai-leading-h1); font-variant-numeric: tabular-nums; }
 .wenpai-app .wenpai-statbar dd small { color: var(--wenpai-ink-3); font-size: var(--wenpai-text-meta); }
 .wenpai-app .wenpai-statbar dd.is-none { color: var(--wenpai-ink-3); font-size: var(--wenpai-text-title); }
+.wenpai-app .wenpai-statbar dd.is-zero { color: var(--wenpai-ink-3); }
+.wenpai-app .wenpai-statbar dd.is-empty { color: var(--wenpai-ink-4); }
+.wenpai-app .wenpai-statbar dd.wenpai-stat__val--text { font-size: var(--wenpai-text-title); line-height: var(--wenpai-leading-title); font-weight: var(--wenpai-weight-regular); color: var(--wenpai-ink); font-variant-numeric: normal; }
 .wenpai-app .wenpai-statbar p { margin: var(--wenpai-space-0-5) 0 0; color: var(--wenpai-ink-3); font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); }
 
 /* 比例条列表：数字始终写出来，条只是辅助。条宽是数据，由内联 inline-size 给。 */
@@ -2969,6 +2972,25 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
   line-height: var(--wenpai-leading-title);
   color: var(--wenpai-ink);
   font-variant-numeric: tabular-nums;
+}
+.wenpai-app .wenpai-metric-tile__val.is-zero {
+  color: var(--wenpai-ink-3);
+}
+.wenpai-app .wenpai-metric-tile__val.is-empty {
+  color: var(--wenpai-ink-4);
+}
+.wenpai-app .wenpai-metric-tile__val.wenpai-metric__val--text {
+  font-size: var(--wenpai-text-title);
+  line-height: var(--wenpai-leading-title);
+  font-weight: var(--wenpai-weight-regular);
+  color: var(--wenpai-ink);
+  font-variant-numeric: normal;
+}
+.wenpai-app .wenpai-stat-hub__v.is-zero {
+  color: var(--wenpai-ink-3);
+}
+.wenpai-app .wenpai-stat-hub__v.is-empty {
+  color: var(--wenpai-ink-4);
 }
 .wenpai-app .wenpai-metric-tile__val small {
   font-size: var(--wenpai-text-caption);
@@ -4271,4 +4293,75 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	.wenpai-app .wenpai-lock-picker--cols-3 .wenpai-lock-picker__grid {
 		grid-template-columns: 1fr;
 	}
+}
+/* 0.18.0 S2 ecosystem unlock gate component & empty-state SVG illustration slot.
+ * Tokens only; pure 400 weight; zero raw colors; .wenpai-app scoped only. */
+
+.wenpai-app .wenpai-unlock-gate {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wenpai-space-3);
+	flex-wrap: wrap;
+	padding: var(--wenpai-space-2-5) var(--wenpai-space-3-5);
+	border: 1px solid var(--wenpai-line-soft);
+	border-radius: var(--wenpai-radius-md);
+	background: var(--wenpai-surface-soft);
+	color: var(--wenpai-ink);
+	font-weight: var(--wenpai-weight-regular);
+	box-shadow: var(--wenpai-shadow-none);
+}
+
+.wenpai-app .wenpai-unlock-gate.is-unlocked {
+	background: var(--wenpai-card);
+	border-color: var(--wenpai-line);
+}
+
+.wenpai-app .wenpai-unlock-gate--inline {
+	margin-top: var(--wenpai-space-2);
+	padding: var(--wenpai-space-1-5) var(--wenpai-space-2-5);
+}
+
+.wenpai-app .wenpai-unlock-gate__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wenpai-space-0-5);
+	min-inline-size: 0;
+}
+
+.wenpai-app .wenpai-unlock-gate__title {
+	color: var(--wenpai-ink);
+	font-size: var(--wenpai-text-body);
+	line-height: var(--wenpai-leading-body);
+	font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app .wenpai-unlock-gate__desc {
+	color: var(--wenpai-ink-3);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
+	font-weight: var(--wenpai-weight-regular);
+}
+
+.wenpai-app .wenpai-unlock-gate__actions {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wenpai-space-2);
+	flex-wrap: wrap;
+}
+
+.wenpai-app .wenpai-empty__illustration--svg {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	max-width: 180px;
+	max-height: 120px;
+	color: var(--wenpai-ico-muted);
+}
+
+.wenpai-app .wenpai-empty__illustration--svg svg {
+	max-width: 100%;
+	max-height: 120px;
+	width: auto;
+	height: auto;
 }

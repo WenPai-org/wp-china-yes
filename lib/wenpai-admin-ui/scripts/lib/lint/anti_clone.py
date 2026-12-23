@@ -152,7 +152,7 @@ def _check_buried_ajax(plugin_root: Path, php_files: list[Path], js_files: list[
             continue
         # Also allow prefix-concatenated JS dispatch like prefix + '_rollback'
         parts = action.split("_", 1)
-        if len(parts) == 2 and f"'{parts[1]}'" in ui_corpus or (len(parts) == 2 and f'"{parts[1]}"' in ui_corpus):
+        if len(parts) == 2 and (f"'{parts[1]}'" in ui_corpus or f'"{parts[1]}"' in ui_corpus):
             continue
         buried.append((action, where))
 

@@ -164,18 +164,39 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns', false ) ) {
 				$tip       = self::item_tip_html( $item, $label );
 				$html     .= '<div class="wenpai-statbar__item"><dt>' . esc_html( $label ) . $tip . '</dt>';
 				$val_attrs = isset( $item['value_attrs'] ) && is_array( $item['value_attrs'] ) ? self::extra_attrs( array( 'attrs' => $item['value_attrs'] ) ) : '';
-				if ( ! empty( $item['empty'] ) ) {
-					$text  = isset( $item['empty_text'] ) && '' !== (string) $item['empty_text'] ? (string) $item['empty_text'] : $none;
-					$html .= '<dd class="is-none"' . $val_attrs . '>' . esc_html( $text ) . '</dd>';
+				$kpi       = self::classify_kpi_value( $item );
+				$desc      = isset( $item['desc'] ) && '' !== (string) $item['desc'] ? (string) $item['desc'] : '';
+				if ( 'empty' === $kpi['kind'] ) {
+					$html .= '<dd class="is-empty"' . $val_attrs . '>—</dd>';
+					if ( isset( $item['empty_text'] ) && '' !== (string) $item['empty_text'] ) {
+						$empty_note = (string) $item['empty_text'];
+					} elseif ( ! empty( $item['empty'] ) && '' === $desc ) {
+						$empty_note = $none;
+					} elseif ( ! empty( $item['empty'] ) && isset( $args['empty_text'] ) && '' !== (string) $args['empty_text'] ) {
+						$empty_note = (string) $args['empty_text'];
+					} else {
+						$empty_note = '';
+					}
+					if ( '' !== $empty_note && '' === $desc ) {
+						$desc = $empty_note;
+					} elseif ( '' !== $empty_note && $empty_note !== $desc ) {
+						$desc = $empty_note . ' · ' . $desc;
+					}
 				} else {
-					$html .= '<dd' . $val_attrs . '>' . esc_html( isset( $item['value'] ) ? (string) $item['value'] : '' );
+					$dd_cls = '';
+					if ( 'text' === $kpi['kind'] ) {
+						$dd_cls = ' class="wenpai-stat__val--text"';
+					} elseif ( 'zero' === $kpi['kind'] ) {
+						$dd_cls = ' class="is-zero"';
+					}
+					$html .= '<dd' . $dd_cls . $val_attrs . '>' . esc_html( $kpi['display'] );
 					if ( isset( $item['unit'] ) && '' !== (string) $item['unit'] ) {
 						$html .= ' <small>' . esc_html( (string) $item['unit'] ) . '</small>';
 					}
 					$html .= '</dd>';
 				}
-				if ( isset( $item['desc'] ) && '' !== (string) $item['desc'] ) {
-					$html .= '<p>' . esc_html( (string) $item['desc'] ) . '</p>';
+				if ( '' !== $desc ) {
+					$html .= '<p>' . esc_html( $desc ) . '</p>';
 				}
 				$html .= '</div>';
 			}
