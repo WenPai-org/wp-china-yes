@@ -1149,6 +1149,20 @@ pre.wenpai-code code {
   font-weight: var(--wenpai-weight-regular);
   font-size: var(--wenpai-text-title);
 }
+.wenpai-app .stat-a .v.is-zero {
+  color: var(--wenpai-ink-3);
+}
+.wenpai-app .stat-a .v.is-empty {
+  color: var(--wenpai-ink-4);
+}
+.wenpai-app .stat-a .v.wenpai-stat__val--text {
+  font-size: var(--wenpai-text-title);
+  line-height: var(--wenpai-leading-title);
+  font-weight: var(--wenpai-weight-regular);
+  color: var(--wenpai-ink);
+  font-variant-numeric: normal;
+  letter-spacing: 0;
+}
 .wenpai-app .stat-a .stat-a-busy {
   display: inline-flex;
   align-items: center;

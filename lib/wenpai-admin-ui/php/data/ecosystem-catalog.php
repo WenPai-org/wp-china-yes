@@ -259,6 +259,8 @@ return array(
 			'slug'             => 'wenpai-ambient',
 			'label'            => '文派氛围（WenPai Ambient）',
 			'group'            => 'wenpai',
+			'distribution'     => 'internal_first',
+			'public_catalog'   => false,
 			'category'         => 'chinese',
 			'scenes'           => array( 'domestic', 'content' ),
 			'icon'             => 'sparkle',

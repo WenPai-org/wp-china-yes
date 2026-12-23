@@ -358,7 +358,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns_Helpers', false ) ) {
 		}
 
 		/**
-		 * Classify a KPI display value for statbar / stat_hub / metric_tiles auto-routing (v0.18.0).
+		 * Classify a KPI display value for statbar / stat_hub / metric_tiles / stat_area auto-routing (v0.18.0+).
 		 *
 		 * Rules:
 		 *  - empty (explicit empty=true, "", null, "-", "--", "—"): em-dash "—" + .is-empty

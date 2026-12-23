@@ -48,7 +48,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 		 * Return markup for a standardized WenPai Passport status row (Direction-1 density).
 		 *
 		 * Reads `wenpai_site_binding` and `wenpai_site_entitlements` filters without any outbound
-		 * HTTP calls, surfacing honest offline fallback guidance when WP-China-Yes is absent or unbound.
+		 * HTTP calls, surfacing honest offline fallback guidance when WPCY.COM is absent or unbound.
 		 *
 		 * @since 0.15.0
 		 *
@@ -225,10 +225,10 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 					if ( $slug === $current_slug || isset( $shown_slugs[ $slug ] ) ) {
 						continue;
 					}
-					if ( ! empty( $entry['active'] ) ) {
+					if ( ! empty( $entry['active'] ) || ! empty( $entry['installed'] ) ) {
 						$items[]              = $entry;
 						$shown_slugs[ $slug ] = true;
-					} else {
+					} elseif ( ! isset( $entry['public_catalog'] ) || false !== $entry['public_catalog'] ) {
 						$drawer_items[] = $entry;
 					}
 				}
