@@ -308,6 +308,54 @@ class ValidatorTest extends TestCase {
 	}
 
 	/**
+	 * Captcha enum is recaptcha_net|off and woocommerce booleans default true.
+	 */
+	public function test_captcha_and_woocommerce_validation() {
+		$defaults = $this->validator->sanitize( array(), Schema::SETTINGS );
+		$this->assertSame( 'recaptcha_net', $defaults['connectivity']['captcha'] );
+		$this->assertSame(
+			array(
+				'payment_bypass'    => true,
+				'geoip_accel'       => true,
+				'block_admin_noise' => true,
+			),
+			$defaults['connectivity']['woocommerce']
+		);
+
+		$off = $this->validator->sanitize(
+			array(
+				'connectivity' => array(
+					'captcha'     => 'off',
+					'woocommerce' => array(
+						'payment_bypass'    => false,
+						'geoip_accel'       => false,
+						'block_admin_noise' => false,
+					),
+				),
+			),
+			Schema::SETTINGS
+		);
+		$this->assertSame( 'off', $off['connectivity']['captcha'] );
+		$this->assertFalse( $off['connectivity']['woocommerce']['payment_bypass'] );
+		$this->assertFalse( $off['connectivity']['woocommerce']['geoip_accel'] );
+		$this->assertFalse( $off['connectivity']['woocommerce']['block_admin_noise'] );
+
+		$bad = $this->validator->sanitize(
+			array(
+				'connectivity' => array(
+					'captcha'     => 'custom_proxy',
+					'woocommerce' => array(
+						'payment_bypass' => 'yes',
+					),
+				),
+			),
+			Schema::SETTINGS
+		);
+		$this->assertSame( 'recaptcha_net', $bad['connectivity']['captcha'] );
+		$this->assertTrue( $bad['connectivity']['woocommerce']['payment_bypass'] );
+	}
+
+	/**
 	 * Recovery_mode is bool, default false.
 	 */
 	public function test_recovery_mode() {

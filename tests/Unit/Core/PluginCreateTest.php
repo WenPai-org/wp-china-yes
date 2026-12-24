@@ -45,6 +45,8 @@ class PluginCreateTest extends TestCase {
 				'connectivity.wordpress_org',
 				'connectivity.public_assets',
 				'connectivity.avatar',
+				'connectivity.captcha',
+				'connectivity.woocommerce',
 				'connectivity.heartbeat',
 				'connectivity.dashboard_feeds',
 				'connectivity.admin_locale_follow',

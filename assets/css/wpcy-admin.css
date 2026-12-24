@@ -192,6 +192,19 @@
 	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
 }
 
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-scope-badge[hidden] {
+	display: none;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-scene-dirty-hint {
+	margin: var(--wenpai-space-2-5) 0 0;
+	color: var(--wenpai-accent);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-scene-dirty-hint[hidden] {
+	display: none;
+}
+
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-adv-manual--locked {
 	opacity: 0.72;
 }

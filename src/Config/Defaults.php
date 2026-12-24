@@ -52,6 +52,12 @@ final class Defaults {
 					'mirrored_base'   => '',
 					'native_api_base' => '',
 				),
+				'captcha'                 => 'recaptcha_net',
+				'woocommerce'             => array(
+					'payment_bypass'    => true,
+					'geoip_accel'       => true,
+					'block_admin_noise' => true,
+				),
 			),
 			'admin'                => array(
 				'hide_promo'        => true,

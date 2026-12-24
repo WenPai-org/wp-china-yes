@@ -19,6 +19,12 @@
 			"mirrored_base": "",
 			"native_api_base": ""
 		},
+		"captcha": "recaptcha_net",
+		"woocommerce": {
+			"payment_bypass": true,
+			"geoip_accel": true,
+			"block_admin_noise": true
+		},
 		"windfonts": false
 	},
 	"crossborder": {
@@ -40,6 +46,12 @@
 			"enabled": "admin",
 			"mirrored_base": "",
 			"native_api_base": ""
+		},
+		"captcha": "off",
+		"woocommerce": {
+			"payment_bypass": true,
+			"geoip_accel": true,
+			"block_admin_noise": false
 		},
 		"windfonts": false
 	},
@@ -63,6 +75,12 @@
 			"mirrored_base": "",
 			"native_api_base": ""
 		},
+		"captcha": "off",
+		"woocommerce": {
+			"payment_bypass": true,
+			"geoip_accel": true,
+			"block_admin_noise": false
+		},
 		"windfonts": false
 	},
 	"mixed": {
@@ -84,6 +102,12 @@
 			"enabled": "admin",
 			"mirrored_base": "",
 			"native_api_base": ""
+		},
+		"captcha": "recaptcha_net",
+		"woocommerce": {
+			"payment_bypass": true,
+			"geoip_accel": true,
+			"block_admin_noise": true
 		},
 		"windfonts": false
 	}

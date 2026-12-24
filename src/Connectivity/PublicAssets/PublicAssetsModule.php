@@ -12,6 +12,7 @@ namespace WenPai\ChinaYes\Connectivity\PublicAssets;
 
 use WenPai\ChinaYes\Connectivity\MirrorHealth;
 use WenPai\ChinaYes\Connectivity\Scope;
+use WenPai\ChinaYes\Connectivity\WooCommerce\PaymentBypass;
 use WenPai\ChinaYes\Core\ConditionalModule;
 use WenPai\ChinaYes\Core\Config;
 use WenPai\ChinaYes\Core\Environment;
@@ -150,6 +151,10 @@ final class PublicAssetsModule implements ConditionalModule {
 			return false;
 		}
 
+		if ( Scope::FRONTEND === Scope::current() && PaymentBypass::is_wc_api_or_ajax_request() ) {
+			return false;
+		}
+
 		$items = $this->items_from( $config );
 		$scope = $this->scope_from( $config );
 
@@ -197,6 +202,14 @@ final class PublicAssetsModule implements ConditionalModule {
 	 * @param string $src Original URL.
 	 */
 	public function rewrite( string $src ): string {
+		if ( PaymentBypass::is_payment_url( $src ) ) {
+			return $src;
+		}
+
+		if ( Scope::FRONTEND === Scope::current() && PaymentBypass::should_bypass_frontend_rewrite( $this->config ) ) {
+			return $src;
+		}
+
 		$enabled = $this->items_from( $this->config );
 		$scope   = $this->scope_from( $this->config );
 		if ( array() === $enabled || 'off' === $scope || ! $this->scope_matches( $scope ) ) {
@@ -346,6 +359,10 @@ final class PublicAssetsModule implements ConditionalModule {
 	 * @since 4.0.0
 	 */
 	public function print_emoji_settings(): void {
+		if ( Scope::FRONTEND === Scope::current() && PaymentBypass::should_bypass_frontend_rewrite( $this->config ) ) {
+			return;
+		}
+
 		$concat = function_exists( 'includes_url' )
 			? includes_url( 'js/wp-emoji-release.min.js' )
 			: '';

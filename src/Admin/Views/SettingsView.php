@@ -14,6 +14,7 @@ use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Profile;
 use WenPai\ChinaYes\Config\Schema;
+use WenPai\ChinaYes\Connectivity\WooCommerce\WooCommerceModule;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,6 +49,13 @@ final class SettingsView {
 		$cdn_items      = array( 'google_ajax', 'cdnjs', 'jsdelivr', 'emoji' );
 		$cdn_on         = 'off' !== $scope && array() !== array_intersect( $cdn_items, $pa_items );
 		$icon_mode      = isset( $conn['icon_photos']['enabled'] ) ? (string) $conn['icon_photos']['enabled'] : 'off';
+		$captcha_mode   = isset( $conn['captcha'] ) && is_string( $conn['captcha'] ) ? $conn['captcha'] : 'recaptcha_net';
+		$wc_cfg         = isset( $conn['woocommerce'] ) && is_array( $conn['woocommerce'] ) ? $conn['woocommerce'] : array();
+		$wc_pay_bypass  = ! array_key_exists( 'payment_bypass', $wc_cfg ) || (bool) $wc_cfg['payment_bypass'];
+		$wc_geoip_accel = ! array_key_exists( 'geoip_accel', $wc_cfg ) || (bool) $wc_cfg['geoip_accel'];
+		$wc_block_noise = array_key_exists( 'block_admin_noise', $wc_cfg )
+			? (bool) $wc_cfg['block_admin_noise']
+			: ( 'crossborder' !== $profile && 'inbound' !== $profile );
 		$auto_recommend = ! array_key_exists( 'auto_recommend', $conn ) || (bool) $conn['auto_recommend'];
 		$group_menus    = ! empty( $settings['admin']['group_suite_menus'] );
 		$wl             = WhiteLabel::resolve( $settings );
@@ -96,13 +104,20 @@ final class SettingsView {
 		$preset_map = array();
 		foreach ( Profile::matrix() as $p_key => $p_cfg ) {
 			$pc                   = $p_cfg['connectivity'];
+			$wc_p                 = isset( $pc['woocommerce'] ) && is_array( $pc['woocommerce'] ) ? $pc['woocommerce'] : array();
 			$preset_map[ $p_key ] = array(
 				'wordpress_org'   => $pc['wordpress_org'],
 				'public_assets'   => $pc['public_assets']['scope'],
 				'avatar'          => $pc['avatar'],
 				'icon_photos'     => $pc['icon_photos']['enabled'],
+				'captcha'         => (string) ( $pc['captcha'] ?? 'recaptcha_net' ),
 				'heartbeat'       => 'on' === $pc['heartbeat'],
 				'dashboard_feeds' => 'block' === $pc['dashboard_feeds'],
+				'woocommerce'     => array(
+					'payment_bypass'    => ! array_key_exists( 'payment_bypass', $wc_p ) || (bool) $wc_p['payment_bypass'],
+					'geoip_accel'       => ! array_key_exists( 'geoip_accel', $wc_p ) || (bool) $wc_p['geoip_accel'],
+					'block_admin_noise' => ! array_key_exists( 'block_admin_noise', $wc_p ) || (bool) $wc_p['block_admin_noise'],
+				),
 			);
 		}
 		$presets_json = function_exists( 'wp_json_encode' ) ? (string) wp_json_encode( $preset_map ) : (string) json_encode( $preset_map ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- fallback for standalone unit tests.
@@ -127,9 +142,12 @@ final class SettingsView {
 			echo '><span><span class="t">' . esc_html( $info[0] ) . '</span><span class="d">' . esc_html( $info[1] ) . '</span></span></label>';
 		}
 		echo '</div>';
+		echo '<p class="section-desc wpcy-scene-dirty-hint" data-wpcy-scene-dirty-hint="1" hidden>'
+			. esc_html__( '已按所选场景联动预览，点击右上角「保存设置」生效。', 'wp-china-yes' )
+			. '</p>';
 		\Wenpai_Admin_UI::card_close();
 
-		$preset_btn  = ! $locked
+		$preset_btn   = ! $locked
 			? \Wenpai_Admin_UI::button_html(
 				array(
 					'label'   => __( '应用当前场景推荐', 'wp-china-yes' ),
@@ -140,13 +158,14 @@ final class SettingsView {
 				)
 			)
 			: '';
-		$wpbridge_on = ! $network && ConflictDetector::is_companion_active( 'wpbridge' );
-		$wpstatic_on = ! $network && ConflictDetector::is_companion_active( 'wpstatic' );
-		$wpfonts_on  = ! $network && ConflictDetector::is_companion_active( 'wpfonts' );
-		$wpavatar_on = ! $network && ConflictDetector::is_companion_active( 'wpavatar' );
-		$wpphoto_on  = ! $network && ConflictDetector::is_companion_active( 'wpphoto' );
-		$wl_active   = ! empty( $wl['enabled'] );
-		$takeover_ui = static function ( string $slug, string $file, string $short_name ) use ( $wl_active ): array {
+		$wpbridge_on  = ! $network && ConflictDetector::is_companion_active( 'wpbridge' );
+		$wpstatic_on  = ! $network && ConflictDetector::is_companion_active( 'wpstatic' );
+		$wpfonts_on   = ! $network && ConflictDetector::is_companion_active( 'wpfonts' );
+		$wpavatar_on  = ! $network && ConflictDetector::is_companion_active( 'wpavatar' );
+		$wpphoto_on   = ! $network && ConflictDetector::is_companion_active( 'wpphoto' );
+		$wpcaptcha_on = ! $network && ConflictDetector::is_companion_active( 'wpcaptcha' );
+		$wl_active    = ! empty( $wl['enabled'] );
+		$takeover_ui  = static function ( string $slug, string $file, string $short_name ) use ( $wl_active ): array {
 			$pill_text = $wl_active
 				? __( '已加速', 'wp-china-yes' )
 				/* translators: %s: companion plugin short name */
@@ -174,19 +193,37 @@ final class SettingsView {
 				'head_control_html' => $preset_btn,
 			)
 		);
-		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover, string $lock_key, string $brand = '' ) use ( $locked, $network, $hide_brand ): void {
+		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover, string $lock_key, string $brand = '', ?bool $scope_admin_only = null ) use ( $locked, $network, $hide_brand ): void {
 			$row_disabled = MultisiteUi::is_field_disabled( $lock_key, $locked, $network );
 			$suffix       = MultisiteUi::field_control_suffix( $lock_key, $network );
-			$ctl_html     = null !== $takeover ? $takeover['control'] : KitUi::toggle_control( $toggle_name, $checked, $row_disabled );
-			$brand_svg    = ( ! $hide_brand && '' !== $brand )
+			$toggle_attrs = array( 'data-wpcy-instant' => '1' );
+			if ( $row_disabled ) {
+				$toggle_attrs['data-wpcy-net-locked'] = '1';
+			}
+			$scope_badge = '';
+			if ( null === $takeover && null !== $scope_admin_only ) {
+				$scope_badge = \Wenpai_Admin_UI::pill_html(
+					array(
+						'text'  => __( '仅后台', 'wp-china-yes' ),
+						'state' => 'mute',
+						'class' => 'wpcy-scope-badge',
+						'attrs' => array(
+							'data-wpcy-scope-badge' => $toggle_name,
+							'hidden'                => ! $scope_admin_only,
+						),
+					)
+				);
+			}
+			$ctl_html  = null !== $takeover ? $takeover['control'] : KitUi::switch_control( $toggle_name, $checked, $row_disabled, $toggle_attrs );
+			$brand_svg = ( ! $hide_brand && '' !== $brand )
 				? BrandIcons::ui_svg( $brand, 'wpcy-brand-svg wpcy-brand-svg--row' )
 				: '';
-			$row_args     = array(
+			$row_args  = array(
 				'icon'         => $icon,
 				'icon_html'    => $brand_svg,
 				'title'        => $title,
 				'tip'          => $tip,
-				'control_html' => $ctl_html . $suffix,
+				'control_html' => $scope_badge . $ctl_html . $suffix,
 			);
 			if ( null !== $takeover ) {
 				$row_args['pill'] = $takeover['pill'];
@@ -194,11 +231,12 @@ final class SettingsView {
 			\Wenpai_Admin_UI::row( $row_args );
 		};
 
-		$wporg_tk  = $wpbridge_on ? $takeover_ui( 'wpbridge', 'wpbridge/wpbridge.php', __( '云桥', 'wp-china-yes' ) ) : null;
-		$static_tk = $wpstatic_on ? $takeover_ui( 'wpstatic', 'wpstatic/wpstatic.php', __( '萌芽', 'wp-china-yes' ) ) : null;
-		$fonts_tk  = $wpfonts_on ? $takeover_ui( 'wpfonts', 'wpfonts/wpfonts.php', __( '文风', 'wp-china-yes' ) ) : null;
-		$avatar_tk = $wpavatar_on ? $takeover_ui( 'wpavatar', 'wpavatar/wpavatar.php', __( '初认', 'wp-china-yes' ) ) : null;
-		$photo_tk  = $wpphoto_on ? $takeover_ui( 'wpphoto', 'wpphoto/wpphoto.php', __( '墨图', 'wp-china-yes' ) ) : null;
+		$wporg_tk   = $wpbridge_on ? $takeover_ui( 'wpbridge', 'wpbridge/wpbridge.php', __( '云桥', 'wp-china-yes' ) ) : null;
+		$static_tk  = $wpstatic_on ? $takeover_ui( 'wpstatic', 'wpstatic/wpstatic.php', __( '萌芽', 'wp-china-yes' ) ) : null;
+		$fonts_tk   = $wpfonts_on ? $takeover_ui( 'wpfonts', 'wpfonts/wpfonts.php', __( '文风', 'wp-china-yes' ) ) : null;
+		$avatar_tk  = $wpavatar_on ? $takeover_ui( 'wpavatar', 'wpavatar/wpavatar.php', __( '初认', 'wp-china-yes' ) ) : null;
+		$photo_tk   = $wpphoto_on ? $takeover_ui( 'wpphoto', 'wpphoto/wpphoto.php', __( '墨图', 'wp-china-yes' ) ) : null;
+		$captcha_tk = $wpcaptcha_on ? $takeover_ui( 'wpcaptcha', 'wpcaptcha/wpcaptcha.php', __( '无言', 'wp-china-yes' ) ) : null;
 
 		$render_core_row(
 			'cloud',
@@ -226,7 +264,8 @@ final class SettingsView {
 			$cdn_on,
 			$static_tk,
 			'connectivity.public_assets.scope',
-			'admincdn'
+			'admincdn',
+			'admin' === $scope && $cdn_on
 		);
 		$render_core_row(
 			'type',
@@ -242,7 +281,8 @@ final class SettingsView {
 			$fonts_on,
 			$fonts_tk,
 			'connectivity.public_assets.scope',
-			'windfonts'
+			'windfonts',
+			'admin' === $scope && $fonts_on
 		);
 		$render_core_row(
 			'image',
@@ -270,33 +310,50 @@ final class SettingsView {
 			'off' !== $icon_mode,
 			$photo_tk,
 			'connectivity.icon_photos.enabled',
-			'motucloud'
+			'motucloud',
+			'admin' === $icon_mode
+		);
+		$render_core_row(
+			'shield-check',
+			__( '人机验证加速', 'wp-china-yes' ),
+			$wpcaptcha_on
+				? ( $wl_active
+					? __( '登录与表单人机验证已由独立插件接管；下方折叠高级区仅保留停用后的回退配置。', 'wp-china-yes' )
+					: __( '登录与表单人机验证已由无言核验接管；下方折叠高级区仅保留停用后的回退配置。', 'wp-china-yes' ) )
+				: ( $wl_active
+					? __( '将主题与表单插件中的 reCAPTCHA 切换为官方 recaptcha.net 直连通道，保障前后端验证顺畅。', 'wp-china-yes' )
+					: __( '将主题与表单插件中的 Google reCAPTCHA 切换为官方 recaptcha.net 直连通道（不做第三方反代）；推荐搭配文派验证（无言核验）实现海内外双引擎兜底。', 'wp-china-yes' ) ),
+			'captcha_enabled',
+			'off' !== $captcha_mode,
+			$captcha_tk,
+			'connectivity.captcha'
 		);
 
-		$adv_html   = KitUi::field_row_checkbox(
+		$adv_html     = KitUi::field_row_checkbox(
 			'auto_recommend',
 			__( '使用推荐设置', 'wp-china-yes' ),
 			__( '按站点场景自动选择线路与参数。', 'wp-china-yes' ),
 			$auto_recommend,
 			$locked
 		);
-		$adv_html  .= '<p class="section-desc wpcy-auto-recommend-hint" data-wpcy-auto-recommend-hint="1"' . ( $auto_recommend ? '' : ' hidden' ) . '>'
+		$adv_html    .= '<p class="section-desc wpcy-auto-recommend-hint" data-wpcy-auto-recommend-hint="1"' . ( $auto_recommend ? '' : ' hidden' ) . '>'
 			. esc_html__( '已按站点场景自动托管，关闭后可手工调整。', 'wp-china-yes' )
 			. '</p>';
-		$adv_html  .= '<div data-wpcy-adv-manual="1"' . ( $auto_recommend ? ' class="wpcy-adv-manual--locked"' : '' ) . '>';
-		$lock_wporg = MultisiteUi::is_field_disabled( 'connectivity.wordpress_org', $locked, $network );
-		$lock_scope = MultisiteUi::is_field_disabled( 'connectivity.public_assets.scope', $locked, $network );
-		$lock_avt   = MultisiteUi::is_field_disabled( 'connectivity.avatar', $locked, $network );
-		$lock_photo = MultisiteUi::is_field_disabled( 'connectivity.icon_photos.enabled', $locked, $network );
-		$lock_hb    = MultisiteUi::is_field_disabled( 'connectivity.heartbeat', $locked, $network );
-		$lock_feed  = MultisiteUi::is_field_disabled( 'connectivity.dashboard_feeds', $locked, $network );
-		$tag_locked = static function ( string $html, bool $net_locked ): string {
+		$adv_html    .= '<div data-wpcy-adv-manual="1"' . ( $auto_recommend ? ' class="wpcy-adv-manual--locked"' : '' ) . '>';
+		$lock_wporg   = MultisiteUi::is_field_disabled( 'connectivity.wordpress_org', $locked, $network );
+		$lock_scope   = MultisiteUi::is_field_disabled( 'connectivity.public_assets.scope', $locked, $network );
+		$lock_avt     = MultisiteUi::is_field_disabled( 'connectivity.avatar', $locked, $network );
+		$lock_photo   = MultisiteUi::is_field_disabled( 'connectivity.icon_photos.enabled', $locked, $network );
+		$lock_captcha = MultisiteUi::is_field_disabled( 'connectivity.captcha', $locked, $network );
+		$lock_hb      = MultisiteUi::is_field_disabled( 'connectivity.heartbeat', $locked, $network );
+		$lock_feed    = MultisiteUi::is_field_disabled( 'connectivity.dashboard_feeds', $locked, $network );
+		$tag_locked   = static function ( string $html, bool $net_locked ): string {
 			if ( ! $net_locked ) {
 				return $html;
 			}
 			return (string) preg_replace( '/<(select|input)/', '<$1 data-wpcy-net-locked="1"', $html, 1 );
 		};
-		$adv_html  .= $tag_locked(
+		$adv_html    .= $tag_locked(
 			KitUi::field_row_select(
 				'wporg_mirror',
 				__( 'WordPress.org 下载源', 'wp-china-yes' ),
@@ -310,7 +367,7 @@ final class SettingsView {
 			),
 			$lock_wporg
 		);
-		$adv_html  .= $tag_locked(
+		$adv_html    .= $tag_locked(
 			KitUi::field_row_select(
 				'public_assets_scope',
 				__( '公共前端库生效范围', 'wp-china-yes' ),
@@ -326,7 +383,7 @@ final class SettingsView {
 			),
 			$lock_scope
 		);
-		$adv_html  .= $tag_locked(
+		$adv_html    .= $tag_locked(
 			KitUi::field_row_select(
 				'avatar_source',
 				__( 'Cravatar 头像线路', 'wp-china-yes' ),
@@ -341,7 +398,7 @@ final class SettingsView {
 			),
 			$lock_avt
 		);
-		$adv_html  .= $tag_locked(
+		$adv_html    .= $tag_locked(
 			KitUi::field_row_select(
 				'icon_photos_mode',
 				__( '图标与图库镜像范围', 'wp-china-yes' ),
@@ -356,22 +413,43 @@ final class SettingsView {
 			),
 			$lock_photo
 		);
-		$adv_html  .= $tag_locked(
+		$adv_html    .= $tag_locked(
+			KitUi::field_row_select(
+				'captcha_mode',
+				__( '人机验证线路', 'wp-china-yes' ),
+				'',
+				array(
+					'recaptcha_net' => __( '官方 recaptcha.net 直连通道', 'wp-china-yes' ),
+					'off'           => __( '未开启（保持原地址）', 'wp-china-yes' ),
+				),
+				$captcha_mode,
+				$auto_recommend || $lock_captcha
+			),
+			$lock_captcha
+		);
+		$adv_html    .= $tag_locked(
 			KitUi::field_row_checkbox( 'heartbeat', __( '降低后台心跳频率', 'wp-china-yes' ), __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒', 'wp-china-yes' ), $heartbeat, $auto_recommend || $lock_hb ),
 			$lock_hb
 		);
-		$adv_html  .= $tag_locked(
+		$adv_html    .= $tag_locked(
 			KitUi::field_row_checkbox( 'dashboard_feeds', __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ), __( '跳过后台首页对海外官方活动与英文新闻源的连接', 'wp-china-yes' ), $feeds, $auto_recommend || $lock_feed ),
 			$lock_feed
 		);
-		$adv_html  .= '</div>';
+		$adv_html    .= '</div>';
 
-		$summary = ( $auto_recommend ? __( '自动推荐', 'wp-china-yes' ) . ' · ' : '' )
+		$scope_summary = 'off' === $scope
+			? __( '前端库未开启', 'wp-china-yes' )
+			: ( 'admin' === $scope
+				? __( '前端库仅后台', 'wp-china-yes' )
+				: ( 'frontend' === $scope
+					? __( '前端库仅前台', 'wp-china-yes' )
+					: __( '前端库已开启', 'wp-china-yes' ) ) );
+		$summary       = ( $auto_recommend ? __( '自动推荐', 'wp-china-yes' ) . ' · ' : '' )
 			. ( 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : __( '国内镜像', 'wp-china-yes' ) )
-			. ' · ' . ( 'off' === $scope ? __( '前端库未开启', 'wp-china-yes' ) : __( '前端库已开启', 'wp-china-yes' ) )
+			. ' · ' . $scope_summary
 			. ' · ' . ( $heartbeat ? __( '心跳已降频', 'wp-china-yes' ) : __( '默认心跳频率', 'wp-china-yes' ) );
 
-		\Wenpai_Admin_UI::fold_list(
+		$fold_html = \Wenpai_Admin_UI::fold_list_html(
 			array(
 				'items' => array(
 					array(
@@ -383,7 +461,49 @@ final class SettingsView {
 				),
 			)
 		);
+		$fold_html = str_replace(
+			'<span class="wenpai-fold__desc">',
+			'<span class="wenpai-fold__desc" data-wpcy-adv-summary="1">',
+			$fold_html
+		);
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit fold_list_html output with static data attribute.
+		echo $fold_html;
 		\Wenpai_Admin_UI::card_close();
+
+		if ( WooCommerceModule::is_woocommerce_active() ) {
+			\Wenpai_Admin_UI::card_open(
+				array(
+					'title' => __( 'WooCommerce 专项优化', 'wp-china-yes' ),
+					'tile'  => false,
+					'attrs' => array( 'data-wpcy-wc-card' => '1' ),
+				)
+			);
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => 'shield-check',
+					'title'        => __( '支付网关与结账页零干扰保护', 'wp-china-yes' ),
+					'tip'          => __( '自动放行 Stripe、PayPal、Apple Pay、Google Pay、Adyen、Klarna、Square、Razorpay、Braintree 与 3DS 验证脚本，并跳过购物车、结账页及 wc-api/wc-ajax 回调接口的前端改写。', 'wp-china-yes' ),
+					'control_html' => KitUi::toggle_control( 'wc_payment_bypass', $wc_pay_bypass, $locked ),
+				)
+			);
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => 'map',
+					'title'        => __( 'IP 地理位置检测加速', 'wp-china-yes' ),
+					'tip'          => __( '优先读取 CDN 边缘国家响应头实现零延迟定位，并启用 24 小时哈希缓存；国内与混合场景同时补充国内可达的定位接口，避免海外查询超时。', 'wp-china-yes' ),
+					'control_html' => KitUi::toggle_control( 'wc_geoip_accel', $wc_geoip_accel, $locked ),
+				)
+			);
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => 'equalizer',
+					'title'        => __( '跳过 WooCommerce 后台海外营销与推送', 'wp-china-yes' ),
+					'tip'          => __( '关闭后台扩展市场推荐与远程收件箱推送请求以减少卡顿，不影响订单、支付、退款、物流与税率等核心交易功能。', 'wp-china-yes' ),
+					'control_html' => KitUi::toggle_control( 'wc_block_admin_noise', $wc_block_noise, $locked ),
+				)
+			);
+			\Wenpai_Admin_UI::card_close();
+		}
 
 		if ( $network ) {
 			MultisiteUi::render_network_policy_card( $settings );

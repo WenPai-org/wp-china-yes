@@ -77,6 +77,8 @@ final class Profile {
 		$settings['connectivity']['avatar']          = $defaults['connectivity']['avatar'];
 		$settings['connectivity']['heartbeat']       = $defaults['connectivity']['heartbeat'];
 		$settings['connectivity']['dashboard_feeds'] = $defaults['connectivity']['dashboard_feeds'];
+		$settings['connectivity']['captcha']         = $defaults['connectivity']['captcha'];
+		$settings['connectivity']['woocommerce']     = $defaults['connectivity']['woocommerce'];
 
 		$photos = ( isset( $settings['connectivity']['icon_photos'] ) && is_array( $settings['connectivity']['icon_photos'] ) )
 			? $settings['connectivity']['icon_photos']
@@ -125,6 +127,12 @@ final class Profile {
 						'mirrored_base'   => '',
 						'native_api_base' => '',
 					),
+					'captcha'         => 'recaptcha_net',
+					'woocommerce'     => array(
+						'payment_bypass'    => true,
+						'geoip_accel'       => true,
+						'block_admin_noise' => true,
+					),
 				),
 				'modules'      => array(
 					'windfonts' => false,
@@ -144,6 +152,12 @@ final class Profile {
 						'enabled'         => 'admin',
 						'mirrored_base'   => '',
 						'native_api_base' => '',
+					),
+					'captcha'         => 'off',
+					'woocommerce'     => array(
+						'payment_bypass'    => true,
+						'geoip_accel'       => true,
+						'block_admin_noise' => false,
 					),
 				),
 				'modules'      => array(
@@ -165,6 +179,12 @@ final class Profile {
 						'mirrored_base'   => '',
 						'native_api_base' => '',
 					),
+					'captcha'         => 'off',
+					'woocommerce'     => array(
+						'payment_bypass'    => true,
+						'geoip_accel'       => true,
+						'block_admin_noise' => false,
+					),
 				),
 				'modules'      => array(
 					'windfonts' => false,
@@ -184,6 +204,12 @@ final class Profile {
 						'enabled'         => 'admin',
 						'mirrored_base'   => '',
 						'native_api_base' => '',
+					),
+					'captcha'         => 'recaptcha_net',
+					'woocommerce'     => array(
+						'payment_bypass'    => true,
+						'geoip_accel'       => true,
+						'block_admin_noise' => true,
 					),
 				),
 				'modules'      => array(
