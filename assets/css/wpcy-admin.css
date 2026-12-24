@@ -152,9 +152,14 @@
 	height: var(--wenpai-size-logo-sm);
 }
 
-.wenpai-app[data-wenpai-product="wpcy"] .simple-row--bare > .wenpai-row-ico {
+.wenpai-app[data-wenpai-product="wpcy"] .simple-row--bare > .wenpai-row-ico,
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-fold--bare > summary > .wenpai-row-ico {
 	width: var(--wenpai-size-logo-xs);
 	height: var(--wenpai-size-logo-xs);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-fold--bare:has(> summary > .wenpai-row-ico) > .wenpai-fold__body {
+	padding-inline-start: calc(var(--wenpai-size-logo-xs) + var(--wenpai-space-3));
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .simple-row--bare > .wenpai-row-ico > .wpcy-brand-svg--row {

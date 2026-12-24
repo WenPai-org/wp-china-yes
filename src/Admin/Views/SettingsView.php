@@ -39,6 +39,8 @@ final class SettingsView {
 		$scope       = KitUi::conn_scope( $settings, $conn );
 		$icon_mode   = isset( $conn['icon_photos']['enabled'] ) ? (string) $conn['icon_photos']['enabled'] : 'off';
 		$group_menus = ! empty( $settings['admin']['group_suite_menus'] );
+		$wl          = WhiteLabel::resolve( $settings );
+		$hide_brand  = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
 
 		$lede = $locked
 			? __( '当前站点继承网络设置，仅支持查看。', 'wp-china-yes' )
@@ -143,12 +145,16 @@ final class SettingsView {
 				'head_control_html' => $preset_btn,
 			)
 		);
-		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover, string $lock_key ) use ( $locked, $network ): void {
+		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover, string $lock_key, string $brand = '' ) use ( $locked, $network, $hide_brand ): void {
 			$row_disabled = MultisiteUi::is_field_disabled( $lock_key, $locked, $network );
 			$suffix       = MultisiteUi::field_control_suffix( $lock_key, $network );
 			$ctl_html     = null !== $takeover ? $takeover['control'] : KitUi::toggle_control( $toggle_name, $checked, $row_disabled );
+			$brand_svg    = ( ! $hide_brand && '' !== $brand )
+				? BrandIcons::ui_svg( $brand, 'wpcy-brand-svg wpcy-brand-svg--row' )
+				: '';
 			$row_args     = array(
 				'icon'         => $icon,
+				'icon_html'    => $brand_svg,
 				'title'        => $title,
 				'tip'          => $tip,
 				'control_html' => $ctl_html . $suffix,
@@ -173,7 +179,8 @@ final class SettingsView {
 			'wporg_enabled',
 			'off' !== $mirror,
 			$wporg_tk,
-			'connectivity.wordpress_org'
+			'connectivity.wordpress_org',
+			'wpbridge'
 		);
 		$render_core_row(
 			'flash',
@@ -184,7 +191,8 @@ final class SettingsView {
 			'public_assets_enabled',
 			'off' !== $scope,
 			$static_tk,
-			'connectivity.public_assets.scope'
+			'connectivity.public_assets.scope',
+			'admincdn'
 		);
 		$render_core_row(
 			'image',
@@ -195,7 +203,8 @@ final class SettingsView {
 			'avatar_enabled',
 			'off' !== $avatar,
 			$avatar_tk,
-			'connectivity.avatar'
+			'connectivity.avatar',
+			'cravatar'
 		);
 		$render_core_row(
 			'sparkle',
@@ -206,7 +215,8 @@ final class SettingsView {
 			'icon_photos_enabled',
 			'off' !== $icon_mode,
 			$photo_tk,
-			'connectivity.icon_photos.enabled'
+			'connectivity.icon_photos.enabled',
+			'motucloud'
 		);
 
 		$adv_html  = KitUi::field_row_select(
@@ -281,7 +291,6 @@ final class SettingsView {
 		if ( $network ) {
 			MultisiteUi::render_network_policy_card( $settings );
 		} else {
-			$wl        = WhiteLabel::resolve( $settings );
 			$suite_lbl = ( $wl['enabled'] && '' !== $wl['brand_name'] )
 				? $wl['brand_name']
 				: __( '文派', 'wp-china-yes' );

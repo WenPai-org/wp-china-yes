@@ -241,5 +241,11 @@ class BrandIconsTest extends TestCase {
 
 		$news_detail = $this->render_page( 'wpcy-features', array(), array( 'module' => 'news' ) );
 		$this->assertStringContainsString( 'wpcy-brand-svg--row', $news_detail );
+
+		$settings_html = $this->render_page( 'wpcy-connect' );
+		$this->assertSame( 4, substr_count( $settings_html, 'wpcy-brand-svg--row' ), 'Settings core acceleration rows should render 4 brand SVGs (wpbridge, admincdn, cravatar, motucloud).' );
+
+		$wizard_html = $this->render_page( 'wpcy', array(), array( 'view' => 'wizard' ) );
+		$this->assertStringContainsString( 'wpcy-brand-svg--row', $wizard_html );
 	}
 }
