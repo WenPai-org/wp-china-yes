@@ -17,6 +17,7 @@ use WenPai\ChinaYes\Admin\Views\KitUi;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\MultisiteStore;
 use WenPai\ChinaYes\Config\Repository;
+use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
 use WenPai\PluginCore\Ecosystem\SuiteRegistrar;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -80,6 +81,7 @@ final class SuiteTelemetry {
 			return;
 		}
 		add_action( 'admin_post_' . self::POST_ACTION, array( self::class, 'handle_post_save' ) );
+		add_action( 'admin_post_wpcy_usage_beacon_save', array( self::class, 'handle_post_save' ) );
 		self::$initialized = true;
 	}
 
@@ -93,12 +95,22 @@ final class SuiteTelemetry {
 	}
 
 	/**
-	 * Whether user has explicitly opted into anonymous usage statistics (default OFF).
+	 * Whether anonymous ecosystem experience & service telemetry is enabled (default ON, zero PII).
+	 *
+	 * Always returns false when `WENPAI_OFFLINE_MODE` is true. When the option has never been
+	 * explicitly saved, defaults to true so free sites receive priority mirror routing & diagnostics.
 	 *
 	 * @return bool
 	 */
 	public static function is_opted_in(): bool {
-		$val = function_exists( 'get_option' ) ? get_option( self::OPT_IN_OPTION, false ) : false;
+		if ( defined( 'WENPAI_OFFLINE_MODE' ) && (bool) constant( 'WENPAI_OFFLINE_MODE' ) ) {
+			return false;
+		}
+		$sentinel = '__wpcy_unset__';
+		$val      = function_exists( 'get_option' ) ? get_option( self::OPT_IN_OPTION, $sentinel ) : $sentinel;
+		if ( $sentinel === $val || null === $val ) {
+			return true;
+		}
 		if ( is_bool( $val ) ) {
 			return $val;
 		}
@@ -106,7 +118,71 @@ final class SuiteTelemetry {
 			return 1 === $val;
 		}
 		if ( is_string( $val ) ) {
-			return in_array( strtolower( trim( $val ) ), array( '1', 'true', 'yes', 'on' ), true );
+			$norm = strtolower( trim( $val ) );
+			if ( '' === $norm ) {
+				return true;
+			}
+			return in_array( $norm, array( '1', 'true', 'yes', 'on' ), true );
+		}
+		return true;
+	}
+
+	/**
+	 * Resolve the site's cloud benefit tier (`priority` or `basic`).
+	 *
+	 * Sites with telemetry enabled OR holding any active commercial/white-label entitlement
+	 * receive `priority` (smart mirror selection, free cloud trial quota, auto-diagnostics).
+	 * Free sites that explicitly opt out keep local features & basic mirrors at `basic` tier.
+	 *
+	 * @param array<string, mixed> $settings Optional settings snapshot.
+	 * @return string `'priority'` or `'basic'`.
+	 */
+	public static function cloud_benefit_tier( array $settings = array() ): string {
+		if ( self::is_opted_in() ) {
+			return 'priority';
+		}
+		if ( self::has_commercial_entitlement( $settings ) ) {
+			return 'priority';
+		}
+		return 'basic';
+	}
+
+	/**
+	 * Check whether the site holds white-label or any active commercial entitlement.
+	 *
+	 * @param array<string, mixed> $settings Optional settings snapshot.
+	 * @return bool
+	 */
+	private static function has_commercial_entitlement( array $settings ): bool {
+		if ( WhiteLabel::is_entitled() ) {
+			return true;
+		}
+		$wl = WhiteLabel::resolve( $settings );
+		if ( ! empty( $wl['enabled'] ) ) {
+			return true;
+		}
+		if ( function_exists( 'apply_filters' ) && (bool) apply_filters( 'wpcy_has_commercial_license', false ) ) {
+			return true;
+		}
+		if ( ! function_exists( 'get_transient' ) ) {
+			return false;
+		}
+		$stored = get_transient( EntitlementsModule::TRANSIENT_FRESH );
+		if ( ! is_array( $stored ) ) {
+			$stored = get_transient( EntitlementsModule::TRANSIENT_STALE );
+		}
+		if ( ! is_array( $stored ) ) {
+			return false;
+		}
+		$items = isset( $stored['entitlements'] ) && is_array( $stored['entitlements'] ) ? $stored['entitlements'] : $stored;
+		foreach ( $items as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			$status = isset( $row['status'] ) && is_string( $row['status'] ) ? strtolower( trim( $row['status'] ) ) : '';
+			if ( in_array( $status, array( 'active', 'ok', 'granted' ), true ) ) {
+				return true;
+			}
 		}
 		return false;
 	}
@@ -196,12 +272,13 @@ final class SuiteTelemetry {
 			'health'  => $recovery ? 'warn' : 'ok',
 			'summary' => implode( ' · ', $channels ),
 			'details' => array(
-				'profile'       => $profile,
-				'wporg_mirror'  => $mirror,
-				'public_assets' => $scope,
-				'avatar'        => $avatar,
-				'recovery_mode' => $recovery,
-				'multisite'     => function_exists( 'is_multisite' ) && is_multisite(),
+				'profile'            => $profile,
+				'wporg_mirror'       => $mirror,
+				'public_assets'      => $scope,
+				'avatar'             => $avatar,
+				'recovery_mode'      => $recovery,
+				'multisite'          => function_exists( 'is_multisite' ) && is_multisite(),
+				'cloud_benefit_tier' => self::cloud_benefit_tier( $settings ),
 			),
 		);
 	}
@@ -245,6 +322,7 @@ final class SuiteTelemetry {
 		return array(
 			'endpoint'          => self::ENDPOINT_URL,
 			'opt_in_option'     => self::OPT_IN_OPTION,
+			'opt_in_callback'   => array( self::class, 'is_opted_in' ),
 			'cron_hook'         => self::CRON_HOOK,
 			'features_callback' => array( self::class, 'enabled_features' ),
 		);

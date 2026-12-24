@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin;
 
+use WenPai\ChinaYes\Admin\Views\BrandIcons;
 use WenPai\ChinaYes\Admin\Views\DiagnoseView;
 use WenPai\ChinaYes\Admin\Views\FeaturesView;
 use WenPai\ChinaYes\Admin\Views\HelpView;
@@ -46,11 +47,13 @@ final class KitRenderer {
 		}
 
 		$settings = isset( $payload['settings'] ) && is_array( $payload['settings'] ) ? $payload['settings'] : array();
-		$caps     = isset( $payload['capabilities'] ) && is_array( $payload['capabilities'] ) ? $payload['capabilities'] : array();
-		$links    = isset( $payload['links'] ) && is_array( $payload['links'] ) ? $payload['links'] : array();
-		$version  = isset( $payload['pluginVersion'] ) ? (string) $payload['pluginVersion'] : '4.0.0';
-		$locked   = ! empty( $caps['network_locked'] );
-		$network  = ! empty( $caps['network_admin'] );
+		$wl_state = WhiteLabel::resolve( $settings );
+		BrandIcons::set_icon_style( $wl_state['icon_style'] );
+		$caps    = isset( $payload['capabilities'] ) && is_array( $payload['capabilities'] ) ? $payload['capabilities'] : array();
+		$links   = isset( $payload['links'] ) && is_array( $payload['links'] ) ? $payload['links'] : array();
+		$version = isset( $payload['pluginVersion'] ) ? (string) $payload['pluginVersion'] : '4.0.0';
+		$locked  = ! empty( $caps['network_locked'] );
+		$network = ! empty( $caps['network_admin'] );
 
 		$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( (string) $_GET['view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view switch.
 		if ( ( 'wpcy-onboarding' === $page || 'wizard' === $view ) && ! $locked && ! $network ) {

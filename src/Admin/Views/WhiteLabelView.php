@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Schema;
 
@@ -153,6 +154,19 @@ final class WhiteLabelView {
 		echo '<div class="wenpai-stack--xs" data-wpcy-wl-fields="1"' . ( ( $wl['enabled'] || ! $entitled ) ? '' : ' hidden' ) . '>';
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside field_row_* helpers.
 		echo KitUi::field_row_input( 'wl_brand_name', 'text', __( '品牌名称', 'wp-china-yes' ), __( '替换顶栏品牌名、左侧菜单名与插件列表署名；留空时左侧菜单默认显示「文派」。', 'wp-china-yes' ), $wl['brand_name'], __( '例如：某某数字建站', 'wp-china-yes' ), 64, $wl_locked );
+		echo KitUi::field_row_select(
+			'wl_icon_style',
+			__( '图标风格', 'wp-china-yes' ),
+			__( '选择展示品牌图标或单色字体图标。', 'wp-china-yes' ),
+			array(
+				'brand' => __( '品牌图标（默认）', 'wp-china-yes' ),
+				'font'  => __( '字体图标（单色线框）', 'wp-china-yes' ),
+			),
+			$wl['icon_style'],
+			$wl_locked
+		);
+		echo KitUi::field_row_input( 'wl_author_name', 'text', __( '全局插件作者名称', 'wp-china-yes' ), __( '留空沿用品牌名称，仅改列表显示，不影响更新。', 'wp-china-yes' ), $wl['author_name'], __( '例如：某某数字科技', 'wp-china-yes' ), 64, $wl_locked );
+		echo KitUi::field_row_input( 'wl_author_uri', 'url', __( '全局插件作者链接', 'wp-china-yes' ), __( '留空沿用产品文档地址。', 'wp-china-yes' ), $wl['author_uri'], 'https://agency.example.com', 300, $wl_locked );
 		echo KitUi::field_row_input( 'wl_help_url', 'url', __( '帮助中心地址', 'wp-china-yes' ), '', $wl['help_url'], 'https://docs.wenpai.org/help', 300, $wl_locked );
 		echo KitUi::field_row_input( 'wl_feedback_url', 'url', __( '工单与反馈地址', 'wp-china-yes' ), '', $wl['feedback_url'], 'https://docs.wenpai.org/support', 300, $wl_locked );
 		echo KitUi::field_row_input( 'wl_docs_url', 'url', __( '产品文档地址', 'wp-china-yes' ), '', $wl['docs_url'], 'https://docs.wenpai.org/docs', 300, $wl_locked );
@@ -175,6 +189,25 @@ final class WhiteLabelView {
 		echo KitUi::field_row_input( 'wl_status_page_url', 'url', __( '客户状态页地址', 'wp-china-yes' ), __( '可选，展示站外监控状态页或维护公告。', 'wp-china-yes' ), $wl['status_page_url'], 'https://status.example.com', 300, $wl_locked );
 		echo KitUi::field_row_input( 'wl_ticket_url', 'url', __( '专属工单入口地址', 'wp-china-yes' ), __( '可选，留空时复用上方工单与反馈地址。', 'wp-china-yes' ), $wl['ticket_url'], 'https://support.example.com', 300, $wl_locked );
 		echo '</div>';
+		echo KitUi::field_row_checkbox( 'wl_agency_mode', __( '代理商模式', 'wp-china-yes' ), __( '隐藏侧栏菜单，仅限专属地址访问（解锁 12 小时有效）。', 'wp-china-yes' ), $wl['agency_mode'], $wl_locked );
+		echo '<div class="wenpai-stack--xs" data-wpcy-wl-agency-fields="1"' . ( $wl['agency_mode'] ? '' : ' hidden' ) . '>';
+		echo KitUi::field_row_input( 'wl_agency_key', 'text', __( '专属访问密钥', 'wp-china-yes' ), __( '16–24 位字母、数字、连字符或下划线；留空保存时自动生成。', 'wp-china-yes' ), $wl['agency_key'], __( '留空保存时自动生成 20 位密钥', 'wp-china-yes' ), 64, $wl_locked );
+		if ( '' !== $wl['agency_key'] ) {
+			$entry_url = AgencyMode::entry_url( $wl['agency_key'] );
+			echo '<div class="field"><div class="field-label">' . esc_html__( '专属入口地址', 'wp-china-yes' ) . '</div><div class="field-v"><div class="wpcy-agency-entry"><code>' . esc_html( $entry_url ) . '</code>'
+				. \Wenpai_Admin_UI::copy_button_html(
+					array(
+						'text'    => $entry_url,
+						'label'   => __( '复制入口', 'wp-china-yes' ),
+						'variant' => 'secondary',
+						'class'   => 'btn-sm',
+					)
+				)
+				. '</div><p class="section-desc">' . esc_html__( "应急恢复：在 wp-config.php 添加 define('WPCY_AGENCY_UNLOCK', true); 即可立即恢复菜单。", 'wp-china-yes' ) . '</p></div></div>';
+		} else {
+			echo '<div class="field"><div class="field-label">' . esc_html__( '应急恢复常量', 'wp-china-yes' ) . '</div><div class="field-v"><p class="section-desc">' . esc_html__( "保存后自动生成专属入口地址；若遗忘密钥，在 wp-config.php 添加 define('WPCY_AGENCY_UNLOCK', true); 即可恢复访问。", 'wp-china-yes' ) . '</p></div></div>';
+		}
+		echo '</div>';
 		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		\Wenpai_Admin_UI::fold_list(
 			array(
@@ -183,7 +216,7 @@ final class WhiteLabelView {
 						'icon'      => 'info',
 						'title'     => __( '部署锁定说明（wp-config.php）', 'wp-china-yes' ),
 						'desc'      => __( '交付客户站时可通过 PHP 常量固定白标参数，防止后台误改', 'wp-china-yes' ),
-						'body_html' => '<p class="meta">' . esc_html__( '在 wp-config.php 中定义 WPCY_WHITELABEL 为 true 可锁定白标开关，并支持 WPCY_WHITELABEL_NAME、WPCY_WHITELABEL_NEWS_URL、WPCY_WHITELABEL_HIDE_PROMO、WPCY_WHITELABEL_STUDIO_MODE、WPCY_WHITELABEL_WORKSPACE_URL、WPCY_WHITELABEL_STATUS_URL 与 WPCY_WHITELABEL_TICKET_URL 等常量覆盖对应字段。', 'wp-china-yes' ) . '</p>',
+						'body_html' => '<p class="meta">' . esc_html__( '在 wp-config.php 中定义 WPCY_WHITELABEL 为 true 可锁定白标开关，并支持 WPCY_WHITELABEL_NAME、WPCY_WHITELABEL_NEWS_URL、WPCY_WHITELABEL_HIDE_PROMO、WPCY_WHITELABEL_STUDIO_MODE、WPCY_WHITELABEL_WORKSPACE_URL、WPCY_WHITELABEL_STATUS_URL 与 WPCY_WHITELABEL_TICKET_URL、WPCY_WHITELABEL_ICON_STYLE、WPCY_WHITELABEL_AUTHOR_NAME、WPCY_WHITELABEL_AUTHOR_URI、WPCY_AGENCY_MODE、WPCY_AGENCY_KEY 与应急解锁 WPCY_AGENCY_UNLOCK 等常量。', 'wp-china-yes' ) . '</p>',
 					),
 				),
 			)

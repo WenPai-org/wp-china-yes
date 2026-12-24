@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Rest;
 
+use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Config\Profile;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Config\Validator;
@@ -134,21 +135,98 @@ trait DocumentWriterHelpersTrait {
 	 * @return array<string, mixed>
 	 */
 	private function apply_profile_switch( array $current, array $incoming ): array {
-		if ( ! isset( $incoming['profile'] ) || ! is_string( $incoming['profile'] ) ) {
-			return $current;
-		}
-		if ( ! in_array( $incoming['profile'], Schema::PROFILES, true ) ) {
-			return $current;
-		}
-
-		$from = isset( $current['profile'] ) && is_string( $current['profile'] )
+		$from           = isset( $current['profile'] ) && is_string( $current['profile'] )
 			? $current['profile']
 			: 'domestic';
-		if ( $incoming['profile'] === $from ) {
+		$target_profile = ( isset( $incoming['profile'] ) && is_string( $incoming['profile'] ) && in_array( $incoming['profile'], Schema::PROFILES, true ) )
+			? $incoming['profile']
+			: $from;
+		$was_auto       = ! isset( $current['connectivity']['auto_recommend'] ) || (bool) $current['connectivity']['auto_recommend'];
+		$turning_auto   = ! $was_auto && isset( $incoming['connectivity']['auto_recommend'] ) && true === $incoming['connectivity']['auto_recommend'];
+		$force_defaults = ! empty( $incoming['apply_defaults'] ) || $turning_auto;
+
+		if ( $target_profile === $from && ! $force_defaults ) {
 			return $current;
 		}
 
-		return Profile::apply_to( $current, $incoming['profile'] );
+		return Profile::apply_to( $current, $target_profile );
+	}
+
+	/**
+	 * When `apply_defaults` is true or `connectivity.auto_recommend` transitions from false to true,
+	 * strip stale manual overrides so the active profile recommendation matrix wins cleanly.
+	 *
+	 * Full-document echoes that keep `auto_recommend=true` without `apply_defaults` are left intact.
+	 *
+	 * @param array<string, mixed> $current  Stored document before PUT.
+	 * @param array<string, mixed> $incoming PUT body.
+	 * @return array<string, mixed>
+	 */
+	private function strip_manual_connectivity_if_auto( array $current, array $incoming ): array {
+		if ( ! isset( $incoming['connectivity'] ) || ! is_array( $incoming['connectivity'] ) ) {
+			return $incoming;
+		}
+		$was_auto     = ! isset( $current['connectivity']['auto_recommend'] ) || (bool) $current['connectivity']['auto_recommend'];
+		$turning_auto = ! $was_auto && true === ( $incoming['connectivity']['auto_recommend'] ?? null );
+		$explicit_req = ! empty( $incoming['apply_defaults'] ) && true === ( $incoming['connectivity']['auto_recommend'] ?? null );
+		if ( ! $turning_auto && ! $explicit_req ) {
+			return $incoming;
+		}
+		unset(
+			$incoming['connectivity']['wordpress_org'],
+			$incoming['connectivity']['public_assets'],
+			$incoming['connectivity']['avatar'],
+			$incoming['connectivity']['heartbeat'],
+			$incoming['connectivity']['dashboard_feeds'],
+			$incoming['connectivity']['icon_photos']
+		);
+		return $incoming;
+	}
+
+	/**
+	 * Auto-generate a 20-char URL-safe `agency_key` when enabling `agency_mode` without one.
+	 *
+	 * @param array<string, mixed> $current  Stored document.
+	 * @param array<string, mixed> $incoming PUT body.
+	 * @return array<string, mixed>
+	 */
+	private function prepare_agency_key( array $current, array $incoming ): array {
+		if ( ! isset( $incoming['admin']['whitelabel'] ) || ! is_array( $incoming['admin']['whitelabel'] ) ) {
+			return $incoming;
+		}
+		$wl_in     = $incoming['admin']['whitelabel'];
+		$wl_cur    = isset( $current['admin']['whitelabel'] ) && is_array( $current['admin']['whitelabel'] )
+			? $current['admin']['whitelabel']
+			: array();
+		$agency_on = array_key_exists( 'agency_mode', $wl_in ) ? ! empty( $wl_in['agency_mode'] ) : ! empty( $wl_cur['agency_mode'] );
+		$key_in    = array_key_exists( 'agency_key', $wl_in ) && is_string( $wl_in['agency_key'] ) ? trim( $wl_in['agency_key'] ) : null;
+		$key_cur   = isset( $wl_cur['agency_key'] ) && is_string( $wl_cur['agency_key'] ) ? trim( $wl_cur['agency_key'] ) : '';
+		$effective = null !== $key_in ? $key_in : $key_cur;
+
+		if ( $agency_on && '' === $effective ) {
+			$incoming['admin']['whitelabel']['agency_key'] = AgencyMode::generate_key( 20 );
+		}
+
+		return $incoming;
+	}
+
+	/**
+	 * Issue a 12-hour agency unlock session to the admin who just enabled or rotated Agency Mode.
+	 *
+	 * Prevents self-lockout immediately after saving settings.
+	 *
+	 * @param array<string, mixed> $clean Persisted settings document.
+	 */
+	private function grant_agency_session_after_save( array $clean ): void {
+		if ( ! AgencyMode::is_active( $clean ) ) {
+			return;
+		}
+		$key = isset( $clean['admin']['whitelabel']['agency_key'] ) && is_string( $clean['admin']['whitelabel']['agency_key'] )
+			? $clean['admin']['whitelabel']['agency_key']
+			: '';
+		if ( AgencyMode::is_valid_key( $key ) ) {
+			AgencyMode::grant_session( $key );
+		}
 	}
 
 	/**

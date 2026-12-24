@@ -66,6 +66,10 @@ trait AdminModuleWidgetsTrait {
 			wp_die( esc_html__( '暂时无法打开该页面，请确认你有管理权限。', 'wp-china-yes' ), 403 );
 		}
 
+		if ( AgencyMode::should_hide_menu( $this->repository->all() ) ) {
+			wp_die( esc_html__( '该页面受访问策略保护，请通过管理员专属入口访问。', 'wp-china-yes' ), 403 );
+		}
+
 		KitRenderer::render( $this->current_page(), $this->bootstrap_payload() );
 	}
 

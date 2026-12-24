@@ -138,6 +138,7 @@ final class AdminModule implements Module {
 		add_action( 'admin_menu', array( $this, 'append_legacy_suite_submenus' ), 999 );
 		add_action( 'network_admin_menu', array( $this, 'add_network_pages' ) );
 		add_action( 'admin_page_access_denied', array( $this, 'redirect_legacy_options_url' ) );
+		add_action( 'admin_init', array( $this, 'handle_agency_access' ), 0 );
 		add_action( 'admin_init', array( $this, 'maybe_redirect_wrong_parent' ), 1 );
 		add_action( 'admin_init', array( $this, 'maybe_redirect_onboarding' ) );
 		add_action( 'admin_head', array( $this, 'hide_onboarding_submenu' ) );
@@ -373,8 +374,42 @@ final class AdminModule implements Module {
 	 *
 	 * @since 4.0.0
 	 */
+	/**
+	 * Handle `?wpcy_access=<key>` unlock requests in Agency Mode and strip the key via 302 redirect.
+	 *
+	 * @since 4.1.0
+	 */
+	public function handle_agency_access(): void {
+		if ( $this->in_network_admin() || ! $this->is_app_screen() ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- secret entry key verified via hash_equals() and capability check.
+		if ( ! isset( $_GET[ AgencyMode::QUERY_PARAM ] ) ) {
+			return;
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- raw token compared in constant time via hash_equals().
+		$provided = wp_unslash( (string) $_GET[ AgencyMode::QUERY_PARAM ] );
+		$settings = $this->repository->all();
+		if ( AgencyMode::try_unlock_from_request( $settings, $provided ) ) {
+			wp_safe_redirect( AgencyMode::clean_redirect_url( $this->current_page() ) );
+			exit;
+		}
+	}
+
+	/**
+	 * Hide WPCY internal submenus (or the entire top-level menu in Agency Mode) on admin_head.
+	 *
+	 * @since 4.0.0
+	 */
 	public function collapse_internal_submenus(): void {
-		SuiteMenuHelper::collapse_internal_submenus( $this->repository->all() );
+		$settings = $this->repository->all();
+		if ( ! $this->in_network_admin() && AgencyMode::should_hide_menu( $settings ) ) {
+			if ( function_exists( 'remove_menu_page' ) ) {
+				remove_menu_page( self::SLUG );
+			}
+			return;
+		}
+		SuiteMenuHelper::collapse_internal_submenus( $settings );
 	}
 
 	/**

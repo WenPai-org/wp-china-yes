@@ -13,6 +13,7 @@ namespace WenPai\ChinaYes\Rest;
 use WenPai\ChinaYes\Config\MultisiteStore;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Config\Schema;
+use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Config\Validator;
 use WP_Error;
 
@@ -91,6 +92,8 @@ final class DocumentWriter {
 		}
 
 		$incoming  = $this->normalize_incoming_avatar( $incoming );
+		$incoming  = $this->prepare_agency_key( $current, $incoming );
+		$incoming  = $this->strip_manual_connectivity_if_auto( $current, $incoming );
 		$current   = $this->apply_profile_switch( $current, $incoming );
 		$merged    = $this->deep_merge( $current, $incoming );
 		$validator = new Validator();
@@ -106,6 +109,7 @@ final class DocumentWriter {
 		}
 
 		$this->repository->save_option( $option, $clean );
+		$this->grant_agency_session_after_save( $clean );
 		return true;
 	}
 
@@ -142,6 +146,8 @@ final class DocumentWriter {
 
 		$incoming  = $this->normalize_incoming_avatar( $incoming );
 		$before    = $this->stored_site_document();
+		$incoming  = $this->prepare_agency_key( $before, $incoming );
+		$incoming  = $this->strip_manual_connectivity_if_auto( $before, $incoming );
 		$current   = $this->apply_profile_switch( $before, $incoming );
 		$merged    = $this->deep_merge( $current, $incoming );
 		$validator = new Validator();
@@ -230,6 +236,7 @@ final class DocumentWriter {
 		if ( $overrides_touch ) {
 			$this->repository->save_option( Schema::SITE_OVERRIDES, $overrides );
 		}
+		$this->grant_agency_session_after_save( $clean );
 
 		return true;
 	}

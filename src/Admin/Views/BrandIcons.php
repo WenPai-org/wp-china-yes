@@ -143,6 +143,13 @@ final class BrandIcons {
 	private static array $cache = array();
 
 	/**
+	 * Optional per-request UI icon style override (`brand` or `font`).
+	 *
+	 * @var string|null
+	 */
+	private static ?string $icon_style = null;
+
+	/**
 	 * Resolve a brand key, service id, or companion plugin slug to a canonical brand key.
 	 *
 	 * @param string $key Brand key, service id, or plugin slug.
@@ -177,7 +184,47 @@ final class BrandIcons {
 	 * @param string $css_class CSS class list attached to the root `<svg>` element.
 	 * @return string Sanitized inline SVG markup, or empty string if unavailable.
 	 */
+	/**
+	 * Set the active UI icon style (`brand` or `font`) for the current admin render pass.
+	 *
+	 * @param string $style `'brand'` or `'font'`.
+	 */
+	public static function set_icon_style( string $style ): void {
+		self::$icon_style = 'font' === strtolower( trim( $style ) ) ? 'font' : 'brand';
+	}
+
+	/**
+	 * Resolve the active UI icon style (`brand` or `font`), reading WhiteLabel state lazily when unset.
+	 *
+	 * @return string `'brand'` or `'font'`.
+	 */
+	public static function effective_icon_style(): string {
+		if ( null !== self::$icon_style ) {
+			return self::$icon_style;
+		}
+		if ( function_exists( 'get_option' ) ) {
+			$stored = get_option( 'wpcy_settings', array() );
+			if ( is_array( $stored ) ) {
+				$wl = \WenPai\ChinaYes\Admin\WhiteLabel::resolve( $stored );
+				return $wl['icon_style'];
+			}
+		}
+		return 'brand';
+	}
+
+	/**
+	 * Render an inline SVG using each brand's preferred in-page UI variant (`rounded` vs `mark`).
+	 *
+	 * Returns empty string when white-label icon style is set to `font`.
+	 *
+	 * @param string $key       Brand key, service id, or plugin slug.
+	 * @param string $css_class CSS class list attached to the root `<svg>` element.
+	 * @return string Sanitized inline SVG markup, or empty string if unavailable.
+	 */
 	public static function ui_svg( string $key, string $css_class = 'wpcy-brand-svg' ): string {
+		if ( 'font' === self::effective_icon_style() ) {
+			return '';
+		}
 		return self::svg( $key, self::preferred_variant( $key ), $css_class );
 	}
 
@@ -399,7 +446,8 @@ final class BrandIcons {
 	 * Clear the per-request SVG cache (primarily for unit tests).
 	 */
 	public static function clear_cache(): void {
-		self::$cache = array();
+		self::$cache      = array();
+		self::$icon_style = null;
 	}
 
 	/**

@@ -46,6 +46,15 @@ final class WhiteLabel {
 		'wpslug/',
 		'wp-chinese-converter/',
 		'wpcomments/',
+		'wpdocs/',
+		'wpdate/',
+		'wpmaps/',
+		'wpcaptcha/',
+		'wpbee/',
+		'bisheng/',
+		'feimail-smtp/',
+		'cyberforums-connect/',
+		'wp-multisite-dashboard/',
 	);
 
 	/**
@@ -94,25 +103,7 @@ final class WhiteLabel {
 				if ( ! is_array( $plugins ) ) {
 					return $plugins;
 				}
-				$wl = self::resolve( $repository->all() );
-				if ( ! $wl['enabled'] || '' === $wl['brand_name'] ) {
-					return $plugins;
-				}
-				foreach ( $plugins as $file => $data ) {
-					if ( ! is_string( $file ) || ! is_array( $data ) ) {
-						continue;
-					}
-					if ( ! self::is_suite_plugin( $file ) ) {
-						continue;
-					}
-					$plugins[ $file ]['Author']     = $wl['brand_name'];
-					$plugins[ $file ]['AuthorName'] = $wl['brand_name'];
-					if ( '' !== $wl['docs_url'] ) {
-						$plugins[ $file ]['AuthorURI'] = $wl['docs_url'];
-						$plugins[ $file ]['PluginURI'] = $wl['docs_url'];
-					}
-				}
-				return $plugins;
+				return self::apply_all_plugins_override( $plugins, $repository->all() );
 			},
 			20
 		);
@@ -152,7 +143,44 @@ final class WhiteLabel {
 		if ( '' !== $wl['news_feed_url'] ) {
 			$display['news_feed_url'] = $wl['news_feed_url'];
 		}
+		$display['icon_style'] = $wl['icon_style'];
 		return $display;
+	}
+
+	/**
+	 * Apply display-only Author/AuthorURI/PluginURI white-label overrides on `plugins.php`.
+	 *
+	 * Never alters plugin file headers or Update URI. Falls back from `author_name` to `brand_name`
+	 * and from `author_uri` to `docs_url` when custom author fields are left empty.
+	 *
+	 * @param array<string, mixed> $plugins  Plugins list from `all_plugins` filter.
+	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @return array<string, mixed>
+	 */
+	public static function apply_all_plugins_override( array $plugins, array $settings ): array {
+		$wl = self::resolve( $settings );
+		if ( ! $wl['enabled'] ) {
+			return $plugins;
+		}
+		$author_name = '' !== $wl['author_name'] ? $wl['author_name'] : $wl['brand_name'];
+		$author_uri  = '' !== $wl['author_uri'] ? $wl['author_uri'] : $wl['docs_url'];
+		if ( '' === $author_name && '' === $author_uri ) {
+			return $plugins;
+		}
+		foreach ( $plugins as $file => $data ) {
+			if ( ! is_array( $data ) || ! self::is_suite_plugin( $file ) ) {
+				continue;
+			}
+			if ( '' !== $author_name ) {
+				$plugins[ $file ]['Author']     = $author_name;
+				$plugins[ $file ]['AuthorName'] = $author_name;
+			}
+			if ( '' !== $author_uri ) {
+				$plugins[ $file ]['AuthorURI'] = $author_uri;
+				$plugins[ $file ]['PluginURI'] = '' !== $wl['docs_url'] ? $wl['docs_url'] : $author_uri;
+			}
+		}
+		return $plugins;
 	}
 
 	/**
@@ -279,7 +307,7 @@ final class WhiteLabel {
 	 * - WPCY_WHITELABEL_TICKET_URL      (string) Custom support ticket URL.
 	 *
 	 * @param array<string, mixed> $settings Settings snapshot.
-	 * @return array{entitled: bool, enabled: bool, locked: bool, brand_name: string, help_url: string, feedback_url: string, docs_url: string, news_feed_url: string, logo_url: string, hide_logo: bool, hide_links: bool, promo_hidden: bool, promo_badge: string, promo_title: string, promo_desc: string, promo_cta_label: string, promo_cta_url: string, studio_mode: bool, workspace_name: string, workspace_url: string, status_page_url: string, ticket_url: string}
+	 * @return array{entitled: bool, enabled: bool, locked: bool, brand_name: string, help_url: string, feedback_url: string, docs_url: string, news_feed_url: string, logo_url: string, hide_logo: bool, hide_links: bool, promo_hidden: bool, promo_badge: string, promo_title: string, promo_desc: string, promo_cta_label: string, promo_cta_url: string, studio_mode: bool, workspace_name: string, workspace_url: string, status_page_url: string, ticket_url: string, icon_style: string, author_name: string, author_uri: string, agency_mode: bool, agency_key: string}
 	 */
 	public static function resolve( array $settings ): array {
 		$raw = isset( $settings['admin']['whitelabel'] ) && is_array( $settings['admin']['whitelabel'] )
@@ -305,6 +333,14 @@ final class WhiteLabel {
 		$workspace_url   = self::resolve_string( $raw, 'workspace_url', 'WPCY_WHITELABEL_WORKSPACE_URL' );
 		$status_page_url = self::resolve_string( $raw, 'status_page_url', 'WPCY_WHITELABEL_STATUS_URL' );
 		$ticket_url      = self::resolve_string( $raw, 'ticket_url', 'WPCY_WHITELABEL_TICKET_URL' );
+		$author_name     = self::resolve_string( $raw, 'author_name', 'WPCY_WHITELABEL_AUTHOR_NAME' );
+		$author_uri      = self::resolve_string( $raw, 'author_uri', 'WPCY_WHITELABEL_AUTHOR_URI' );
+		$raw_icon_style  = self::resolve_string( $raw, 'icon_style', 'WPCY_WHITELABEL_ICON_STYLE' );
+		$icon_style      = ( $enabled && 'font' === strtolower( $raw_icon_style ) ) ? 'font' : 'brand';
+		$agency_key_raw  = self::resolve_string( $raw, 'agency_key', 'WPCY_AGENCY_KEY' );
+		$agency_key      = AgencyMode::is_valid_key( $agency_key_raw ) ? $agency_key_raw : '';
+		$agency_const    = defined( 'WPCY_AGENCY_MODE' ) ? (bool) constant( 'WPCY_AGENCY_MODE' ) : null;
+		$agency_mode     = $enabled && ( null !== $agency_const ? $agency_const : ! empty( $raw['agency_mode'] ) );
 
 		$studio_mode = ! empty( $raw['studio_mode'] );
 		if ( defined( 'WPCY_WHITELABEL_STUDIO_MODE' ) ) {
@@ -351,6 +387,11 @@ final class WhiteLabel {
 			'workspace_url'   => $workspace_url,
 			'status_page_url' => $status_page_url,
 			'ticket_url'      => $ticket_url,
+			'icon_style'      => $icon_style,
+			'author_name'     => $author_name,
+			'author_uri'      => $author_uri,
+			'agency_mode'     => $agency_mode,
+			'agency_key'      => $agency_key,
 		);
 	}
 
@@ -406,6 +447,20 @@ final class WhiteLabel {
 			$val = trim( (string) constant( $constant ) );
 		}
 		return $val;
+	}
+
+	/**
+	 * Check whether a plugin basename belongs to the WenPai plugin suite.
+	 *
+	 * @param string $plugin_file Plugin basename (dir/file.php).
+	 */
+	/**
+	 * Return all suite plugin directory prefixes covered by display-only white-label overrides.
+	 *
+	 * @return list<string>
+	 */
+	public static function suite_prefixes(): array {
+		return self::SUITE_PREFIXES;
 	}
 
 	/**

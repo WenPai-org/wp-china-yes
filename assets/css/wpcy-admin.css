@@ -171,3 +171,32 @@
 	inline-size: var(--wenpai-size-logo-xs);
 	block-size: var(--wenpai-size-logo-xs);
 }
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-agency-callout {
+	padding: var(--wenpai-space-3) 0 var(--wenpai-space-1) calc(var(--wenpai-size-logo-xs) + var(--wenpai-space-3));
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-agency-entry {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wenpai-space-2);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-agency-entry code {
+	font-size: var(--wenpai-text-meta);
+	word-break: break-all;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-auto-recommend-hint {
+	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-adv-manual--locked {
+	opacity: 0.72;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-help-service-plan {
+	margin-top: var(--wenpai-space-3);
+	border-top: 1px solid var(--wenpai-line-soft);
+}

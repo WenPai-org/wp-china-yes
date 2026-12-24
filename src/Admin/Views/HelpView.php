@@ -130,9 +130,9 @@ final class HelpView {
 
 		\Wenpai_Admin_UI::help_page(
 			array(
-				'slug'             => 'wp-china-yes',
-				'whitelabel'       => ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ),
-				'quick_links'      => array(
+				'slug'        => 'wp-china-yes',
+				'whitelabel'  => ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ),
+				'quick_links' => array(
 					array(
 						'icon'  => 'settings',
 						'title' => __( '基础设置', 'wp-china-yes' ),
@@ -154,7 +154,7 @@ final class HelpView {
 						'official' => true,
 					),
 				),
-				'groups'           => array(
+				'groups'      => array(
 					array(
 						'title' => __( '站点场景与自动回退', 'wp-china-yes' ),
 						'icon'  => 'cloud',
@@ -200,22 +200,129 @@ final class HelpView {
 						),
 					),
 				),
-				'links'            => array(
+				'links'       => array(
 					array(
 						'label'    => __( '技术支持与问题反馈', 'wp-china-yes' ),
 						'href'     => $support_url,
 						'official' => true,
 					),
 				),
-				'diagnostics'      => array(
-					'title'     => __( '环境与支持信息', 'wp-china-yes' ),
-					'meta'      => $diag_meta,
-					'items'     => $diag_items,
-					'copy_text' => $copy_text,
-					'note'      => __( '提交支持工单时可复制附带，不含站点密钥。', 'wp-china-yes' ),
-				),
-				'telemetry_opt_in' => SuiteTelemetry::help_page_config( $settings ),
 			)
 		);
+
+		self::render_diagnostics_and_service_plan( $diag_meta, $diag_items, $copy_text, $settings, $wl );
+	}
+
+	/**
+	 * Render the collapsed 「环境与支持信息」 disclosure with the secondary 「文派生态体验与服务计划」 toggle.
+	 *
+	 * @param string                           $diag_meta  Collapsed summary meta string.
+	 * @param array<int, array<string, mixed>> $diag_items Compact environment status rows.
+	 * @param string                           $copy_text  Plain-text copyable support snapshot.
+	 * @param array<string, mixed>             $settings   Settings snapshot.
+	 * @param array<string, mixed>             $wl         Resolved white-label state.
+	 * @return void
+	 */
+	private static function render_diagnostics_and_service_plan(
+		string $diag_meta,
+		array $diag_items,
+		string $copy_text,
+		array $settings,
+		array $wl
+	): void {
+		$tier         = SuiteTelemetry::cloud_benefit_tier( $settings );
+		$diag_items[] = array(
+			'label' => __( '云端体验权益', 'wp-china-yes' ),
+			'value' => 'priority' === $tier
+				? __( '高速优选档（智能节点与体验额度）', 'wp-china-yes' )
+				: __( '基础档（仅本地功能与基础镜像）', 'wp-china-yes' ),
+			'state' => 'priority' === $tier ? 'ok' : 'mute',
+		);
+
+		$chevron   = class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
+			? \Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico wenpai-fold__chevron' )
+			: '';
+		$info_ico  = class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'info' )
+			? '<span class="wenpai-row-ico">' . \Wenpai_Admin_Icons::svg( 'info', 'wenpai-ico' ) . '</span>'
+			: '';
+		$list_html = \Wenpai_Admin_UI::status_list_html(
+			array(
+				'compact' => true,
+				'items'   => $diag_items,
+			)
+		);
+		$copy_btn  = \Wenpai_Admin_UI::copy_button_html(
+			array(
+				'text'    => $copy_text,
+				'label'   => __( '复制环境信息', 'wp-china-yes' ),
+				'variant' => 'secondary',
+				'class'   => 'btn-sm',
+			)
+		);
+
+		echo '<details class="card wenpai-disclosure" id="wenpai-diagnostics" data-wpcy-help-diagnostics="1">';
+		echo '<summary class="wenpai-disclosure__summary">';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit SVG helper output.
+		echo $info_ico;
+		echo '<span class="wenpai-disclosure__head"><span class="wenpai-disclosure__title">' . esc_html__( '环境与支持信息', 'wp-china-yes' ) . '</span></span>';
+		echo '<span class="wenpai-disclosure__meta">' . esc_html( $diag_meta ) . '</span>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit SVG helper output.
+		echo $chevron . '</summary>';
+		echo '<div class="wenpai-disclosure__body">';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit status_list_html output.
+		echo $list_html;
+
+		$hide_plan = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
+		if ( ! $hide_plan ) {
+			$cfg       = SuiteTelemetry::help_page_config( $settings );
+			$opted_in  = ! empty( $cfg['enabled'] );
+			$plan_desc = $opted_in
+				? __( '已启用，文派生态持续为此站点服务，关闭后免费云权益将降级。', 'wp-china-yes' )
+				: __( '已关闭，部分免费云权益已降级为基础档（商业授权不受影响），如需增强体验请启用选项。', 'wp-china-yes' );
+
+			echo '<form method="post" action="' . esc_url( (string) $cfg['action_url'] ) . '" class="wenpai-help-service-plan" data-wpcy-service-plan="1">';
+			echo '<input type="hidden" name="action" value="wpcy_usage_beacon_save">';
+			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( (string) $cfg['nonce'] ) . '">';
+			$agreement_btn = \Wenpai_Admin_UI::button_html(
+				array(
+					'label'   => __( '用户协议 ↗', 'wp-china-yes' ),
+					'href'    => 'https://wpcy.com/agreement',
+					'target'  => '_blank',
+					'variant' => 'ghost',
+					'size'    => 'sm',
+				)
+			);
+			$switch_ctl    = $agreement_btn
+				. '<label class="wenpai-switch">'
+				. '<input type="checkbox" name="' . esc_attr( (string) $cfg['option_name'] ) . '" value="1"' . ( $opted_in ? ' checked' : '' ) . '>'
+				. '<span class="wenpai-switch__track" aria-hidden="true"></span>'
+				. '<span class="wenpai-switch__state">' . esc_html( $opted_in ? __( '已开启', 'wp-china-yes' ) : __( '已关闭', 'wp-china-yes' ) ) . '</span>'
+				. '</label>'
+				. \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '保存', 'wp-china-yes' ),
+						'type'    => 'submit',
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				);
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => 'activity',
+					'state'        => $opted_in ? 'ok' : 'mute',
+					'title'        => __( '生态体验计划', 'wp-china-yes' ),
+					'desc'         => $plan_desc,
+					'control_html' => $switch_ctl,
+				)
+			);
+			echo '</form>';
+		}
+
+		echo '<div class="wenpai-disclosure__foot">';
+		echo '<p class="meta">' . esc_html__( '提交支持工单时可复制附带，不含站点密钥。', 'wp-china-yes' ) . '</p>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit copy_button_html output.
+		echo '<div class="wenpai-disclosure__actions">' . $copy_btn . '</div>';
+		echo '</div>';
+		echo '</div></details>';
 	}
 }

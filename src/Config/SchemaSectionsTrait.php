@@ -81,6 +81,10 @@ trait SchemaSectionsTrait {
 					'type'    => 'boolean',
 					'default' => true,
 				),
+				'auto_recommend'          => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
 				'icon_photos'             => self::icon_photos(),
 			),
 		);
@@ -166,6 +170,11 @@ trait SchemaSectionsTrait {
 					'workspace_url'   => '',
 					'status_page_url' => '',
 					'ticket_url'      => '',
+					'icon_style'      => 'brand',
+					'author_name'     => '',
+					'author_uri'      => '',
+					'agency_mode'     => false,
+					'agency_key'      => '',
 				),
 			),
 			'properties'           => array(
@@ -210,6 +219,11 @@ trait SchemaSectionsTrait {
 						'workspace_url'   => '',
 						'status_page_url' => '',
 						'ticket_url'      => '',
+						'icon_style'      => 'brand',
+						'author_name'     => '',
+						'author_uri'      => '',
+						'agency_mode'     => false,
+						'agency_key'      => '',
 					),
 					'properties'           => array(
 						'enabled'         => array(
@@ -305,6 +319,31 @@ trait SchemaSectionsTrait {
 						'ticket_url'      => array(
 							'type'      => 'string',
 							'maxLength' => 300,
+							'default'   => '',
+						),
+						'icon_style'      => array(
+							'type'    => 'string',
+							'enum'    => array( 'brand', 'font' ),
+							'default' => 'brand',
+						),
+						'author_name'     => array(
+							'type'      => 'string',
+							'maxLength' => 64,
+							'default'   => '',
+						),
+						'author_uri'      => array(
+							'type'      => 'string',
+							'maxLength' => 300,
+							'default'   => '',
+						),
+						'agency_mode'     => array(
+							'type'    => 'boolean',
+							'default' => false,
+						),
+						'agency_key'      => array(
+							'type'      => 'string',
+							'maxLength' => 64,
+							'pattern'   => '^[A-Za-z0-9_-]{0,64}$',
 							'default'   => '',
 						),
 					),

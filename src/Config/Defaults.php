@@ -35,6 +35,7 @@ final class Defaults {
 			'profile'              => 'domestic',
 			'profile_confirmed_at' => null,
 			'connectivity'         => array(
+				'auto_recommend'          => true,
 				'wordpress_org'           => 'auto',
 				'public_assets'           => array(
 					'items' => Schema::PUBLIC_ASSETS,
@@ -78,6 +79,11 @@ final class Defaults {
 					'workspace_url'   => '',
 					'status_page_url' => '',
 					'ticket_url'      => '',
+					'icon_style'      => 'brand',
+					'author_name'     => '',
+					'author_uri'      => '',
+					'agency_mode'     => false,
+					'agency_key'      => '',
 				),
 			),
 			'modules'              => array(
