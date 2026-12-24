@@ -337,7 +337,7 @@ final class WhiteLabelView {
 		echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与品牌商标声明', 'wp-china-yes' ) . '</span>';
 		echo '<a class="wpcy-oem-legal__link" href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">' . esc_html__( '用户协议 ↗', 'wp-china-yes' ) . '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wp-china-yes' ) . '</span></a>';
 		echo '</div>';
-		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '文派叶子（WPCY.COM）及文派开源生态全部 WordPress 插件代码均 100% 无加密，遵循 GNU GPLv3+ 协议开源发布，任何个人与机构均可自由下载、使用、修改及用于商业项目。上述开源协议仅适用于程序代码本身，「文派®」「墨图®」「WPCY®」及生态各产品名称、图形标识与默认品牌署名均归文派（广州）科技有限公司所有，受中国及国际商标法与品牌规范保护。如需在客户交付中替换品牌名称、图标风格、作者署名或服务入口等自定义品牌项，请订购文派叶子商业白标（OEM）授权。启用白标许可后，本声明将自动隐藏。', 'wp-china-yes' ) . '</p>';
+		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 许可自由使用、修改及商用。开源许可仅及代码本身；「文派®」「墨图®」「WPCY®」等商标、图形标识及默认署名权利归属本公司，未经商业白标（OEM）授权不得移除或替换为第三方品牌。启用白标许可后本声明自动隐藏。', 'wp-china-yes' ) . '</p>';
 		echo '<div class="wpcy-oem-legal__foot">';
 		echo '<span class="wpcy-oem-legal__grant">' . esc_html( $grant_line ) . '</span>';
 		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '文派（广州）科技有限公司', 'wp-china-yes' ) . '</span>';

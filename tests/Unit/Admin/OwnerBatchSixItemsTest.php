@@ -177,9 +177,10 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '建站机构 OEM', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-showcase="1"', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源许可与品牌商标声明', $wl_unentitled_html );
-		$this->assertStringContainsString( '遵循 GNU GPLv3+ 协议开源发布', $wl_unentitled_html );
+		$this->assertStringContainsString( '依 GNU GPLv3+ 许可自由使用、修改及商用', $wl_unentitled_html );
 		$this->assertStringContainsString( '「文派®」「墨图®」「WPCY®」', $wl_unentitled_html );
-		$this->assertStringContainsString( '启用白标许可后，本声明将自动隐藏。', $wl_unentitled_html );
+		$this->assertStringContainsString( '未经商业白标（OEM）授权不得移除或替换为第三方品牌', $wl_unentitled_html );
+		$this->assertStringContainsString( '启用白标许可后本声明自动隐藏。', $wl_unentitled_html );
 		$this->assertStringContainsString( '文派（广州）科技有限公司', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源免费使用', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
