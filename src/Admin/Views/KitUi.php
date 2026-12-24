@@ -289,15 +289,15 @@ final class KitUi {
 		return array(
 			'domestic'    => array(
 				__( '国内站', 'wp-china-yes' ),
-				__( '服务器与访客均在大陆，前后台全量启用国内加速。', 'wp-china-yes' ),
+				__( '服务器与访客均在大陆，前后台启用国内加速。', 'wp-china-yes' ),
 			),
 			'crossborder' => array(
 				__( '跨境站', 'wp-china-yes' ),
-				__( '海外访客保持直连保障支付顺畅，仅加速国内运营后台。', 'wp-china-yes' ),
+				__( '海外访客直连保障支付顺畅，仅加速运营后台。', 'wp-china-yes' ),
 			),
 			'mixed'       => array(
 				__( '混合站', 'wp-china-yes' ),
-				__( '兼顾海内外访客，默认加速更新与后台，可按需细分线路。', 'wp-china-yes' ),
+				__( '兼顾海内外访客，加速选项可按需细分线路。', 'wp-china-yes' ),
 			),
 		);
 	}

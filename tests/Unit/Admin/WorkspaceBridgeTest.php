@@ -58,8 +58,17 @@ class WorkspaceBridgeTest extends TestCase {
 		$this->assertStringContainsString( '站点工作空间与增长服务', $html );
 		$this->assertStringContainsString( '薇晓朵站点工作空间', $html );
 		$this->assertStringContainsString( 'https://account.weixiaoduo.com/sites?source=wpcy', $html );
-		$this->assertStringContainsString( 'https://modiqi.com', $html );
-		$this->assertStringContainsString( 'https://xunlu.cn/geo', $html );
+		$this->assertStringContainsString( 'utm_source=wpcy_plugin&amp;utm_medium=services&amp;utm_content=workspace', $html );
+		$this->assertStringContainsString( 'https://modiqi.com?utm_source=wpcy_plugin&amp;utm_medium=services&amp;utm_content=modiqi_seo', $html );
+		$this->assertStringContainsString( 'https://xunlu.cn/geo?utm_source=wpcy_plugin&amp;utm_medium=services&amp;utm_content=xunlu_geo', $html );
+		$this->assertStringContainsString( '寻鹿提供', $html );
+		$this->assertStringContainsString( '了解服务', $html );
+		$this->assertStringNotContainsString( '了解寻鹿 GEO', $html );
+
+		ob_start();
+		WorkspaceSection::render_diagnose_row( $settings );
+		$diag_html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=workspace', $diag_html );
 	}
 
 	/**
@@ -135,6 +144,7 @@ class WorkspaceBridgeTest extends TestCase {
 
 		$this->assertStringContainsString( '星云托管工作空间', $html );
 		$this->assertStringContainsString( 'https://ops.nebula.example.com', $html );
+		$this->assertStringNotContainsString( 'utm_source=wpcy_plugin', $html );
 		$this->assertStringContainsString( 'https://status.nebula.example.com', $html );
 		$this->assertStringNotContainsString( 'account.weixiaoduo.com', $html );
 		$this->assertStringNotContainsString( 'modiqi.com', $html );

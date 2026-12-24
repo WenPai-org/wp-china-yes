@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\WhiteLabel;
+use WenPai\ChinaYes\Diagnostics\OnlineToolLinks;
 use WenPai\ChinaYes\Services\Workspace\WorkspaceBridge;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -116,7 +117,7 @@ final class WorkspaceSection {
 
 		$status    = WorkspaceBridge::status();
 		$connected = is_array( $status ) && ! empty( $status['connected'] );
-		$target    = self::resolve_workspace_url( $provider, $status );
+		$target    = self::resolve_workspace_url( $provider, $status, 'diagnostics' );
 
 		$pill_text  = $connected ? (string) $status['state_label'] : __( '站外可选', 'wp-china-yes' );
 		$pill_state = $connected ? self::map_pill_state( (string) $status['state'] ) : 'mute';
@@ -161,7 +162,7 @@ final class WorkspaceSection {
 	 */
 	private static function render_workspace_row( array $provider, ?array $status ): void {
 		$connected  = is_array( $status ) && ! empty( $status['connected'] );
-		$target_url = self::resolve_workspace_url( $provider, $status );
+		$target_url = self::resolve_workspace_url( $provider, $status, 'services' );
 		$manage_url = is_array( $status ) ? (string) ( $status['manage_url'] ?? '' ) : '';
 
 		if ( $connected ) {
@@ -243,6 +244,10 @@ final class WorkspaceSection {
 			? $growth['seo_summary']
 			: __( '由莫蒂奇提供站外技术 SEO 巡检、主动收录推送与投放归因能力。', 'wp-china-yes' );
 
+		$seo_url = '' !== $growth['seo_url']
+			? OnlineToolLinks::with_utm( $growth['seo_url'], 'services', 'modiqi_seo' )
+			: '';
+
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'search',
@@ -253,11 +258,11 @@ final class WorkspaceSection {
 					'text'  => $seo_pill_text,
 					'state' => $seo_pill_state,
 				),
-				'control_html' => '' !== $growth['seo_url']
+				'control_html' => '' !== $seo_url
 					? \Wenpai_Admin_UI::button_html(
 						array(
 							'label'   => $growth['seo_connected'] ? __( '查看报告', 'wp-china-yes' ) : __( '了解服务', 'wp-china-yes' ),
-							'href'    => $growth['seo_url'],
+							'href'    => $seo_url,
 							'target'  => '_blank',
 							'variant' => 'ghost',
 							'size'    => 'sm',
@@ -273,6 +278,9 @@ final class WorkspaceSection {
 		$geo_tip        = '' !== $growth['geo_summary']
 			? $growth['geo_summary']
 			: __( '由寻鹿 GEO 提供生成式 AI 搜索引用监测与品牌实体优化服务。', 'wp-china-yes' );
+		$geo_url        = '' !== $growth['geo_url']
+			? OnlineToolLinks::with_utm( $growth['geo_url'], 'services', 'xunlu_geo' )
+			: '';
 
 		\Wenpai_Admin_UI::row(
 			array(
@@ -283,11 +291,11 @@ final class WorkspaceSection {
 					'text'  => $geo_pill_text,
 					'state' => $geo_pill_state,
 				),
-				'control_html' => '' !== $growth['geo_url']
+				'control_html' => '' !== $geo_url
 					? \Wenpai_Admin_UI::button_html(
 						array(
-							'label'   => __( '了解寻鹿 GEO', 'wp-china-yes' ),
-							'href'    => $growth['geo_url'],
+							'label'   => __( '了解服务', 'wp-china-yes' ),
+							'href'    => $geo_url,
 							'target'  => '_blank',
 							'variant' => 'ghost',
 							'size'    => 'sm',
@@ -304,15 +312,17 @@ final class WorkspaceSection {
 	 *
 	 * @param array<string, mixed>      $provider Provider metadata.
 	 * @param array<string, mixed>|null $status   Optional live status.
+	 * @param string                    $medium   UTM medium (`services` or `diagnostics`).
 	 */
-	private static function resolve_workspace_url( array $provider, ?array $status ): string {
+	private static function resolve_workspace_url( array $provider, ?array $status, string $medium = 'services' ): string {
 		if ( ! empty( $provider['is_whitelabel'] ) && '' !== (string) ( $provider['workspace_url'] ?? '' ) ) {
 			return (string) $provider['workspace_url'];
 		}
-		if ( is_array( $status ) && '' !== (string) ( $status['workspace_url'] ?? '' ) ) {
-			return WorkspaceBridge::with_default_handoff_params( (string) $status['workspace_url'] );
-		}
-		return WorkspaceBridge::with_default_handoff_params( (string) ( $provider['workspace_url'] ?? '' ) );
+		$raw = ( is_array( $status ) && '' !== (string) ( $status['workspace_url'] ?? '' ) )
+			? (string) $status['workspace_url']
+			: (string) ( $provider['workspace_url'] ?? '' );
+		$url = WorkspaceBridge::with_default_handoff_params( $raw );
+		return '' !== $url ? OnlineToolLinks::with_utm( $url, $medium, 'workspace' ) : '';
 	}
 
 	/**

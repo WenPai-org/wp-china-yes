@@ -19,6 +19,7 @@ use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\Checker;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 use WenPai\ChinaYes\Diagnostics\HealthAudit;
+use WenPai\ChinaYes\Diagnostics\OnlineToolLinks;
 use WenPai\ChinaYes\Diagnostics\SecurityIntel;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -207,8 +208,9 @@ final class DiagnoseView {
 				),
 				'links'       => array(
 					array(
-						'label'    => __( '技术支持与问题反馈', 'wp-china-yes' ),
+						'label'    => __( '技术支持↗', 'wp-china-yes' ),
 						'href'     => $support_url,
+						'new_tab'  => true,
 						'official' => true,
 					),
 				),
@@ -348,6 +350,8 @@ final class DiagnoseView {
 	 * @param bool                             $recovery Whether recovery mode is active.
 	 */
 	private static function render_audit_section( array $settings, array $probes, bool $locked, bool $recovery ): void {
+		$wl          = WhiteLabel::resolve( $settings );
+		$hide_brand  = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
 		$audit       = HealthAudit::evaluate( $settings, $probes );
 		$audit_score = $audit['score'];
 		$audit_tone  = $audit['status'];
@@ -432,15 +436,17 @@ final class DiagnoseView {
 						'text'  => (string) ( $sr['pill'] ?? '' ),
 						'state' => (string) ( $sr['status'] ?? 'mute' ),
 					),
-					'control_html' => \Wenpai_Admin_UI::button_html(
-						array(
-							'label'   => __( '外链体检', 'wp-china-yes' ),
-							'href'    => (string) ( $sr['auditor_url'] ?? '' ),
-							'target'  => '_blank',
-							'variant' => 'ghost',
-							'size'    => 'sm',
+					'control_html' => ! $hide_brand
+						? \Wenpai_Admin_UI::button_html(
+							array(
+								'label'   => __( '外链体检', 'wp-china-yes' ),
+								'href'    => (string) ( $sr['auditor_url'] ?? '' ),
+								'target'  => '_blank',
+								'variant' => 'ghost',
+								'size'    => 'sm',
+							)
 						)
-					),
+						: '',
 					'attrs'        => array( 'data-wpcy-audit-item' => 'slow_resource_ruleset' ),
 				)
 			);
@@ -451,16 +457,31 @@ final class DiagnoseView {
 			$smtp_warn  = 'warn' === (string) ( $smtp['severity'] ?? '' );
 			$smtp_label = (string) ( $smtp['action_label'] ?? '' );
 			$smtp_url   = (string) ( $smtp['action_url'] ?? '' );
-			$smtp_ctl   = ( ! $smtp_ok && '' !== $smtp_label && '' !== $smtp_url )
-				? \Wenpai_Admin_UI::button_html(
+			$smtp_ctl   = '';
+			if ( ! $hide_brand ) {
+				$smtp_ctl .= \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '发信检测', 'wp-china-yes' ),
+						'href'    => OnlineToolLinks::email_domain_checker_url(),
+						'target'  => '_blank',
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				);
+			}
+			if ( ! $smtp_ok && '' !== $smtp_label && '' !== $smtp_url ) {
+				if ( '' !== $smtp_ctl ) {
+					$smtp_ctl .= ' ';
+				}
+				$smtp_ctl .= \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => $smtp_label,
 						'href'    => $smtp_url,
 						'variant' => 'ghost',
 						'size'    => 'sm',
 					)
-				)
-				: '';
+				);
+			}
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => (string) ( $smtp['icon'] ?? 'inbox' ),
@@ -679,15 +700,28 @@ final class DiagnoseView {
 						'state' => $row_state,
 					)
 				);
-			\Wenpai_Admin_UI::row(
-				array(
-					'icon'       => $row_icon,
-					'title'      => (string) ( $item['label'] ?? '' ),
-					'tip'        => (string) ( $item['tip'] ?? '' ),
-					'right_html' => $right,
-					'attrs'      => array( 'data-wpcy-security-item' => $row_id ),
-				)
+			$row_args  = array(
+				'icon'       => $row_icon,
+				'title'      => (string) ( $item['label'] ?? '' ),
+				'tip'        => (string) ( $item['tip'] ?? '' ),
+				'right_html' => $right,
+				'attrs'      => array( 'data-wpcy-security-item' => $row_id ),
 			);
+			if ( ! $hide_brand ) {
+				$tool_url = OnlineToolLinks::security_tool_url( $row_id );
+				if ( '' !== $tool_url ) {
+					$row_args['control_html'] = \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '在线核验', 'wp-china-yes' ),
+							'href'    => $tool_url,
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					);
+				}
+			}
+			\Wenpai_Admin_UI::row( $row_args );
 		}
 
 		\Wenpai_Admin_UI::card_foot(

@@ -24,7 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class SlowResourceAudit {
 
-	public const AUDITOR_URL = 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=diagnostics';
+	public const AUDITOR_URL = 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=slow_resource';
 
 	/**
 	 * Summarize current slow-resource ruleset state without triggering network I/O.
@@ -71,7 +71,7 @@ final class SlowResourceAudit {
 			'source'      => (string) $st['source'],
 			'version'     => $version,
 			'rule_count'  => $count,
-			'auditor_url' => self::AUDITOR_URL,
+			'auditor_url' => OnlineToolLinks::link_auditor_url(),
 			'fixable'     => false,
 			'weight'      => 0,
 		);

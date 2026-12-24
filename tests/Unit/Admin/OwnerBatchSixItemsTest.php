@@ -210,6 +210,7 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '已由云桥接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由萌芽接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由文风接管', $settings_takeover_html );
+		$this->assertStringContainsString( 'Google fonts 加速、网页字体托管与按需子集加载已由文风云接管；下方折叠高级区仅作停用后的回退配置。', $settings_takeover_html );
 		$this->assertStringContainsString( '已由初认接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由墨图接管', $settings_takeover_html );
 		AdminStore::$hooks['wpcy_whitelabel_entitled']         = array(

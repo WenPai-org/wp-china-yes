@@ -44,7 +44,7 @@ class CaptchaSceneWooCommerceUiTest extends TestCase {
 	public function test_settings_renders_captcha_row_and_wpcaptcha_takeover(): void {
 		$html = $this->render_page( 'wpcy-connect', Defaults::settings() );
 
-		$this->assertStringContainsString( '人机验证加速', $html );
+		$this->assertStringContainsString( 'WordYeah 人机验证加速', $html );
 		$this->assertStringContainsString( 'name="captcha_enabled"', $html );
 		$this->assertStringContainsString( 'name="captcha_mode"', $html );
 		$this->assertStringContainsString( '不做第三方反代', $html );
@@ -76,6 +76,10 @@ class CaptchaSceneWooCommerceUiTest extends TestCase {
 
 		OptionStore::$options['active_plugins'] = array();
 		$wl_plain_html                          = $this->render_page( 'wpcy-connect', $wl_settings );
+		$this->assertStringContainsString( 'WordPress.org 镜像与中文语言包', $wl_plain_html );
+		$this->assertStringNotContainsString( 'WenPai.org 镜像与中文语言包', $wl_plain_html );
+		$this->assertStringContainsString( '人机验证加速', $wl_plain_html );
+		$this->assertStringNotContainsString( 'WordYeah', $wl_plain_html );
 		$this->assertStringContainsString( '将主题与表单插件中的 reCAPTCHA 切换为官方 recaptcha.net 直连通道，保障前后端验证顺畅。', $wl_plain_html );
 		$this->assertStringNotContainsString( '文派验证', $wl_plain_html );
 	}
