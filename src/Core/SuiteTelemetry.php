@@ -95,6 +95,15 @@ final class SuiteTelemetry {
 	}
 
 	/**
+	 * Alias for `is_opted_in()` used by registration & telemetry consumers.
+	 *
+	 * @return bool
+	 */
+	public static function is_enabled(): bool {
+		return self::is_opted_in();
+	}
+
+	/**
 	 * Whether anonymous ecosystem experience & service telemetry is enabled (default ON, zero PII).
 	 *
 	 * Always returns false when `WENPAI_OFFLINE_MODE` is true. When the option has never been

@@ -245,6 +245,49 @@ if ( ! function_exists( 'wp_remote_get' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_remote_post' ) ) {
+	/**
+	 * Record an HTTP POST. Unit tests never leave the machine.
+	 *
+	 * @param string               $url  URL.
+	 * @param array<string, mixed> $args Args.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	function wp_remote_post( $url, $args = array() ) {
+		return wp_remote_get( $url, $args );
+	}
+}
+
+if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) {
+	/**
+	 * HTTP status code from a canned WP HTTP response array.
+	 *
+	 * @param mixed $response Response.
+	 * @return int
+	 */
+	function wp_remote_retrieve_response_code( $response ) {
+		if ( is_array( $response ) && isset( $response['response']['code'] ) ) {
+			return (int) $response['response']['code'];
+		}
+		return 0;
+	}
+}
+
+if ( ! function_exists( 'wp_remote_retrieve_body' ) ) {
+	/**
+	 * Body string from a canned WP HTTP response array.
+	 *
+	 * @param mixed $response Response.
+	 * @return string
+	 */
+	function wp_remote_retrieve_body( $response ) {
+		if ( is_array( $response ) && isset( $response['body'] ) && is_string( $response['body'] ) ) {
+			return $response['body'];
+		}
+		return '';
+	}
+}
+
 if ( ! function_exists( 'esc_attr' ) ) {
 	/**
 	 * Escape an attribute.

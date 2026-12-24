@@ -12,6 +12,7 @@ namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\ManifestStatusCard;
+use WenPai\ChinaYes\Admin\NoticeControl\PromoRules;
 use WenPai\ChinaYes\Admin\ProbeSnapshot;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\Checker;
@@ -438,6 +439,84 @@ final class DiagnoseView {
 					'attrs'        => array( 'data-wpcy-audit-item' => 'slow_resource_ruleset' ),
 				)
 			);
+		}
+		if ( ! empty( $audit['smtp'] ) ) {
+			$smtp       = $audit['smtp'];
+			$smtp_ok    = ! empty( $smtp['configured'] );
+			$smtp_warn  = 'warn' === (string) ( $smtp['severity'] ?? '' );
+			$smtp_label = (string) ( $smtp['action_label'] ?? '' );
+			$smtp_url   = (string) ( $smtp['action_url'] ?? '' );
+			$smtp_ctl   = ( ! $smtp_ok && '' !== $smtp_label && '' !== $smtp_url )
+				? \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => $smtp_label,
+						'href'    => $smtp_url,
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				)
+				: '';
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => (string) ( $smtp['icon'] ?? 'inbox' ),
+					'title'        => (string) ( $smtp['label'] ?? '' ),
+					'desc'         => $smtp_warn ? (string) ( $smtp['detail'] ?? '' ) : '',
+					'tip'          => $smtp_warn ? '' : (string) ( $smtp['detail'] ?? '' ),
+					'pill'         => array(
+						'text'  => (string) ( $smtp['pill'] ?? '' ),
+						'state' => (string) ( $smtp['status'] ?? 'mute' ),
+					),
+					'control_html' => $smtp_ctl,
+					'attrs'        => array( 'data-wpcy-audit-item' => 'smtp' ),
+				)
+			);
+		}
+		$ad_detected = PromoRules::detect_active_ad_plugins();
+		$hide_promo  = ! isset( $settings['admin']['hide_promo'] ) || (bool) $settings['admin']['hide_promo'];
+		if ( $ad_detected['plugin_count'] >= 1 ) {
+			if ( ! $hide_promo ) {
+				$ad_ctl = $locked
+					? ''
+					: \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '一键开启去广告', 'wp-china-yes' ),
+							'type'    => 'button',
+							'variant' => 'secondary',
+							'size'    => 'sm',
+							'attrs'   => array( 'data-wpcy-enable-hide-promo' => '1' ),
+						)
+					);
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => 'shield-check',
+						'title'        => __( '第三方插件后台去广告', 'wp-china-yes' ),
+						'desc'         => PromoRules::advisory_message( $ad_detected ),
+						'pill'         => array(
+							'text'  => __( '建议开启', 'wp-china-yes' ),
+							'state' => 'warn',
+						),
+						'control_html' => $ad_ctl,
+						'attrs'        => array( 'data-wpcy-audit-item' => 'promo_adblock' ),
+					)
+				);
+			} else {
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'  => 'shield-check',
+						'title' => __( '第三方插件后台去广告', 'wp-china-yes' ),
+						'tip'   => PromoRules::matched_summary_message( $ad_detected ),
+						'pill'  => array(
+							'text'  => sprintf(
+								/* translators: %d: matched promo rule count */
+								__( '已匹配 %d 条', 'wp-china-yes' ),
+								$ad_detected['rule_count']
+							),
+							'state' => 'ok',
+						),
+						'attrs' => array( 'data-wpcy-audit-item' => 'promo_adblock' ),
+					)
+				);
+			}
 		}
 		WorkspaceSection::render_diagnose_row( $settings );
 		\Wenpai_Admin_UI::card_foot(

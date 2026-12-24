@@ -312,6 +312,24 @@
 			});
 		});
 
+		document.querySelectorAll('[data-wpcy-enable-hide-promo="1"]').forEach(function (promoBtn) {
+			promoBtn.addEventListener('click', function () {
+				if (promoBtn.disabled) return;
+				promoBtn.disabled = true;
+				promoBtn.classList.add('is-busy');
+				api(settingsEndpoint(isNetwork), { method: 'PUT', body: { admin: { hide_promo: true } } })
+					.then(function () {
+						showToast('已开启后台去广告，正在刷新…', 'ok');
+						setTimeout(function () { window.location.reload(); }, 350);
+					})
+					.catch(function (err) {
+						promoBtn.disabled = false;
+						promoBtn.classList.remove('is-busy');
+						notify('bad', (err && err.message) || '开启后台去广告失败，请稍后重试。');
+					});
+			});
+		});
+
 		const applyPresetBtn = form ? form.querySelector('[data-wpcy-apply-preset="1"]') : null;
 		if (applyPresetBtn) {
 			applyPresetBtn.addEventListener('click', function () {

@@ -317,6 +317,23 @@
 			});
 		}
 
+		const dismissFleetBtn = document.querySelector('[data-wpcy-dismiss-fleet="1"]');
+		if (dismissFleetBtn) {
+			dismissFleetBtn.addEventListener('click', function () {
+				if (dismissFleetBtn.disabled) return;
+				dismissFleetBtn.disabled = true;
+				api('/tools/dismiss-fleet-promo', { method: 'POST' })
+					.then(function () {
+						showToast('已隐藏该多站推荐提示', 'ok');
+						setTimeout(function () { window.location.reload(); }, 350);
+					})
+					.catch(function (err) {
+						dismissFleetBtn.disabled = false;
+						notify('bad', (err && err.message) || '操作未完成，请稍后重试。');
+					});
+			});
+		}
+
 		document.querySelectorAll('[data-wpcy-quick]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				const kind = btn.getAttribute('data-wpcy-quick');

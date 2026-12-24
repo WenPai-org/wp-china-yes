@@ -89,6 +89,7 @@ trait FeaturesViewDetailsTrait {
 		$scope       = KitUi::conn_scope( $settings, $conn );
 		$notice_ctrl = ! isset( $settings['modules']['notice_control'] ) || (bool) $settings['modules']['notice_control'];
 		$hide_promo  = ! isset( $settings['admin']['hide_promo'] ) || (bool) $settings['admin']['hide_promo'];
+		$ad_detected = PromoRules::detect_active_ad_plugins();
 
 		$aside_html = '';
 		if ( ! $locked ) {
@@ -112,6 +113,28 @@ trait FeaturesViewDetailsTrait {
 			)
 		);
 		echo '<div class="wenpai-stack" data-wpcy-screen="feature-noise">';
+
+		if ( ! $hide_promo && $ad_detected['plugin_count'] >= 1 ) {
+			\Wenpai_Admin_UI::next(
+				array(
+					'state'   => 'warn',
+					'icon'    => 'shield-check',
+					'title'   => __( '检测到含高频推广条的第三方插件', 'wp-china-yes' ),
+					'desc'    => PromoRules::advisory_message( $ad_detected ),
+					'attrs'   => array( 'data-wpcy-adblock-prompt' => '1' ),
+					'actions' => $locked
+						? array()
+						: array(
+							array(
+								'label'   => __( '一键开启去广告', 'wp-china-yes' ),
+								'type'    => 'button',
+								'variant' => 'primary',
+								'attrs'   => array( 'data-wpcy-enable-hide-promo' => '1' ),
+							),
+						),
+				)
+			);
+		}
 
 		echo '<form id="wpcy-settings-form" class="wenpai-stack" data-wpcy-network="0">';
 		echo '<input type="hidden" name="profile" value="' . esc_attr( $profile ) . '">';
@@ -148,6 +171,7 @@ trait FeaturesViewDetailsTrait {
 			array(
 				'icon'         => 'shield-check',
 				'title'        => __( '隐藏第三方营销横幅', 'wp-china-yes' ),
+				'desc'         => ( $hide_promo && $ad_detected['plugin_count'] >= 1 ) ? PromoRules::matched_summary_message( $ad_detected ) : '',
 				'tip'          => $promo_tip,
 				'control_html' => KitUi::switch_control( 'hide_promo', $hide_promo, $locked ),
 			)

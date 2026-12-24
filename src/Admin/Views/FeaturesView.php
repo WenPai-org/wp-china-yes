@@ -60,6 +60,7 @@ final class FeaturesView {
 		$feeds         = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
 		$notice_ctrl   = ! isset( $settings['modules']['notice_control'] ) || (bool) $settings['modules']['notice_control'];
 		$hide_promo    = ! isset( $settings['admin']['hide_promo'] ) || (bool) $settings['admin']['hide_promo'];
+		$ad_detected   = PromoRules::detect_active_ad_plugins();
 		$noise_on      = $heartbeat || $feeds || $notice_ctrl || $hide_promo;
 		$bl_raw        = isset( $settings['modules']['site_blocklist'] ) && is_array( $settings['modules']['site_blocklist'] ) ? $settings['modules']['site_blocklist'] : array();
 		$bl_on         = ! empty( $bl_raw['enabled'] );
@@ -89,9 +90,11 @@ final class FeaturesView {
 				'desc'   => __( '收纳非关键通知、隐藏营销横幅并减少后台慢请求。', 'wp-china-yes' ),
 				'active' => $noise_on,
 				'pill'   => $noise_on ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
-				'metric' => ( $notice_ctrl || $hide_promo )
-					? __( '通知收纳已生效', 'wp-china-yes' )
-					: __( '按需开启减噪', 'wp-china-yes' ),
+				'metric' => ( $hide_promo && $ad_detected['plugin_count'] >= 1 )
+					? PromoRules::matched_summary_message( $ad_detected )
+					: ( ( $notice_ctrl || $hide_promo )
+						? __( '通知收纳已生效', 'wp-china-yes' )
+						: __( '按需开启减噪', 'wp-china-yes' ) ),
 				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'noise' ) ),
 			),
 			array(
@@ -149,6 +152,28 @@ final class FeaturesView {
 		}
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="features">';
+
+		if ( ! $hide_promo && $ad_detected['plugin_count'] >= 1 ) {
+			\Wenpai_Admin_UI::next(
+				array(
+					'state'   => 'warn',
+					'icon'    => 'shield-check',
+					'title'   => __( '检测到含高频推广条的第三方插件', 'wp-china-yes' ),
+					'desc'    => PromoRules::advisory_message( $ad_detected ),
+					'attrs'   => array( 'data-wpcy-adblock-prompt' => '1' ),
+					'actions' => $locked
+						? array()
+						: array(
+							array(
+								'label'   => __( '一键开启去广告', 'wp-china-yes' ),
+								'type'    => 'button',
+								'variant' => 'primary',
+								'attrs'   => array( 'data-wpcy-enable-hide-promo' => '1' ),
+							),
+						),
+				)
+			);
+		}
 
 		if ( ! empty( $active_mods ) ) {
 			$grid_items = array();

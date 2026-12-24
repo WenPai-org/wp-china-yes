@@ -422,7 +422,7 @@ final class OverviewView {
 
 		echo '<div class="' . esc_attr( $split_r4 ) . '">';
 		if ( null !== $ad_args ) {
-			\Wenpai_Admin_UI::ad_slot( $ad_args );
+			OverviewWidgets::render_overview_ad_slot( $ad_args );
 		}
 
 		\Wenpai_Admin_UI::card_open(

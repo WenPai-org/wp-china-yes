@@ -211,10 +211,12 @@ function wpcy_uninstall_cron_hooks(): void {
  */
 function wpcy_uninstall_golden_extras(): void {
 	delete_option( 'wpcy_telemetry_opt_in' );
+	delete_option( 'wpcy_dismiss_fleet_promo' );
 	delete_option( 'wpcy_ms_store' );
 	delete_option( '_wpcy_demo_backup' );
 	delete_option( '_wpcy_demo_state' );
 	delete_option( '_wpcy_demo_stats' );
+	delete_transient( 'wpcy_fleet_db_wp_count' );
 }
 
 function wpcy_uninstall_blog(): void {

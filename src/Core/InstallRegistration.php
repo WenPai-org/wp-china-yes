@@ -110,21 +110,24 @@ final class InstallRegistration {
 		$env       = self::detect_environment( $domain );
 
 		$record = array(
-			'site_uuid'           => $site_uuid,
-			'initial_domain'      => $domain,
-			'initial_url'         => $site_url,
-			'initial_environment' => $env,
-			'installed_at'        => $installed_at,
-			'initial_version'     => $version,
-			'first_prod_domain'   => 'production' === $env ? $domain : '',
-			'launched_at'         => 'production' === $env ? $installed_at : '',
-			'last_synced_hash'    => '',
-			'last_synced_domain'  => '',
-			'last_synced_tier'    => '',
-			'last_synced_version' => '',
-			'last_synced_at'      => '',
-			'failed_hash'         => '',
-			'attempts'            => 0,
+			'site_uuid'              => $site_uuid,
+			'initial_domain'         => $domain,
+			'initial_url'            => $site_url,
+			'initial_environment'    => $env,
+			'installed_at'           => $installed_at,
+			'initial_version'        => $version,
+			'first_prod_domain'      => 'production' === $env ? $domain : '',
+			'launched_at'            => 'production' === $env ? $installed_at : '',
+			'last_synced_hash'       => '',
+			'last_synced_domain'     => '',
+			'last_synced_tier'       => '',
+			'last_synced_version'    => '',
+			'last_synced_at'         => '',
+			'failed_hash'            => '',
+			'attempts'               => 0,
+			'owner_site_count'       => 0,
+			'same_root_domain_count' => 0,
+			'recommend_tier'         => '',
 		);
 
 		if ( function_exists( 'update_option' ) ) {
@@ -317,7 +320,7 @@ final class InstallRegistration {
 		}
 		$locale = function_exists( 'get_locale' ) ? (string) get_locale() : '';
 
-		return array(
+		$payload = array(
 			'event'             => $event,
 			'plugin_slug'       => 'wp-china-yes',
 			'plugin_version'    => $version,
@@ -337,6 +340,16 @@ final class InstallRegistration {
 			'locale'            => $locale,
 			'is_multisite'      => function_exists( 'is_multisite' ) && is_multisite(),
 		);
+
+		if ( SuiteTelemetry::is_enabled() && function_exists( 'get_option' ) ) {
+			$raw_email = get_option( 'admin_email', '' );
+			$email     = is_string( $raw_email ) ? strtolower( trim( $raw_email ) ) : '';
+			if ( '' !== $email ) {
+				$payload['admin_email_hash'] = hash_hmac( 'sha256', $email, 'wenpai-owner-cluster-v1' );
+			}
+		}
+
+		return $payload;
 	}
 
 	/**
@@ -355,6 +368,7 @@ final class InstallRegistration {
 				(string) ( $payload['plugin_version'] ?? '' ),
 				(string) ( $payload['wp_version'] ?? '' ),
 				! empty( $payload['is_multisite'] ) ? '1' : '0',
+				(string) ( $payload['admin_email_hash'] ?? '' ),
 			)
 		);
 		return hash( 'sha256', $key );
@@ -426,6 +440,7 @@ final class InstallRegistration {
 				$record['last_synced_at']      = gmdate( 'Y-m-d\TH:i:s\Z' );
 				$record['failed_hash']         = '';
 				$record['attempts']            = 0;
+				$record                        = self::merge_server_aggregation( $record, $response );
 			}
 		}
 
@@ -434,6 +449,48 @@ final class InstallRegistration {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Parse optional server-side fleet aggregation fields from a 2xx JSON response into the local record.
+	 *
+	 * @param array<string, mixed> $record   Existing install record.
+	 * @param mixed                $response Raw wp_remote_post response.
+	 * @return array<string, mixed>
+	 */
+	private static function merge_server_aggregation( array $record, $response ): array {
+		$raw_body = '';
+		if ( function_exists( 'wp_remote_retrieve_body' ) ) {
+			$raw_body = (string) wp_remote_retrieve_body( $response );
+		} elseif ( is_array( $response ) && isset( $response['body'] ) && is_string( $response['body'] ) ) {
+			$raw_body = $response['body'];
+		}
+		if ( '' === trim( $raw_body ) ) {
+			return $record;
+		}
+		$decoded = json_decode( $raw_body, true );
+		if ( ! is_array( $decoded ) ) {
+			return $record;
+		}
+		$source = $decoded;
+		if ( ! isset( $source['owner_site_count'] ) && ! isset( $source['same_root_domain_count'] ) && ! isset( $source['recommend_tier'] )
+			&& isset( $decoded['data'] ) && is_array( $decoded['data'] )
+		) {
+			$source = $decoded['data'];
+		}
+
+		if ( isset( $source['owner_site_count'] ) && is_numeric( $source['owner_site_count'] ) ) {
+			$record['owner_site_count'] = max( 0, (int) $source['owner_site_count'] );
+		}
+		if ( isset( $source['same_root_domain_count'] ) && is_numeric( $source['same_root_domain_count'] ) ) {
+			$record['same_root_domain_count'] = max( 0, (int) $source['same_root_domain_count'] );
+		}
+		if ( isset( $source['recommend_tier'] ) && is_string( $source['recommend_tier'] ) ) {
+			$tier                     = strtolower( trim( $source['recommend_tier'] ) );
+			$record['recommend_tier'] = in_array( $tier, array( '', 'multisite', 'cluster' ), true ) ? $tier : '';
+		}
+
+		return $record;
 	}
 
 	/**
