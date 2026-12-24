@@ -236,7 +236,6 @@ final class HelpView {
 			'value' => 'priority' === $tier
 				? __( '高速优选档（智能节点与体验额度）', 'wp-china-yes' )
 				: __( '基础档（仅本地功能与基础镜像）', 'wp-china-yes' ),
-			'state' => 'priority' === $tier ? 'ok' : 'mute',
 		);
 
 		$chevron   = class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
@@ -293,11 +292,7 @@ final class HelpView {
 				)
 			);
 			$switch_ctl    = $agreement_btn
-				. '<label class="wenpai-switch">'
-				. '<input type="checkbox" name="' . esc_attr( (string) $cfg['option_name'] ) . '" value="1"' . ( $opted_in ? ' checked' : '' ) . '>'
-				. '<span class="wenpai-switch__track" aria-hidden="true"></span>'
-				. '<span class="wenpai-switch__state">' . esc_html( $opted_in ? __( '已开启', 'wp-china-yes' ) : __( '已关闭', 'wp-china-yes' ) ) . '</span>'
-				. '</label>'
+				. KitUi::switch_control( (string) $cfg['option_name'], $opted_in, false )
 				. \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '保存', 'wp-china-yes' ),

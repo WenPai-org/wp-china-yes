@@ -342,6 +342,9 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '生态体验计划', $help_html );
 		$this->assertStringContainsString( '已启用，文派生态持续为此站点服务，关闭后免费云权益将降级。', $help_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $help_html );
+		$this->assertStringContainsString( 'class="wenpai-switch__input" name="wpcy_telemetry_opt_in"', $help_html );
+		$this->assertStringNotContainsString( '>ok<', $help_html );
+		$this->assertStringNotContainsString( '>mute<', $help_html );
 
 		SuiteTelemetry::set_opt_in( false );
 		$help_off_html = $this->render_page( 'wpcy', Defaults::settings(), array( 'view' => 'help' ) );
