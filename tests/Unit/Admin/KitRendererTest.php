@@ -41,11 +41,14 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '精选推荐', $overview );
 		$this->assertStringNotContainsString( 'data-wenpai-ad-dismiss', $overview );
 		$this->assertStringContainsString( '快捷应用', $overview );
-		$this->assertStringContainsString( '文派开源国内源已接管', $overview );
+		$this->assertStringContainsString( '国内自建加速源已接管', $overview );
 		$this->assertStringContainsString( '萌芽加速前后台已启用', $overview );
 		$this->assertStringContainsString( '系统内置头像', $overview );
 		$this->assertStringContainsString( '初认头像中国节点已启用', $overview );
-		$this->assertStringContainsString( '译笺翻译前后台语言已分离', $overview );
+		$this->assertStringContainsString( '译笺前后台语言已分离', $overview );
+		$this->assertStringContainsString( '免费额度生效中', $overview );
+		$this->assertStringContainsString( 'Windfonts 字体分片服务', $overview );
+		$this->assertStringContainsString( '文派心思 AI 接口服务', $overview );
 		$this->assertStringContainsString( '文派组件', $overview );
 		$this->assertStringContainsString( 'wenpai-icon-grid--5', $overview );
 		$this->assertStringNotContainsString( 'wenpai-icon-box__badge', $overview );
@@ -63,7 +66,10 @@ class KitRendererTest extends TestCase {
 		$settings = $this->render_page( 'wpcy-connect', array( 'profile' => 'crossborder' ) );
 		$this->assertStringContainsString( 'data-wpcy-screen="settings"', $settings );
 		$this->assertStringContainsString( 'wenpai-measure-wide', $settings );
-		$this->assertStringContainsString( 'WordPress.org 镜像与中文语言包', $settings );
+		$this->assertStringContainsString( 'WenPai.org 镜像与中文语言包', $settings );
+		$this->assertStringContainsString( '服务器与访客均在大陆，前后台启用国内加速。', $settings );
+		$this->assertStringContainsString( '海外访客直连保障支付顺畅，仅加速运营后台。', $settings );
+		$this->assertStringContainsString( '兼顾海内外访客，加速选项可按需细分线路。', $settings );
 		$this->assertStringContainsString( 'data-wpcy-apply-preset="1"', $settings );
 		$this->assertStringContainsString( '应用当前场景推荐', $settings );
 		$this->assertStringContainsString( 'admin_group_suite_menus', $settings );
@@ -162,6 +168,8 @@ class KitRendererTest extends TestCase {
 
 		$help = $this->render_page( 'wpcy', array(), array( 'view' => 'help' ) );
 		$this->assertStringContainsString( '帮助与支持', $help );
+		$this->assertStringContainsString( '技术支持↗', $help );
+		$this->assertStringNotContainsString( '技术支持与问题反馈', $help );
 	}
 
 	/**

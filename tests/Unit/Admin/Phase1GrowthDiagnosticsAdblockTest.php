@@ -373,11 +373,30 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		$this->assertCount( 6, $audit['items'] );
 		$this->assertArrayHasKey( 'smtp', $audit );
 
-		// DiagnoseView renders SMTP row with feiMail guidance when non-OEM.
+		// DiagnoseView renders SMTP row with feiMail guidance and Cravatar email domain checker when non-OEM.
 		$diag_html = $this->render_page( 'wpcy-diagnose', $settings );
 		$this->assertStringContainsString( 'data-wpcy-audit-item="smtp"', $diag_html );
 		$this->assertStringContainsString( '事务邮件发信通道', $diag_html );
 		$this->assertStringContainsString( '了解菲邮 SMTP', $diag_html );
+		$this->assertStringContainsString( '发信检测', $diag_html );
+		$this->assertStringContainsString( 'https://cravatar.com/email-domain-checker/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=smtp', $diag_html );
+		$this->assertStringContainsString( '外链体检', $diag_html );
+		$this->assertStringContainsString( 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=slow_resource', $diag_html );
+
+		// Security section renders 在线核验 external ghost links for all 4 rows when non-OEM.
+		$sec_html = $this->render_page( 'wpcy-diagnose', $settings, array( 'section' => 'security' ) );
+		$this->assertSame( 4, substr_count( $sec_html, '>在线核验<' ) );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/eol?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=php_eol', $sec_html );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/eol?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=wp_eol', $sec_html );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/wp-integrity?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=wp_integrity', $sec_html );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/pkg-vuln?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=pkg_vuln', $sec_html );
+
+		// Configured SMTP site still gets 发信检测 for SPF/DKIM/DMARC verification when non-OEM.
+		OptionStore::$options['active_plugins'] = array( 'feimail-smtp/feimail-smtp.php' );
+		$diag_smtp_ok                           = $this->render_page( 'wpcy-diagnose', $settings );
+		$this->assertStringContainsString( '发信检测', $diag_smtp_ok );
+		$this->assertStringNotContainsString( '了解菲邮 SMTP', $diag_smtp_ok );
+		OptionStore::$options['active_plugins'] = array();
 
 		// Under OEM white-label: neutral advice with zero third-party brand link, and configured pill is 已配置.
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array(
@@ -399,6 +418,18 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		$diag_oem_html = $this->render_page( 'wpcy-diagnose', $wl_settings );
 		$this->assertStringContainsString( '建议配置独立 SMTP 发信通道以提升到达率。', $diag_oem_html );
 		$this->assertStringNotContainsString( '了解菲邮 SMTP', $diag_oem_html );
+
+		// Under OEM hide_links: suppress 外链体检, 发信检测, and 在线核验 external buttons completely.
+		$wl_settings['admin']['whitelabel']['hide_links'] = true;
+		$diag_oem_hidden                                  = $this->render_page( 'wpcy-diagnose', $wl_settings );
+		$this->assertStringNotContainsString( '>外链体检<', $diag_oem_hidden );
+		$this->assertStringNotContainsString( '>发信检测<', $diag_oem_hidden );
+		$this->assertStringNotContainsString( 'cravatar.com/email-domain-checker', $diag_oem_hidden );
+		$this->assertStringNotContainsString( 'admincdn.com/lab/link-auditor', $diag_oem_hidden );
+
+		$sec_oem_hidden = $this->render_page( 'wpcy-diagnose', $wl_settings, array( 'section' => 'security' ) );
+		$this->assertStringNotContainsString( '>在线核验<', $sec_oem_hidden );
+		$this->assertStringNotContainsString( 'data.wenpai.net/examples/', $sec_oem_hidden );
 	}
 
 	/**

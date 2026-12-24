@@ -48,7 +48,7 @@ final class OverviewWidgets {
 		$pub_warn   = 'fallback' === $pub_res || 'down' === $pub_res;
 		$ava_warn   = 'fallback' === $ava_res || 'down' === $ava_res;
 
-		$wporg_ok_label = __( '文派开源国内源已接管', 'wp-china-yes' );
+		$wporg_ok_label = __( '国内自建加速源已接管', 'wp-china-yes' );
 		$pub_ok_map     = array(
 			'both'     => __( '萌芽加速前后台已启用', 'wp-china-yes' ),
 			'admin'    => __( '萌芽加速仅后台已启用', 'wp-china-yes' ),
@@ -61,9 +61,9 @@ final class OverviewWidgets {
 		$wpavatar_on    = ConflictDetector::is_companion_active( 'wpavatar' );
 
 		if ( $locale_follow && $noise_on ) {
-			$locale_val = __( '译笺翻译前后台语言已分离 · 已减噪', 'wp-china-yes' );
+			$locale_val = __( '译笺前后台语言已分离 · 已减噪', 'wp-china-yes' );
 		} elseif ( $locale_follow ) {
-			$locale_val = __( '译笺翻译前后台语言已分离', 'wp-china-yes' );
+			$locale_val = __( '译笺前后台语言已分离', 'wp-china-yes' );
 		} elseif ( $noise_on ) {
 			$locale_val = __( '后台通知与心跳已减噪', 'wp-china-yes' );
 		} else {
@@ -94,7 +94,7 @@ final class OverviewWidgets {
 			array(
 				'label'       => __( '系统内置头像', 'wp-china-yes' ),
 				'value'       => $wpavatar_on
-					? __( '文派头像协同接管', 'wp-china-yes' )
+					? __( '初认头像加速源已接管', 'wp-china-yes' )
 					: ( 'off' === $avatar ? __( '原始 Gravatar', 'wp-china-yes' ) : ( $ava_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : $ava_ok_label ) ),
 				'tone'        => ( ! $wpavatar_on && $ava_warn ) ? 'warn' : '',
 				'attrs'       => array( 'data-wpcy-channel' => 'cravatar' ),
@@ -175,7 +175,7 @@ final class OverviewWidgets {
 				array(
 					'id'           => 'admincdn',
 					'name'         => __( 'adminCDN 静态资源加速', 'wp-china-yes' ),
-					'usage'        => __( '基础免费额度生效中', 'wp-china-yes' ),
+					'usage'        => __( '免费额度生效中', 'wp-china-yes' ),
 					'percent'      => 24,
 					'note'         => __( '超额自动切慢速通道或按需补充', 'wp-china-yes' ),
 					'action_label' => __( '查看说明', 'wp-china-yes' ),
@@ -183,7 +183,7 @@ final class OverviewWidgets {
 				),
 				array(
 					'id'           => 'wpfonts',
-					'name'         => __( '文风中文字体分片服务', 'wp-china-yes' ),
+					'name'         => __( 'Windfonts 字体分片服务', 'wp-china-yes' ),
 					'usage'        => __( '按扩展插件同步', 'wp-china-yes' ),
 					'percent'      => 8,
 					'note'         => __( '启用文风字体后在此汇总消耗', 'wp-china-yes' ),

@@ -42,7 +42,7 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 		$overview = $this->render_page( 'wpcy' );
 		$this->assertStringContainsString( 'data-wpcy-sug-row="sug.conflict.useso-take-over-google"', $overview );
 		$this->assertStringContainsString( 'data-wpcy-sug-row="sug.conflict.wp-pinyin-slug"', $overview );
-		$this->assertStringContainsString( '文派头像协同接管', $overview );
+		$this->assertStringContainsString( '初认头像加速源已接管', $overview );
 
 		$diagnose = $this->render_page( 'wpcy-diagnose', array(), array( 'section' => 'env' ) );
 		$this->assertStringContainsString( '360 前端公共库替换（Useso）', $diagnose );

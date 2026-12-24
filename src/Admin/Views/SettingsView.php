@@ -250,7 +250,7 @@ final class SettingsView {
 
 		$render_core_row(
 			'cloud',
-			__( 'WordPress.org 镜像与中文语言包', 'wp-china-yes' ),
+			$wl_active ? __( 'WordPress.org 镜像与中文语言包', 'wp-china-yes' ) : __( 'WenPai.org 镜像与中文语言包', 'wp-china-yes' ),
 			$wpbridge_on
 				? ( $wl_active
 					? __( '生态插件目录与更新通道已由独立插件接管；下方折叠高级区仅保留停用后的回退配置。', 'wp-china-yes' )
@@ -283,7 +283,7 @@ final class SettingsView {
 			$wpfonts_on
 				? ( $wl_active
 					? __( '网页字体托管与按需子集加载已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
-					: __( '网页字体托管与按需子集加载已由文风接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' ) )
+					: __( 'Google fonts 加速、网页字体托管与按需子集加载已由文风云接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' ) )
 				: ( $wl_active
 					? __( '加速 Google Fonts 网页字体加载，异常自动回退官方源。', 'wp-china-yes' )
 					: __( '由 adminCDN 提供底层节点加速 Google Fonts 网页字体，服务文风字体生态。', 'wp-china-yes' ) ),
@@ -325,7 +325,7 @@ final class SettingsView {
 		);
 		$render_core_row(
 			'shield-check',
-			__( '人机验证加速', 'wp-china-yes' ),
+			$wl_active ? __( '人机验证加速', 'wp-china-yes' ) : __( 'WordYeah 人机验证加速', 'wp-china-yes' ),
 			$wpcaptcha_on
 				? ( $wl_active
 					? __( '登录与表单人机验证已由独立插件接管；下方折叠高级区仅保留停用后的回退配置。', 'wp-china-yes' )

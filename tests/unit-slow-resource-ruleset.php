@@ -209,7 +209,7 @@ $rs_diag         = new SlowResourceRuleset(
 $diag = SlowResourceAudit::summarize( $rs_diag, $now + 100 );
 wpcy_sr_assert( 0 === $diag_http_calls, 'SlowResourceAudit::summarize triggers 0 outbound HTTP requests' );
 wpcy_sr_assert( 'cloud_signed' === $diag['source'] && 2026120401 === $diag['version'] && 3 === $diag['rule_count'], 'SlowResourceAudit reports accurate cloud_signed summary' );
-wpcy_sr_assert( 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=diagnostics' === $diag['auditor_url'], 'SlowResourceAudit exposes expected read-only link auditor URL' );
+wpcy_sr_assert( 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=slow_resource' === $diag['auditor_url'], 'SlowResourceAudit exposes expected read-only link auditor URL' );
 $health = HealthAudit::evaluate( array(), array() );
 wpcy_sr_assert( isset( $health['slow_resource_ruleset']['auditor_url'] ) && 6 === count( $health['items'] ), 'HealthAudit::evaluate embeds slow_resource_ruleset and preserves 6 scored items' );
 

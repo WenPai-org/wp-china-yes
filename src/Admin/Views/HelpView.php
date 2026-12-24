@@ -203,8 +203,9 @@ final class HelpView {
 				),
 				'links'       => array(
 					array(
-						'label'    => __( '技术支持与问题反馈', 'wp-china-yes' ),
+						'label'    => __( '技术支持↗', 'wp-china-yes' ),
 						'href'     => $support_url,
+						'new_tab'  => true,
 						'official' => true,
 					),
 				),

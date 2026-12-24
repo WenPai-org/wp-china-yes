@@ -337,11 +337,11 @@ final class SecurityIntel {
 					'id'    => 'wp_integrity',
 					'label' => __( 'WordPress 核心文件完整性', 'wp-china-yes' ),
 					'icon'  => 'shield-check',
-					'value' => sprintf( /* translators: %s: WP version */ __( 'WP %s 暂未收录', 'wp-china-yes' ), $this->wp_version ),
-					'pill'  => __( '暂未收录', 'wp-china-yes' ),
+					'value' => sprintf( /* translators: %s: WP version */ __( 'WP %s 等待基线同步', 'wp-china-yes' ), $this->wp_version ),
+					'pill'  => __( '同步中', 'wp-china-yes' ),
 					'state' => 'mute',
 					'tip'   => '' !== $listed
-						? sprintf( /* translators: %s: indexed WP versions */ __( '当前校验库已收录的核心版本：%s；新版本校验树同步后可自动核验。', 'wp-china-yes' ), $listed )
+						? sprintf( /* translators: %s: indexed WP versions */ __( '当前校验树已覆盖 %s；新版本校验基线同步完成后将自动启用核验。', 'wp-china-yes' ), $listed )
 						: __( '当前核心版本尚未进入静态校验树。', 'wp-china-yes' ),
 				),
 				'findings' => $findings,
