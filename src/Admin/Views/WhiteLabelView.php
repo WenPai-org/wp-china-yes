@@ -284,16 +284,18 @@ final class WhiteLabelView {
 			);
 		}
 		echo '</form>';
-		self::render_legal_notice( $entitled );
+		if ( ! $entitled ) {
+			self::render_legal_notice();
+		}
 		echo '</div>';
 	}
 
 	/**
 	 * Render the quiet open-source license, trademark, and per-site grant footer.
 	 *
-	 * @param bool $entitled Whether commercial white-label license is active.
+	 * Automatically hidden once commercial white-label license is active.
 	 */
-	private static function render_legal_notice( bool $entitled ): void {
+	private static function render_legal_notice(): void {
 		$site_host = '';
 		if ( function_exists( 'home_url' ) ) {
 			$raw_url = (string) home_url();
@@ -315,21 +317,16 @@ final class WhiteLabelView {
 			}
 		}
 
-		$grant_scope = $entitled
-			? __( '商业白标（OEM）品牌定制权', 'wp-china-yes' )
-			: __( 'GPLv3+ 开源代码使用权', 'wp-china-yes' );
-		$grant_line  = '' !== $site_host
+		$grant_line = '' !== $site_host
 			? sprintf(
-				/* translators: 1: site domain, 2: license grant scope, 3: effective date text */
-				__( '授予站点 %1$s：%2$s（%3$s）', 'wp-china-yes' ),
+				/* translators: 1: site domain, 2: effective date text */
+				__( '授予站点 %1$s：开源免费使用（%2$s）', 'wp-china-yes' ),
 				$site_host,
-				$grant_scope,
 				$effective_text
 			)
 			: sprintf(
-				/* translators: 1: license grant scope, 2: effective date text */
-				__( '当前站点许可：%1$s（%2$s）', 'wp-china-yes' ),
-				$grant_scope,
+				/* translators: %s: effective date text */
+				__( '当前站点授权：开源免费使用（%s）', 'wp-china-yes' ),
 				$effective_text
 			);
 
@@ -340,7 +337,7 @@ final class WhiteLabelView {
 		echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与品牌商标声明', 'wp-china-yes' ) . '</span>';
 		echo '<a class="wpcy-oem-legal__link" href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">' . esc_html__( '用户协议 ↗', 'wp-china-yes' ) . '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wp-china-yes' ) . '</span></a>';
 		echo '</div>';
-		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '文派叶子（WPCY.COM）及文派开源生态全部 WordPress 产品功能代码均 100% 无加密，遵循 GPLv3+ 协议开源，任何个人与机构均可自由使用、修改与商用；开源许可仅涵盖代码使用权，文派®、墨图®、WPCY® 及生态各组件名称、图形标识与默认品牌署名受中国与国际商标与品牌规范保护。如需为客户交付替换品牌名、图标风格、作者署名、服务链接等自定义品牌功能，请订购文派叶子商业白标（OEM）授权。', 'wp-china-yes' ) . '</p>';
+		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '文派叶子（WPCY.COM）及文派开源生态全部 WordPress 插件代码均 100% 无加密，遵循 GNU GPLv3+ 协议开源发布，任何个人与机构均可自由下载、使用、修改及用于商业项目。上述开源协议仅适用于程序代码本身，「文派®」「墨图®」「WPCY®」及生态各产品名称、图形标识与默认品牌署名均归文派（广州）科技有限公司所有，受中国及国际商标法与品牌规范保护。如需在客户交付中替换品牌名称、图标风格、作者署名或服务入口等自定义品牌项，请订购文派叶子商业白标（OEM）授权。启用白标许可后，本声明将自动隐藏。', 'wp-china-yes' ) . '</p>';
 		echo '<div class="wpcy-oem-legal__foot">';
 		echo '<span class="wpcy-oem-legal__grant">' . esc_html( $grant_line ) . '</span>';
 		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '文派（广州）科技有限公司', 'wp-china-yes' ) . '</span>';

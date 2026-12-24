@@ -177,12 +177,34 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '建站机构 OEM', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-showcase="1"', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源许可与品牌商标声明', $wl_unentitled_html );
-		$this->assertStringContainsString( '100% 无加密，遵循 GPLv3+ 协议开源', $wl_unentitled_html );
-		$this->assertStringContainsString( '文派®、墨图®、WPCY®', $wl_unentitled_html );
-		$this->assertStringContainsString( '请订购文派叶子商业白标（OEM）授权。', $wl_unentitled_html );
+		$this->assertStringContainsString( '遵循 GNU GPLv3+ 协议开源发布', $wl_unentitled_html );
+		$this->assertStringContainsString( '「文派®」「墨图®」「WPCY®」', $wl_unentitled_html );
+		$this->assertStringContainsString( '启用白标许可后，本声明将自动隐藏。', $wl_unentitled_html );
 		$this->assertStringContainsString( '文派（广州）科技有限公司', $wl_unentitled_html );
-		$this->assertStringContainsString( 'GPLv3+ 开源代码使用权', $wl_unentitled_html );
+		$this->assertStringContainsString( '开源免费使用', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
+
+		// When commercial white-label is entitled AND enabled, the declaration auto-hides.
+		AdminStore::$hooks['wpcy_whitelabel_entitled']        = array(
+			static function () {
+				return true;
+			},
+		);
+		$wl_active_settings                                   = Defaults::settings();
+		$wl_active_settings['admin']['whitelabel']['enabled'] = true;
+		$wl_active_html                                       = $this->render_page( 'wpcy-features', $wl_active_settings, array( 'module' => 'whitelabel' ) );
+		$this->assertStringNotContainsString( 'data-wpcy-oem-legal="1"', $wl_active_html );
+		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
+
+		// First-install local record captures site_uuid, installed_at, and builds clean conversion payload.
+		$record  = \WenPai\ChinaYes\Core\InstallRegistration::ensure_local_record();
+		$payload = \WenPai\ChinaYes\Core\InstallRegistration::build_payload( $record );
+		$this->assertNotEmpty( $record['site_uuid'] );
+		$this->assertNotEmpty( $record['installed_at'] );
+		$this->assertSame( 'wp-china-yes', $payload['plugin_slug'] );
+		$this->assertSame( 'free', $payload['license_tier'] );
+		$this->assertSame( $record['site_uuid'], $payload['site_uuid'] );
+		$this->assertSame( $record['installed_at'], $payload['installed_at'] );
 		$this->assertStringContainsString( 'wenpai-field--select', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-preview-fold="1"', $wl_unentitled_html );
 		$this->assertStringContainsString( '品牌定制项', $wl_unentitled_html );
