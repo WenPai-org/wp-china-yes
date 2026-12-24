@@ -43,6 +43,7 @@ final class MultisiteStore {
 		'connectivity.public_assets.scope',
 		'connectivity.avatar',
 		'connectivity.icon_photos.enabled',
+		'connectivity.captcha',
 		'connectivity.heartbeat',
 		'connectivity.dashboard_feeds',
 	);
@@ -80,6 +81,7 @@ final class MultisiteStore {
 			'connectivity.public_assets.scope' => 'both',
 			'connectivity.avatar'              => 'cravatar_cn',
 			'connectivity.icon_photos.enabled' => 'off',
+			'connectivity.captcha'             => 'recaptcha_net',
 			'connectivity.heartbeat'           => 'off',
 			'connectivity.dashboard_feeds'     => 'allow',
 		);

@@ -20,6 +20,7 @@ use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Connectivity\AdminLocale\AdminLocaleModule;
 use WenPai\ChinaYes\Connectivity\Avatar\AvatarModule;
+use WenPai\ChinaYes\Connectivity\Captcha\CaptchaModule;
 use WenPai\ChinaYes\Connectivity\DashboardFeeds\DashboardFeedsModule;
 use WenPai\ChinaYes\Connectivity\Heartbeat\HeartbeatModule;
 use WenPai\ChinaYes\Connectivity\IconPhotos\IconPhotosModule;
@@ -29,6 +30,7 @@ use WenPai\ChinaYes\Connectivity\PublicAssets\BrowserFallbackLoader;
 use WenPai\ChinaYes\Connectivity\PublicAssets\Manifest;
 use WenPai\ChinaYes\Connectivity\PublicAssets\PublicAssetsModule;
 use WenPai\ChinaYes\Connectivity\PublicAssets\SlowResourceRuleset;
+use WenPai\ChinaYes\Connectivity\WooCommerce\WooCommerceModule;
 use WenPai\ChinaYes\Connectivity\WordPressOrg\MirrorProbe;
 use WenPai\ChinaYes\Connectivity\WordPressOrg\WordPressOrgModule;
 use WenPai\ChinaYes\Diagnostics\Checker;
@@ -314,6 +316,8 @@ final class Plugin {
 		$registry->add( new PublicAssetsModule( $config, $map, $health, $manifest, $browser_loader ) );
 
 		$registry->add( new AvatarModule( $config, $health ) );
+		$registry->add( new CaptchaModule( $config ) );
+		$registry->add( new WooCommerceModule( $config ) );
 		$registry->add( new HeartbeatModule( $config ) );
 		$registry->add( new DashboardFeedsModule( $config ) );
 		$registry->add( new AdminLocaleModule( $config ) );

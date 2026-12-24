@@ -52,6 +52,11 @@ final class Schema {
 		'off',
 	);
 
+	public const CAPTCHA = array(
+		'recaptcha_net',
+		'off',
+	);
+
 	public const PROFILES = array(
 		'domestic',
 		'crossborder',

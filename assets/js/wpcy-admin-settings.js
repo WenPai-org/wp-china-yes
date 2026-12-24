@@ -26,7 +26,105 @@
 			}
 		}
 
-		function syncAutoRecommendUi(applyValues) {
+		const initialCheckedProf = form ? form.querySelector('input[name="profile"]:checked') : null;
+		let savedProfile = initialCheckedProf ? initialCheckedProf.value : 'domestic';
+
+		function setSwitchState(input, checked) {
+			if (!input || input.disabled || input.hasAttribute('data-wpcy-net-locked')) return;
+			input.checked = !!checked;
+			const labelEl = input.parentElement && input.parentElement.querySelector('.wenpai-switch__state');
+			if (labelEl) labelEl.textContent = input.checked ? '已开启' : '未开启';
+		}
+
+		function syncScopeBadges() {
+			if (!form) return;
+			const selScope = form.querySelector('select[name="public_assets_scope"]');
+			const selPhoto = form.querySelector('select[name="icon_photos_mode"]');
+			const cdnEl = form.querySelector('input[name="public_assets_enabled"]');
+			const fontEl = form.querySelector('input[name="windfonts_fonts_enabled"]');
+			const photoEl = form.querySelector('input[name="icon_photos_enabled"]');
+			const paScope = selScope ? selScope.value : 'both';
+			const photoScope = selPhoto ? selPhoto.value : 'off';
+
+			const cdnBadge = form.querySelector('[data-wpcy-scope-badge="public_assets_enabled"]');
+			if (cdnBadge) {
+				cdnBadge.hidden = !(paScope === 'admin' && (!cdnEl || cdnEl.checked));
+			}
+			const fontBadge = form.querySelector('[data-wpcy-scope-badge="windfonts_fonts_enabled"]');
+			if (fontBadge) {
+				fontBadge.hidden = !(paScope === 'admin' && (!fontEl || fontEl.checked));
+			}
+			const photoBadge = form.querySelector('[data-wpcy-scope-badge="icon_photos_enabled"]');
+			if (photoBadge) {
+				photoBadge.hidden = !(photoScope === 'admin' && (!photoEl || photoEl.checked));
+			}
+		}
+
+		function syncAdvSummary() {
+			if (!form) return;
+			const summaryEl = form.querySelector('[data-wpcy-adv-summary="1"]');
+			if (!summaryEl) return;
+			const autoEl = form.querySelector('input[name="auto_recommend"]');
+			const selMirror = form.querySelector('select[name="wporg_mirror"]');
+			const selScope = form.querySelector('select[name="public_assets_scope"]');
+			const chkHb = form.querySelector('input[name="heartbeat"]');
+			const isAuto = !!(autoEl && autoEl.checked);
+			const mirror = selMirror ? selMirror.value : 'auto';
+			const scope = selScope ? selScope.value : 'both';
+			const hb = !!(chkHb && chkHb.checked);
+			const parts = [];
+			if (isAuto) parts.push('自动推荐');
+			parts.push(mirror === 'off' ? '直连官方源' : '国内镜像');
+			if (scope === 'off') {
+				parts.push('前端库未开启');
+			} else if (scope === 'admin') {
+				parts.push('前端库仅后台');
+			} else if (scope === 'frontend') {
+				parts.push('前端库仅前台');
+			} else {
+				parts.push('前端库已开启');
+			}
+			parts.push(hb ? '心跳已降频' : '默认心跳频率');
+			summaryEl.textContent = parts.join(' · ');
+		}
+
+		function applyPresetToControls(prof) {
+			if (!form) return;
+			const preset = profilePresets[prof];
+			if (!preset) return;
+			const selMirror = form.querySelector('select[name="wporg_mirror"]');
+			const selScope = form.querySelector('select[name="public_assets_scope"]');
+			const selAvatar = form.querySelector('select[name="avatar_source"]');
+			const selPhoto = form.querySelector('select[name="icon_photos_mode"]');
+			const selCaptcha = form.querySelector('select[name="captcha_mode"]');
+			const chkHb = form.querySelector('input[name="heartbeat"]');
+			const chkFeeds = form.querySelector('input[name="dashboard_feeds"]');
+			if (selMirror && !selMirror.hasAttribute('data-wpcy-net-locked')) selMirror.value = preset.wordpress_org;
+			if (selScope && !selScope.hasAttribute('data-wpcy-net-locked')) selScope.value = preset.public_assets;
+			if (selAvatar && !selAvatar.hasAttribute('data-wpcy-net-locked')) selAvatar.value = preset.avatar;
+			if (selPhoto && !selPhoto.hasAttribute('data-wpcy-net-locked')) selPhoto.value = preset.icon_photos;
+			if (selCaptcha && !selCaptcha.hasAttribute('data-wpcy-net-locked') && typeof preset.captcha === 'string') {
+				selCaptcha.value = preset.captcha;
+			}
+			if (chkHb && !chkHb.hasAttribute('data-wpcy-net-locked')) chkHb.checked = !!preset.heartbeat;
+			if (chkFeeds && !chkFeeds.hasAttribute('data-wpcy-net-locked')) chkFeeds.checked = !!preset.dashboard_feeds;
+
+			setSwitchState(form.querySelector('input[name="wporg_enabled"]'), preset.wordpress_org !== 'off');
+			setSwitchState(form.querySelector('input[name="public_assets_enabled"]'), preset.public_assets !== 'off');
+			setSwitchState(form.querySelector('input[name="windfonts_fonts_enabled"]'), preset.public_assets !== 'off');
+			setSwitchState(form.querySelector('input[name="avatar_enabled"]'), preset.avatar !== 'off');
+			setSwitchState(form.querySelector('input[name="icon_photos_enabled"]'), preset.icon_photos !== 'off');
+			if (typeof preset.captcha === 'string') {
+				setSwitchState(form.querySelector('input[name="captcha_enabled"]'), preset.captcha !== 'off');
+			}
+			if (preset.woocommerce && typeof preset.woocommerce === 'object') {
+				setSwitchState(form.querySelector('input[name="wc_payment_bypass"]'), !!preset.woocommerce.payment_bypass);
+				setSwitchState(form.querySelector('input[name="wc_geoip_accel"]'), !!preset.woocommerce.geoip_accel);
+				setSwitchState(form.querySelector('input[name="wc_block_admin_noise"]'), !!preset.woocommerce.block_admin_noise);
+			}
+		}
+
+		function syncAutoRecommendUi(applyValues, forcePreset) {
 			if (!form) return;
 			const autoEl = form.querySelector('input[name="auto_recommend"]');
 			const manualWrap = form.querySelector('[data-wpcy-adv-manual="1"]');
@@ -35,44 +133,45 @@
 			const isAuto = !!autoEl.checked;
 			if (hintEl) hintEl.hidden = !isAuto;
 			manualWrap.classList.toggle('wpcy-adv-manual--locked', isAuto);
-			if (isAuto && applyValues) {
+			if ((isAuto && applyValues) || forcePreset) {
 				const checkedProf = form.querySelector('input[name="profile"]:checked');
 				const prof = checkedProf ? checkedProf.value : 'domestic';
-				const preset = profilePresets[prof];
-				if (preset) {
-					const selMirror = form.querySelector('select[name="wporg_mirror"]');
-					const selScope = form.querySelector('select[name="public_assets_scope"]');
-					const selAvatar = form.querySelector('select[name="avatar_source"]');
-					const selPhoto = form.querySelector('select[name="icon_photos_mode"]');
-					const chkHb = form.querySelector('input[name="heartbeat"]');
-					const chkFeeds = form.querySelector('input[name="dashboard_feeds"]');
-					if (selMirror && !selMirror.hasAttribute('data-wpcy-net-locked')) selMirror.value = preset.wordpress_org;
-					if (selScope && !selScope.hasAttribute('data-wpcy-net-locked')) selScope.value = preset.public_assets;
-					if (selAvatar && !selAvatar.hasAttribute('data-wpcy-net-locked')) selAvatar.value = preset.avatar;
-					if (selPhoto && !selPhoto.hasAttribute('data-wpcy-net-locked')) selPhoto.value = preset.icon_photos;
-					if (chkHb && !chkHb.hasAttribute('data-wpcy-net-locked')) chkHb.checked = !!preset.heartbeat;
-					if (chkFeeds && !chkFeeds.hasAttribute('data-wpcy-net-locked')) chkFeeds.checked = !!preset.dashboard_feeds;
-				}
+				applyPresetToControls(prof);
 			}
 			manualWrap.querySelectorAll('select, input').forEach(function (ctrl) {
 				const netLocked = ctrl.hasAttribute('data-wpcy-net-locked');
 				ctrl.disabled = isAuto || netLocked;
 			});
+			syncScopeBadges();
+			syncAdvSummary();
 		}
 
 		if (form) {
+			const sceneDirtyHint = form.querySelector('[data-wpcy-scene-dirty-hint="1"]');
 			form.querySelectorAll('input[name="profile"]').forEach(function (radio) {
 				radio.addEventListener('change', function () {
 					form.querySelectorAll('.choice').forEach(function (lbl) {
 						lbl.classList.toggle('is-on', !!lbl.querySelector('input:checked'));
 					});
-					syncAutoRecommendUi(true);
+					syncAutoRecommendUi(true, true);
+					if (sceneDirtyHint) {
+						sceneDirtyHint.hidden = radio.value === savedProfile;
+					}
 				});
 			});
 			const autoRecEl = form.querySelector('input[name="auto_recommend"]');
 			if (autoRecEl) {
 				autoRecEl.addEventListener('change', function () {
-					syncAutoRecommendUi(true);
+					syncAutoRecommendUi(true, false);
+				});
+			}
+			const manualWrap = form.querySelector('[data-wpcy-adv-manual="1"]');
+			if (manualWrap) {
+				manualWrap.querySelectorAll('select, input').forEach(function (ctrl) {
+					ctrl.addEventListener('change', function () {
+						syncScopeBadges();
+						syncAdvSummary();
+					});
 				});
 			}
 		}
@@ -119,7 +218,24 @@
 					const sel = form && form.querySelector('select[name="icon_photos_mode"]');
 					if (sel) sel.value = checked ? 'on' : 'off';
 					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
-					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false); }
+					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false, false); }
+				} else if (input.name === 'captcha_enabled') {
+					patch.connectivity = { auto_recommend: false, captcha: checked ? 'recaptcha_net' : 'off' };
+					const sel = form && form.querySelector('select[name="captcha_mode"]');
+					if (sel) sel.value = checked ? 'recaptcha_net' : 'off';
+					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
+					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false, false); }
+				} else if (input.name === 'wc_payment_bypass' || input.name === 'wc_geoip_accel' || input.name === 'wc_block_admin_noise') {
+					const wcKeyMap = {
+						wc_payment_bypass: 'payment_bypass',
+						wc_geoip_accel: 'geoip_accel',
+						wc_block_admin_noise: 'block_admin_noise'
+					};
+					const wcPatch = {};
+					wcPatch[wcKeyMap[input.name]] = checked;
+					patch.connectivity = { auto_recommend: false, woocommerce: wcPatch };
+					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
+					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false, false); }
 				} else if (input.name === 'admin_locale_follow') {
 					patch.connectivity = { admin_locale_follow: checked };
 					const card = input.closest('[data-wpcy-core-card]');
@@ -137,6 +253,8 @@
 				} else if (input.name === 'allow_site_override') {
 					patch.allow_site_override = checked;
 				}
+				syncScopeBadges();
+				syncAdvSummary();
 				api(settingsEndpoint(isNetwork), { method: 'PUT', body: patch })
 					.then(function () {
 						showToast('已保存', 'ok');
@@ -147,6 +265,8 @@
 					.catch(function (err) {
 						input.checked = !checked;
 						if (labelEl) labelEl.textContent = input.checked ? '已开启' : '未开启';
+						syncScopeBadges();
+						syncAdvSummary();
 						notify('bad', err.message);
 					});
 			});
@@ -272,6 +392,19 @@
 				if (form.querySelector('select[name="icon_photos_mode"]')) {
 					connPatch.icon_photos = { enabled: String(fd.get('icon_photos_mode') || 'off') };
 				}
+				if (form.querySelector('select[name="captcha_mode"]')) {
+					connPatch.captcha = String(fd.get('captcha_mode') || 'recaptcha_net');
+				}
+				const wcPayEl = form.querySelector('input[name="wc_payment_bypass"]');
+				const wcGeoEl = form.querySelector('input[name="wc_geoip_accel"]');
+				const wcNoiseEl = form.querySelector('input[name="wc_block_admin_noise"]');
+				if (wcPayEl || wcGeoEl || wcNoiseEl) {
+					connPatch.woocommerce = {
+						payment_bypass: wcPayEl ? !!wcPayEl.checked : true,
+						geoip_accel: wcGeoEl ? !!wcGeoEl.checked : true,
+						block_admin_noise: wcNoiseEl ? !!wcNoiseEl.checked : true
+					};
+				}
 			}
 			const payload = {
 				profile: String(fd.get('profile') || 'domestic'),
@@ -333,6 +466,9 @@
 			}
 			api(settingsEndpoint(isNetwork), { method: 'PUT', body: payload })
 				.then(function () {
+					savedProfile = payload.profile;
+					const dirtyHintEl = form.querySelector('[data-wpcy-scene-dirty-hint="1"]');
+					if (dirtyHintEl) dirtyHintEl.hidden = true;
 					form.dispatchEvent(new Event('wenpai:saved', { bubbles: true }));
 					notify('ok', '设置已保存。');
 					if (payload.admin && payload.admin.whitelabel) {

@@ -178,7 +178,9 @@ trait DocumentWriterHelpersTrait {
 			$incoming['connectivity']['avatar'],
 			$incoming['connectivity']['heartbeat'],
 			$incoming['connectivity']['dashboard_feeds'],
-			$incoming['connectivity']['icon_photos']
+			$incoming['connectivity']['icon_photos'],
+			$incoming['connectivity']['captcha'],
+			$incoming['connectivity']['woocommerce']
 		);
 		return $incoming;
 	}

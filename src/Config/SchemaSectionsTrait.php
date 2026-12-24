@@ -86,6 +86,12 @@ trait SchemaSectionsTrait {
 					'default' => true,
 				),
 				'icon_photos'             => self::icon_photos(),
+				'captcha'                 => array(
+					'type'    => 'string',
+					'enum'    => self::CAPTCHA,
+					'default' => 'recaptcha_net',
+				),
+				'woocommerce'             => self::woocommerce(),
 			),
 		);
 	}
@@ -127,6 +133,39 @@ trait SchemaSectionsTrait {
 					'type'      => 'string',
 					'maxLength' => 2048,
 					'default'   => '',
+				),
+			),
+		);
+	}
+
+	/**
+	 * Conditional WooCommerce acceleration & payment protection settings.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function woocommerce(): array {
+		return array(
+			'type'                 => 'object',
+			'additionalProperties' => false,
+			'default'              => array(
+				'payment_bypass'    => true,
+				'geoip_accel'       => true,
+				'block_admin_noise' => true,
+			),
+			'properties'           => array(
+				'payment_bypass'    => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
+				'geoip_accel'       => array(
+					'type'    => 'boolean',
+					'default' => true,
+				),
+				'block_admin_noise' => array(
+					'type'    => 'boolean',
+					'default' => true,
 				),
 			),
 		);

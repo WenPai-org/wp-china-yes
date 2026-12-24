@@ -38,6 +38,8 @@ class ProfileTest extends TestCase {
 		$this->assertSame( $defaults['connectivity']['avatar'], $row['connectivity']['avatar'] );
 		$this->assertSame( $defaults['connectivity']['heartbeat'], $row['connectivity']['heartbeat'] );
 		$this->assertSame( $defaults['connectivity']['dashboard_feeds'], $row['connectivity']['dashboard_feeds'] );
+		$this->assertSame( $defaults['connectivity']['captcha'], $row['connectivity']['captcha'] );
+		$this->assertSame( $defaults['connectivity']['woocommerce'], $row['connectivity']['woocommerce'] );
 		$this->assertSame( $defaults['modules']['windfonts'], $row['modules']['windfonts'] );
 		$this->assertArrayNotHasKey( 'admin_assets', $row );
 		$this->assertArrayNotHasKey( 'admin_assets', $defaults );
@@ -73,23 +75,31 @@ class ProfileTest extends TestCase {
 		$out  = array();
 		foreach (
 			array(
-				'wordpress_org'       => array( 'auto', 'off', 'auto' ),
-				'public_assets.items' => array( $five, $five, $five ),
-				'public_assets.scope' => array( 'both', 'admin', 'admin' ),
-				'avatar'              => array( 'cravatar_cn', 'cravatar_cn', 'cravatar_cn' ),
-				'modules.windfonts'   => array( false, false, false ),
-				'heartbeat'           => array( 'off', 'on', 'on' ),
-				'dashboard_feeds'     => array( 'allow', 'block', 'block' ),
+				'wordpress_org'                 => array( 'auto', 'off', 'auto' ),
+				'public_assets.items'           => array( $five, $five, $five ),
+				'public_assets.scope'           => array( 'both', 'admin', 'admin' ),
+				'avatar'                        => array( 'cravatar_cn', 'cravatar_cn', 'cravatar_cn' ),
+				'modules.windfonts'             => array( false, false, false ),
+				'heartbeat'                     => array( 'off', 'on', 'on' ),
+				'dashboard_feeds'               => array( 'allow', 'block', 'block' ),
+				'captcha'                       => array( 'recaptcha_net', 'off', 'recaptcha_net' ),
+				'woocommerce.payment_bypass'    => array( true, true, true ),
+				'woocommerce.geoip_accel'       => array( true, true, true ),
+				'woocommerce.block_admin_noise' => array( true, false, true ),
 			) as $key => $values
 		) {
 			$paths                        = array(
-				'wordpress_org'       => 'connectivity.wordpress_org',
-				'public_assets.items' => 'connectivity.public_assets.items',
-				'public_assets.scope' => 'connectivity.public_assets.scope',
-				'avatar'              => 'connectivity.avatar',
-				'modules.windfonts'   => 'modules.windfonts',
-				'heartbeat'           => 'connectivity.heartbeat',
-				'dashboard_feeds'     => 'connectivity.dashboard_feeds',
+				'wordpress_org'                 => 'connectivity.wordpress_org',
+				'public_assets.items'           => 'connectivity.public_assets.items',
+				'public_assets.scope'           => 'connectivity.public_assets.scope',
+				'avatar'                        => 'connectivity.avatar',
+				'modules.windfonts'             => 'modules.windfonts',
+				'heartbeat'                     => 'connectivity.heartbeat',
+				'dashboard_feeds'               => 'connectivity.dashboard_feeds',
+				'captcha'                       => 'connectivity.captcha',
+				'woocommerce.payment_bypass'    => 'connectivity.woocommerce.payment_bypass',
+				'woocommerce.geoip_accel'       => 'connectivity.woocommerce.geoip_accel',
+				'woocommerce.block_admin_noise' => 'connectivity.woocommerce.block_admin_noise',
 			);
 			$path                         = $paths[ $key ];
 			$out[ $key . ' domestic' ]    = array( 'domestic', $path, $values[0] );
@@ -120,6 +130,10 @@ class ProfileTest extends TestCase {
 		$this->assertSame( 'cravatar_cn', $out['connectivity']['avatar'] );
 		$this->assertSame( 'on', $out['connectivity']['heartbeat'] );
 		$this->assertSame( 'block', $out['connectivity']['dashboard_feeds'] );
+		$this->assertSame( 'off', $out['connectivity']['captcha'] );
+		$this->assertTrue( $out['connectivity']['woocommerce']['payment_bypass'] );
+		$this->assertTrue( $out['connectivity']['woocommerce']['geoip_accel'] );
+		$this->assertFalse( $out['connectivity']['woocommerce']['block_admin_noise'] );
 		$this->assertArrayNotHasKey( 'admin_assets', $out );
 		$this->assertFalse( $out['modules']['windfonts'] );
 		$this->assertFalse( $out['modules']['notice_control'] );
@@ -178,6 +192,10 @@ class ProfileTest extends TestCase {
 		$this->assertSame( 'allow', $row['connectivity']['dashboard_feeds'] );
 		$this->assertSame( 'on', $row['connectivity']['icon_photos']['enabled'] );
 		$this->assertSame( '', $row['connectivity']['icon_photos']['mirrored_base'] );
+		$this->assertSame( 'off', $row['connectivity']['captcha'] );
+		$this->assertTrue( $row['connectivity']['woocommerce']['payment_bypass'] );
+		$this->assertTrue( $row['connectivity']['woocommerce']['geoip_accel'] );
+		$this->assertFalse( $row['connectivity']['woocommerce']['block_admin_noise'] );
 		$this->assertArrayNotHasKey( 'admin_assets', $row );
 	}
 
