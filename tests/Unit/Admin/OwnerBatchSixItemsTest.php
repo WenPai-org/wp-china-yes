@@ -197,7 +197,8 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-wpcy-oem-legal="1"', $wl_active_html );
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
 
-		// First-install local record captures site_uuid, installed_at, and builds clean conversion payload.
+		// First-install local record captures site_uuid, installed_at, skips local/dev sync,
+		// and detects dev->prod launch, domain migration, and free->oem conversion deltas.
 		$record  = \WenPai\ChinaYes\Core\InstallRegistration::ensure_local_record();
 		$payload = \WenPai\ChinaYes\Core\InstallRegistration::build_payload( $record );
 		$this->assertNotEmpty( $record['site_uuid'] );
@@ -206,6 +207,58 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertSame( 'free', $payload['license_tier'] );
 		$this->assertSame( $record['site_uuid'], $payload['site_uuid'] );
 		$this->assertSame( $record['installed_at'], $payload['installed_at'] );
+
+		// Environment & private host guards prevent local/dev/staging noise from hitting license server.
+		$this->assertSame( 'local', \WenPai\ChinaYes\Core\InstallRegistration::detect_environment( 'localhost' ) );
+		$this->assertSame( 'local', \WenPai\ChinaYes\Core\InstallRegistration::detect_environment( '127.0.0.1' ) );
+		$this->assertSame( 'local', \WenPai\ChinaYes\Core\InstallRegistration::detect_environment( '192.168.1.50' ) );
+		$this->assertSame( 'local', \WenPai\ChinaYes\Core\InstallRegistration::detect_environment( 'demo.local' ) );
+		$this->assertSame( 'local', \WenPai\ChinaYes\Core\InstallRegistration::detect_environment( 'site.test' ) );
+		$this->assertSame( 'staging', \WenPai\ChinaYes\Core\InstallRegistration::detect_environment( 'staging.wenpai.org' ) );
+		$this->assertSame( 'production', \WenPai\ChinaYes\Core\InstallRegistration::detect_environment( 'wenpai.org' ) );
+		$this->assertFalse( \WenPai\ChinaYes\Core\InstallRegistration::should_sync( $record ) );
+
+		// Lifecycle delta detection: dev->prod launch and prod->prod domain migration.
+		$dev_record = array_merge(
+			$record,
+			array(
+				'initial_domain'      => 'localhost',
+				'initial_environment' => 'local',
+				'initial_url'         => 'https://client-shop.cn',
+			)
+		);
+		$migrated   = array_merge(
+			$record,
+			array(
+				'initial_domain'      => 'old-shop.cn',
+				'initial_environment' => 'production',
+				'last_synced_domain'  => 'old-shop.cn',
+				'last_synced_tier'    => 'free',
+			)
+		);
+		$hash_a     = \WenPai\ChinaYes\Core\InstallRegistration::payload_sync_hash(
+			array(
+				'site_uuid'      => $record['site_uuid'],
+				'site_domain'    => 'old-shop.cn',
+				'license_tier'   => 'free',
+				'plugin_version' => '4.0.0',
+				'wp_version'     => '7.2',
+				'is_multisite'   => false,
+			)
+		);
+		$hash_b     = \WenPai\ChinaYes\Core\InstallRegistration::payload_sync_hash(
+			array(
+				'site_uuid'      => $record['site_uuid'],
+				'site_domain'    => 'old-shop.cn',
+				'license_tier'   => 'oem',
+				'plugin_version' => '4.0.0',
+				'wp_version'     => '7.2',
+				'is_multisite'   => false,
+			)
+		);
+		$this->assertNotSame( $hash_a, $hash_b );
+		$this->assertNotEmpty( $dev_record['site_uuid'] );
+		$this->assertNotEmpty( $migrated['last_synced_domain'] );
 		$this->assertStringContainsString( 'wenpai-field--select', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-preview-fold="1"', $wl_unentitled_html );
 		$this->assertStringContainsString( '品牌定制项', $wl_unentitled_html );
