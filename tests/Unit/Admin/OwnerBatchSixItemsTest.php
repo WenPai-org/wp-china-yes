@@ -170,14 +170,25 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( 'wl_author_name', $wl_html );
 		$this->assertStringContainsString( 'wl_author_uri', $wl_html );
 
-		// Unentitled WhiteLabelView displays 建站机构 OEM title and open-source/trademark notice.
+		// Unentitled WhiteLabelView displays 建站机构 OEM title, marketing showcase, and verbatim GPLv3+ / trademark declaration.
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
 		$wl_unentitled_html                            = $this->render_page( 'wpcy-features', Defaults::settings(), array( 'module' => 'whitelabel' ) );
 		$this->assertStringContainsString( '建站机构 OEM', $wl_unentitled_html );
+		$this->assertStringContainsString( 'data-wpcy-oem-showcase="1"', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源许可与品牌商标声明', $wl_unentitled_html );
-		$this->assertStringContainsString( '100% 开源无加密', $wl_unentitled_html );
-		$this->assertStringContainsString( 'GPLv3+', $wl_unentitled_html );
+		$this->assertStringContainsString( '100% 无加密，遵循 GPLv3+ 协议开源', $wl_unentitled_html );
+		$this->assertStringContainsString( '文派®、墨图®、WPCY®', $wl_unentitled_html );
+		$this->assertStringContainsString( '请订购文派叶子商业白标（OEM）授权。', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
+		$this->assertStringContainsString( 'wenpai-field--select', $wl_unentitled_html );
+
+		// News module card & detail page are always enabled with a read-only `已开启` pill (no disable toggle).
+		$features_news_html = $this->render_page( 'wpcy-features', Defaults::settings() );
+		$this->assertStringNotContainsString( 'name="admin_news_enabled"', $features_news_html );
+		$news_detail_html = $this->render_page( 'wpcy-features', Defaults::settings(), array( 'module' => 'news' ) );
+		$this->assertStringNotContainsString( 'name="admin_news_enabled"', $news_detail_html );
+		$this->assertStringContainsString( '已开启', $news_detail_html );
+		$this->assertStringContainsString( '查看建站机构 OEM', $news_detail_html );
 
 		$this->assertStringContainsString( 'wl_icon_style', $wl_html );
 		$this->assertStringContainsString( 'wl_agency_mode', $wl_html );
