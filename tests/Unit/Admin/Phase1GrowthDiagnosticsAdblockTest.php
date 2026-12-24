@@ -373,28 +373,59 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		$this->assertCount( 6, $audit['items'] );
 		$this->assertArrayHasKey( 'smtp', $audit );
 
-		// DiagnoseView renders ecosystem audit links, single feiMail SMTP button, and Modiqi open tools when non-OEM.
+		// DiagnoseView renders ecosystem audit links, feiMail DNS checker, and 3 real local-status rows (no generic 70+ row).
 		$diag_html = $this->render_page( 'wpcy-diagnose', $settings );
 		$this->assertStringContainsString( 'data-wpcy-audit-item="smtp"', $diag_html );
 		$this->assertStringContainsString( '事务邮件发信通道', $diag_html );
 		$this->assertStringNotContainsString( '了解菲邮 SMTP', $diag_html );
 		$this->assertStringNotContainsString( '前往安装菲邮', $diag_html );
 		$this->assertStringContainsString( '发信检测', $diag_html );
-		$this->assertStringContainsString( 'https://feimail.com/smtp/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=smtp', $diag_html );
+		$this->assertStringContainsString( 'https://feimail.com/dns/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=smtp', $diag_html );
 		$this->assertStringContainsString( '接口测试', $diag_html );
 		$this->assertStringContainsString( 'https://wpcy.com/checker?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=wporg', $diag_html );
 		$this->assertStringContainsString( '资源体检', $diag_html );
+		$this->assertStringContainsString( 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=public_assets', $diag_html );
 		$this->assertStringContainsString( '头像体检', $diag_html );
 		$this->assertStringContainsString( 'https://cravatar.com/site-audit/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=avatar', $diag_html );
-		$this->assertStringContainsString( '工具箱', $diag_html );
-		$this->assertStringContainsString( 'https://admincdn.com/lab/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=conflicts', $diag_html );
+		$this->assertStringContainsString( '速度体检', $diag_html );
+		$this->assertStringContainsString( 'https://tools.modiqi.com/tools/wp-speed-fonts?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=conflicts', $diag_html );
+		$this->assertStringNotContainsString( '>工具箱<', $diag_html );
 		$this->assertStringContainsString( '节点测试', $diag_html );
 		$this->assertStringContainsString( 'https://wpcy.com/checker?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=probes', $diag_html );
 		$this->assertStringContainsString( '外链体检', $diag_html );
 		$this->assertStringContainsString( 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=slow_resource', $diag_html );
-		$this->assertStringContainsString( 'data-wpcy-audit-item="modiqi_tools"', $diag_html );
-		$this->assertStringContainsString( '莫蒂奇开放工具', $diag_html );
-		$this->assertStringContainsString( 'https://tools.modiqi.com/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=modiqi_tools', $diag_html );
+
+		// Generic 70+ / 打开工具箱 row is removed from #wpcy-audit and replaced with 3 real local-status rows.
+		$this->assertStringNotContainsString( 'data-wpcy-audit-item="modiqi_tools"', $diag_html );
+		$this->assertStringNotContainsString( '70+ 工具', $diag_html );
+		$this->assertStringNotContainsString( '打开工具箱', $diag_html );
+
+		$this->assertStringContainsString( 'data-wpcy-audit-item="https_security"', $diag_html );
+		$this->assertStringContainsString( 'HTTPS 与安全响应头', $diag_html );
+		$this->assertStringContainsString( '建议启用 HTTPS', $diag_html );
+		$this->assertStringContainsString( '安全头体检', $diag_html );
+		$this->assertStringContainsString( 'https://tools.modiqi.com/tools/http-security?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=http_security', $diag_html );
+
+		$this->assertStringContainsString( 'data-wpcy-audit-item="seo_sitemap"', $diag_html );
+		$this->assertStringContainsString( '搜索引擎收录与 Sitemap', $diag_html );
+		$this->assertStringContainsString( '允许收录', $diag_html );
+		$this->assertStringContainsString( '收录体检', $diag_html );
+		$this->assertStringContainsString( 'https://tools.modiqi.com/tools/sitemap?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=sitemap', $diag_html );
+
+		$this->assertStringContainsString( 'data-wpcy-audit-item="ai_crawlers"', $diag_html );
+		$this->assertStringContainsString( 'AI 爬虫与 llms.txt 可见度', $diag_html );
+		$this->assertStringContainsString( '未配置', $diag_html );
+		$this->assertStringContainsString( 'AI 爬虫检测', $diag_html );
+		$this->assertStringContainsString( 'https://tools.modiqi.com/tools/ai-crawlers?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=ai_crawlers', $diag_html );
+
+		// Local status pills reflect real WordPress options & active companion state.
+		OptionStore::$options['blog_public']    = '0';
+		OptionStore::$options['active_plugins'] = array( 'wpmind/wpmind.php' );
+		$diag_toggled                           = $this->render_page( 'wpcy-diagnose', $settings );
+		$this->assertStringContainsString( '已禁止索引', $diag_toggled );
+		$this->assertStringContainsString( '已就绪', $diag_toggled );
+		OptionStore::$options['blog_public']    = '1';
+		OptionStore::$options['active_plugins'] = array();
 
 		// Security section renders 在线核验 external ghost links for all 4 rows when non-OEM.
 		$sec_html = $this->render_page( 'wpcy-diagnose', $settings, array( 'section' => 'security' ) );
@@ -432,15 +463,24 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		$this->assertStringContainsString( '建议配置独立 SMTP 发信通道以提升到达率。', $diag_oem_html );
 		$this->assertStringNotContainsString( '了解菲邮 SMTP', $diag_oem_html );
 
-		// Under OEM hide_links: suppress all external ecosystem tool links across Audit, Security, and Tools sections.
+		// Under OEM hide_links: suppress all external ecosystem tool links across Audit, Security, and Tools sections,
+		// while preserving the 3 real local-status rows cleanly without external buttons.
 		$wl_settings['admin']['whitelabel']['hide_links'] = true;
 		$diag_oem_hidden                                  = $this->render_page( 'wpcy-diagnose', $wl_settings );
+		$this->assertStringContainsString( 'data-wpcy-audit-item="https_security"', $diag_oem_hidden );
+		$this->assertStringContainsString( 'data-wpcy-audit-item="seo_sitemap"', $diag_oem_hidden );
+		$this->assertStringContainsString( 'data-wpcy-audit-item="ai_crawlers"', $diag_oem_hidden );
 		$this->assertStringNotContainsString( '>外链体检<', $diag_oem_hidden );
 		$this->assertStringNotContainsString( '>发信检测<', $diag_oem_hidden );
 		$this->assertStringNotContainsString( '>接口测试<', $diag_oem_hidden );
 		$this->assertStringNotContainsString( '>资源体检<', $diag_oem_hidden );
 		$this->assertStringNotContainsString( '>头像体检<', $diag_oem_hidden );
 		$this->assertStringNotContainsString( '>节点测试<', $diag_oem_hidden );
+		$this->assertStringNotContainsString( '>速度体检<', $diag_oem_hidden );
+		$this->assertStringNotContainsString( '>安全头体检<', $diag_oem_hidden );
+		$this->assertStringNotContainsString( '>收录体检<', $diag_oem_hidden );
+		$this->assertStringNotContainsString( '>AI 爬虫检测<', $diag_oem_hidden );
+		$this->assertStringNotContainsString( 'feimail.com/dns', $diag_oem_hidden );
 		$this->assertStringNotContainsString( 'feimail.com/smtp', $diag_oem_hidden );
 		$this->assertStringNotContainsString( 'wpcy.com/checker', $diag_oem_hidden );
 		$this->assertStringNotContainsString( 'cravatar.com/site-audit', $diag_oem_hidden );
