@@ -150,6 +150,9 @@ final class Plugin {
 			MultisiteStore::register_cleanup_hook();
 			MultisiteStore::register_menu_guard();
 			SuiteTelemetry::init();
+			if ( class_exists( '\WenPai\PluginCore\Ecosystem\InstallTab' ) ) {
+				\WenPai\PluginCore\Ecosystem\InstallTab::boot( 'wp-china-yes' );
+			}
 			if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'init' ) ) {
 				add_action(
 					'init',

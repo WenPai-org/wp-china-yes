@@ -35,6 +35,20 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 		private static $top_pages = array();
 
 		/**
+		 * Network Admin page slugs registered through register() (kit 0.18.2).
+		 *
+		 * @var array<string, true>
+		 */
+		private static $network_pages = array();
+
+		/**
+		 * Network Admin top-level hub / grouped submenu slugs mapped to capability (kit 0.18.2).
+		 *
+		 * @var array<string, string>
+		 */
+		private static $network_top_pages = array();
+
+		/**
 		 * Legacy 3.x page slugs mapped to canonical 4.0 slug (kit 0.12.0).
 		 *
 		 * @var array<string, string>
@@ -98,13 +112,64 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 			}
 
 			if ( ! empty( $args['network'] ) ) {
-				if ( ! empty( $args['top_level'] ) && function_exists( 'add_menu_page' ) ) {
+				self::$network_pages[ $slug ] = true;
+				if ( ! empty( $args['top_level'] ) ) {
+					self::$top_pages[ $slug ]         = $cap;
+					self::$network_top_pages[ $slug ] = $cap;
+					self::ensure_redirect_hooks();
 					$icon = isset( $args['icon'] ) ? (string) $args['icon'] : '';
 					$pos  = isset( $args['position'] ) ? $args['position'] : null;
-					return add_menu_page( $title, $label, $cap, $slug, $cb, $icon, $pos );
+					$hook = function_exists( 'add_menu_page' ) ? add_menu_page( $title, $label, $cap, $slug, $cb, $icon, $pos ) : false;
+					if ( is_string( $hook ) && '' !== $hook ) {
+						self::$hooks[ $slug ] = $hook;
+					}
+					if ( ! empty( $args['submenus'] ) && is_array( $args['submenus'] ) && function_exists( 'add_submenu_page' ) ) {
+						foreach ( $args['submenus'] as $sub ) {
+							if ( ! is_array( $sub ) || empty( $sub['slug'] ) ) {
+								continue;
+							}
+							$sub_slug  = sanitize_key( (string) $sub['slug'] );
+							$sub_label = isset( $sub['label'] ) ? (string) $sub['label'] : $sub_slug;
+							$sub_title = isset( $sub['title'] ) ? (string) $sub['title'] : $sub_label;
+							$sub_cap   = isset( $sub['capability'] ) ? (string) $sub['capability'] : $cap;
+							$sub_cb    = isset( $sub['render'] ) ? $sub['render'] : $cb;
+							$parent    = array_key_exists( 'parent', $sub ) ? $sub['parent'] : $slug;
+							if ( '' === $sub_slug ) {
+								continue;
+							}
+							self::$pages[ $sub_slug ]             = true;
+							self::$network_pages[ $sub_slug ]     = true;
+							self::$top_pages[ $sub_slug ]         = $sub_cap;
+							self::$network_top_pages[ $sub_slug ] = $sub_cap;
+							$sub_hook                             = add_submenu_page( $parent, $sub_title, $sub_label, $sub_cap, $sub_slug, $sub_cb );
+							if ( is_string( $sub_hook ) && '' !== $sub_hook ) {
+								self::$hooks[ $sub_slug ] = $sub_hook;
+							}
+						}
+					}
+					return $hook;
+				}
+
+				$network_parent = '';
+				if ( function_exists( 'apply_filters' ) ) {
+					$network_parent = sanitize_key( (string) apply_filters( 'wenpai_admin_ui_network_parent_slug', '', $slug, $args ) );
+				}
+				if ( '' !== $network_parent && $network_parent !== $slug && function_exists( 'add_submenu_page' ) ) {
+					self::$top_pages[ $slug ]         = $cap;
+					self::$network_top_pages[ $slug ] = $cap;
+					self::ensure_redirect_hooks();
+					$hook = add_submenu_page( $network_parent, $title, $label, $cap, $slug, $cb );
+					if ( is_string( $hook ) && '' !== $hook ) {
+						self::$hooks[ $slug ] = $hook;
+					}
+					return $hook;
 				}
 				if ( function_exists( 'add_submenu_page' ) ) {
-					return add_submenu_page( 'settings.php', $title, $label, $cap, $slug, $cb );
+					$hook = add_submenu_page( 'settings.php', $title, $label, $cap, $slug, $cb );
+					if ( is_string( $hook ) && '' !== $hook ) {
+						self::$hooks[ $slug ] = $hook;
+					}
+					return $hook;
 				}
 				return false;
 			}
@@ -220,7 +285,11 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 			if ( isset( self::$legacy_aliases[ $clean ] ) ) {
 				$clean = self::$legacy_aliases[ $clean ];
 			}
-			$base         = self::is_top_level( $clean ) ? 'admin.php' : 'options-general.php';
+			$is_net       = isset( self::$network_pages[ $clean ] ) || isset( self::$network_top_pages[ $clean ] );
+			$default_base = $is_net
+				? ( isset( self::$network_top_pages[ $clean ] ) || self::is_top_level( $clean ) ? 'admin.php' : 'settings.php' )
+				: ( self::is_top_level( $clean ) ? 'admin.php' : 'options-general.php' );
+			$base         = $default_base;
 			$parent_pages = isset( $GLOBALS['_parent_pages'] ) && is_array( $GLOBALS['_parent_pages'] ) ? $GLOBALS['_parent_pages'] : array();
 			if ( array_key_exists( $clean, $parent_pages ) && is_string( $parent_pages[ $clean ] ) ) {
 				$parent = trim( $parent_pages[ $clean ] );
@@ -228,8 +297,9 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 					$base = $parent;
 				}
 			}
-			$query = array_merge( array( 'page' => $clean ), (array) $args );
-			return add_query_arg( $query, admin_url( $base ) );
+			$query  = array_merge( array( 'page' => $clean ), (array) $args );
+			$target = ( $is_net && function_exists( 'network_admin_url' ) ) ? network_admin_url( $base ) : admin_url( $base );
+			return add_query_arg( $query, $target );
 		}
 
 		/**
@@ -269,12 +339,15 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 				$candidates[] = $clean;
 			}
 			$parent_pages = isset( $GLOBALS['_parent_pages'] ) && is_array( $GLOBALS['_parent_pages'] ) ? $GLOBALS['_parent_pages'] : array();
+			$in_network   = function_exists( 'is_network_admin' ) && is_network_admin();
 			foreach ( $candidates as $cand ) {
 				if ( array_key_exists( $cand, $parent_pages ) ) {
 					$parent = is_string( $parent_pages[ $cand ] ) ? $parent_pages[ $cand ] : '';
 					$base   = ( '' !== $parent && '.php' === substr( $parent, -4 ) ) ? $parent : 'admin.php';
 					$query  = array_merge( array( 'page' => $cand ), (array) $args );
-					return add_query_arg( $query, admin_url( $base ) );
+					$use_nt = isset( self::$network_pages[ $cand ] ) || $in_network;
+					$prefix = ( $use_nt && function_exists( 'network_admin_url' ) ) ? network_admin_url( $base ) : admin_url( $base );
+					return add_query_arg( $query, $prefix );
 				}
 			}
 			return self::url( $menu_slug, $args );
@@ -299,10 +372,8 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 		 * Redirect top-level hub pages opened via `options-general.php?page=...` or legacy 3.x slugs to `admin.php?page=...`.
 		 */
 		public static function maybe_redirect_canonical() {
-			if ( function_exists( 'is_network_admin' ) && is_network_admin() ) {
-				return;
-			}
-			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing check.
+			$in_network = function_exists( 'is_network_admin' ) && is_network_admin();
+			$page       = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( (string) $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only routing check.
 			if ( '' === $page ) {
 				return;
 			}
@@ -315,7 +386,11 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 				if ( '' === $script && isset( $_SERVER['SCRIPT_NAME'] ) ) {
 					$script = basename( sanitize_text_field( wp_unslash( (string) $_SERVER['SCRIPT_NAME'] ) ) );
 				}
-				if ( 'options-general.php' === $script && self::is_top_level( $page ) ) {
+				if ( $in_network ) {
+					if ( 'settings.php' === $script && isset( self::$network_top_pages[ $page ] ) ) {
+						$target = $page;
+					}
+				} elseif ( 'options-general.php' === $script && self::is_top_level( $page ) ) {
 					$target = $page;
 				}
 			}
@@ -324,7 +399,8 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 				return;
 			}
 
-			$cap = isset( self::$top_pages[ $target ] ) ? self::$top_pages[ $target ] : 'manage_options';
+			$default_cap = $in_network ? 'manage_network_options' : 'manage_options';
+			$cap         = isset( self::$top_pages[ $target ] ) ? self::$top_pages[ $target ] : $default_cap;
 			if ( function_exists( 'current_user_can' ) && ! current_user_can( $cap ) ) {
 				return;
 			}
@@ -351,11 +427,13 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 		 * @internal
 		 */
 		public static function reset_for_tests() {
-			self::$pages           = array();
-			self::$top_pages       = array();
-			self::$legacy_aliases  = array();
-			self::$hooks           = array();
-			self::$redirect_hooked = false;
+			self::$pages             = array();
+			self::$top_pages         = array();
+			self::$network_pages     = array();
+			self::$network_top_pages = array();
+			self::$legacy_aliases    = array();
+			self::$hooks             = array();
+			self::$redirect_hooked   = false;
 		}
 
 		/**

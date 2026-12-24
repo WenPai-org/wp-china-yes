@@ -482,6 +482,42 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 		}
 
 		/**
+		 * Return the standard minimalist external-link arrow with screen-reader hint (copy.md #19881).
+		 *
+		 * @since 0.18.2
+		 *
+		 * @param string $sr_text Screen-reader hint text.
+		 * @return string
+		 */
+		public static function external_arrow_html( $sr_text = '（在新标签页打开）' ) {
+			$out = '<span aria-hidden="true"> ↗</span>';
+			if ( '' !== (string) $sr_text ) {
+				$out .= '<span class="screen-reader-text">' . esc_html( (string) $sr_text ) . '</span>';
+			}
+			return $out;
+		}
+
+		/**
+		 * Return an accessible cross-site external action link with trailing `↗` arrow.
+		 *
+		 * @since 0.18.2
+		 *
+		 * @param string $url   Destination URL.
+		 * @param string $label Visible link text.
+		 * @param array  $args  Optional attributes: class, sr_text.
+		 * @return string
+		 */
+		public static function external_link_html( $url, $label, $args = array() ) {
+			$class   = isset( $args['class'] ) ? trim( (string) $args['class'] ) : '';
+			$sr_text = isset( $args['sr_text'] ) ? (string) $args['sr_text'] : '（在新标签页打开）';
+			$attr    = '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '';
+			return '<a' . $attr . ' href="' . esc_url( (string) $url ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html( (string) $label )
+				. self::external_arrow_html( $sr_text )
+				. '</a>';
+		}
+
+		/**
 		 * Delegate to render_button_html().
 		 *
 		 * @param array $args Arguments.

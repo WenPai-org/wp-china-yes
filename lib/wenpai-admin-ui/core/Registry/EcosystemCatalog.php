@@ -141,7 +141,7 @@ final class EcosystemCatalog {
 				'label'           => 'WPMind 文派心思 AI 网关',
 				'tier'            => 2,
 				'mode'            => 'cloud_byo',
-				'domains'         => array( 'api.wpmind.com', 'mind-api.wenpai.net' ),
+				'domains'         => array( 'mind-api.wenpai.net' ),
 				'data_boundary'   => '主动提交的 AI 提示词上下文与模型推理参数',
 				'disable_impact'  => '停用后隐藏 AI 摘要/翻译/复判入口；支持开源版切换自有 OpenAI 兼容端点（BYOK）',
 				'default_enabled' => true,

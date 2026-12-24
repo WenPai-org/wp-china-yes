@@ -12,7 +12,7 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 == Description ==
 
-文派叶子（WPCY.COM）面向中国大陆 WordPress 站点，提供 WordPress.org 镜像加速与自动故障回源、Cravatar 头像加速、公共前端资源加速、文派多站点全网统筹与三司云服务工作空间接入能力。
+文派叶子（WPCY.COM）面向中国大陆 WordPress 站点，提供 WordPress.org 镜像加速与自动故障回源、Cravatar 头像加速、公共前端资源加速、文派多站点全网统筹与云服务工作空间接入能力。
 
 4.0.0 要求站点运行 **PHP 8.0 及以上**（`Requires PHP: 8.0`），并支持从 3.x 配置自动平滑迁移；旧版 3.9.3 仍在运行 PHP 7.4 的站点须先升级 PHP 至 8.0+ 后再更新。
 
@@ -26,11 +26,11 @@ License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
 = 4.0.0 =
 
-* **升级前提**：最低 PHP 版本提升至 **PHP 8.0**（`Requires PHP: 8.0`），兼容至 WordPress 7.2；支持从 3.9.3 配置平滑无损迁移。
-* 全新 4.0 架构与后台界面：接入 `wenpai-admin-ui v0.17.0` 与 `wenpai-plugin-core v0.2.0` 双核底座，提供概览、设置、功能、服务、通行证与诊断分屏工作台。
-* 新增文派多站点（M1）全网策略统筹、锁定键防篡改与子站菜单隐藏开关。
-* 新增三司云服务工作空间协议与站点通行证自动签发流程，接入 `wp-china-yes/status` Core Ability 与生态服务守护（`EcoServiceGuard`）。
-* 完善生命周期清理：停用与卸载完整清理全部计划任务钩子，默认关闭零 PII 匿名遥测，提供离线演示数据与声明式图说配方。
+* **升级前提**：最低 PHP 版本提升至 **PHP 8.0**（`Requires PHP: 8.0`），兼容 WordPress 4.9 至 7.2；支持从 3.9.x 配置自动迁移。
+* 全新 4.0 架构与管理后台：集成 `wenpai-admin-ui v0.18.4` 与 `wenpai-plugin-core v0.4.2` 双核底座，提供概览、设置、功能、服务、通行证与诊断分屏工作台，支持简单/标准/高级三种界面模式、生态品牌图标及 WordPress 7.2 原生侧边栏图标。
+* 扩展套件与白标能力：新增插件安装页「文派」标签页接入，补全菲邮、赛博论坛连接、文派多站点等套件菜单与 OEM 白标规则，并排除平台内部自用插件。
+* 加速与互联能力：新增 `recaptcha.net` 路由、WooCommerce 按需加速与支付通道绕过、文派多站点全网策略与防篡改锁定、统一站点通行证以及 WordPress 7.0+ Abilities 治理能力。
+* 诊断与打包合规：新增 SMTP 审计、套件检测与在线诊断联动入口；发布包内置 `wpcy-integrity.json` 完整性清单与严格构建排除规则；停用与卸载完整清理计划任务并默认关闭匿名遥测。
 
 = 3.9.3 =
 
