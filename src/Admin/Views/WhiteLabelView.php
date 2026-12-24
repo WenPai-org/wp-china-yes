@@ -291,7 +291,7 @@ final class WhiteLabelView {
 	/**
 	 * Render the quiet open-source license, trademark, and per-site grant footer.
 	 *
-	 * @param bool $entitled Whether commercial white-label entitlement is active.
+	 * @param bool $entitled Whether commercial white-label license is active.
 	 */
 	private static function render_legal_notice( bool $entitled ): void {
 		$site_host = '';
