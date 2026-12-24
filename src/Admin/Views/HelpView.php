@@ -128,6 +128,7 @@ final class HelpView {
 			)
 		);
 
+		echo '<div class="wenpai-stack" data-wpcy-screen="help">';
 		\Wenpai_Admin_UI::help_page(
 			array(
 				'slug'        => 'wp-china-yes',
@@ -211,6 +212,7 @@ final class HelpView {
 		);
 
 		self::render_diagnostics_and_service_plan( $diag_meta, $diag_items, $copy_text, $settings, $wl );
+		echo '</div>';
 	}
 
 	/**
@@ -277,7 +279,7 @@ final class HelpView {
 			$opted_in  = ! empty( $cfg['enabled'] );
 			$plan_desc = $opted_in
 				? __( '已启用，文派生态持续为此站点服务，关闭后免费云权益将降级。', 'wp-china-yes' )
-				: __( '已关闭，部分免费云权益已降级为基础档（商业授权不受影响），如需增强体验请启用选项。', 'wp-china-yes' );
+				: __( '已关闭，部分免费云权益已降级为基础档（商业授权不受影响）。', 'wp-china-yes' );
 
 			$plan_desc_html = esc_html( $plan_desc )
 				. ' <a href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">'
@@ -287,14 +289,13 @@ final class HelpView {
 			echo '<form method="post" action="' . esc_url( (string) $cfg['action_url'] ) . '" class="wenpai-help-service-plan" data-wpcy-service-plan="1">';
 			echo '<input type="hidden" name="action" value="wpcy_usage_beacon_save">';
 			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( (string) $cfg['nonce'] ) . '">';
-			echo '<input type="hidden" name="' . esc_attr( (string) $cfg['option_name'] ) . '" value="' . ( $opted_in ? '0' : '1' ) . '">';
-			$toggle_btn = \Wenpai_Admin_UI::button_html(
-				array(
-					'label'   => $opted_in ? __( '关闭', 'wp-china-yes' ) : __( '启用', 'wp-china-yes' ),
-					'type'    => 'submit',
-					'variant' => $opted_in ? 'ghost' : 'secondary',
-					'size'    => 'sm',
-				)
+			echo '<input type="hidden" name="' . esc_attr( (string) $cfg['option_name'] ) . '" value="' . ( $opted_in ? '1' : '0' ) . '" data-wpcy-service-plan-value="1">';
+			$toggle_ctl = KitUi::switch_control(
+				'wpcy_service_plan_switch',
+				$opted_in,
+				false,
+				array( 'data-wpcy-service-plan-switch' => '1' ),
+				false
 			);
 			\Wenpai_Admin_UI::row(
 				array(
@@ -302,7 +303,7 @@ final class HelpView {
 					'state'        => $opted_in ? 'ok' : 'mute',
 					'title'        => __( '生态体验计划', 'wp-china-yes' ),
 					'desc_html'    => $plan_desc_html,
-					'control_html' => $toggle_btn,
+					'control_html' => $toggle_ctl,
 				)
 			);
 			echo '</form>';

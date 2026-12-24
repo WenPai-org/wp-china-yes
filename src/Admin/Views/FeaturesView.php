@@ -56,7 +56,6 @@ final class FeaturesView {
 
 		$conn          = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
 		$locale_follow = ! isset( $conn['admin_locale_follow'] ) || (bool) $conn['admin_locale_follow'];
-		$news_enabled  = ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'];
 		$heartbeat     = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
 		$feeds         = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
 		$notice_ctrl   = ! isset( $settings['modules']['notice_control'] ) || (bool) $settings['modules']['notice_control'];
@@ -101,13 +100,12 @@ final class FeaturesView {
 				'brand'  => ( $wl['enabled'] && '' !== $wl['news_feed_url'] ) ? '' : 'wptea',
 				'title'  => __( '资讯与公告源', 'wp-china-yes' ),
 				'desc'   => __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
-				'active' => $news_enabled,
-				'pill'   => $news_enabled ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+				'active' => true,
+				'pill'   => __( '已开启', 'wp-china-yes' ),
 				'metric' => ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
 					? __( '白标自定义公告源', 'wp-china-yes' )
 					: __( '默认源来自 WPTEA', 'wp-china-yes' ),
 				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'news' ) ),
-				'toggle' => 'admin_news_enabled',
 			),
 			array(
 				'id'     => 'outbound',
@@ -217,7 +215,7 @@ final class FeaturesView {
 			array(
 				'name'     => 'wl_icon_style',
 				'value'    => $icon_style_val,
-				'label'    => __( '图标风格', 'wp-china-yes' ),
+				'label'    => __( '品牌图标风格', 'wp-china-yes' ),
 				'disabled' => ! $icon_can_switch,
 				'items'    => array(
 					'brand' => __( '品牌图标', 'wp-china-yes' ),
@@ -228,13 +226,13 @@ final class FeaturesView {
 		);
 		$icon_row_args   = array(
 			'icon'         => 'image',
-			'title'        => __( '图标风格', 'wp-china-yes' ),
+			'title'        => __( '品牌图标风格', 'wp-china-yes' ),
 			'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
 			'control_html' => $icon_seg_html,
 		);
 		if ( ! $wl['enabled'] ) {
 			$icon_row_args['pill'] = array(
-				'text'  => __( '白标解锁', 'wp-china-yes' ),
+				'text'  => __( '需授权', 'wp-china-yes' ),
 				'state' => 'mute',
 			);
 		}
@@ -276,11 +274,10 @@ final class FeaturesView {
 	 * @param bool                 $locked   Whether subsite settings are locked.
 	 */
 	private static function render_feature_news( array $settings, bool $locked ): void {
-		$back_url     = KitUi::page_url( 'wpcy-features' );
-		$news_enabled = ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'];
-		$wl           = WhiteLabel::resolve( $settings );
-		$wl_locked    = $locked || $wl['locked'] || ! $wl['entitled'];
-		$wl_url       = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
+		$back_url  = KitUi::page_url( 'wpcy-features' );
+		$wl        = WhiteLabel::resolve( $settings );
+		$wl_locked = $locked || $wl['locked'] || ! $wl['entitled'];
+		$wl_url    = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
 
 		$aside_html = '';
 		if ( ! $wl_locked ) {
@@ -315,12 +312,15 @@ final class FeaturesView {
 			: BrandIcons::ui_svg( 'wptea', 'wpcy-brand-svg wpcy-brand-svg--row' );
 		\Wenpai_Admin_UI::row(
 			array(
-				'icon'         => 'feedback',
-				'icon_html'    => $news_brand_svg,
-				'state'        => $news_enabled ? 'ok' : '',
-				'title'        => __( '启用资讯与公告推送', 'wp-china-yes' ),
-				'desc'         => __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
-				'control_html' => KitUi::toggle_control( 'admin_news_enabled', $news_enabled, $locked ),
+				'icon'      => 'feedback',
+				'icon_html' => $news_brand_svg,
+				'state'     => 'ok',
+				'title'     => __( '启用资讯与公告推送', 'wp-china-yes' ),
+				'desc'      => __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
+				'pill'      => array(
+					'text'  => __( '已开启', 'wp-china-yes' ),
+					'state' => 'ok',
+				),
 			)
 		);
 		\Wenpai_Admin_UI::card_close();
@@ -343,7 +343,7 @@ final class FeaturesView {
 					),
 					'control_html' => \Wenpai_Admin_UI::button_html(
 						array(
-							'label'   => __( '查看全套白标授权', 'wp-china-yes' ),
+							'label'   => __( '查看建站机构 OEM', 'wp-china-yes' ),
 							'href'    => $wl_url,
 							'variant' => 'secondary',
 							'size'    => 'sm',

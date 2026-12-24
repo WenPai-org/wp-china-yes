@@ -349,12 +349,13 @@ final class KitUi {
 	 * @return string
 	 */
 	public static function field_row_input( string $name, string $type, string $label, string $desc, string $value, string $placeholder, int $max_length, bool $disabled ): string {
-		$id  = 'wpcy-f-' . $name;
-		$dis = $disabled ? ' disabled' : '';
-		$cls = 'wenpai-field field wenpai-field--row' . ( $disabled ? ' is-disabled' : '' );
-		$h   = '<div class="' . $cls . '">';
-		$h  .= '<div class="field-label"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></div>';
-		$h  .= '<div class="field-ctl"><input id="' . esc_attr( $id ) . '" type="' . esc_attr( $type ) . '" name="' . esc_attr( $name ) . '" maxlength="' . (int) $max_length . '" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $dis . '>';
+		$id       = 'wpcy-f-' . $name;
+		$dis      = $disabled ? ' disabled' : '';
+		$type_cls = 'url' === $type ? 'wenpai-field--url' : 'wenpai-field--text';
+		$cls      = 'wenpai-field field wenpai-field--row ' . $type_cls . ( $disabled ? ' is-disabled' : '' );
+		$h        = '<div class="' . $cls . '">';
+		$h       .= '<div class="field-label"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></div>';
+		$h       .= '<div class="field-ctl"><input id="' . esc_attr( $id ) . '" type="' . esc_attr( $type ) . '" name="' . esc_attr( $name ) . '" maxlength="' . (int) $max_length . '" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $placeholder ) . '"' . $dis . '>';
 		if ( '' !== $desc ) {
 			$h .= '<p class="wenpai-field__desc">' . esc_html( $desc ) . '</p>';
 		}
@@ -376,7 +377,7 @@ final class KitUi {
 	public static function field_row_select( string $name, string $label, string $desc, array $options, string $current, bool $disabled ): string {
 		$id  = 'wpcy-f-' . $name;
 		$dis = $disabled ? ' disabled' : '';
-		$cls = 'wenpai-field field wenpai-field--row' . ( $disabled ? ' is-disabled' : '' );
+		$cls = 'wenpai-field field wenpai-field--row wenpai-field--select' . ( $disabled ? ' is-disabled' : '' );
 		$h   = '<div class="' . $cls . '">';
 		$h  .= '<div class="field-label"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></div>';
 		$h  .= '<div class="field-ctl"><select id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '"' . $dis . '>';
