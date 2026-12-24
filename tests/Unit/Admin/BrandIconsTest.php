@@ -210,7 +210,7 @@ class BrandIconsTest extends TestCase {
 		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'cravatar' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wptea' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'admincdn' ) );
-		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'modiqi' ) );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'modiqi' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpcy' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpbridge' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpmind' ) );

@@ -87,6 +87,7 @@ final class BrandIcons {
 		'windfonts',
 		'motucloud',
 		'cravatar',
+		'modiqi',
 	);
 
 	/**

@@ -215,7 +215,7 @@ final class FeaturesView {
 			array(
 				'name'     => 'wl_icon_style',
 				'value'    => $icon_style_val,
-				'label'    => __( '图标风格', 'wp-china-yes' ),
+				'label'    => __( '品牌图标风格', 'wp-china-yes' ),
 				'disabled' => ! $icon_can_switch,
 				'items'    => array(
 					'brand' => __( '品牌图标', 'wp-china-yes' ),
@@ -226,13 +226,13 @@ final class FeaturesView {
 		);
 		$icon_row_args   = array(
 			'icon'         => 'image',
-			'title'        => __( '图标风格', 'wp-china-yes' ),
+			'title'        => __( '品牌图标风格', 'wp-china-yes' ),
 			'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
 			'control_html' => $icon_seg_html,
 		);
 		if ( ! $wl['enabled'] ) {
 			$icon_row_args['pill'] = array(
-				'text'  => __( '白标解锁', 'wp-china-yes' ),
+				'text'  => __( '需授权', 'wp-china-yes' ),
 				'state' => 'mute',
 			);
 		}

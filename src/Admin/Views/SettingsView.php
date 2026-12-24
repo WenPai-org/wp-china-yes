@@ -368,27 +368,7 @@ final class SettingsView {
 				)
 			);
 			$wl_url = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
-			if ( ! $wl['enabled'] ) {
-				\Wenpai_Admin_UI::row(
-					array(
-						'icon'         => 'lock',
-						'title'        => __( '代理商模式', 'wp-china-yes' ),
-						'tip'          => __( '隐藏侧栏菜单，仅限专属地址访问。', 'wp-china-yes' ),
-						'pill'         => array(
-							'text'  => __( '白标解锁', 'wp-china-yes' ),
-							'state' => 'mute',
-						),
-						'control_html' => \Wenpai_Admin_UI::button_html(
-							array(
-								'label'   => __( '配置白标', 'wp-china-yes' ),
-								'href'    => $wl_url,
-								'variant' => 'ghost',
-								'size'    => 'sm',
-							)
-						),
-					)
-				);
-			} else {
+			if ( ! empty( $wl['enabled'] ) ) {
 				$agency_on  = ! empty( $wl['agency_mode'] );
 				$agency_key = (string) $wl['agency_key'];
 				$agency_ctl = KitUi::toggle_control( 'wl_agency_mode', $agency_on, $locked || $wl['locked'] )

@@ -86,10 +86,11 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$disp_off = WhiteLabel::filter_display( array( 'brand' => '文派叶子' ), $settings );
 		$this->assertArrayNotHasKey( 'icon_style', $disp_off );
 
-		// Features page exposes 图标风格 row with 白标解锁 pill when white-label is off.
+		// Features page exposes 品牌图标风格 row with 需授权 pill when white-label is off.
 		$features_off = $this->render_page( 'wpcy-features', $settings );
-		$this->assertStringContainsString( '图标风格', $features_off );
-		$this->assertStringContainsString( '白标解锁', $features_off );
+		$this->assertStringContainsString( '品牌图标风格', $features_off );
+		$this->assertStringContainsString( '需授权', $features_off );
+		$this->assertStringNotContainsString( '白标解锁', $features_off );
 		$this->assertStringContainsString( '建站机构 OEM', $features_off );
 		$this->assertStringNotContainsString( '配置白标', $features_off );
 
@@ -181,6 +182,9 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '请订购文派叶子商业白标（OEM）授权。', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
 		$this->assertStringContainsString( 'wenpai-field--select', $wl_unentitled_html );
+		$this->assertStringContainsString( 'data-wpcy-oem-preview-fold="1"', $wl_unentitled_html );
+		$this->assertStringContainsString( '品牌定制项', $wl_unentitled_html );
+		$this->assertStringNotContainsString( '白标定制项一览', $wl_unentitled_html );
 
 		// News module card & detail page are always enabled with a read-only `已开启` pill (no disable toggle).
 		$features_news_html = $this->render_page( 'wpcy-features', Defaults::settings() );
@@ -246,7 +250,19 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$settings_html = $this->render_page( 'wpcy-connect', $after_auto );
 		$this->assertStringContainsString( '使用推荐设置', $settings_html );
 		$this->assertStringContainsString( 'data-wpcy-profile-presets', $settings_html );
-		$this->assertStringContainsString( '代理商模式', $settings_html );
+		// Agency mode row is hidden on Settings until white-label is enabled.
+		$this->assertStringNotContainsString( '代理商模式', $settings_html );
+
+		AdminStore::$hooks['wpcy_whitelabel_entitled']   = array(
+			static function () {
+				return true;
+			},
+		);
+		$after_auto_wl                                   = $after_auto;
+		$after_auto_wl['admin']['whitelabel']['enabled'] = true;
+		$settings_wl_html                                = $this->render_page( 'wpcy-connect', $after_auto_wl );
+		$this->assertStringContainsString( '代理商模式', $settings_wl_html );
+		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
 	}
 
 	/**
@@ -364,14 +380,16 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( 'id="wenpai-diagnostics"', $help_html );
 		$this->assertStringContainsString( '生态体验计划', $help_html );
 		$this->assertStringContainsString( '已启用，文派生态持续为此站点服务，关闭后免费云权益将降级。', $help_html );
+		$this->assertStringContainsString( 'data-wpcy-screen="help"', $help_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $help_html );
-		$this->assertStringContainsString( 'name="wpcy_telemetry_opt_in" value="0"', $help_html );
-		$this->assertStringNotContainsString( 'class="wenpai-switch__input" name="wpcy_telemetry_opt_in"', $help_html );
+		$this->assertStringContainsString( 'data-wpcy-service-plan-switch="1"', $help_html );
+		$this->assertStringContainsString( 'data-wpcy-service-plan-value="1"', $help_html );
 		$this->assertStringNotContainsString( '>ok<', $help_html );
 		$this->assertStringNotContainsString( '>mute<', $help_html );
 
 		SuiteTelemetry::set_opt_in( false );
 		$help_off_html = $this->render_page( 'wpcy', Defaults::settings(), array( 'view' => 'help' ) );
-		$this->assertStringContainsString( '已关闭，部分免费云权益已降级为基础档（商业授权不受影响），如需增强体验请启用选项。', $help_off_html );
+		$this->assertStringContainsString( '已关闭，部分免费云权益已降级为基础档（商业授权不受影响）。', $help_off_html );
+		$this->assertStringNotContainsString( '如需增强体验请启用选项', $help_off_html );
 	}
 }

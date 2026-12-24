@@ -118,7 +118,7 @@
 					const card = input.closest('[data-wpcy-core-card]');
 					const iconEl = card && card.querySelector('.tile, .wenpai-row-ico');
 					if (iconEl) iconEl.classList.toggle('ok', checked);
-				} else if (input.name === 'admin_group_suite_menus' || input.name === 'wl_agency_mode') {
+				} else if (input.name === 'admin_group_suite_menus') {
 					patch.admin = { group_suite_menus: checked };
 				} else if (input.name === 'wl_agency_mode') {
 					patch.admin = { whitelabel: { agency_mode: checked } };
@@ -137,6 +137,16 @@
 						if (labelEl) labelEl.textContent = input.checked ? '已开启' : '未开启';
 						notify('bad', err.message);
 					});
+			});
+		});
+
+		document.querySelectorAll('input[data-wpcy-service-plan-switch="1"]').forEach(function (sw) {
+			sw.addEventListener('change', function () {
+				const planForm = sw.closest('form[data-wpcy-service-plan="1"]');
+				if (!planForm) return;
+				const valInput = planForm.querySelector('input[data-wpcy-service-plan-value="1"]');
+				if (valInput) valInput.value = sw.checked ? '1' : '0';
+				planForm.submit();
 			});
 		});
 

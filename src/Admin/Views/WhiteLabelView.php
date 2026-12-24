@@ -97,23 +97,23 @@ final class WhiteLabelView {
 			$pillars    = array(
 				array(
 					'icon'  => 'sparkle',
-					'title' => __( '品牌署名与图标换肤', 'wp-china-yes' ),
-					'desc'  => __( '统一替换顶栏品牌、侧栏菜单、插件作者署名，支持切换单色字体图标。', 'wp-china-yes' ),
+					'title' => __( '品牌署名与图标风格', 'wp-china-yes' ),
+					'desc'  => __( '替换顶栏品牌、侧栏菜单、插件作者署名，支持切换单色字体图标。', 'wp-china-yes' ),
 				),
 				array(
 					'icon'  => 'layout',
-					'title' => __( '自有文档与公告推送', 'wp-china-yes' ),
-					'desc'  => __( '接管帮助中心、反馈工单、产品文档链接与概览页客户公告源。', 'wp-china-yes' ),
+					'title' => __( '自有文档与公告源', 'wp-china-yes' ),
+					'desc'  => __( '自定义帮助中心、反馈工单、产品文档链接与概览页公告源。', 'wp-china-yes' ),
 				),
 				array(
 					'icon'  => 'shield-check',
-					'title' => __( '代理商隐身与推荐位', 'wp-china-yes' ),
-					'desc'  => __( '支持专属密钥隐身入口，并将概览卡片替换为你的年度运维或主机服务。', 'wp-china-yes' ),
+					'title' => __( '代理商模式与推荐位', 'wp-china-yes' ),
+					'desc'  => __( '支持专属密钥隐藏后台菜单，概览推荐位可替换为你的运维服务。', 'wp-china-yes' ),
 				),
 				array(
 					'icon'  => 'tools',
-					'title' => __( '离线保护与常量锁死', 'wp-china-yes' ),
-					'desc'  => __( '内置 72 小时离线缓存防掉标，支持 wp-config.php 常量只读锁定。', 'wp-china-yes' ),
+					'title' => __( '离线缓存与常量锁定', 'wp-china-yes' ),
+					'desc'  => __( '支持 72 小时离线缓存保护，并可通过 wp-config.php 常量只读锁定。', 'wp-china-yes' ),
 				),
 			);
 
@@ -131,8 +131,8 @@ final class WhiteLabelView {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside pill_html.
 			echo $unentitled_pill;
 			echo '</div>';
-			echo '<h2 class="wpcy-oem-hero__title">' . esc_html__( '面向建站服务商与企业交付，一套授权统一接管全站文派组件品牌', 'wp-china-yes' ) . '</h2>';
-			echo '<p class="wpcy-oem-hero__desc">' . esc_html__( '全站文派系列插件自动同步你的自有品牌与服务入口，不影响官方加速与自动更新。', 'wp-china-yes' ) . '</p>';
+			echo '<h2 class="wpcy-oem-hero__title">' . esc_html__( '为建站服务商与企业站点，一套授权统一替换为自有品牌', 'wp-china-yes' ) . '</h2>';
+			echo '<p class="wpcy-oem-hero__desc">' . esc_html__( '全站文派插件同步自有品牌与支持入口，不影响加速与自动更新。', 'wp-china-yes' ) . '</p>';
 			echo '<div class="wpcy-oem-pillars">';
 			foreach ( $pillars as $pillar ) {
 				echo '<div class="wpcy-oem-pillar">';
@@ -149,7 +149,7 @@ final class WhiteLabelView {
 			echo '<aside class="wpcy-oem-hero__aside">';
 			echo '<div class="wpcy-oem-aside__eyebrow">' . esc_html__( '授权状态', 'wp-china-yes' ) . '</div>';
 			echo '<div class="wpcy-oem-aside__title">' . esc_html__( '当前站点尚未关联白标授权', 'wp-china-yes' ) . '</div>';
-			echo '<p class="wpcy-oem-aside__desc">' . esc_html__( '开通后绑定本站，下方全部 OEM 定制项与常量锁死能力立即解锁。', 'wp-china-yes' ) . '</p>';
+			echo '<p class="wpcy-oem-aside__desc">' . esc_html__( '开通后绑定本站，即可编辑下方全部定制项。', 'wp-china-yes' ) . '</p>';
 			echo '<div class="wpcy-oem-aside__actions">';
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside button_html.
 			echo $primary_bt;
@@ -190,12 +190,28 @@ final class WhiteLabelView {
 			echo '<input type="hidden" name="dashboard_feeds" value="1">';
 		}
 
-		\Wenpai_Admin_UI::card_open(
-			array(
-				'title' => $entitled ? __( '品牌署名与服务链接', 'wp-china-yes' ) : __( '白标定制项一览（开通授权后可编辑）', 'wp-china-yes' ),
-				'tile'  => false,
-			)
-		);
+		if ( $entitled ) {
+			\Wenpai_Admin_UI::card_open(
+				array(
+					'title' => __( '品牌定制项', 'wp-china-yes' ),
+					'tile'  => false,
+				)
+			);
+		} else {
+			$fold_chevron = class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
+				? \Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico wenpai-fold__chevron' )
+				: '';
+			$fold_ico     = '<span class="wenpai-row-ico">' . KitUi::kit_icon( 'settings' ) . '</span>';
+			echo '<details class="card wenpai-disclosure" data-wpcy-oem-preview-fold="1">';
+			echo '<summary class="wenpai-disclosure__summary">';
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
+			echo $fold_ico;
+			echo '<span class="wenpai-disclosure__head"><span class="wenpai-disclosure__title">' . esc_html__( '品牌定制项', 'wp-china-yes' ) . '</span></span>';
+			echo '<span class="wenpai-disclosure__meta">' . esc_html__( '开通授权后可编辑', 'wp-china-yes' ) . '</span>';
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit icon registry.
+			echo $fold_chevron . '</summary>';
+			echo '<div class="wenpai-disclosure__body">';
+		}
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'sparkle',
@@ -210,7 +226,7 @@ final class WhiteLabelView {
 		echo KitUi::field_row_input( 'wl_brand_name', 'text', __( '品牌名称', 'wp-china-yes' ), __( '替换顶栏品牌名、左侧菜单名与插件列表署名；留空时左侧菜单默认显示「文派」。', 'wp-china-yes' ), $wl['brand_name'], __( '例如：某某数字建站', 'wp-china-yes' ), 64, $wl_locked );
 		echo KitUi::field_row_select(
 			'wl_icon_style',
-			__( '图标风格', 'wp-china-yes' ),
+			__( '品牌图标风格', 'wp-china-yes' ),
 			__( '选择展示品牌图标或单色字体图标。', 'wp-china-yes' ),
 			array(
 				'brand' => __( '品牌图标（默认）', 'wp-china-yes' ),
@@ -276,7 +292,11 @@ final class WhiteLabelView {
 			)
 		);
 		echo '</div>';
-		\Wenpai_Admin_UI::card_close();
+		if ( $entitled ) {
+			\Wenpai_Admin_UI::card_close();
+		} else {
+			echo '</div></details>';
+		}
 		if ( ! $wl_locked ) {
 			\Wenpai_Admin_UI::savebar(
 				array(
