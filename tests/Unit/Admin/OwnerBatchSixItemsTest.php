@@ -199,14 +199,17 @@ class OwnerBatchSixItemsTest extends TestCase {
 		OptionStore::$options['active_plugins'] = array(
 			'wpbridge/wpbridge.php',
 			'admincdn/admincdn.php',
+			'windfonts/windfonts.php',
 			'wpavatar/wpavatar.php',
 			'wpphoto/wpphoto.php',
 		);
 		$settings_takeover_html                 = $this->render_page( 'wpcy-connect', Defaults::settings() );
 		$this->assertStringContainsString( 'adminCDN 公共前端库加速', $settings_takeover_html );
+		$this->assertStringContainsString( 'Windfonts 字体加速', $settings_takeover_html );
 		$this->assertStringContainsString( 'MotuCloud 图标与免版权图库', $settings_takeover_html );
 		$this->assertStringContainsString( '已由云桥接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由萌芽接管', $settings_takeover_html );
+		$this->assertStringContainsString( '已由文风接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由初认接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由墨图接管', $settings_takeover_html );
 		AdminStore::$hooks['wpcy_whitelabel_entitled']         = array(
@@ -217,12 +220,14 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$wl_connect_settings                                   = Defaults::settings();
 		$wl_connect_settings['admin']['whitelabel']['enabled'] = true;
 		$settings_takeover_wl_html                             = $this->render_page( 'wpcy-connect', $wl_connect_settings );
-		$this->assertSame( 4, substr_count( $settings_takeover_wl_html, '已加速' ) );
+		$this->assertSame( 5, substr_count( $settings_takeover_wl_html, '已加速' ) );
 		$this->assertStringNotContainsString( '已由云桥接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( '已由萌芽接管', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( '已由文风接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( '已由初认接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( '已由墨图接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( 'adminCDN', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( 'Windfonts', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( 'MotuCloud', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( 'Cravatar 公共头像加速', $settings_takeover_wl_html );
 		OptionStore::$options['active_plugins']        = array();

@@ -90,10 +90,22 @@
 					if (sel) sel.value = checked ? 'auto' : 'off';
 					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
 					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false); }
-				} else if (input.name === 'public_assets_enabled') {
-					patch.connectivity = { auto_recommend: false, public_assets: { scope: checked ? 'both' : 'off' } };
+				} else if (input.name === 'public_assets_enabled' || input.name === 'windfonts_fonts_enabled') {
+					const cdnEl = form && form.querySelector('input[name="public_assets_enabled"]');
+					const fontEl = form && form.querySelector('input[name="windfonts_fonts_enabled"]');
+					const cdnOn = cdnEl ? !!cdnEl.checked : true;
+					const fontOn = fontEl ? !!fontEl.checked : true;
+					const nextItems = [];
+					if (fontOn) nextItems.push('google_fonts');
+					if (cdnOn) nextItems.push('google_ajax', 'cdnjs', 'jsdelivr', 'emoji');
 					const sel = form && form.querySelector('select[name="public_assets_scope"]');
-					if (sel) sel.value = checked ? 'both' : 'off';
+					const curScope = sel ? sel.value : 'both';
+					const nextScope = nextItems.length === 0 ? 'off' : (curScope === 'off' ? 'both' : curScope);
+					patch.connectivity = {
+						auto_recommend: false,
+						public_assets: { scope: nextScope, items: nextItems }
+					};
+					if (sel) sel.value = nextScope;
 					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
 					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false); }
 				} else if (input.name === 'avatar_enabled') {
