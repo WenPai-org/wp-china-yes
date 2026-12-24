@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -140,7 +141,8 @@ final class KitUi {
 			return self::page_url( $slug, $network, $extra );
 		};
 
-		$wl = WhiteLabel::resolve( $settings );
+		$wl         = WhiteLabel::resolve( $settings );
+		$is_minimal = UiMode::is_minimal( $settings );
 
 		if ( $network ) {
 			$tabs = array(
@@ -149,6 +151,27 @@ final class KitUi {
 					'label'     => __( '设置', 'wp-china-yes' ),
 					'url'       => $admin_url( 'wpcy-connect' ),
 					'icon_html' => self::kit_icon( 'settings' ),
+				),
+			);
+		} elseif ( $is_minimal ) {
+			$tabs = array(
+				array(
+					'id'        => 'overview',
+					'label'     => __( '概览', 'wp-china-yes' ),
+					'url'       => $admin_url( 'wpcy' ),
+					'icon_html' => self::kit_icon( 'overview' ),
+				),
+				array(
+					'id'        => 'settings',
+					'label'     => __( '设置', 'wp-china-yes' ),
+					'url'       => $admin_url( 'wpcy-connect' ),
+					'icon_html' => self::kit_icon( 'settings' ),
+				),
+				array(
+					'id'        => 'diagnose',
+					'label'     => __( '诊断', 'wp-china-yes' ),
+					'url'       => $admin_url( 'wpcy-diagnose' ),
+					'icon_html' => self::kit_icon( 'tools' ),
 				),
 			);
 		} else {

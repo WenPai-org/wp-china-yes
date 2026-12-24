@@ -91,6 +91,7 @@
 		function finishWizard(includeSuite) {
 			const fd = new FormData(form);
 			const profile = String(fd.get('profile') || 'domestic');
+			const uiMode = String(fd.get('admin_ui_mode') || 'standard');
 			const homeUrl = form.getAttribute('data-wpcy-home') || '?page=wpcy';
 			const submitBtn = form.querySelector('[data-wpcy-wiz-submit]');
 			const skipBtn = form.querySelector('[data-wpcy-wiz-skip-suite]');
@@ -108,7 +109,12 @@
 				submitBtn.textContent = '正在配置组件…';
 			}
 
-			api('/settings', { method: 'PUT', body: { profile: profile, apply_defaults: true } })
+			const settingsBody = { profile: profile, apply_defaults: true };
+			if (uiMode === 'standard' || uiMode === 'minimal' || uiMode === 'agent') {
+				settingsBody.admin = { ui_mode: uiMode };
+			}
+
+			api('/settings', { method: 'PUT', body: settingsBody })
 				.then(function () {
 					if (!selectedSlugs.length) {
 						return null;

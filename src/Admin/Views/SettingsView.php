@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\AgencyMode;
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Profile;
 use WenPai\ChinaYes\Config\Schema;
@@ -34,6 +35,8 @@ final class SettingsView {
 	 * @param bool                 $network  Network admin screen.
 	 */
 	public static function render( array $settings, bool $locked, bool $network ): void {
+		$soft_locked    = ! $network && UiMode::is_soft_locked( $settings );
+		$locked         = $locked || $soft_locked;
 		$profile        = (string) ( $settings['profile'] ?? 'domestic' );
 		$conn           = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
 		$mirror         = KitUi::conn_mirror( $conn );
@@ -92,7 +95,11 @@ final class SettingsView {
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="settings">';
 		MultisiteUi::render_scope_banner( $network );
-		if ( $locked ) {
+		if ( ! $network ) {
+			AgentViewHelpers::render_minimal_mode_bar( $settings );
+			AgentViewHelpers::render_agent_lock_banner( $settings );
+		}
+		if ( $locked && ! $soft_locked ) {
 			\Wenpai_Admin_UI::notice(
 				array(
 					'tone' => 'info',

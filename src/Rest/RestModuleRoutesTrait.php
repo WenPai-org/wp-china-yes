@@ -45,6 +45,7 @@ trait RestModuleRoutesTrait {
 		$tools          = new ToolsController( $this->repository, $this->checker );
 		$manifest_ctrl  = new ManifestController( $this->manifest ?? new Manifest( $this->repository ) );
 		( new ProvidersController( null, $this->repository ) )->register_routes();
+		( new AgentController( $this->repository ) )->register_routes();
 
 		register_rest_route(
 			self::NAMESPACE,

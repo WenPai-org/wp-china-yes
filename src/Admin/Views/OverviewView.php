@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\ProbeSnapshot;
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,7 +42,9 @@ final class OverviewView {
 		$avatar        = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
 		$locale_follow = ! isset( $conn['admin_locale_follow'] ) || (bool) $conn['admin_locale_follow'];
 		$noise_on      = 'on' === (string) ( $conn['heartbeat'] ?? 'off' ) || 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
-		$news_enabled  = ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'];
+		$is_minimal    = UiMode::is_minimal( $settings );
+		$is_agent      = UiMode::is_agent( $settings );
+		$news_enabled  = ! $is_minimal && ( ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'] );
 		$wl            = WhiteLabel::resolve( $settings );
 		$is_bound      = KitUi::is_site_bound();
 		$active_count  = ( 'off' !== $mirror ? 1 : 0 ) + ( 'off' !== $scope ? 1 : 0 ) + ( 'off' !== $avatar ? 1 : 0 ) + ( ( $locale_follow || $noise_on ) ? 1 : 0 );
@@ -126,6 +129,12 @@ final class OverviewView {
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="overview">';
 		echo '<div data-wpcy-migration-banner="1" hidden></div>';
+		AgentViewHelpers::render_compliance_banner();
+		AgentViewHelpers::render_minimal_mode_bar( $settings );
+		AgentViewHelpers::render_agent_lock_banner( $settings );
+		if ( $is_agent ) {
+			AgentViewHelpers::render_agent_hub_card( $settings );
+		}
 
 		if ( $recovery ) {
 			\Wenpai_Admin_UI::next(
@@ -382,6 +391,10 @@ final class OverviewView {
 		\Wenpai_Admin_UI::card_close();
 
 		// Row 4: Reversed Split: Left 20rem Cloud / White-Label Agency Promo Slot (never closed on Overview) + Right 1fr 5x2 Quick Apps / WenPai Components Switcher.
+		if ( $is_minimal ) {
+			echo '</div>';
+			return;
+		}
 		$ad_args   = OverviewWidgets::overview_ad_slot_args( $wl, $svc_url );
 		$split_r4  = null === $ad_args ? 'wenpai-split wenpai-split--reverse wenpai-split--equal is-single' : 'wenpai-split wenpai-split--reverse wenpai-split--equal';
 		$hide_eco  = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );

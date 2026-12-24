@@ -114,6 +114,7 @@ final class WizardView {
 			echo '</label>';
 		}
 		echo '</div>';
+		AgentViewHelpers::render_mode_selector_row( $settings, false, true );
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'start'     => true,

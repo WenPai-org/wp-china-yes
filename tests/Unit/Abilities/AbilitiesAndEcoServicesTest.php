@@ -15,6 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 use PHPUnit\Framework\TestCase;
+use WenPai\ChinaYes\Agent\AgentAbilities;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Core\Abilities;
 use WenPai\ChinaYes\Core\EcoServices;
@@ -39,6 +40,7 @@ final class AbilitiesAndEcoServicesTest extends TestCase {
 		OptionStore::reset();
 		AbilityStore::reset();
 		Abilities::reset();
+		AgentAbilities::reset();
 		EcoServices::reset();
 		EcoServices::ensure_core_loaded();
 	}
@@ -178,5 +180,29 @@ final class AbilitiesAndEcoServicesTest extends TestCase {
 		$this->assertStringNotContainsString( 'token', $serialized );
 		$this->assertStringNotContainsString( 'password', $serialized );
 		$this->assertStringNotContainsString( 'api_key', $serialized );
+	}
+
+	/**
+	 * Agent Abilities register wpcy/site-profile, wpcy/recommend-plan, and wpcy/apply-plan cleanly.
+	 *
+	 * @return void
+	 */
+	public function test_agent_abilities_register_and_execute(): void {
+		AgentAbilities::register_hooks();
+		$this->assertArrayHasKey( 'wp_abilities_api_init', AbilityStore::$actions );
+
+		AgentAbilities::register_abilities();
+		$this->assertArrayHasKey( AgentAbilities::ABILITY_SITE_PROFILE, AbilityStore::$abilities );
+		$this->assertArrayHasKey( AgentAbilities::ABILITY_RECOMMEND_PLAN, AbilityStore::$abilities );
+		$this->assertArrayHasKey( AgentAbilities::ABILITY_APPLY_PLAN, AbilityStore::$abilities );
+
+		AbilityStore::$is_admin = true;
+		$profile                = AgentAbilities::execute_site_profile();
+		$this->assertIsArray( $profile );
+		$this->assertArrayHasKey( 'ui_mode', $profile );
+
+		$plan = AgentAbilities::execute_recommend_plan( array( 'goal' => 'minimal_blog' ) );
+		$this->assertIsArray( $plan );
+		$this->assertSame( 'minimal_blog', $plan['resolved_goal'] );
 	}
 }

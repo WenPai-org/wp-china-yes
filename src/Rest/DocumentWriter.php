@@ -92,6 +92,7 @@ final class DocumentWriter {
 		}
 
 		$incoming  = $this->normalize_incoming_avatar( $incoming );
+		$incoming  = $this->normalize_incoming_admin( $incoming );
 		$incoming  = $this->prepare_agency_key( $current, $incoming );
 		$incoming  = $this->strip_manual_connectivity_if_auto( $current, $incoming );
 		$current   = $this->apply_profile_switch( $current, $incoming );
@@ -145,6 +146,7 @@ final class DocumentWriter {
 		}
 
 		$incoming  = $this->normalize_incoming_avatar( $incoming );
+		$incoming  = $this->normalize_incoming_admin( $incoming );
 		$before    = $this->stored_site_document();
 		$incoming  = $this->prepare_agency_key( $before, $incoming );
 		$incoming  = $this->strip_manual_connectivity_if_auto( $before, $incoming );

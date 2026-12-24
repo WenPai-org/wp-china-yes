@@ -422,15 +422,19 @@ final class InstallRegistration {
 				'timeout'     => 3,
 				'redirection' => 0,
 				'blocking'    => true,
-				'headers'     => array(
-					'Content-Type' => 'application/json; charset=utf-8',
-					'Accept'       => 'application/json',
+				'headers'     => array_merge(
+					array(
+						'Content-Type' => 'application/json; charset=utf-8',
+						'Accept'       => 'application/json',
+					),
+					CloudCompliance::request_headers()
 				),
 				'body'        => $encoded,
 			)
 		);
 
 		if ( ! ( function_exists( 'is_wp_error' ) && is_wp_error( $response ) ) ) {
+			CloudCompliance::ingest_response( $response );
 			$code = function_exists( 'wp_remote_retrieve_response_code' ) ? (int) wp_remote_retrieve_response_code( $response ) : 0;
 			if ( $code >= 200 && $code < 300 ) {
 				$record['last_synced_hash']    = $hash;

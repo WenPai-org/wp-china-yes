@@ -184,11 +184,13 @@ trait SchemaSectionsTrait {
 			'additionalProperties' => false,
 			'required'             => array( 'hide_promo' ),
 			'default'              => array(
-				'hide_promo'        => true,
-				'news_enabled'      => true,
-				'group_suite_menus' => false,
-				'menu_naming_mode'  => 'brand',
-				'whitelabel'        => array(
+				'hide_promo'         => true,
+				'promo_exempt_slugs' => array(),
+				'ui_mode'            => 'standard',
+				'news_enabled'       => true,
+				'group_suite_menus'  => false,
+				'menu_naming_mode'   => 'brand',
+				'whitelabel'         => array(
 					'enabled'         => false,
 					'brand_name'      => '',
 					'help_url'        => '',
@@ -217,24 +219,41 @@ trait SchemaSectionsTrait {
 				),
 			),
 			'properties'           => array(
-				'hide_promo'        => array(
+				'hide_promo'         => array(
 					'type'    => 'boolean',
 					'default' => true,
 				),
-				'news_enabled'      => array(
+				'promo_exempt_slugs' => array(
+					'type'        => 'array',
+					'maxItems'    => 100,
+					'uniqueItems' => true,
+					'items'       => array(
+						'type'      => 'string',
+						'minLength' => 1,
+						'maxLength' => 128,
+						'pattern'   => '^[a-z0-9][a-z0-9_-]{0,127}$',
+					),
+					'default'     => array(),
+				),
+				'ui_mode'            => array(
+					'type'    => 'string',
+					'enum'    => array( 'standard', 'minimal', 'agent' ),
+					'default' => 'standard',
+				),
+				'news_enabled'       => array(
 					'type'    => 'boolean',
 					'default' => true,
 				),
-				'group_suite_menus' => array(
+				'group_suite_menus'  => array(
 					'type'    => 'boolean',
 					'default' => false,
 				),
-				'menu_naming_mode'  => array(
+				'menu_naming_mode'   => array(
 					'type'    => 'string',
 					'enum'    => array( 'brand', 'functional' ),
 					'default' => 'brand',
 				),
-				'whitelabel'        => array(
+				'whitelabel'         => array(
 					'type'                 => 'object',
 					'additionalProperties' => false,
 					'default'              => array(

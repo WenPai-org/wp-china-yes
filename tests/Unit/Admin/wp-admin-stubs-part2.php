@@ -39,10 +39,21 @@ if ( ! function_exists( 'wp_verify_nonce' ) ) {
 	 * @return int|false
 	 */
 	function wp_verify_nonce( $nonce, $action ) {
-		if ( 'wp_rest' !== $action ) {
+		if ( ! in_array( $action, array( 'wp_rest', 'wpcy_reset_ui_mode_action' ), true ) ) {
 			return false;
 		}
 		return ! empty( AdminStore::$nonces[ (string) $nonce ] ) ? 1 : false;
+	}
+}
+
+if ( ! function_exists( 'get_current_user_id' ) ) {
+	/**
+	 * Deterministic admin user ID for Admin unit tests.
+	 *
+	 * @return int
+	 */
+	function get_current_user_id() {
+		return 1;
 	}
 }
 

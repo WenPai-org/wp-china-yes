@@ -79,16 +79,25 @@ trait FeaturesViewDetailsTrait {
 	 * @param bool                 $locked   Whether subsite settings are locked.
 	 */
 	private static function render_feature_noise( array $settings, bool $locked ): void {
-		$back_url    = KitUi::page_url( 'wpcy-features' );
-		$profile     = (string) ( $settings['profile'] ?? 'domestic' );
-		$conn        = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
-		$mirror      = KitUi::conn_mirror( $conn );
-		$avatar      = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
-		$heartbeat   = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
-		$feeds       = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
-		$scope       = KitUi::conn_scope( $settings, $conn );
-		$notice_ctrl = ! isset( $settings['modules']['notice_control'] ) || (bool) $settings['modules']['notice_control'];
-		$hide_promo  = ! isset( $settings['admin']['hide_promo'] ) || (bool) $settings['admin']['hide_promo'];
+		$back_url     = KitUi::page_url( 'wpcy-features' );
+		$profile      = (string) ( $settings['profile'] ?? 'domestic' );
+		$conn         = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
+		$mirror       = KitUi::conn_mirror( $conn );
+		$avatar       = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
+		$heartbeat    = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
+		$feeds        = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
+		$scope        = KitUi::conn_scope( $settings, $conn );
+		$notice_ctrl  = ! isset( $settings['modules']['notice_control'] ) || (bool) $settings['modules']['notice_control'];
+		$hide_promo   = ! isset( $settings['admin']['hide_promo'] ) || (bool) $settings['admin']['hide_promo'];
+		$exempt_raw   = isset( $settings['admin']['promo_exempt_slugs'] ) && is_array( $settings['admin']['promo_exempt_slugs'] )
+			? $settings['admin']['promo_exempt_slugs']
+			: array();
+		$exempt_slugs = array();
+		foreach ( $exempt_raw as $ex_slug ) {
+			if ( is_string( $ex_slug ) && '' !== trim( $ex_slug ) ) {
+				$exempt_slugs[] = strtolower( trim( $ex_slug ) );
+			}
+		}
 		$ad_detected = PromoRules::detect_active_ad_plugins();
 
 		$aside_html = '';
@@ -193,6 +202,53 @@ trait FeaturesViewDetailsTrait {
 			)
 		);
 		\Wenpai_Admin_UI::card_close();
+		if ( $ad_detected['plugin_count'] >= 1 || array() !== $exempt_slugs ) {
+			$exempt_plugins = $ad_detected['plugins'];
+			$seen_slugs     = array();
+			foreach ( $exempt_plugins as $ep ) {
+				$seen_slugs[ $ep['slug'] ] = true;
+			}
+			foreach ( $exempt_slugs as $ex_slug ) {
+				if ( ! isset( $seen_slugs[ $ex_slug ] ) ) {
+					$exempt_plugins[] = array(
+						'slug'       => $ex_slug,
+						'name'       => $ex_slug,
+						'rule_count' => 0,
+					);
+				}
+			}
+
+			\Wenpai_Admin_UI::card_open(
+				array(
+					'title' => __( '单插件去广告豁免名单', 'wp-china-yes' ),
+					'tile'  => false,
+					'attrs' => array( 'data-wpcy-promo-exempt-card' => '1' ),
+				)
+			);
+			foreach ( $exempt_plugins as $ep ) {
+				$ep_slug    = (string) $ep['slug'];
+				$ep_name    = (string) $ep['name'];
+				$is_exempt  = in_array( $ep_slug, $exempt_slugs, true );
+				$input_id   = 'wpcy-exempt-' . sanitize_html_class( $ep_slug );
+				$chk        = $is_exempt ? ' checked="checked"' : '';
+				$dis        = $locked ? ' disabled="disabled"' : '';
+				$switch_ctl = '<span class="wenpai-switch">'
+					. '<input type="checkbox" id="' . esc_attr( $input_id ) . '" class="wenpai-switch__input" name="promo_exempt_slugs[]" value="' . esc_attr( $ep_slug ) . '"' . $chk . $dis . '>'
+					. '<span class="wenpai-switch__track" aria-hidden="true"></span>'
+					. '<span class="wenpai-switch__state">' . esc_html( $is_exempt ? __( '已豁免', 'wp-china-yes' ) : __( '已屏蔽', 'wp-china-yes' ) ) . '</span>'
+					. '</span>';
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => 'plug',
+						'title'        => $ep_name,
+						'desc'         => __( '开启豁免后，保留该插件自身的后台升级与授权激活横幅，不影响其他插件的去广告规则。', 'wp-china-yes' ),
+						'control_html' => $switch_ctl,
+						'attrs'        => array( 'data-wpcy-promo-exempt-slug' => $ep_slug ),
+					)
+				);
+			}
+			\Wenpai_Admin_UI::card_close();
+		}
 		if ( ! $locked ) {
 			\Wenpai_Admin_UI::savebar(
 				array(

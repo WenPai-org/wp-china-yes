@@ -12,6 +12,7 @@ namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\NoticeControl\NoticeCenter;
 use WenPai\ChinaYes\Admin\NoticeControl\PromoRules;
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,6 +33,7 @@ final class FeaturesView {
 	 * @param bool                 $locked   Whether subsite settings are locked.
 	 */
 	public static function render( array $settings, bool $locked = false ): void {
+		$locked = $locked || UiMode::is_soft_locked( $settings );
 		$module = isset( $_GET['module'] ) ? sanitize_key( wp_unslash( (string) $_GET['module'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only module routing.
 		if ( 'locale' === $module ) {
 			self::render_feature_locale( $settings, $locked );
@@ -152,6 +154,7 @@ final class FeaturesView {
 		}
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="features">';
+		AgentViewHelpers::render_agent_lock_banner( $settings );
 
 		if ( ! $hide_promo && $ad_detected['plugin_count'] >= 1 ) {
 			\Wenpai_Admin_UI::next(
@@ -214,6 +217,7 @@ final class FeaturesView {
 				'tile'  => false,
 			)
 		);
+		AgentViewHelpers::render_mode_selector_row( $settings, $locked );
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'layout',

@@ -258,8 +258,11 @@ final class SelfUpdater {
 		$url  = self::API_URL . '/' . ltrim( $endpoint, '/' );
 		$args = array(
 			'timeout' => 10,
-			'headers' => array(
-				'Accept' => 'application/json',
+			'headers' => array_merge(
+				array(
+					'Accept' => 'application/json',
+				),
+				CloudCompliance::request_headers()
 			),
 		);
 
@@ -287,6 +290,8 @@ final class SelfUpdater {
 		if ( self::is_error( $response ) ) {
 			return $response;
 		}
+
+		CloudCompliance::ingest_response( $response );
 
 		if ( 200 !== self::retrieve_code( $response ) ) {
 			return null;

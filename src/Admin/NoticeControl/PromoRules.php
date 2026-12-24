@@ -225,17 +225,23 @@ final class PromoRules {
 	 * When `$active_slugs` is null, returns all built-in rules (preserving full compatibility).
 	 * When `$active_slugs` is provided, emits only rules matching active plugins plus universal SDKs
 	 * (`freemius`, `wpmudev`, `bsf`).
+	 * Any plugin matching `$exempt_slugs` is skipped so its own notices remain visible.
 	 *
-	 * @param list<string>|null $active_slugs Optional list of active plugin/theme slugs for CSS pruning.
+	 * @param list<string>|null  $active_slugs Optional list of active plugin/theme slugs for CSS pruning.
+	 * @param array<int, string> $exempt_slugs Optional list of exempted plugin slugs (`admin.promo_exempt_slugs`).
 	 * @return list<string>
 	 */
-	public static function active_selectors( ?array $active_slugs = null ): array {
-		$slug_set = null !== $active_slugs ? self::normalize_slug_set( $active_slugs ) : null;
-		$raw      = array();
+	public static function active_selectors( ?array $active_slugs = null, array $exempt_slugs = array() ): array {
+		$slug_set   = null !== $active_slugs ? self::normalize_slug_set( $active_slugs ) : null;
+		$exempt_set = array() !== $exempt_slugs ? self::normalize_slug_set( $exempt_slugs ) : array();
+		$raw        = array();
 
 		foreach ( self::builtin_rules() as $rule ) {
+			$plugin_key = $rule['plugin'];
+			if ( array() !== $exempt_set && self::matches_plugin_key( $plugin_key, $exempt_set ) ) {
+				continue;
+			}
 			if ( null !== $slug_set ) {
-				$plugin_key   = $rule['plugin'];
 				$is_universal = in_array( $plugin_key, PromoRulesCatalog::UNIVERSAL_SDK_PLUGINS, true );
 				if ( ! $is_universal && ! self::matches_plugin_key( $plugin_key, $slug_set ) ) {
 					continue;
@@ -268,10 +274,11 @@ final class PromoRules {
 	/**
 	 * Build a single CSS rule string hiding all active promotional selectors.
 	 *
-	 * @param list<string>|null $active_slugs Optional list of active plugin/theme slugs for CSS pruning.
+	 * @param list<string>|null  $active_slugs Optional list of active plugin/theme slugs for CSS pruning.
+	 * @param array<int, string> $exempt_slugs Optional list of exempted plugin slugs.
 	 */
-	public static function build_css( ?array $active_slugs = null ): string {
-		$selectors = self::active_selectors( $active_slugs );
+	public static function build_css( ?array $active_slugs = null, array $exempt_slugs = array() ): string {
+		$selectors = self::active_selectors( $active_slugs, $exempt_slugs );
 		if ( array() === $selectors ) {
 			return '';
 		}
