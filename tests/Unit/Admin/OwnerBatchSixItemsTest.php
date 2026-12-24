@@ -169,6 +169,16 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$wl_html                                       = $this->render_page( 'wpcy-features', Defaults::settings(), array( 'module' => 'whitelabel' ) );
 		$this->assertStringContainsString( 'wl_author_name', $wl_html );
 		$this->assertStringContainsString( 'wl_author_uri', $wl_html );
+
+		// Unentitled WhiteLabelView displays 建站机构 OEM title and open-source/trademark notice.
+		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
+		$wl_unentitled_html                            = $this->render_page( 'wpcy-features', Defaults::settings(), array( 'module' => 'whitelabel' ) );
+		$this->assertStringContainsString( '建站机构 OEM', $wl_unentitled_html );
+		$this->assertStringContainsString( '开源许可与品牌商标声明', $wl_unentitled_html );
+		$this->assertStringContainsString( '100% 开源无加密', $wl_unentitled_html );
+		$this->assertStringContainsString( 'GPLv3+', $wl_unentitled_html );
+		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
+
 		$this->assertStringContainsString( 'wl_icon_style', $wl_html );
 		$this->assertStringContainsString( 'wl_agency_mode', $wl_html );
 	}

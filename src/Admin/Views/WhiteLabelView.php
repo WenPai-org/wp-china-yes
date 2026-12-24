@@ -57,7 +57,7 @@ final class WhiteLabelView {
 
 		\Wenpai_Admin_Shell::subpage_head(
 			array(
-				'title'      => __( '全套白标', 'wp-china-yes' ),
+				'title'      => __( '建站机构 OEM', 'wp-china-yes' ),
 				'back_url'   => $back_url,
 				'back_label' => __( '返回功能列表', 'wp-china-yes' ),
 				'lede'       => __( '将全站文派系列插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ),
@@ -113,6 +113,17 @@ final class WhiteLabelView {
 						'state' => 'mute',
 					),
 					'control_html' => $wl_ctas,
+				)
+			);
+			$license_desc_html = esc_html__( '文派叶子（WPCY.COM）及文派开源生态全部 WordPress 产品功能代码均 100% 开源无加密，遵循 GPLv3+ 协议，任何个人与机构均可自由使用、修改与商用；开源许可仅涵盖代码使用权，文派开源®、WPCY.COM 及生态各组件名称、图形标识与默认品牌署名受商标与品牌规范保护。如需为客户交付替换品牌名、图标风格、作者署名、服务链接或启用代理商隐身入口，请订购商业白标（OEM）授权。', 'wp-china-yes' )
+				. ' <a href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( '用户协议 ↗', 'wp-china-yes' )
+				. '</a>';
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'      => 'shield-check',
+					'title'     => __( '开源许可与品牌商标声明', 'wp-china-yes' ),
+					'desc_html' => $license_desc_html,
 				)
 			);
 			\Wenpai_Admin_UI::card_close();
