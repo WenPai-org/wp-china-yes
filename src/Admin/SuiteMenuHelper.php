@@ -48,6 +48,9 @@ final class SuiteMenuHelper {
 		'wpdate',
 		'wpmaps',
 		'wpdocs',
+		'feimail-smtp',
+		'cyberforums-connect',
+		'wenpai-ambient',
 	);
 
 	/**
@@ -113,11 +116,11 @@ final class SuiteMenuHelper {
 			'functional' => '头像',
 		),
 		'wpcomments'           => array(
-			'brand'      => '评论',
+			'brand'      => '品注',
 			'functional' => '评论',
 		),
 		'wpcomments-settings'  => array(
-			'brand'      => '评论',
+			'brand'      => '品注',
 			'functional' => '评论',
 		),
 		'wpdocs'               => array(
@@ -135,6 +138,18 @@ final class SuiteMenuHelper {
 		'wpmaps'               => array(
 			'brand'      => '地图',
 			'functional' => '地图',
+		),
+		'feimail-smtp'         => array(
+			'brand'      => '菲邮',
+			'functional' => '邮件',
+		),
+		'cyberforums-connect'  => array(
+			'brand'      => '社区',
+			'functional' => '社区',
+		),
+		'wenpai-ambient'       => array(
+			'brand'      => '氛围',
+			'functional' => '氛围',
 		),
 	);
 

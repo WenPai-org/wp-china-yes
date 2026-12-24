@@ -392,14 +392,16 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 		 * @return string
 		 */
 		private static function render_ecosystem_plugin_row_html( array $item, $show_learn_more, $hide_links, $current_slug = '' ) {
-			$is_active  = ! empty( $item['active'] );
-			$right_html = self::pill_html(
+			$is_active    = ! empty( $item['active'] );
+			$is_installed = $is_active || ! empty( $item['installed'] );
+			$pill_text    = $is_active ? '已启用' : ( $is_installed ? '已安装' : '未安装' );
+			$pill_state   = $is_active ? 'ok' : ( $is_installed ? 'warn' : 'mute' );
+			$right_html   = self::pill_html(
 				array(
-					'text'  => $is_active ? '已启用' : '未安装',
-					'state' => $is_active ? 'ok' : 'mute',
+					'text'  => $pill_text,
+					'state' => $pill_state,
 				)
 			);
-
 			if ( $is_active && '' !== $item['settings_url'] ) {
 				$right_html .= self::button_html(
 					array(
@@ -409,6 +411,29 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 						'href'    => $item['settings_url'],
 					)
 				);
+			} elseif ( ! $is_active && $is_installed ) {
+				$is_net      = function_exists( 'is_network_admin' ) && is_network_admin();
+				$can_act     = ! function_exists( 'current_user_can' ) || current_user_can( $is_net ? 'manage_network_plugins' : 'activate_plugins' );
+				$plugins_url = ( $is_net && function_exists( 'network_admin_url' ) ) ? network_admin_url( 'plugins.php' ) : ( function_exists( 'admin_url' ) ? admin_url( 'plugins.php' ) : '' );
+				$inst_file   = isset( $item['installed_file'] ) && is_string( $item['installed_file'] ) ? $item['installed_file'] : '';
+				if ( $can_act && '' !== $plugins_url ) {
+					$act_href = $plugins_url;
+					if ( '' !== $inst_file && function_exists( 'wp_nonce_url' ) && function_exists( 'add_query_arg' ) ) {
+						$q        = array(
+							'action' => 'activate',
+							'plugin' => $inst_file,
+						);
+						$act_href = wp_nonce_url( add_query_arg( $q, $plugins_url ), 'activate-plugin_' . $inst_file );
+					}
+					$right_html .= self::button_html(
+						array(
+							'label'   => '立即启用',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+							'href'    => $act_href,
+						)
+					);
+				}
 			} elseif ( ! $is_active && $show_learn_more && ! $hide_links && '' !== $item['url'] ) {
 				$utm_slug    = '' !== $current_slug ? $current_slug : (string) $item['slug'];
 				$learn_href  = self::outbound_url( $item['url'], $utm_slug, 'affiliated', array( 'hide_links' => $hide_links ) );

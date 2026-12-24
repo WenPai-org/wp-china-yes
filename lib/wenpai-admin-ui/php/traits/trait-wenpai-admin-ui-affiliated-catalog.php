@@ -171,6 +171,18 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 		}
 
 		/**
+		 * Return the normalized WPMultisite suite catalog with live active status.
+		 *
+		 * @since 0.18.2
+		 *
+		 * @param array $overrides Optional overrides/context.
+		 * @return array<string, array<string, mixed>> Normalized catalog keyed by plugin slug.
+		 */
+		public static function multisite_plugins_catalog( array $overrides = array() ) {
+			return self::build_ecosystem_catalog( 'multisite', 'wenpai_multisite_plugins_catalog', $overrides );
+		}
+
+		/**
 		 * Build normalized catalog for a given group (`wenpai` or `partners`).
 		 *
 		 * @param string $group       Catalog group key.
@@ -258,11 +270,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 		 */
 		private static function build_plugin_card_args( $title, $icon, array $args ) {
 			$card_args = array( 'title' => $title );
-			if ( '' === $icon ) {
-				$card_args['tile'] = false;
-			} else {
-				$card_args['icon'] = $icon;
-			}
+
+			$card_args[ '' === $icon ? 'tile' : 'icon' ] = '' === $icon ? false : $icon;
 			foreach ( array( 'sub', 'heading', 'class' ) as $opt ) {
 				if ( isset( $args[ $opt ] ) && '' !== $args[ $opt ] ) {
 					$card_args[ $opt ] = $args[ $opt ];
@@ -290,19 +299,15 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 			if ( '' === $slug ) {
 				return null;
 			}
-
 			$label        = isset( $raw['label'] ) && is_scalar( $raw['label'] ) ? trim( (string) $raw['label'] ) : '';
 			$icon         = isset( $raw['icon'] ) && is_scalar( $raw['icon'] ) ? trim( (string) $raw['icon'] ) : '';
 			$menu_slug    = isset( $raw['menu_slug'] ) && is_scalar( $raw['menu_slug'] ) ? sanitize_key( (string) $raw['menu_slug'] ) : '';
 			$default_desc = isset( $raw['default_desc'] ) && is_scalar( $raw['default_desc'] ) ? trim( (string) $raw['default_desc'] ) : '';
-			$desc         = isset( $raw['desc'] ) && is_scalar( $raw['desc'] ) && '' !== trim( (string) $raw['desc'] )
-				? trim( (string) $raw['desc'] )
-				: $default_desc;
+			$desc         = ( isset( $raw['desc'] ) && is_scalar( $raw['desc'] ) && '' !== trim( (string) $raw['desc'] ) ) ? trim( (string) $raw['desc'] ) : $default_desc;
 			$url          = isset( $raw['url'] ) && is_scalar( $raw['url'] ) ? trim( (string) $raw['url'] ) : '';
 			if ( '' !== $url && ! preg_match( '#^https?://[^/\s]+#i', $url ) ) {
 				$url = '';
 			}
-
 			$scenes           = self::normalize_string_list( isset( $raw['scenes'] ) ? $raw['scenes'] : array( 'all' ) );
 			$requires         = self::normalize_string_list( isset( $raw['requires_plugins'] ) ? $raw['requires_plugins'] : array() );
 			$group            = isset( $raw['group'] ) && is_scalar( $raw['group'] ) ? sanitize_key( (string) $raw['group'] ) : 'wenpai';
@@ -313,11 +318,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 			if ( ! in_array( $distribution, array( 'public', 'internal_first' ), true ) ) {
 				$distribution = $is_wenpai_prefix ? 'internal_first' : 'public';
 			}
-			$public_catalog = $is_wenpai_prefix
-				? ( isset( $raw['public_catalog'] ) && true === $raw['public_catalog'] )
-				: ( array_key_exists( 'public_catalog', $raw ) && is_bool( $raw['public_catalog'] ) ? $raw['public_catalog'] : 'internal_first' !== $distribution );
-
-			$entry  = array(
+			$public_catalog = $is_wenpai_prefix ? ( isset( $raw['public_catalog'] ) && true === $raw['public_catalog'] ) : ( array_key_exists( 'public_catalog', $raw ) && is_bool( $raw['public_catalog'] ) ? $raw['public_catalog'] : 'internal_first' !== $distribution );
+			$entry          = array(
 				'slug'             => $slug,
 				'label'            => '' !== $label ? $label : $slug,
 				'group'            => '' !== $group ? $group : 'wenpai',
@@ -336,11 +338,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 				'detect_classes'   => self::normalize_string_list( isset( $raw['detect_classes'] ) ? $raw['detect_classes'] : array() ),
 				'detect_constants' => self::normalize_string_list( isset( $raw['detect_constants'] ) ? $raw['detect_constants'] : array() ),
 			);
-			$active = array_key_exists( 'active', $raw ) && is_bool( $raw['active'] )
-				? $raw['active']
-				: self::affiliated_plugin_is_active( $entry );
-
-			$settings_url = '';
+			$active         = array_key_exists( 'active', $raw ) && is_bool( $raw['active'] ) ? $raw['active'] : self::affiliated_plugin_is_active( $entry );
+			$settings_url   = '';
 			if ( isset( $raw['settings_url'] ) && is_scalar( $raw['settings_url'] ) ) {
 				$settings_url = trim( (string) $raw['settings_url'] );
 			} elseif ( $active && '' !== $menu_slug && class_exists( 'Wenpai_Admin_Menu', false ) && function_exists( 'admin_url' ) && function_exists( 'add_query_arg' ) ) {
@@ -348,18 +347,29 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 					$settings_url = Wenpai_Admin_Menu::url( $menu_slug );
 				}
 			}
-
-			$entry['active']       = $active;
-			$entry['recommended']  = self::is_plugin_recommended_for_site( $entry, $context );
-			$entry['settings_url'] = $settings_url;
+			$installed_file = '';
+			if ( defined( 'WP_PLUGIN_DIR' ) ) {
+				foreach ( $entry['detect_files'] as $df ) {
+					$rel = ltrim( (string) $df, '/\\' );
+					if ( '' !== $rel && is_file( rtrim( (string) WP_PLUGIN_DIR, '/\\' ) . '/' . $rel ) ) {
+						$installed_file = $rel;
+						break;
+					}
+				}
+			}
+			$entry['active']         = $active;
+			$entry['installed']      = array_key_exists( 'installed', $raw ) && is_bool( $raw['installed'] ) ? $raw['installed'] : ( $active || '' !== $installed_file );
+			$entry['installed_file'] = $installed_file;
+			$entry['recommended']    = self::is_plugin_recommended_for_site( $entry, $context );
+			$entry['settings_url']   = $settings_url;
 			return $entry;
 		}
 
 		/**
 		 * Evaluate whether a catalog entry matches the current site context.
 		 *
-		 * @param array<string, mixed> $entry   Normalized catalog entry.
-		 * @param array<string, mixed> $context Current site_context().
+		 * @param array $entry   Normalized catalog entry.
+		 * @param array $context Current site_context().
 		 * @return bool
 		 */
 		private static function is_plugin_recommended_for_site( array $entry, array $context ) {
@@ -401,17 +411,14 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 		/**
 		 * Detect whether an affiliated or partner plugin is currently active.
 		 *
-		 * @param array<string, mixed> $entry Entry with detect_files, detect_classes, detect_constants.
+		 * @param array $entry Entry with detect_files, detect_classes, detect_constants.
 		 * @return bool
 		 */
 		private static function affiliated_plugin_is_active( array $entry ) {
 			$files = isset( $entry['detect_files'] ) && is_array( $entry['detect_files'] ) ? $entry['detect_files'] : array();
 			if ( array() !== $files ) {
 				$active_plugins  = function_exists( 'get_option' ) ? get_option( 'active_plugins', array() ) : array();
-				$network_plugins = ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_site_option' ) )
-					? get_site_option( 'active_sitewide_plugins', array() )
-					: array();
-
+				$network_plugins = ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_site_option' ) ) ? get_site_option( 'active_sitewide_plugins', array() ) : array();
 				foreach ( $files as $file ) {
 					if ( function_exists( 'is_plugin_active' ) && is_plugin_active( $file ) ) {
 						return true;

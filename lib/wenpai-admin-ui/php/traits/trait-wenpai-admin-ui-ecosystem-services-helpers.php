@@ -137,7 +137,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Ecosystem_Services_Helpers', false ) ) {
 			}
 			if ( 2 === (int) $tier ) {
 				return array(
-					'label' => 'cloud_byo' === $mode ? '云端 · 可自建' : '官方云端',
+					'label' => 'cloud_byo' === $mode ? '插件联动' : '官方云端',
 					'state' => '',
 				);
 			}

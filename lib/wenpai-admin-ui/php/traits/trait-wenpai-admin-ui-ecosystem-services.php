@@ -97,29 +97,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Ecosystem_Services', false ) ) {
 			}
 			$html .= '</div>';
 
-			$html   .= '<div class="head-actions wenpai-ecosvc-actions">';
-			$presets = array(
-				'offline'            => '纯离线降级',
-				'opensource_default' => '开源轻连',
-				'full_ecosystem'     => '文派全生态',
-			);
-			$html   .= '<div class="seg wenpai-ecosvc-presets" role="group" aria-label="预设模式">';
-			foreach ( $presets as $pkey => $plabel ) {
-				$is_on = $current_preset === $pkey;
-				$pcls  = $is_on ? 'on' : '';
-				$pattr = ' type="button" data-wenpai-ecosvc-preset="' . esc_attr( $pkey ) . '" aria-pressed="' . ( $is_on ? 'true' : 'false' ) . '" data-wenpai-human-write="1"';
-				if ( '' !== $pcls ) {
-					$pattr .= ' class="' . esc_attr( $pcls ) . '"';
-				}
-				if ( 'offline' === $pkey && $has_active_cloud ) {
-					$pattr .= ' data-wenpai-confirm="仅停用可选云服务，保留全部本地配置与历史快照。" data-wenpai-confirm-title="切换为纯离线降级" data-wenpai-confirm-ok="确认切换"';
-				}
-				if ( $offline_locked || ! $can_manage ) {
-					$pattr .= ' disabled="disabled" aria-disabled="true"';
-				}
-				$html .= '<button' . $pattr . '>' . esc_html( $plabel ) . '</button>';
-			}
-			$html .= '</div>';
+			$html .= '<div class="head-actions wenpai-ecosvc-actions">';
+			// ARCH-STD-2026-12 v1.2 (#19181 / #19344): per-service toggles only; 3-tier presets removed.
 
 			$export_attrs = ' type="button" class="btn btn-secondary btn-sm" data-wenpai-ecosvc-allowlist data-filename="' . esc_attr( $filename ) . '"';
 			if ( '' !== $allowlist_url ) {
@@ -203,7 +182,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Ecosystem_Services', false ) ) {
 
 			if ( '' !== $allowlist_txt ) {
 				$html .= '<div class="wenpai-ecosvc-allowlist-bar">';
-				$html .= '<span class="meta">已启用服务的出站白名单可一键复制或导出给防火墙放行。</span>';
+				$html .= '<span class="meta">已启用服务的出站白名单可复制或导出给防火墙放行。</span>';
 				$html .= self::copy_button_html(
 					array(
 						'text'    => $allowlist_txt,

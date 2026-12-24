@@ -48,7 +48,7 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 		$this->assertStringContainsString( '360 前端公共库替换（Useso）', $diagnose );
 		$this->assertStringContainsString( '失效节点冲突', $diagnose );
 		$this->assertStringContainsString( 'WP Pinyin Slug', $diagnose );
-		$this->assertStringContainsString( '文派头像（WPAvatar）', $diagnose );
+		$this->assertStringContainsString( '文派头像', $diagnose );
 		$this->assertStringContainsString( '协同接管', $diagnose );
 
 		$wizard = $this->render_page( 'wpcy', array(), array( 'view' => 'wizard' ) );

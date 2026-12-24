@@ -55,6 +55,11 @@ final class WhiteLabel {
 		'feimail-smtp/',
 		'cyberforums-connect/',
 		'wp-multisite-dashboard/',
+		'wpmultisite-core/',
+		'wp-domain-mapping/',
+		'wpmultisite-provision/',
+		'wpmultisite-sync/',
+		'wpmultisite-commerce/',
 	);
 
 	/**
