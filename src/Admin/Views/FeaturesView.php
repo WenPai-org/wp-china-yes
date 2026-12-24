@@ -124,7 +124,7 @@ final class FeaturesView {
 			array(
 				'id'     => 'whitelabel',
 				'icon'   => 'sparkle',
-				'title'  => __( '全套白标', 'wp-china-yes' ),
+				'title'  => __( '建站机构 OEM', 'wp-china-yes' ),
 				'desc'   => __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' ),
 				'active' => $wl['enabled'],
 				'pill'   => ! $wl['entitled']
@@ -211,7 +211,6 @@ final class FeaturesView {
 				),
 			)
 		);
-		$wl_page_url     = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
 		$icon_can_switch = ! empty( $wl['enabled'] ) && ! $locked && ! $wl['locked'];
 		$icon_style_val  = $wl['enabled'] ? $wl['icon_style'] : 'brand';
 		$icon_seg_html   = \Wenpai_Admin_UI::seg_radio_html(
@@ -227,21 +226,11 @@ final class FeaturesView {
 				'attrs'    => array( 'data-wpcy-icon-mode' => '1' ),
 			)
 		);
-		$icon_ctl_html   = $icon_seg_html;
-		if ( ! $wl['enabled'] ) {
-			$icon_ctl_html .= \Wenpai_Admin_UI::button_html(
-				array(
-					'label'   => __( '配置白标', 'wp-china-yes' ),
-					'href'    => $wl_page_url,
-					'variant' => 'ghost',
-					'size'    => 'sm',
-				)
-			);
-		}
-		$icon_row_args = array(
-			'icon'         => 'sparkle',
+		$icon_row_args   = array(
+			'icon'         => 'image',
 			'title'        => __( '图标风格', 'wp-china-yes' ),
-			'control_html' => $icon_ctl_html,
+			'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
+			'control_html' => $icon_seg_html,
 		);
 		if ( ! $wl['enabled'] ) {
 			$icon_row_args['pill'] = array(

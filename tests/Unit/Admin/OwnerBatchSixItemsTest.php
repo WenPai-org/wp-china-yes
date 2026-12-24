@@ -90,6 +90,8 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$features_off = $this->render_page( 'wpcy-features', $settings );
 		$this->assertStringContainsString( '图标风格', $features_off );
 		$this->assertStringContainsString( '白标解锁', $features_off );
+		$this->assertStringContainsString( '建站机构 OEM', $features_off );
+		$this->assertStringNotContainsString( '配置白标', $features_off );
 
 		// With white-label entitled & enabled, icon_style switches to font and suppresses brand SVGs.
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array(
@@ -342,7 +344,8 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '生态体验计划', $help_html );
 		$this->assertStringContainsString( '已启用，文派生态持续为此站点服务，关闭后免费云权益将降级。', $help_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $help_html );
-		$this->assertStringContainsString( 'class="wenpai-switch__input" name="wpcy_telemetry_opt_in"', $help_html );
+		$this->assertStringContainsString( 'name="wpcy_telemetry_opt_in" value="0"', $help_html );
+		$this->assertStringNotContainsString( 'class="wenpai-switch__input" name="wpcy_telemetry_opt_in"', $help_html );
 		$this->assertStringNotContainsString( '>ok<', $help_html );
 		$this->assertStringNotContainsString( '>mute<', $help_html );
 

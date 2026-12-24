@@ -279,35 +279,30 @@ final class HelpView {
 				? __( '已启用，文派生态持续为此站点服务，关闭后免费云权益将降级。', 'wp-china-yes' )
 				: __( '已关闭，部分免费云权益已降级为基础档（商业授权不受影响），如需增强体验请启用选项。', 'wp-china-yes' );
 
+			$plan_desc_html = esc_html( $plan_desc )
+				. ' <a href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( '用户协议 ↗', 'wp-china-yes' )
+				. '</a>';
+
 			echo '<form method="post" action="' . esc_url( (string) $cfg['action_url'] ) . '" class="wenpai-help-service-plan" data-wpcy-service-plan="1">';
 			echo '<input type="hidden" name="action" value="wpcy_usage_beacon_save">';
 			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( (string) $cfg['nonce'] ) . '">';
-			$agreement_btn = \Wenpai_Admin_UI::button_html(
+			echo '<input type="hidden" name="' . esc_attr( (string) $cfg['option_name'] ) . '" value="' . ( $opted_in ? '0' : '1' ) . '">';
+			$toggle_btn = \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => __( '用户协议 ↗', 'wp-china-yes' ),
-					'href'    => 'https://wpcy.com/agreement',
-					'target'  => '_blank',
-					'variant' => 'ghost',
+					'label'   => $opted_in ? __( '关闭', 'wp-china-yes' ) : __( '启用', 'wp-china-yes' ),
+					'type'    => 'submit',
+					'variant' => $opted_in ? 'ghost' : 'secondary',
 					'size'    => 'sm',
 				)
 			);
-			$switch_ctl    = $agreement_btn
-				. KitUi::switch_control( (string) $cfg['option_name'], $opted_in, false )
-				. \Wenpai_Admin_UI::button_html(
-					array(
-						'label'   => __( '保存', 'wp-china-yes' ),
-						'type'    => 'submit',
-						'variant' => 'ghost',
-						'size'    => 'sm',
-					)
-				);
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'activity',
 					'state'        => $opted_in ? 'ok' : 'mute',
 					'title'        => __( '生态体验计划', 'wp-china-yes' ),
-					'desc'         => $plan_desc,
-					'control_html' => $switch_ctl,
+					'desc_html'    => $plan_desc_html,
+					'control_html' => $toggle_btn,
 				)
 			);
 			echo '</form>';
