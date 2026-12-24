@@ -130,10 +130,16 @@ final class PaymentBypass {
 		}
 
 		if ( null === $request_uri ) {
-			$raw_uri     = isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] )
-				? $_SERVER['REQUEST_URI'] // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- read-only substring route check.
-				: '';
-			$request_uri = function_exists( 'wp_unslash' ) ? (string) wp_unslash( $raw_uri ) : $raw_uri;
+			if ( isset( $_SERVER['REQUEST_URI'] ) && is_string( $_SERVER['REQUEST_URI'] ) ) {
+				if ( function_exists( 'sanitize_text_field' ) && function_exists( 'wp_unslash' ) ) {
+					$request_uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) );
+				} else {
+					// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- standalone unit-test fallback without WP loaded.
+					$request_uri = $_SERVER['REQUEST_URI'];
+				}
+			} else {
+				$request_uri = '';
+			}
 		}
 
 		if ( '' === $request_uri ) {
