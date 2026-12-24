@@ -214,6 +214,16 @@
 	border-top: 1px solid var(--wenpai-line-soft);
 }
 
+.wenpai-app[data-wenpai-product="wpcy"] .next .btn-sm {
+	height: var(--wenpai-size-control-sm);
+	padding: 0 var(--wenpai-space-3);
+	font-size: var(--wenpai-text-meta);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] [data-wpcy-manifest-card] > .wenpai-folds:first-child {
+	border-top: 0;
+}
+
 /* WordPress 7.2 forms.css sets margin: 0 1px, min-height: 40px and line-height: 2.714 on
    .wp-core-ui select; Chromium pins <select> text to top when line-height: normal < height,
    and kit .is-disabled shorthand background wipes the chevron on disabled selects. */

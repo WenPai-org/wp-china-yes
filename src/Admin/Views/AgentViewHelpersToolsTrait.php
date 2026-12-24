@@ -24,7 +24,7 @@ trait AgentViewHelpersToolsTrait {
 	/**
 	 * Render the single-choice Operating Mode selector row (`标准模式` / `极简模式` / `Agent 模式`).
 	 *
-	 * Used in `功能 -> 更多内置功能` and `配置向导` Step 1.
+	 * Used in `设置 -> 后台界面与菜单` and `配置向导` Step 1.
 	 *
 	 * @param array<string, mixed> $settings   Settings snapshot.
 	 * @param bool                 $locked     Whether controls are locked.

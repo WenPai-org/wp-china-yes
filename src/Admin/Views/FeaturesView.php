@@ -209,84 +209,41 @@ final class FeaturesView {
 			\Wenpai_Admin_UI::module_grid( array( 'items' => $grid_items ) );
 		}
 
-		$naming_mode = \WenPai\ChinaYes\Admin\SuiteMenuHelper::resolve_naming_mode( $settings );
-
-		\Wenpai_Admin_UI::card_open(
-			array(
-				'title' => __( '更多内置功能', 'wp-china-yes' ),
-				'tile'  => false,
-			)
-		);
-		AgentViewHelpers::render_mode_selector_row( $settings, $locked );
-		\Wenpai_Admin_UI::row(
-			array(
-				'icon'         => 'layout',
-				'title'        => __( '插件菜单名称风格', 'wp-china-yes' ),
-				'tip'          => __( '切换全站文派插件的菜单显示名称：品牌名称显示文派系列短名（如叶子、素格、心思、智储），功能名称直观标注用途（如加速、别名、智能、存储）。开启全套白标时以自定义品牌名为准。', 'wp-china-yes' ),
-				'control_html' => \Wenpai_Admin_UI::seg_radio_html(
-					array(
-						'name'     => 'admin_menu_naming_mode',
-						'value'    => $naming_mode,
-						'label'    => __( '插件菜单名称风格', 'wp-china-yes' ),
-						'disabled' => $locked,
-						'items'    => array(
-							'brand'      => __( '品牌名称', 'wp-china-yes' ),
-							'functional' => __( '功能名称', 'wp-china-yes' ),
-						),
-						'attrs'    => array( 'data-wpcy-naming-mode' => '1' ),
-					)
-				),
-			)
-		);
-		$icon_can_switch = ! empty( $wl['enabled'] ) && ! $locked && ! $wl['locked'];
-		$icon_style_val  = $wl['enabled'] ? $wl['icon_style'] : 'brand';
-		$icon_seg_html   = \Wenpai_Admin_UI::seg_radio_html(
-			array(
-				'name'     => 'wl_icon_style',
-				'value'    => $icon_style_val,
-				'label'    => __( '品牌图标风格', 'wp-china-yes' ),
-				'disabled' => ! $icon_can_switch,
-				'items'    => array(
-					'brand' => __( '品牌图标', 'wp-china-yes' ),
-					'font'  => __( '字体图标', 'wp-china-yes' ),
-				),
-				'attrs'    => array( 'data-wpcy-icon-mode' => '1' ),
-			)
-		);
-		$icon_row_args   = array(
-			'icon'         => 'image',
-			'title'        => __( '品牌图标风格', 'wp-china-yes' ),
-			'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
-			'control_html' => $icon_seg_html,
-		);
-		\Wenpai_Admin_UI::row( $icon_row_args );
-		foreach ( $inactive_mods as $mod ) {
-			$is_gated      = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
-			$mod_brand_svg = ! empty( $mod['brand'] )
-				? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
-				: '';
-			\Wenpai_Admin_UI::row(
+		if ( ! empty( $inactive_mods ) ) {
+			\Wenpai_Admin_UI::card_open(
 				array(
-					'icon'         => $mod['icon'],
-					'icon_html'    => $mod_brand_svg,
-					'title'        => $mod['title'],
-					'desc'         => $mod['desc'],
-					'pill'         => array(
-						'text'  => $mod['pill'],
-						'state' => 'mute',
-					),
-					'control_html' => \Wenpai_Admin_UI::button_html(
-						array(
-							'label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
-							'href'    => $mod['url'],
-							'variant' => $is_gated ? 'secondary' : 'ghost',
-							'size'    => 'sm',
-						)
-					),
+					'title' => __( '更多内置功能', 'wp-china-yes' ),
+					'tile'  => false,
 				)
 			);
+			foreach ( $inactive_mods as $mod ) {
+				$is_gated      = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
+				$mod_brand_svg = ! empty( $mod['brand'] )
+					? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
+					: '';
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => $mod['icon'],
+						'icon_html'    => $mod_brand_svg,
+						'title'        => $mod['title'],
+						'desc'         => $mod['desc'],
+						'pill'         => array(
+							'text'  => $mod['pill'],
+							'state' => 'mute',
+						),
+						'control_html' => \Wenpai_Admin_UI::button_html(
+							array(
+								'label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
+								'href'    => $mod['url'],
+								'variant' => $is_gated ? 'secondary' : 'ghost',
+								'size'    => 'sm',
+							)
+						),
+					)
+				);
+			}
+			\Wenpai_Admin_UI::card_close();
 		}
-		\Wenpai_Admin_UI::card_close();
 		echo '</div>';
 	}
 

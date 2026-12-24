@@ -109,18 +109,118 @@ final class OnlineToolLinks {
 	}
 
 	/**
-	 * Build the Cravatar email domain checker (SPF/DKIM/DMARC) URL with optional public-host auto-fill.
+	 * Build the WPCY online mirror/node checker URL with unified UTM parameters.
+	 *
+	 * @param string $content UTM content slug (e.g. `wporg` or `probes`).
+	 * @return string
+	 */
+	public static function wpcy_checker_url( string $content = 'probes' ): string {
+		$slug = (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $content ) ) );
+		return self::with_utm( 'https://wpcy.com/checker', 'diagnostics', '' !== $slug ? $slug : 'probes' );
+	}
+
+	/**
+	 * Build the adminCDN Lab toolbox URL with unified UTM parameters.
+	 *
+	 * @param string $content UTM content slug (e.g. `conflicts`).
+	 * @return string
+	 */
+	public static function admincdn_lab_url( string $content = 'conflicts' ): string {
+		$slug = (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $content ) ) );
+		return self::with_utm( 'https://admincdn.com/lab/', 'diagnostics', '' !== $slug ? $slug : 'conflicts' );
+	}
+
+	/**
+	 * Build the Cravatar site avatar audit URL with optional public-host auto-fill.
 	 *
 	 * @param string|null $home_url Optional explicit URL override (for tests).
 	 * @return string
 	 */
-	public static function email_domain_checker_url( ?string $home_url = null ): string {
-		$url  = 'https://cravatar.com/email-domain-checker/?utm_source=' . self::UTM_SOURCE . '&utm_medium=diagnostics&utm_content=smtp';
+	public static function cravatar_site_audit_url( ?string $home_url = null ): string {
+		$url  = self::with_utm( 'https://cravatar.com/site-audit/', 'diagnostics', 'avatar' );
 		$host = self::public_site_host( $home_url );
 		if ( '' !== $host ) {
 			$url .= '&domain=' . rawurlencode( $host );
 		}
 		return $url;
+	}
+
+	/**
+	 * Build the feiMail online SMTP diagnostic tool URL with optional public-host auto-fill.
+	 *
+	 * @param string|null $home_url Optional explicit URL override (for tests).
+	 * @return string
+	 */
+	public static function feimail_smtp_url( ?string $home_url = null ): string {
+		$url  = self::with_utm( 'https://feimail.com/smtp/', 'diagnostics', 'smtp' );
+		$host = self::public_site_host( $home_url );
+		if ( '' !== $host ) {
+			$url .= '&domain=' . rawurlencode( $host );
+		}
+		return $url;
+	}
+
+	/**
+	 * Build the canonical SMTP & email delivery checker URL (`feimail.com/smtp/`) with optional public-host auto-fill.
+	 *
+	 * @param string|null $home_url Optional explicit URL override (for tests).
+	 * @return string
+	 */
+	public static function email_domain_checker_url( ?string $home_url = null ): string {
+		return self::feimail_smtp_url( $home_url );
+	}
+
+	/**
+	 * Return curated WordPress-focused open diagnostic tools on `tools.modiqi.com`.
+	 *
+	 * @param string|null $home_url Optional explicit URL override (for tests).
+	 * @return list<array{id: string, icon: string, brand: string, title: string, tip: string, btn_label: string, href: string}>
+	 */
+	public static function modiqi_tools_catalog( ?string $home_url = null ): array {
+		$host       = self::public_site_host( $home_url );
+		$host_query = '' !== $host ? '&url=' . rawurlencode( $host ) : '';
+		$t          = static function ( string $text ): string {
+			return function_exists( '__' ) ? __( $text, 'wp-china-yes' ) : $text; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- standalone fallback wrapper.
+		};
+
+		return array(
+			array(
+				'id'        => 'wp_speed_fonts',
+				'icon'      => 'flash',
+				'brand'     => '',
+				'title'     => $t( 'WordPress 速度与字体体检' ),
+				'tip'       => $t( '分析站点加载性能、网页字体阻塞与前端静态资源优化项。' ),
+				'btn_label' => $t( '开始体检' ),
+				'href'      => self::with_utm( 'https://tools.modiqi.com/tools/wp-speed-fonts', 'diagnostics', 'modiqi_wp_speed_fonts' ) . $host_query,
+			),
+			array(
+				'id'        => 'http_security',
+				'icon'      => 'shield-check',
+				'brand'     => '',
+				'title'     => $t( 'DNS 与安全响应头检测' ),
+				'tip'       => $t( '检查 HTTPS、HSTS、CSP 等 HTTP 安全响应头与 DNS 解析配置。' ),
+				'btn_label' => $t( '检测响应头' ),
+				'href'      => self::with_utm( 'https://tools.modiqi.com/tools/http-security', 'diagnostics', 'modiqi_http_security' ) . $host_query,
+			),
+			array(
+				'id'        => 'ai_crawlers',
+				'icon'      => 'search',
+				'brand'     => '',
+				'title'     => $t( 'AI 爬虫与 llms.txt 检测' ),
+				'tip'       => $t( '核查站点 robots.txt、llms.txt 与主流 AI 检索爬虫抓取策略。' ),
+				'btn_label' => $t( '检测抓取' ),
+				'href'      => self::with_utm( 'https://tools.modiqi.com/tools/ai-crawlers', 'diagnostics', 'modiqi_ai_crawlers' ) . $host_query,
+			),
+			array(
+				'id'        => 'modiqi_hub',
+				'icon'      => 'tools',
+				'brand'     => 'modiqi',
+				'title'     => $t( '莫蒂奇开放工具（70+ 站长与开发工具）' ),
+				'tip'       => $t( '提供建站体检、DNS 与安全核验、AI 抓取检测及常用开发在线小工具，免费直用。' ),
+				'btn_label' => $t( '打开工具箱' ),
+				'href'      => self::with_utm( 'https://tools.modiqi.com/', 'diagnostics', 'modiqi_tools' ),
+			),
+		);
 	}
 
 	/**

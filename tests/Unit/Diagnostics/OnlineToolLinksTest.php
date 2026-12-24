@@ -95,21 +95,77 @@ class OnlineToolLinksTest extends TestCase {
 	}
 
 	/**
-	 * Email domain checker URL appends domain only for public hosts and keeps unified UTM parameters.
+	 * Email domain / SMTP checker URL targets feimail.com/smtp/ and autofills only public hosts.
 	 */
 	public function test_email_domain_checker_url_autofills_only_public_hosts(): void {
 		$public_url = OnlineToolLinks::email_domain_checker_url( 'https://mail.brand.cn' );
 		$this->assertSame(
-			'https://cravatar.com/email-domain-checker/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=smtp&domain=mail.brand.cn',
+			'https://feimail.com/smtp/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=smtp&domain=mail.brand.cn',
 			$public_url
 		);
+		$this->assertSame( $public_url, OnlineToolLinks::feimail_smtp_url( 'https://mail.brand.cn' ) );
 
 		$ip_url = OnlineToolLinks::email_domain_checker_url( 'http://192.168.10.2/' );
 		$this->assertSame(
-			'https://cravatar.com/email-domain-checker/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=smtp',
+			'https://feimail.com/smtp/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=smtp',
 			$ip_url
 		);
 		$this->assertStringNotContainsString( 'domain=', $ip_url );
+	}
+
+	/**
+	 * WPCY checker, adminCDN lab, Cravatar site audit, and Modiqi curated tools build valid UTM links safely.
+	 */
+	public function test_ecosystem_checker_lab_avatar_and_modiqi_tools_urls(): void {
+		$this->assertSame(
+			'https://wpcy.com/checker?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=wporg',
+			OnlineToolLinks::wpcy_checker_url( 'wporg' )
+		);
+		$this->assertSame(
+			'https://wpcy.com/checker?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=probes',
+			OnlineToolLinks::wpcy_checker_url()
+		);
+		$this->assertSame(
+			'https://admincdn.com/lab/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=conflicts',
+			OnlineToolLinks::admincdn_lab_url( 'conflicts' )
+		);
+		$this->assertSame(
+			'https://cravatar.com/site-audit/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=avatar&domain=wenpai.org',
+			OnlineToolLinks::cravatar_site_audit_url( 'https://wenpai.org' )
+		);
+		$this->assertSame(
+			'https://cravatar.com/site-audit/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=avatar',
+			OnlineToolLinks::cravatar_site_audit_url( 'http://dev.local:8888' )
+		);
+
+		$catalog = OnlineToolLinks::modiqi_tools_catalog( 'https://wenpai.org' );
+		$this->assertCount( 4, $catalog );
+		$this->assertSame( 'WordPress 速度与字体体检', $catalog[0]['title'] );
+		$this->assertSame(
+			'https://tools.modiqi.com/tools/wp-speed-fonts?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=modiqi_wp_speed_fonts&url=wenpai.org',
+			$catalog[0]['href']
+		);
+		$this->assertSame( 'DNS 与安全响应头检测', $catalog[1]['title'] );
+		$this->assertSame(
+			'https://tools.modiqi.com/tools/http-security?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=modiqi_http_security&url=wenpai.org',
+			$catalog[1]['href']
+		);
+		$this->assertSame( 'AI 爬虫与 llms.txt 检测', $catalog[2]['title'] );
+		$this->assertSame(
+			'https://tools.modiqi.com/tools/ai-crawlers?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=modiqi_ai_crawlers&url=wenpai.org',
+			$catalog[2]['href']
+		);
+		$this->assertSame( '莫蒂奇开放工具（70+ 站长与开发工具）', $catalog[3]['title'] );
+		$this->assertSame(
+			'https://tools.modiqi.com/?utm_source=wpcy_plugin&utm_medium=diagnostics&utm_content=modiqi_tools',
+			$catalog[3]['href']
+		);
+
+		$local_catalog = OnlineToolLinks::modiqi_tools_catalog( 'http://localhost:8080' );
+		foreach ( $local_catalog as $entry ) {
+			$this->assertStringNotContainsString( 'localhost', $entry['href'] );
+			$this->assertStringNotContainsString( 'url=', $entry['href'] );
+		}
 	}
 
 	/**

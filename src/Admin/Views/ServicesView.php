@@ -168,7 +168,10 @@ final class ServicesView {
 			return;
 		}
 
-		$svc_items = array();
+		$builtin_items       = array();
+		$companion_attention = array();
+		$companion_ok        = array();
+		$companion_other     = array();
 		foreach ( $catalog as $id => $spec ) {
 			$is_builtin   = 'builtin' === ( $spec['group'] ?? 'ext' );
 			$plugin_state = $plugin_states[ $id ];
@@ -232,9 +235,9 @@ final class ServicesView {
 				$status_tone = 'mute';
 			}
 
-			$brand_key   = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
-			$brand_svg   = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--card' );
-			$svc_items[] = array(
+			$brand_key = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
+			$brand_svg = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--card' );
+			$card_item = array(
 				'title'          => $spec['title'],
 				'desc'           => $spec['short_desc'],
 				'icon'           => $spec['icon'],
@@ -249,7 +252,18 @@ final class ServicesView {
 				'action_variant' => 'ghost',
 				'attrs'          => array( 'data-wpcy-core-card' => $id ),
 			);
+
+			if ( $is_builtin ) {
+				$builtin_items[] = $card_item;
+			} elseif ( 'bad' === $pill_state || 'warn' === $pill_state ) {
+				$companion_attention[] = $card_item;
+			} elseif ( 'ok' === $pill_state ) {
+				$companion_ok[] = $card_item;
+			} else {
+				$companion_other[] = $card_item;
+			}
 		}
+		$svc_items = array_merge( $builtin_items, $companion_attention, $companion_ok, $companion_other );
 		\Wenpai_Admin_UI::module_grid( array( 'items' => $svc_items ) );
 
 		$featured_ext = array();
