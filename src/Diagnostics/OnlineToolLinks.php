@@ -97,10 +97,12 @@ final class OnlineToolLinks {
 	 * Build the adminCDN external link auditor URL with optional public-host auto-fill.
 	 *
 	 * @param string|null $home_url Optional explicit URL override (for tests).
+	 * @param string      $content  UTM content slug (e.g. `slow_resource` or `public_assets`).
 	 * @return string
 	 */
-	public static function link_auditor_url( ?string $home_url = null ): string {
-		$url  = 'https://admincdn.com/lab/link-auditor/?utm_source=' . self::UTM_SOURCE . '&utm_medium=diagnostics&utm_content=slow_resource';
+	public static function link_auditor_url( ?string $home_url = null, string $content = 'slow_resource' ): string {
+		$slug = (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $content ) ) );
+		$url  = self::with_utm( 'https://admincdn.com/lab/link-auditor/', 'diagnostics', '' !== $slug ? $slug : 'slow_resource' );
 		$host = self::public_site_host( $home_url );
 		if ( '' !== $host ) {
 			$url .= '&url=' . rawurlencode( $host ) . '&autorun=1';
@@ -109,14 +111,20 @@ final class OnlineToolLinks {
 	}
 
 	/**
-	 * Build the WPCY online mirror/node checker URL with unified UTM parameters.
+	 * Build the WPCY online mirror/node checker URL with unified UTM parameters and optional public-host auto-fill.
 	 *
-	 * @param string $content UTM content slug (e.g. `wporg` or `probes`).
+	 * @param string      $content  UTM content slug (e.g. `wporg` or `probes`).
+	 * @param string|null $home_url Optional explicit URL override (for tests).
 	 * @return string
 	 */
-	public static function wpcy_checker_url( string $content = 'probes' ): string {
+	public static function wpcy_checker_url( string $content = 'probes', ?string $home_url = null ): string {
 		$slug = (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $content ) ) );
-		return self::with_utm( 'https://wpcy.com/checker', 'diagnostics', '' !== $slug ? $slug : 'probes' );
+		$url  = self::with_utm( 'https://wpcy.com/checker', 'diagnostics', '' !== $slug ? $slug : 'probes' );
+		$host = self::public_site_host( $home_url );
+		if ( '' !== $host ) {
+			$url .= '&site=' . rawurlencode( $host );
+		}
+		return $url;
 	}
 
 	/**
@@ -140,7 +148,22 @@ final class OnlineToolLinks {
 		$url  = self::with_utm( 'https://cravatar.com/site-audit/', 'diagnostics', 'avatar' );
 		$host = self::public_site_host( $home_url );
 		if ( '' !== $host ) {
-			$url .= '&domain=' . rawurlencode( $host );
+			$url .= '&url=' . rawurlencode( $host ) . '&autorun=1';
+		}
+		return $url;
+	}
+
+	/**
+	 * Build the feiMail online DNS (SPF/DKIM/DMARC/MX) diagnostic URL with optional public-host auto-fill.
+	 *
+	 * @param string|null $home_url Optional explicit URL override (for tests).
+	 * @return string
+	 */
+	public static function feimail_dns_url( ?string $home_url = null ): string {
+		$url  = self::with_utm( 'https://feimail.com/dns/', 'diagnostics', 'smtp' );
+		$host = self::public_site_host( $home_url );
+		if ( '' !== $host ) {
+			$url .= '&domain=' . rawurlencode( $host ) . '&autorun=1';
 		}
 		return $url;
 	}
@@ -148,26 +171,53 @@ final class OnlineToolLinks {
 	/**
 	 * Build the feiMail online SMTP diagnostic tool URL with optional public-host auto-fill.
 	 *
-	 * @param string|null $home_url Optional explicit URL override (for tests).
+	 * @param string|null $smtp_host Optional explicit SMTP host or URL override (for tests).
 	 * @return string
 	 */
-	public static function feimail_smtp_url( ?string $home_url = null ): string {
+	public static function feimail_smtp_url( ?string $smtp_host = null ): string {
 		$url  = self::with_utm( 'https://feimail.com/smtp/', 'diagnostics', 'smtp' );
-		$host = self::public_site_host( $home_url );
+		$host = self::public_site_host( $smtp_host );
 		if ( '' !== $host ) {
-			$url .= '&domain=' . rawurlencode( $host );
+			$url .= '&host=' . rawurlencode( $host ) . '&autorun=1';
 		}
 		return $url;
 	}
 
 	/**
-	 * Build the canonical SMTP & email delivery checker URL (`feimail.com/smtp/`) with optional public-host auto-fill.
+	 * Build the canonical email domain checker URL (`feimail.com/dns/`) with optional public-host auto-fill.
 	 *
 	 * @param string|null $home_url Optional explicit URL override (for tests).
 	 * @return string
 	 */
 	public static function email_domain_checker_url( ?string $home_url = null ): string {
-		return self::feimail_smtp_url( $home_url );
+		return self::feimail_dns_url( $home_url );
+	}
+
+	/**
+	 * Build a `tools.modiqi.com/tools/<slug>` detector URL with unified UTM and optional public-host auto-fill.
+	 *
+	 * @param string      $tool_slug Detector slug (e.g. `http-security`, `sitemap`, `ai-crawlers`, `wp-speed-fonts`).
+	 * @param string      $content   Optional UTM content slug (defaults to underscored tool slug).
+	 * @param string|null $home_url  Optional explicit URL override (for tests).
+	 * @return string
+	 */
+	public static function modiqi_tool_url( string $tool_slug, string $content = '', ?string $home_url = null ): string {
+		$slug = (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $tool_slug ) ) );
+		if ( '' === $slug ) {
+			return self::with_utm( 'https://tools.modiqi.com/', 'diagnostics', 'modiqi_tools' );
+		}
+
+		$utm_content = (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $content ) ) );
+		if ( '' === $utm_content ) {
+			$utm_content = str_replace( '-', '_', $slug );
+		}
+
+		$url  = self::with_utm( 'https://tools.modiqi.com/tools/' . $slug, 'diagnostics', $utm_content );
+		$host = self::public_site_host( $home_url );
+		if ( '' !== $host ) {
+			$url .= '&q=' . rawurlencode( $host ) . '&autorun=1';
+		}
+		return $url;
 	}
 
 	/**
@@ -177,9 +227,7 @@ final class OnlineToolLinks {
 	 * @return list<array{id: string, icon: string, brand: string, title: string, tip: string, btn_label: string, href: string}>
 	 */
 	public static function modiqi_tools_catalog( ?string $home_url = null ): array {
-		$host       = self::public_site_host( $home_url );
-		$host_query = '' !== $host ? '&url=' . rawurlencode( $host ) : '';
-		$t          = static function ( string $text ): string {
+		$t = static function ( string $text ): string {
 			return function_exists( '__' ) ? __( $text, 'wp-china-yes' ) : $text; // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- standalone fallback wrapper.
 		};
 
@@ -191,7 +239,7 @@ final class OnlineToolLinks {
 				'title'     => $t( 'WordPress 速度与字体体检' ),
 				'tip'       => $t( '分析站点加载性能、网页字体阻塞与前端静态资源优化项。' ),
 				'btn_label' => $t( '开始体检' ),
-				'href'      => self::with_utm( 'https://tools.modiqi.com/tools/wp-speed-fonts', 'diagnostics', 'modiqi_wp_speed_fonts' ) . $host_query,
+				'href'      => self::modiqi_tool_url( 'wp-speed-fonts', 'modiqi_wp_speed_fonts', $home_url ),
 			),
 			array(
 				'id'        => 'http_security',
@@ -200,7 +248,7 @@ final class OnlineToolLinks {
 				'title'     => $t( 'DNS 与安全响应头检测' ),
 				'tip'       => $t( '检查 HTTPS、HSTS、CSP 等 HTTP 安全响应头与 DNS 解析配置。' ),
 				'btn_label' => $t( '检测响应头' ),
-				'href'      => self::with_utm( 'https://tools.modiqi.com/tools/http-security', 'diagnostics', 'modiqi_http_security' ) . $host_query,
+				'href'      => self::modiqi_tool_url( 'http-security', 'modiqi_http_security', $home_url ),
 			),
 			array(
 				'id'        => 'ai_crawlers',
@@ -209,7 +257,7 @@ final class OnlineToolLinks {
 				'title'     => $t( 'AI 爬虫与 llms.txt 检测' ),
 				'tip'       => $t( '核查站点 robots.txt、llms.txt 与主流 AI 检索爬虫抓取策略。' ),
 				'btn_label' => $t( '检测抓取' ),
-				'href'      => self::with_utm( 'https://tools.modiqi.com/tools/ai-crawlers', 'diagnostics', 'modiqi_ai_crawlers' ) . $host_query,
+				'href'      => self::modiqi_tool_url( 'ai-crawlers', 'modiqi_ai_crawlers', $home_url ),
 			),
 			array(
 				'id'        => 'modiqi_hub',

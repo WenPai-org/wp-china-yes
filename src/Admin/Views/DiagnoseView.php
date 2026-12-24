@@ -413,7 +413,7 @@ final class DiagnoseView {
 				$row_control = \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '资源体检', 'wp-china-yes' ),
-						'href'    => OnlineToolLinks::link_auditor_url(),
+						'href'    => OnlineToolLinks::link_auditor_url( null, 'public_assets' ),
 						'target'  => '_blank',
 						'variant' => 'ghost',
 						'size'    => 'sm',
@@ -445,8 +445,8 @@ final class DiagnoseView {
 					if ( ! $hide_brand ) {
 						$conflict_btns[] = \Wenpai_Admin_UI::button_html(
 							array(
-								'label'   => __( 'adminCDN 工具', 'wp-china-yes' ),
-								'href'    => OnlineToolLinks::admincdn_lab_url( 'conflicts' ),
+								'label'   => __( '速度体检', 'wp-china-yes' ),
+								'href'    => OnlineToolLinks::modiqi_tool_url( 'wp-speed-fonts', 'conflicts' ),
 								'target'  => '_blank',
 								'variant' => 'ghost',
 								'size'    => 'sm',
@@ -457,8 +457,8 @@ final class DiagnoseView {
 				} elseif ( ! $hide_brand ) {
 					$row_control = \Wenpai_Admin_UI::button_html(
 						array(
-							'label'   => __( '工具箱', 'wp-china-yes' ),
-							'href'    => OnlineToolLinks::admincdn_lab_url( 'conflicts' ),
+							'label'   => __( '速度体检', 'wp-china-yes' ),
+							'href'    => OnlineToolLinks::modiqi_tool_url( 'wp-speed-fonts', 'conflicts' ),
 							'target'  => '_blank',
 							'variant' => 'ghost',
 							'size'    => 'sm',
@@ -594,30 +594,7 @@ final class DiagnoseView {
 				);
 			}
 		}
-		if ( ! $hide_brand ) {
-			\Wenpai_Admin_UI::row(
-				array(
-					'icon'         => 'tools',
-					'icon_html'    => BrandIcons::ui_svg( 'modiqi', 'wpcy-brand-svg wpcy-brand-svg--row' ),
-					'title'        => __( '莫蒂奇开放工具', 'wp-china-yes' ),
-					'tip'          => __( '提供 WordPress 速度与字体体检、DNS 与安全响应头、AI 爬虫与 llms.txt 等 70+ 免费在线站长工具。', 'wp-china-yes' ),
-					'pill'         => array(
-						'text'  => __( '70+ 工具', 'wp-china-yes' ),
-						'state' => 'mute',
-					),
-					'control_html' => \Wenpai_Admin_UI::button_html(
-						array(
-							'label'   => __( '打开工具箱', 'wp-china-yes' ),
-							'href'    => OnlineToolLinks::with_utm( 'https://tools.modiqi.com/', 'diagnostics', 'modiqi_tools' ),
-							'target'  => '_blank',
-							'variant' => 'ghost',
-							'size'    => 'sm',
-						)
-					),
-					'attrs'        => array( 'data-wpcy-audit-item' => 'modiqi_tools' ),
-				)
-			);
-		}
+		self::render_site_advisory_audit_rows( $hide_brand );
 		WorkspaceSection::render_diagnose_row( $settings );
 		\Wenpai_Admin_UI::card_foot(
 			array(
@@ -670,6 +647,96 @@ final class DiagnoseView {
 		\Wenpai_Admin_UI::card_close();
 
 		AgentViewHelpers::render_diagnose_agent_tools( $locked );
+	}
+
+	/**
+	 * Render 3 real local-status advisory diagnostic rows inside `#wpcy-audit`
+	 * (HTTPS & security headers, search visibility & Sitemap, AI crawlers & llms.txt).
+	 *
+	 * @param bool $hide_brand Whether OEM white-label `hide_links` suppresses external tool buttons.
+	 */
+	private static function render_site_advisory_audit_rows( bool $hide_brand ): void {
+		$is_https = ( function_exists( 'is_ssl' ) && is_ssl() )
+			|| 0 === stripos( (string) ( function_exists( 'home_url' ) ? home_url( '/' ) : '' ), 'https://' );
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'shield-check',
+				'title'        => __( 'HTTPS 与安全响应头', 'wp-china-yes' ),
+				'tip'          => __( '核查站点 HTTPS 加密状态，并可在线检测 HSTS、CSP 与 X-Frame-Options 等 HTTP 安全响应头。', 'wp-china-yes' ),
+				'pill'         => array(
+					'text'  => $is_https ? __( '已启用 HTTPS', 'wp-china-yes' ) : __( '建议启用 HTTPS', 'wp-china-yes' ),
+					'state' => $is_https ? 'ok' : 'warn',
+				),
+				'control_html' => ! $hide_brand
+					? \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '安全头体检', 'wp-china-yes' ),
+							'href'    => OnlineToolLinks::modiqi_tool_url( 'http-security', 'http_security' ),
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					)
+					: '',
+				'attrs'        => array( 'data-wpcy-audit-item' => 'https_security' ),
+			)
+		);
+
+		$blog_public = '0' !== (string) ( function_exists( 'get_option' ) ? get_option( 'blog_public', '1' ) : '1' );
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'search',
+				'title'        => __( '搜索引擎收录与 Sitemap', 'wp-china-yes' ),
+				'tip'          => __( '检测 WordPress「对搜索引擎的可见性」开关状态，并可核验 wp-sitemap.xml 站点地图索引。', 'wp-china-yes' ),
+				'pill'         => array(
+					'text'  => $blog_public ? __( '允许收录', 'wp-china-yes' ) : __( '已禁止索引', 'wp-china-yes' ),
+					'state' => $blog_public ? 'ok' : 'warn',
+				),
+				'control_html' => ! $hide_brand
+					? \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '收录体检', 'wp-china-yes' ),
+							'href'    => OnlineToolLinks::modiqi_tool_url( 'sitemap', 'sitemap' ),
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					)
+					: '',
+				'attrs'        => array( 'data-wpcy-audit-item' => 'seo_sitemap' ),
+			)
+		);
+
+		$ai_ready = is_readable( rtrim( (string) ABSPATH, '/\\' ) . '/llms.txt' )
+			|| ConflictDetector::is_companion_active( 'wpmind' );
+
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'sparkle',
+				'title'        => __( 'AI 爬虫与 llms.txt 可见度', 'wp-china-yes' ),
+				'tip'          => $hide_brand
+					? __( '核查站点根目录 llms.txt 配置状态，用于向主流 AI 检索爬虫声明可抓取内容结构。', 'wp-china-yes' )
+					: __( '核查站点根目录 llms.txt 或文派心思（WPMind）配置状态，并可检测主流 AI 爬虫抓取可见度。', 'wp-china-yes' ),
+				'pill'         => array(
+					'text'  => $ai_ready ? __( '已就绪', 'wp-china-yes' ) : __( '未配置', 'wp-china-yes' ),
+					'state' => $ai_ready ? 'ok' : 'mute',
+				),
+				'control_html' => ! $hide_brand
+					? \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( 'AI 爬虫检测', 'wp-china-yes' ),
+							'href'    => OnlineToolLinks::modiqi_tool_url( 'ai-crawlers', 'ai_crawlers' ),
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					)
+					: '',
+				'attrs'        => array( 'data-wpcy-audit-item' => 'ai_crawlers' ),
+			)
+		);
 	}
 
 	/**
