@@ -307,11 +307,16 @@ final class WhiteLabelView {
 
 		$effective_text = __( '自启用起生效', 'wp-china-yes' );
 		if ( function_exists( 'get_option' ) ) {
-			$installed_raw = get_option( 'wpcy_installed_at', '' );
-			if ( is_string( $installed_raw ) && preg_match( '/^(\d{4}-\d{2}-\d{2})/', $installed_raw, $m ) ) {
+			$installed_opt = get_option( 'wpcy_installed_at', '' );
+			$installed_raw = is_string( $installed_opt ) ? $installed_opt : '';
+			if ( '' === $installed_raw ) {
+				$install_rec   = get_option( 'wpcy_install_record', array() );
+				$installed_raw = is_array( $install_rec ) ? (string) ( $install_rec['installed_at'] ?? '' ) : '';
+			}
+			if ( '' !== $installed_raw && preg_match( '/^(\d{4}-\d{2}-\d{2})/', $installed_raw, $m ) ) {
 				$effective_text = sprintf(
 					/* translators: %s: installation date (YYYY-MM-DD) */
-					__( '自 %s 起生效', 'wp-china-yes' ),
+					__( '自 %s 安装起生效', 'wp-china-yes' ),
 					$m[1]
 				);
 			}
@@ -336,12 +341,12 @@ final class WhiteLabelView {
 				__( '本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 协议自由使用、修改与商用。', 'wp-china-yes' ),
 			),
 			array(
-				__( '品牌与商标', 'wp-china-yes' ),
-				__( '开源许可仅涵盖代码本身；「文派®」「墨图®」「WPCY®」等注册商标、图形标识与默认署名权受法律保护，未经商业白标（OEM）授权不得移除或替换为第三方品牌。', 'wp-china-yes' ),
+				__( '品牌商标', 'wp-china-yes' ),
+				__( '开源许可仅涵盖代码本身；「文派®」「墨图®」「文风™」「笔笙®」「寻鹿®」「竹莺®」「译笺®」「无言™」「WPCY®」「Multisite®」「WPMultisite®」等注册商标、图形标识与默认署名权受法律保护，未经商业白标（OEM）授权不得移除或替换为第三方品牌。', 'wp-china-yes' ),
 			),
 			array(
 				__( '云服务与分发', 'wp-china-yes' ),
-				__( '免费云端加速与更新服务仅面向终端站点提供，不适用于云厂商、主机托管机构及主机面板的批量预装分发；如需将本插件及生态组件封装至系统镜像或托管模板，须取得书面商业授权。', 'wp-china-yes' ),
+				__( '文派叶子（WPCY.COM）免费云端加速与更新服务仅面向个人及企业终端站点提供，不适用于云厂商、主机托管机构及主机面板的批量预装分发；如需将本插件及生态组件封装至系统镜像或托管模板，须取得书面商业授权。', 'wp-china-yes' ),
 			),
 		);
 
@@ -363,7 +368,12 @@ final class WhiteLabelView {
 		echo '</dl>';
 		echo '<div class="wpcy-oem-legal__foot">';
 		echo '<span class="wpcy-oem-legal__grant">' . esc_html( $grant_line ) . '</span>';
-		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '服务与权利主体：文派（广州）科技有限公司 · 汉中菲比斯网络技术有限公司 · 莫蒂奇数字技术（苏州）有限公司', 'wp-china-yes' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__issuer">'
+			. esc_html__( '服务与权利主体：', 'wp-china-yes' )
+			. '<a class="wpcy-oem-legal__issuer-link" href="https://wpcy.com/about/investor" target="_blank" rel="noopener noreferrer">'
+			. esc_html__( '文派（广州）科技有限公司 · 汉中菲比斯网络技术有限公司 · 莫蒂奇数字技术（苏州）有限公司', 'wp-china-yes' )
+			. '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wp-china-yes' ) . '</span></a>'
+			. '</span>';
 		echo '</div>';
 		echo '</div>';
 	}

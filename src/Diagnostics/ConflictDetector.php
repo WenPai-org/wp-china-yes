@@ -41,7 +41,7 @@ final class ConflictDetector {
 			'const'       => 'WPFONTS_VERSION',
 			'name'        => '文派字库（WPFonts）',
 			'top'         => false,
-			'pages'       => array( 'wpfonts' ),
+			'pages'       => array( 'wpfonts', 'windfonts', 'wpwebfonts' ),
 			'installable' => false,
 			'url'         => 'https://wpcy.com/webfonts',
 			'synergy'     => '中文字体切片与区块编辑器字体库已与文派字库协同工作。',
@@ -334,6 +334,14 @@ final class ConflictDetector {
 				return true;
 			}
 			if ( function_exists( 'apply_filters' ) && (bool) apply_filters( 'wpcy_admincdn_companion_active', false ) ) {
+				return true;
+			}
+		}
+		if ( 'wpfonts' === $slug ) {
+			if ( defined( 'WINDFONTS_VERSION' ) || defined( 'WPWEBFONTS_VERSION' ) || isset( $active_map['windfonts'] ) || isset( $active_map['wpwebfonts'] ) ) {
+				return true;
+			}
+			if ( function_exists( 'apply_filters' ) && (bool) apply_filters( 'wpcy_windfonts_companion_active', false ) ) {
 				return true;
 			}
 		}

@@ -13,6 +13,7 @@ namespace WenPai\ChinaYes\Admin\Views;
 use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Profile;
+use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,6 +40,13 @@ final class SettingsView {
 		$heartbeat      = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
 		$feeds          = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
 		$scope          = KitUi::conn_scope( $settings, $conn );
+		$pa_items_raw   = isset( $conn['public_assets']['items'] ) && is_array( $conn['public_assets']['items'] )
+			? $conn['public_assets']['items']
+			: Schema::PUBLIC_ASSETS;
+		$pa_items       = array_values( array_filter( $pa_items_raw, 'is_string' ) );
+		$fonts_on       = 'off' !== $scope && in_array( 'google_fonts', $pa_items, true );
+		$cdn_items      = array( 'google_ajax', 'cdnjs', 'jsdelivr', 'emoji' );
+		$cdn_on         = 'off' !== $scope && array() !== array_intersect( $cdn_items, $pa_items );
 		$icon_mode      = isset( $conn['icon_photos']['enabled'] ) ? (string) $conn['icon_photos']['enabled'] : 'off';
 		$auto_recommend = ! array_key_exists( 'auto_recommend', $conn ) || (bool) $conn['auto_recommend'];
 		$group_menus    = ! empty( $settings['admin']['group_suite_menus'] );
@@ -134,6 +142,7 @@ final class SettingsView {
 			: '';
 		$wpbridge_on = ! $network && ConflictDetector::is_companion_active( 'wpbridge' );
 		$wpstatic_on = ! $network && ConflictDetector::is_companion_active( 'wpstatic' );
+		$wpfonts_on  = ! $network && ConflictDetector::is_companion_active( 'wpfonts' );
 		$wpavatar_on = ! $network && ConflictDetector::is_companion_active( 'wpavatar' );
 		$wpphoto_on  = ! $network && ConflictDetector::is_companion_active( 'wpphoto' );
 		$wl_active   = ! empty( $wl['enabled'] );
@@ -187,6 +196,7 @@ final class SettingsView {
 
 		$wporg_tk  = $wpbridge_on ? $takeover_ui( 'wpbridge', 'wpbridge/wpbridge.php', __( '云桥', 'wp-china-yes' ) ) : null;
 		$static_tk = $wpstatic_on ? $takeover_ui( 'wpstatic', 'wpstatic/wpstatic.php', __( '萌芽', 'wp-china-yes' ) ) : null;
+		$fonts_tk  = $wpfonts_on ? $takeover_ui( 'wpfonts', 'wpfonts/wpfonts.php', __( '文风', 'wp-china-yes' ) ) : null;
 		$avatar_tk = $wpavatar_on ? $takeover_ui( 'wpavatar', 'wpavatar/wpavatar.php', __( '初认', 'wp-china-yes' ) ) : null;
 		$photo_tk  = $wpphoto_on ? $takeover_ui( 'wpphoto', 'wpphoto/wpphoto.php', __( '墨图', 'wp-china-yes' ) ) : null;
 
@@ -206,17 +216,33 @@ final class SettingsView {
 		);
 		$render_core_row(
 			'flash',
-			$wl_active ? __( '公共前端库加速', 'wp-china-yes' ) : __( '公共前端库加速（adminCDN）', 'wp-china-yes' ),
+			$wl_active ? __( '公共前端库加速', 'wp-china-yes' ) : __( 'adminCDN 公共前端库加速', 'wp-china-yes' ),
 			$wpstatic_on
 				? ( $wl_active
 					? __( '静态库托管与白名单规则已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
 					: __( '静态库托管与白名单规则已由萌芽接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' ) )
-				: __( '加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。', 'wp-china-yes' ),
+				: __( '加速 CDNJS、jsDelivr、Google Ajax 与 Emoji 公共静态资源。', 'wp-china-yes' ),
 			'public_assets_enabled',
-			'off' !== $scope,
+			$cdn_on,
 			$static_tk,
 			'connectivity.public_assets.scope',
 			'admincdn'
+		);
+		$render_core_row(
+			'type',
+			$wl_active ? __( '公共字体加速', 'wp-china-yes' ) : __( 'Windfonts 字体加速', 'wp-china-yes' ),
+			$wpfonts_on
+				? ( $wl_active
+					? __( '网页字体托管与按需子集加载已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+					: __( '网页字体托管与按需子集加载已由文风接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' ) )
+				: ( $wl_active
+					? __( '加速 Google Fonts 网页字体加载，异常自动回退官方源。', 'wp-china-yes' )
+					: __( '由 adminCDN 提供底层节点加速 Google Fonts 网页字体，服务文风字体生态。', 'wp-china-yes' ) ),
+			'windfonts_fonts_enabled',
+			$fonts_on,
+			$fonts_tk,
+			'connectivity.public_assets.scope',
+			'windfonts'
 		);
 		$render_core_row(
 			'image',
@@ -234,7 +260,7 @@ final class SettingsView {
 		);
 		$render_core_row(
 			'sparkle',
-			__( '图标与免版权图库镜像', 'wp-china-yes' ),
+			$wl_active ? __( '图标与免版权图库', 'wp-china-yes' ) : __( 'MotuCloud 图标与免版权图库', 'wp-china-yes' ),
 			$wpphoto_on
 				? ( $wl_active
 					? __( '矢量图标与免版权配图检索已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )

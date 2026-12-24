@@ -177,15 +177,18 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '建站机构 OEM', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-showcase="1"', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源许可与商标授权声明', $wl_unentitled_html );
+		$this->assertStringContainsString( '品牌商标', $wl_unentitled_html );
 		$this->assertStringContainsString( '依 GNU GPLv3+ 协议自由使用、修改与商用', $wl_unentitled_html );
-		$this->assertStringContainsString( '「文派®」「墨图®」「WPCY®」', $wl_unentitled_html );
+		$this->assertStringContainsString( '「文派®」「墨图®」「文风™」「笔笙®」「寻鹿®」「竹莺®」「译笺®」「无言™」「WPCY®」「Multisite®」「WPMultisite®」', $wl_unentitled_html );
 		$this->assertStringContainsString( '未经商业白标（OEM）授权不得移除或替换为第三方品牌', $wl_unentitled_html );
+		$this->assertStringContainsString( '文派叶子（WPCY.COM）免费云端加速与更新服务仅面向个人及企业终端站点提供', $wl_unentitled_html );
 		$this->assertStringContainsString( '不适用于云厂商、主机托管机构及主机面板的批量预装分发', $wl_unentitled_html );
 		$this->assertStringContainsString( '封装至系统镜像或托管模板，须取得书面商业授权', $wl_unentitled_html );
 		$this->assertStringContainsString( '启用白标许可后本声明自动隐藏', $wl_unentitled_html );
 		$this->assertStringContainsString( '文派（广州）科技有限公司', $wl_unentitled_html );
 		$this->assertStringContainsString( '汉中菲比斯网络技术有限公司', $wl_unentitled_html );
 		$this->assertStringContainsString( '莫蒂奇数字技术（苏州）有限公司', $wl_unentitled_html );
+		$this->assertStringContainsString( 'https://wpcy.com/about/investor', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源免费使用', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
 		$this->assertStringContainsString( 'class="wpcy-const-table"', $wl_unentitled_html );
@@ -196,12 +199,17 @@ class OwnerBatchSixItemsTest extends TestCase {
 		OptionStore::$options['active_plugins'] = array(
 			'wpbridge/wpbridge.php',
 			'admincdn/admincdn.php',
+			'windfonts/windfonts.php',
 			'wpavatar/wpavatar.php',
 			'wpphoto/wpphoto.php',
 		);
 		$settings_takeover_html                 = $this->render_page( 'wpcy-connect', Defaults::settings() );
+		$this->assertStringContainsString( 'adminCDN 公共前端库加速', $settings_takeover_html );
+		$this->assertStringContainsString( 'Windfonts 字体加速', $settings_takeover_html );
+		$this->assertStringContainsString( 'MotuCloud 图标与免版权图库', $settings_takeover_html );
 		$this->assertStringContainsString( '已由云桥接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由萌芽接管', $settings_takeover_html );
+		$this->assertStringContainsString( '已由文风接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由初认接管', $settings_takeover_html );
 		$this->assertStringContainsString( '已由墨图接管', $settings_takeover_html );
 		AdminStore::$hooks['wpcy_whitelabel_entitled']         = array(
@@ -212,12 +220,15 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$wl_connect_settings                                   = Defaults::settings();
 		$wl_connect_settings['admin']['whitelabel']['enabled'] = true;
 		$settings_takeover_wl_html                             = $this->render_page( 'wpcy-connect', $wl_connect_settings );
-		$this->assertSame( 4, substr_count( $settings_takeover_wl_html, '已加速' ) );
+		$this->assertSame( 5, substr_count( $settings_takeover_wl_html, '已加速' ) );
 		$this->assertStringNotContainsString( '已由云桥接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( '已由萌芽接管', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( '已由文风接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( '已由初认接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( '已由墨图接管', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( 'adminCDN', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( 'Windfonts', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( 'MotuCloud', $settings_takeover_wl_html );
 		$this->assertStringNotContainsString( 'Cravatar 公共头像加速', $settings_takeover_wl_html );
 		OptionStore::$options['active_plugins']        = array();
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
