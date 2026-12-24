@@ -330,18 +330,40 @@ final class WhiteLabelView {
 				$effective_text
 			);
 
+		$clauses = array(
+			array(
+				__( '代码许可', 'wp-china-yes' ),
+				__( '本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 协议自由使用、修改与商用。', 'wp-china-yes' ),
+			),
+			array(
+				__( '品牌与商标', 'wp-china-yes' ),
+				__( '开源许可仅涵盖代码本身；「文派®」「墨图®」「WPCY®」等注册商标、图形标识与默认署名权受法律保护，未经商业白标（OEM）授权不得移除或替换为第三方品牌。', 'wp-china-yes' ),
+			),
+			array(
+				__( '云服务与分发', 'wp-china-yes' ),
+				__( '免费云端加速与更新服务仅面向终端站点提供，不适用于云厂商、主机托管机构及主机面板的批量预装分发；如需将本插件及生态组件封装至系统镜像或托管模板，须取得书面商业授权。', 'wp-china-yes' ),
+			),
+		);
+
 		echo '<div class="wpcy-oem-legal" data-wpcy-oem-legal="1">';
 		echo '<div class="wpcy-oem-legal__head">';
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
 		echo '<span class="wpcy-oem-legal__ico" aria-hidden="true">' . KitUi::kit_icon( 'shield-check' ) . '</span>';
-		echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与品牌商标声明', 'wp-china-yes' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与商标授权声明', 'wp-china-yes' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__hint">' . esc_html__( '启用白标许可后本声明自动隐藏', 'wp-china-yes' ) . '</span>';
 		echo '<a class="wpcy-oem-legal__link" href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">' . esc_html__( '用户协议 ↗', 'wp-china-yes' ) . '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wp-china-yes' ) . '</span></a>';
 		echo '</div>';
-		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 许可自由使用、修改及商用。开源许可仅及代码本身；「文派®」「墨图®」「WPCY®」等商标、图形标识及默认署名权利归属本公司，未经商业白标（OEM）授权不得移除或替换为第三方品牌。', 'wp-china-yes' ) . '</p>';
-		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '免费云端加速与更新服务仅面向终端站点提供，不适用于云厂商、主机托管机构及主机面板的批量预装分发；如需将本插件及文派生态组件内置封装至系统镜像或主机模板，须联系本公司获取书面商业授权。启用白标许可后本声明自动隐藏。', 'wp-china-yes' ) . '</p>';
+		echo '<dl class="wpcy-oem-legal__list">';
+		foreach ( $clauses as $clause ) {
+			echo '<div class="wpcy-oem-legal__row">';
+			echo '<dt class="wpcy-oem-legal__term">' . esc_html( $clause[0] ) . '</dt>';
+			echo '<dd class="wpcy-oem-legal__desc">' . esc_html( $clause[1] ) . '</dd>';
+			echo '</div>';
+		}
+		echo '</dl>';
 		echo '<div class="wpcy-oem-legal__foot">';
 		echo '<span class="wpcy-oem-legal__grant">' . esc_html( $grant_line ) . '</span>';
-		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '文派（广州）科技有限公司', 'wp-china-yes' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '服务与权利主体：文派（广州）科技有限公司 · 汉中菲比斯网络技术有限公司 · 莫蒂奇数字技术（苏州）有限公司', 'wp-china-yes' ) . '</span>';
 		echo '</div>';
 		echo '</div>';
 	}

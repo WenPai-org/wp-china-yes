@@ -171,19 +171,21 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( 'wl_author_name', $wl_html );
 		$this->assertStringContainsString( 'wl_author_uri', $wl_html );
 
-		// Unentitled WhiteLabelView displays 建站机构 OEM title, marketing showcase, and verbatim GPLv3+ / trademark declaration.
+		// Unentitled WhiteLabelView displays 建站机构 OEM title, marketing showcase, and structured GPLv3+ / trademark / cloud-vendor declaration.
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
 		$wl_unentitled_html                            = $this->render_page( 'wpcy-features', Defaults::settings(), array( 'module' => 'whitelabel' ) );
 		$this->assertStringContainsString( '建站机构 OEM', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-showcase="1"', $wl_unentitled_html );
-		$this->assertStringContainsString( '开源许可与品牌商标声明', $wl_unentitled_html );
-		$this->assertStringContainsString( '依 GNU GPLv3+ 许可自由使用、修改及商用', $wl_unentitled_html );
+		$this->assertStringContainsString( '开源许可与商标授权声明', $wl_unentitled_html );
+		$this->assertStringContainsString( '依 GNU GPLv3+ 协议自由使用、修改与商用', $wl_unentitled_html );
 		$this->assertStringContainsString( '「文派®」「墨图®」「WPCY®」', $wl_unentitled_html );
 		$this->assertStringContainsString( '未经商业白标（OEM）授权不得移除或替换为第三方品牌', $wl_unentitled_html );
 		$this->assertStringContainsString( '不适用于云厂商、主机托管机构及主机面板的批量预装分发', $wl_unentitled_html );
-		$this->assertStringContainsString( '内置封装至系统镜像或主机模板，须联系本公司获取书面商业授权', $wl_unentitled_html );
-		$this->assertStringContainsString( '启用白标许可后本声明自动隐藏。', $wl_unentitled_html );
+		$this->assertStringContainsString( '封装至系统镜像或托管模板，须取得书面商业授权', $wl_unentitled_html );
+		$this->assertStringContainsString( '启用白标许可后本声明自动隐藏', $wl_unentitled_html );
 		$this->assertStringContainsString( '文派（广州）科技有限公司', $wl_unentitled_html );
+		$this->assertStringContainsString( '汉中菲比斯网络技术有限公司', $wl_unentitled_html );
+		$this->assertStringContainsString( '莫蒂奇数字技术（苏州）有限公司', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源免费使用', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
 		$this->assertStringContainsString( 'class="wpcy-const-table"', $wl_unentitled_html );
