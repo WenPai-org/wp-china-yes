@@ -35,8 +35,9 @@ final class SettingsView {
 	 * @param bool                 $network  Network admin screen.
 	 */
 	public static function render( array $settings, bool $locked, bool $network ): void {
+		$network_locked = $locked;
 		$soft_locked    = ! $network && UiMode::is_soft_locked( $settings );
-		$locked         = $locked || $soft_locked;
+		$locked         = $network_locked || $soft_locked;
 		$profile        = (string) ( $settings['profile'] ?? 'domestic' );
 		$conn           = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
 		$mirror         = KitUi::conn_mirror( $conn );
@@ -64,11 +65,13 @@ final class SettingsView {
 		$wl             = WhiteLabel::resolve( $settings );
 		$hide_brand     = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
 
-		$lede = $locked
+		$lede = $network_locked
 			? __( '当前站点继承网络设置，仅支持查看。', 'wp-china-yes' )
-			: ( $network
-				? __( '设置子站默认加速策略与覆盖权限。', 'wp-china-yes' )
-				: __( '常用开关即时生效；切换场景或高级参数后点击右上角保存。', 'wp-china-yes' ) );
+			: ( $soft_locked
+				? __( '当前处于 Agent 托管软锁定状态，如需手动调整请先点击下方临时解锁。', 'wp-china-yes' )
+				: ( $network
+					? __( '设置子站默认加速策略与覆盖权限。', 'wp-china-yes' )
+					: __( '常用开关即时生效；切换场景或高级参数后点击右上角保存。', 'wp-china-yes' ) ) );
 
 		$aside = '';
 		if ( ! $locked ) {
