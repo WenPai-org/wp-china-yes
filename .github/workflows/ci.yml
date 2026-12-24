@@ -83,6 +83,10 @@ jobs:
             echo 'Release archive missing assets/js/wpcy-admin.js.' >&2
             exit 1
           fi
+          if ! printf '%s\n' "$LIST" | grep -Eq '^wp-china-yes/wpcy-integrity\.json$'; then
+            echo 'Release archive missing wpcy-integrity.json.' >&2
+            exit 1
+          fi
           if printf '%s\n' "$LIST" | grep -Eq '(^wp-china-yes/(framework|Service|client|templates)/|^wp-china-yes/(Plugin|helpers|autoload-guard)\.php$|yahnis-elsts)'; then
             echo 'Release archive contains deleted 3.x paths.' >&2
             exit 1

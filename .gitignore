@@ -7,6 +7,7 @@ build/
 .phpcs-cache
 .wp-env.override.json
 .plugin-check-pkg/
+wpcy-integrity.json
 
 # Test signing keys are generated at test runtime. Never commit private keys.
 tests/fixtures/keys/*.key

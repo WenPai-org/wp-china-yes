@@ -57,6 +57,7 @@ rsync -a "$ROOT/" "$PACKAGE_DIR/" \
   --exclude 'phpunit.xml.dist' \
   --exclude 'package.json' \
   --exclude 'package-lock.json' \
+  --exclude 'wpcy-integrity.json' \
   --exclude '.gitkeep'
 
 # composer.json and composer.lock are build inputs, not runtime plugin files.
@@ -72,6 +73,15 @@ rm -f "$PACKAGE_DIR/composer.json" "$PACKAGE_DIR/composer.lock"
 
 find "$PACKAGE_DIR" -type f -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
 
+php "$ROOT/scripts/generate-integrity-manifest.php" \
+	--dir "$PACKAGE_DIR" \
+	--out "$PACKAGE_DIR/wpcy-integrity.json" \
+	--version "$VERSION"
+php "$ROOT/scripts/generate-integrity-manifest.php" \
+	--dir "$PACKAGE_DIR" \
+	--out "$PACKAGE_DIR/wpcy-integrity.json" \
+	--verify
+
 ( cd "$BUILD_ROOT" && zip -qr "$PACKAGE_ARCHIVE" wp-china-yes )
 mv -f "$PACKAGE_ARCHIVE" "$FINAL_ARCHIVE"
 
@@ -82,6 +92,10 @@ if ! printf '%s\n' "$CONTENTS" | grep -q '^wp-china-yes/lib/wenpai-admin-ui/php/
 fi
 if ! printf '%s\n' "$CONTENTS" | grep -q '^wp-china-yes/assets/js/wpcy-admin.js$'; then
 	echo "release archive missing wp-china-yes/assets/js/wpcy-admin.js" >&2
+	exit 1
+fi
+if ! printf '%s\n' "$CONTENTS" | grep -q '^wp-china-yes/wpcy-integrity.json$'; then
+	echo "release archive missing wp-china-yes/wpcy-integrity.json" >&2
 	exit 1
 fi
 if printf '%s\n' "$CONTENTS" | grep -Eq '(^wp-china-yes/\.git(/|$)|^wp-china-yes/\.tushuo(/|$)|/tests/|/docs/|/prototypes/|/src/Admin/app/|/packages/)'; then
