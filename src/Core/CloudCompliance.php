@@ -28,11 +28,47 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class CloudCompliance {
 
-	public const STATE_OPTION         = 'wpcy_cloud_compliance_state';
-	public const CODE_DOMAIN_UNBOUND  = 'WPCY_OEM_DOMAIN_UNBOUND';
-	public const CODE_GRACE_WARNING   = 'WPCY_OEM_GRACE_WARNING';
-	public const CODE_CLOUD_SUSPENDED = 'WPCY_UNLICENSED_OEM_CLOUD_SUSPENDED';
-	public const INTEGRITY_FILE       = 'wpcy-integrity.json';
+	public const STATE_OPTION             = 'wpcy_cloud_compliance_state';
+	public const CODE_DOMAIN_UNBOUND      = 'WPCY_OEM_DOMAIN_UNBOUND';
+	public const CODE_GRACE_WARNING       = 'WPCY_OEM_GRACE_WARNING';
+	public const CODE_CLOUD_SUSPENDED     = 'WPCY_UNLICENSED_OEM_CLOUD_SUSPENDED';
+	public const INTEGRITY_FILE           = 'wpcy-integrity.json';
+	public const INTEGRITY_SCHEMA_VERSION = 1;
+
+	/**
+	 * Core licensing, white-label, compliance, and bootstrap PHP files covered by
+	 * `wpcy-integrity.json`. Shared verbatim with `scripts/generate-integrity-manifest.php`.
+	 *
+	 * @var list<string>
+	 */
+	public const COVERED_FILES = array(
+		'src/Admin/AgencyMode.php',
+		'src/Admin/Views/LicensesView.php',
+		'src/Admin/Views/WhiteLabelView.php',
+		'src/Admin/WhiteLabel.php',
+		'src/Apps/CachedEntitlements.php',
+		'src/Apps/EntitlementsClient.php',
+		'src/Apps/ExhaustedEntitlements.php',
+		'src/Apps/ManifestVerifier.php',
+		'src/Cli/IntegrityCommand.php',
+		'src/Core/CloudCompliance.php',
+		'src/Core/EcoServices.php',
+		'src/Core/InstallRegistration.php',
+		'src/Core/Plugin.php',
+		'src/Core/SelfUpdater.php',
+		'src/Services/Entitlements/Client.php',
+		'src/Services/Entitlements/Degrade.php',
+		'src/Services/Entitlements/EntitlementsCacheTrait.php',
+		'src/Services/Entitlements/EntitlementsModule.php',
+		'src/Services/SiteBinding/ChallengeClient.php',
+		'src/Services/SiteBinding/CredentialStore.php',
+		'src/Services/SiteBinding/ProvisioningClient.php',
+		'src/Services/SiteBinding/ProvisioningHttpTrait.php',
+		'src/Services/SiteBinding/ServiceProvisioningModule.php',
+		'src/Services/SiteBinding/SiteBindingHelpersTrait.php',
+		'src/Services/SiteBinding/SiteBindingModule.php',
+		'wp-china-yes.php',
+	);
 
 	public const KNOWN_CODES = array(
 		self::CODE_DOMAIN_UNBOUND,
@@ -310,9 +346,10 @@ final class CloudCompliance {
 			? $decoded['files']
 			: array();
 
-		$checked    = 0;
-		$mismatches = array();
-		$missing    = array();
+		$checked          = 0;
+		$mismatches       = array();
+		$missing          = array();
+		$normalized_files = array();
 
 		foreach ( $files as $rel_path => $expected_hash ) {
 			if ( ! is_string( $rel_path ) || ! is_string( $expected_hash ) ) {
@@ -322,6 +359,8 @@ final class CloudCompliance {
 			if ( '' === $rel || false !== strpos( $rel, '..' ) ) {
 				continue;
 			}
+			$expected_norm            = strtolower( trim( $expected_hash ) );
+			$normalized_files[ $rel ] = $expected_norm;
 			++$checked;
 			$abs = $root . '/' . $rel;
 			if ( ! is_readable( $abs ) ) {
@@ -329,8 +368,18 @@ final class CloudCompliance {
 				continue;
 			}
 			$actual = hash_file( 'sha256', $abs );
-			if ( ! is_string( $actual ) || ! hash_equals( strtolower( trim( $expected_hash ) ), strtolower( $actual ) ) ) {
+			if ( ! is_string( $actual ) || ! hash_equals( $expected_norm, strtolower( $actual ) ) ) {
 				$mismatches[] = $rel;
+			}
+		}
+
+		if ( is_array( $decoded ) && isset( $decoded['schema_version'] ) ) {
+			$declared_sig = isset( $decoded['build_sig'] ) && is_string( $decoded['build_sig'] )
+				? strtolower( trim( $decoded['build_sig'] ) )
+				: '';
+			$expected_sig = self::compute_build_sig( $normalized_files );
+			if ( '' === $declared_sig || ! hash_equals( $expected_sig, $declared_sig ) ) {
+				$mismatches[] = self::INTEGRITY_FILE;
 			}
 		}
 
@@ -415,10 +464,56 @@ final class CloudCompliance {
 	}
 
 	/**
-	 * Read optional build signature from local `wpcy-integrity.json` if present.
+	 * Compute deterministic SHA-256 build signature over sorted `rel-path:sha256\n` lines.
+	 *
+	 * @param array<int|string, mixed> $files Relative path to SHA-256 hex digest map.
+	 * @return string 64-character lowercase SHA-256 hex digest.
 	 */
-	private static function read_build_signature(): string {
-		$root = defined( 'CHINA_YES_PLUGIN_PATH' ) ? rtrim( (string) CHINA_YES_PLUGIN_PATH, '/\\' ) : dirname( __DIR__, 2 );
+	public static function compute_build_sig( array $files ): string {
+		$normalized = array();
+		foreach ( $files as $rel_path => $digest ) {
+			if ( ! is_string( $rel_path ) || ! is_string( $digest ) ) {
+				continue;
+			}
+			$rel = ltrim( str_replace( '\\', '/', $rel_path ), '/' );
+			if ( '' === $rel || false !== strpos( $rel, '..' ) ) {
+				continue;
+			}
+			$normalized[ $rel ] = strtolower( trim( $digest ) );
+		}
+		ksort( $normalized, SORT_STRING );
+
+		$canonical = '';
+		foreach ( $normalized as $rel => $digest ) {
+			$canonical .= $rel . ':' . $digest . "\n";
+		}
+
+		return hash( 'sha256', $canonical );
+	}
+
+	/**
+	 * Build deterministic canonical JSON string for optional Ed25519 manifest signing.
+	 *
+	 * @param array<string, mixed> $manifest Manifest array (any `signature` key is excluded).
+	 * @return string Canonical JSON payload.
+	 */
+	public static function canonical_manifest_payload( array $manifest ): string {
+		unset( $manifest['signature'] );
+		$sorted = self::sort_manifest_recursive( $manifest );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- deterministic canonical JSON for build manifest signing outside WP runtime.
+		$encoded = json_encode( $sorted, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+		return is_string( $encoded ) ? $encoded : '';
+	}
+
+	/**
+	 * Read optional build signature from local `wpcy-integrity.json` if present.
+	 *
+	 * @param string|null $plugin_root Optional plugin directory path override (for tests).
+	 */
+	public static function read_build_sig( ?string $plugin_root = null ): string {
+		$root = null !== $plugin_root
+			? rtrim( $plugin_root, '/\\' )
+			: ( defined( 'CHINA_YES_PLUGIN_PATH' ) ? rtrim( (string) CHINA_YES_PLUGIN_PATH, '/\\' ) : dirname( __DIR__, 2 ) );
 		$path = $root . '/' . self::INTEGRITY_FILE;
 		if ( ! is_readable( $path ) ) {
 			return '';
@@ -430,6 +525,31 @@ final class CloudCompliance {
 			return trim( $decoded['build_sig'] );
 		}
 		return '';
+	}
+
+	/**
+	 * Read optional build signature from local `wpcy-integrity.json` if present.
+	 */
+	private static function read_build_signature(): string {
+		return self::read_build_sig();
+	}
+
+	/**
+	 * Recursively sort associative array keys for deterministic manifest canonicalization.
+	 *
+	 * @param array<int|string, mixed> $data Input array.
+	 * @return array<int|string, mixed>
+	 */
+	private static function sort_manifest_recursive( array $data ): array {
+		foreach ( $data as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$data[ $key ] = self::sort_manifest_recursive( $value );
+			}
+		}
+		if ( array() !== $data && array_keys( $data ) !== range( 0, count( $data ) - 1 ) ) {
+			ksort( $data, SORT_STRING );
+		}
+		return $data;
 	}
 
 	/**
