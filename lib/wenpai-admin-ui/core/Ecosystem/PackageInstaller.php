@@ -25,7 +25,7 @@ final class PackageInstaller {
 	const BRIDGE_CATALOG_URL = 'https://updates.wenpai.net/api/v1/catalog';
 	const BRIDGE_API_PREFIX  = 'https://updates.wenpai.net/api/v1/plugins/';
 	const CATALOG_TRANSIENT  = 'wenpai_wpb_catalog_v1';
-	const HTTP_USER_AGENT    = 'WenPai-Plugin-Core/0.4.2';
+	const HTTP_USER_AGENT    = 'WenPai-Plugin-Core/0.4.3';
 
 	/**
 	 * Allowed HTTPS hosts for one-click package downloads.

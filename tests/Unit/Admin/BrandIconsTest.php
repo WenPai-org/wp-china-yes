@@ -70,6 +70,7 @@ class BrandIconsTest extends TestCase {
 		$this->assertSame( 'cyberforums', BrandIcons::resolve( 'cyberforums-connect' ) );
 		$this->assertSame( 'feimail', BrandIcons::resolve( 'feimail-smtp' ) );
 		$this->assertSame( 'wpmultisite', BrandIcons::resolve( 'wpmultisite' ) );
+		$this->assertSame( 'wpmultisite', BrandIcons::resolve( 'wp-multisite-dashboard' ) );
 		$this->assertSame( 'yudi', BrandIcons::resolve( 'yudi' ) );
 		$this->assertSame( 'wpbee', BrandIcons::resolve( 'wpbee' ) );
 		$this->assertSame( 'modiqi', BrandIcons::resolve( 'modiqi-seo' ) );
@@ -247,5 +248,53 @@ class BrandIconsTest extends TestCase {
 
 		$wizard_html = $this->render_page( 'wpcy', array(), array( 'view' => 'wizard' ) );
 		$this->assertStringContainsString( 'wpcy-brand-svg--row', $wizard_html );
+	}
+
+	/**
+	 * `install_tab_icon_url()` returns empty string when `plugins_url()` is unavailable.
+	 *
+	 * @return void
+	 */
+	public function test_install_tab_icon_url_returns_empty_without_plugins_url(): void {
+		$this->assertSame( '', BrandIcons::install_tab_icon_url( 'wp-china-yes' ) );
+	}
+
+	/**
+	 * `install_tab_icon_url()` maps known slugs to local bundled rounded SVGs and falls back to `wenpai-rounded.svg`.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 * @return void
+	 */
+	public function test_install_tab_icon_url_resolves_local_rounded_svgs(): void {
+		eval( // phpcs:ignore Squiz.PHP.Eval.Discouraged -- isolated process WP plugins_url stub.
+			'
+			function plugins_url( $path = "", $plugin = "" ) {
+				$base = basename( dirname( (string) $plugin ) );
+				return "https://example.test/wp-content/plugins/" . $base . "/" . ltrim( (string) $path, "/" );
+			}
+			'
+		);
+
+		$this->assertSame(
+			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wpcy-rounded.svg',
+			BrandIcons::install_tab_icon_url( 'wp-china-yes' )
+		);
+		$this->assertSame(
+			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wpmultisite-rounded.svg',
+			BrandIcons::install_tab_icon_url( 'wp-multisite-dashboard' )
+		);
+		$this->assertSame(
+			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wpbridge-rounded.svg',
+			BrandIcons::install_tab_icon_url( 'wpbridge' )
+		);
+		$this->assertSame(
+			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wenpai-rounded.svg',
+			BrandIcons::install_tab_icon_url( 'wpslug' )
+		);
+		$this->assertSame(
+			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wenpai-rounded.svg',
+			BrandIcons::install_tab_icon_url( '' )
+		);
 	}
 }

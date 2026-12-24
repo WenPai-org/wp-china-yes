@@ -21,7 +21,8 @@ if ( ! defined( 'ABSPATH' ) && ! defined( 'WENPAI_CORE_UNIT_TEST' ) ) {
  */
 final class InstallTab {
 
-	const TAB_SLUG = 'wenpai';
+	const TAB_SLUG           = 'wenpai';
+	const FALLBACK_ICON_BASE = 'https://api.motucloud.com/api/motu-wenpai-ecosystem/';
 
 	/**
 	 * Owner plugin slug that claimed registration.
@@ -363,7 +364,9 @@ final class InstallTab {
 		$obj->num_ratings       = 0;
 		$obj->active_installs   = 0;
 		$obj->downloaded        = 0;
-		$obj->last_updated      = (string) ( $remote['last_updated'] ?? gmdate( 'Y-m-d H:i:s' ) );
+		$raw_updated            = isset( $remote['last_updated'] ) && is_string( $remote['last_updated'] ) ? trim( $remote['last_updated'] ) : '';
+		$updated_ts             = '' !== $raw_updated ? strtotime( $raw_updated ) : false;
+		$obj->last_updated      = ( false !== $updated_ts && $updated_ts > 0 ) ? $raw_updated : gmdate( 'Y-m-d H:i:s' );
 		$obj->homepage          = (string) ( $item['homepage'] ?? 'https://wpcy.com' );
 		$obj->short_description = (string) ( $item['desc'] ?? '' );
 		$obj->download_link     = PackageInstaller::is_allowed_package_url( $download_url ) ? $download_url : '';
@@ -387,12 +390,7 @@ final class InstallTab {
 		if ( null !== $this->icon_resolver ) {
 			$url = (string) call_user_func( $this->icon_resolver, $slug );
 			if ( '' !== $url && 0 !== strpos( $url, 'data:' ) ) {
-				return array(
-					'svg'     => $url,
-					'2x'      => $url,
-					'1x'      => $url,
-					'default' => $url,
-				);
+				return array_fill_keys( array( 'svg', '2x', '1x', 'default' ), $url );
 			}
 		}
 		if ( isset( $remote['icons'] ) && is_array( $remote['icons'] ) && ! empty( $remote['icons'] ) ) {
@@ -403,10 +401,38 @@ final class InstallTab {
 				}
 			}
 			if ( ! empty( $clean ) ) {
+				if ( ! isset( $clean['default'] ) ) {
+					$first            = reset( $clean );
+					$clean['default'] = $clean['svg'] ?? $clean['2x'] ?? $clean['1x'] ?? ( is_string( $first ) ? $first : '' );
+				}
 				return $clean;
 			}
 		}
-		return array();
+		return array_fill_keys( array( 'svg', '2x', '1x', 'default' ), self::fallback_icon_url( $slug ) );
+	}
+
+	/**
+	 * Maps known WenPai ecosystem slugs to verified HTTPS brand icons, defaulting to `wenpai-rounded.svg`.
+	 *
+	 * @param string $slug Plugin slug.
+	 * @return string
+	 */
+	private static function fallback_icon_url( string $slug ): string {
+		$map   = array(
+			'wp-china-yes'        => 'wpcy',
+			'bisheng'             => 'bisheng',
+			'wpmind'              => 'wpmind',
+			'wpbee'               => 'wpbee',
+			'wpbridge'            => 'wpbridge',
+			'wpfonts'             => 'windfonts',
+			'wpphoto'             => 'motucloud',
+			'wpavatar'            => 'cravatar',
+			'feimail-smtp'        => 'feimail',
+			'cyberforums-connect' => 'cyberforums',
+			'wp-domain-mapping'   => 'wpmultisite',
+		);
+		$brand = $map[ $slug ] ?? ( ( 0 === strpos( $slug, 'wpmultisite' ) || 0 === strpos( $slug, 'wp-multisite' ) ) ? 'wpmultisite' : 'wenpai' );
+		return self::FALLBACK_ICON_BASE . $brand . '-rounded.svg';
 	}
 
 	/**

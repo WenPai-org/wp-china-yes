@@ -99,37 +99,38 @@ final class BrandIcons {
 	 * @var array<string, string>
 	 */
 	private const ALIASES = array(
-		'wpcy'                => 'wpcy',
-		'wp-china-yes'        => 'wpcy',
-		'wapuu'               => 'wapuu',
-		'wpbridge'            => 'wpbridge',
-		'wporg'               => 'wpbridge',
-		'cravatar'            => 'cravatar',
-		'wpavatar'            => 'cravatar',
-		'windfonts'           => 'windfonts',
-		'wpfonts'             => 'windfonts',
-		'admincdn'            => 'admincdn',
-		'wpstatic'            => 'admincdn',
-		'yudi'                => 'yudi',
-		'cyberforums'         => 'cyberforums',
-		'cyberforums-connect' => 'cyberforums',
-		'feimail'             => 'feimail',
-		'feimail-smtp'        => 'feimail',
-		'wpmind'              => 'wpmind',
-		'ai'                  => 'wpmind',
-		'bisheng'             => 'bisheng',
-		'wpmultisite'         => 'wpmultisite',
-		'wpbee'               => 'wpbee',
-		'modiqi'              => 'modiqi',
-		'modiqi-seo'          => 'modiqi',
-		'wptea'               => 'wptea',
-		'wenpai'              => 'wenpai',
-		'feibisi'             => 'feibisi',
-		'weixiaoduo'          => 'weixiaoduo',
-		'wxd'                 => 'weixiaoduo',
-		'motucloud'           => 'motucloud',
-		'motuicons'           => 'motucloud',
-		'wpphoto'             => 'motucloud',
+		'wpcy'                   => 'wpcy',
+		'wp-china-yes'           => 'wpcy',
+		'wapuu'                  => 'wapuu',
+		'wpbridge'               => 'wpbridge',
+		'wporg'                  => 'wpbridge',
+		'cravatar'               => 'cravatar',
+		'wpavatar'               => 'cravatar',
+		'windfonts'              => 'windfonts',
+		'wpfonts'                => 'windfonts',
+		'admincdn'               => 'admincdn',
+		'wpstatic'               => 'admincdn',
+		'yudi'                   => 'yudi',
+		'cyberforums'            => 'cyberforums',
+		'cyberforums-connect'    => 'cyberforums',
+		'feimail'                => 'feimail',
+		'feimail-smtp'           => 'feimail',
+		'wpmind'                 => 'wpmind',
+		'ai'                     => 'wpmind',
+		'bisheng'                => 'bisheng',
+		'wpmultisite'            => 'wpmultisite',
+		'wp-multisite-dashboard' => 'wpmultisite',
+		'wpbee'                  => 'wpbee',
+		'modiqi'                 => 'modiqi',
+		'modiqi-seo'             => 'modiqi',
+		'wptea'                  => 'wptea',
+		'wenpai'                 => 'wenpai',
+		'feibisi'                => 'feibisi',
+		'weixiaoduo'             => 'weixiaoduo',
+		'wxd'                    => 'weixiaoduo',
+		'motucloud'              => 'motucloud',
+		'motuicons'              => 'motucloud',
+		'wpphoto'                => 'motucloud',
 	);
 
 	/**
@@ -437,6 +438,33 @@ final class BrandIcons {
 		}
 
 		return '';
+	}
+
+	/**
+	 * Resolve a local bundled rounded brand SVG URL for the native WordPress `文派` plugin install tab.
+	 *
+	 * Falls back to `wenpai-rounded.svg` when the slug has no dedicated bundled icon.
+	 *
+	 * @param string $slug Plugin slug or brand alias.
+	 * @return string Public plugin asset URL, or empty string outside WordPress runtime.
+	 */
+	public static function install_tab_icon_url( string $slug ): string {
+		if ( ! function_exists( 'plugins_url' ) || ! defined( 'CHINA_YES_PLUGIN_FILE' ) ) {
+			return '';
+		}
+
+		$brand = self::resolve( $slug );
+		if ( '' === $brand || ! in_array( $brand, self::BRANDS, true ) ) {
+			$brand = 'wenpai';
+		}
+
+		$dir      = dirname( __DIR__, 3 ) . '/assets/icons/brand/';
+		$filename = $brand . '-rounded.svg';
+		if ( ! is_readable( $dir . $filename ) ) {
+			$filename = 'wenpai-rounded.svg';
+		}
+
+		return plugins_url( 'assets/icons/brand/' . $filename, CHINA_YES_PLUGIN_FILE );
 	}
 
 	/**

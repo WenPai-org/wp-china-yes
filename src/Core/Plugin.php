@@ -151,7 +151,11 @@ final class Plugin {
 			MultisiteStore::register_menu_guard();
 			SuiteTelemetry::init();
 			if ( class_exists( '\WenPai\PluginCore\Ecosystem\InstallTab' ) ) {
-				\WenPai\PluginCore\Ecosystem\InstallTab::boot( 'wp-china-yes' );
+				\WenPai\PluginCore\Ecosystem\InstallTab::boot(
+					'wp-china-yes',
+					null,
+					array( \WenPai\ChinaYes\Admin\Views\BrandIcons::class, 'install_tab_icon_url' )
+				);
 			}
 			if ( defined( 'WPINC' ) && function_exists( 'add_action' ) && function_exists( 'did_action' ) && ! did_action( 'init' ) ) {
 				add_action(
