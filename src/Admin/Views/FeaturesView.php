@@ -230,12 +230,6 @@ final class FeaturesView {
 			'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
 			'control_html' => $icon_seg_html,
 		);
-		if ( ! $wl['enabled'] ) {
-			$icon_row_args['pill'] = array(
-				'text'  => __( '需授权', 'wp-china-yes' ),
-				'state' => 'mute',
-			);
-		}
 		\Wenpai_Admin_UI::row( $icon_row_args );
 		foreach ( $inactive_mods as $mod ) {
 			$is_gated      = 'whitelabel' === $mod['id'] && ! $wl['entitled'];

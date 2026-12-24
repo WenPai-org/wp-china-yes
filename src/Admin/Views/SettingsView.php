@@ -136,11 +136,15 @@ final class SettingsView {
 		$wpstatic_on = ! $network && ConflictDetector::is_companion_active( 'wpstatic' );
 		$wpavatar_on = ! $network && ConflictDetector::is_companion_active( 'wpavatar' );
 		$wpphoto_on  = ! $network && ConflictDetector::is_companion_active( 'wpphoto' );
-		$takeover_ui = static function ( string $slug, string $file, string $short_name ): array {
+		$wl_active   = ! empty( $wl['enabled'] );
+		$takeover_ui = static function ( string $slug, string $file, string $short_name ) use ( $wl_active ): array {
+			$pill_text = $wl_active
+				? __( '已加速', 'wp-china-yes' )
+				/* translators: %s: companion plugin short name */
+				: sprintf( __( '已由%s接管', 'wp-china-yes' ), $short_name );
 			return array(
 				'pill'    => array(
-					/* translators: %s: companion plugin short name */
-					'text'  => sprintf( __( '已由%s接管', 'wp-china-yes' ), $short_name ),
+					'text'  => $pill_text,
 					'state' => 'ok',
 				),
 				'control' => \Wenpai_Admin_UI::button_html(
@@ -181,16 +185,18 @@ final class SettingsView {
 			\Wenpai_Admin_UI::row( $row_args );
 		};
 
-		$wporg_tk  = $wpbridge_on ? $takeover_ui( 'wpbridge', 'wpbridge/wpbridge.php', __( '文派云桥', 'wp-china-yes' ) ) : null;
-		$static_tk = $wpstatic_on ? $takeover_ui( 'wpstatic', 'wpstatic/wpstatic.php', __( '萌芽静态加速', 'wp-china-yes' ) ) : null;
-		$avatar_tk = $wpavatar_on ? $takeover_ui( 'wpavatar', 'wpavatar/wpavatar.php', __( '文派头像', 'wp-china-yes' ) ) : null;
-		$photo_tk  = $wpphoto_on ? $takeover_ui( 'wpphoto', 'wpphoto/wpphoto.php', __( '墨图图库', 'wp-china-yes' ) ) : null;
+		$wporg_tk  = $wpbridge_on ? $takeover_ui( 'wpbridge', 'wpbridge/wpbridge.php', __( '云桥', 'wp-china-yes' ) ) : null;
+		$static_tk = $wpstatic_on ? $takeover_ui( 'wpstatic', 'wpstatic/wpstatic.php', __( '萌芽', 'wp-china-yes' ) ) : null;
+		$avatar_tk = $wpavatar_on ? $takeover_ui( 'wpavatar', 'wpavatar/wpavatar.php', __( '初认', 'wp-china-yes' ) ) : null;
+		$photo_tk  = $wpphoto_on ? $takeover_ui( 'wpphoto', 'wpphoto/wpphoto.php', __( '墨图', 'wp-china-yes' ) ) : null;
 
 		$render_core_row(
 			'cloud',
 			__( 'WordPress.org 镜像与中文语言包', 'wp-china-yes' ),
 			$wpbridge_on
-				? __( '生态插件目录与更新通道已由文派云桥接管；下方折叠高级区仅保留停用独立插件后的回退配置。', 'wp-china-yes' )
+				? ( $wl_active
+					? __( '生态插件目录与更新通道已由独立插件接管；下方折叠高级区仅保留停用后的回退配置。', 'wp-china-yes' )
+					: __( '生态插件目录与更新通道已由云桥接管；下方折叠高级区仅保留停用独立插件后的回退配置。', 'wp-china-yes' ) )
 				: __( '加速核心、插件、主题更新与简体中文语言包，异常自动回退官方源。', 'wp-china-yes' ),
 			'wporg_enabled',
 			'off' !== $mirror,
@@ -200,9 +206,11 @@ final class SettingsView {
 		);
 		$render_core_row(
 			'flash',
-			__( '公共前端库加速（adminCDN）', 'wp-china-yes' ),
+			$wl_active ? __( '公共前端库加速', 'wp-china-yes' ) : __( '公共前端库加速（adminCDN）', 'wp-china-yes' ),
 			$wpstatic_on
-				? __( '静态库托管与白名单规则已由萌芽静态加速接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+				? ( $wl_active
+					? __( '静态库托管与白名单规则已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+					: __( '静态库托管与白名单规则已由萌芽接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' ) )
 				: __( '加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。', 'wp-china-yes' ),
 			'public_assets_enabled',
 			'off' !== $scope,
@@ -212,9 +220,11 @@ final class SettingsView {
 		);
 		$render_core_row(
 			'image',
-			__( 'Cravatar 公共头像加速', 'wp-china-yes' ),
+			$wl_active ? __( '公共头像加速', 'wp-china-yes' ) : __( 'Cravatar 公共头像加速', 'wp-china-yes' ),
 			$wpavatar_on
-				? __( '头像源切换、首字头像与本地缓存已由文派头像接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+				? ( $wl_active
+					? __( '头像源切换、首字头像与本地缓存已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+					: __( '头像源切换、首字头像与本地缓存已由初认接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' ) )
 				: __( '替代 Gravatar，提升评论区与后台头像加载速度。', 'wp-china-yes' ),
 			'avatar_enabled',
 			'off' !== $avatar,
@@ -226,7 +236,9 @@ final class SettingsView {
 			'sparkle',
 			__( '图标与免版权图库镜像', 'wp-china-yes' ),
 			$wpphoto_on
-				? __( '矢量图标与免版权配图检索已由墨图图库接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+				? ( $wl_active
+					? __( '矢量图标与免版权配图检索已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
+					: __( '矢量图标与免版权配图检索已由墨图接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' ) )
 				: __( '加速编辑器矢量图标与免版权图库检索接口。', 'wp-china-yes' ),
 			'icon_photos_enabled',
 			'off' !== $icon_mode,

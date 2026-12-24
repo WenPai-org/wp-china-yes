@@ -371,6 +371,59 @@ body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select:di
 	color: var(--wenpai-ink-3);
 }
 
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-legal__body + .wpcy-oem-legal__body {
+	margin-top: var(--wenpai-space-2);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-intro {
+	margin: 0 0 var(--wenpai-space-3);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
+	color: var(--wenpai-ink-3);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-wrap {
+	overflow-x: auto;
+	border: 1px solid var(--wenpai-line-soft);
+	border-radius: var(--wenpai-radius-control);
+	background: var(--wenpai-surface-sub);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: var(--wenpai-text-caption);
+	line-height: 1.5;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table tr + tr td {
+	border-top: 1px solid var(--wenpai-line-soft);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table td {
+	padding: var(--wenpai-space-2) var(--wenpai-space-3);
+	vertical-align: middle;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table__name {
+	width: 1%;
+	white-space: nowrap;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table__name code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	font-size: 12px;
+	padding: var(--wenpai-space-0-5) var(--wenpai-space-1-5);
+	border-radius: 4px;
+	background: var(--wenpai-surface);
+	border: 1px solid var(--wenpai-line-soft);
+	color: var(--wenpai-ink-1);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table__desc {
+	color: var(--wenpai-ink-3);
+}
+
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-legal__foot {
 	display: flex;
 	align-items: center;
