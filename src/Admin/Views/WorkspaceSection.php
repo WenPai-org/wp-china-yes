@@ -204,9 +204,14 @@ final class WorkspaceSection {
 			);
 		}
 
+		$workspace_brand_svg = empty( $provider['is_whitelabel'] )
+			? BrandIcons::ui_svg( 'weixiaoduo', 'wpcy-brand-svg wpcy-brand-svg--row' )
+			: '';
+
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'cloud',
+				'icon_html'    => $workspace_brand_svg,
 				'title'        => (string) $provider['name'],
 				'tip'          => $tip,
 				'pill'         => array(
