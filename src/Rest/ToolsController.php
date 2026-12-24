@@ -17,6 +17,7 @@ use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Diagnostics\Checker;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
+use WenPai\ChinaYes\Diagnostics\FleetDetector;
 use WenPai\ChinaYes\Diagnostics\HealthAudit;
 use WenPai\ChinaYes\Services\Catalog\PublicCatalog;
 use WP_REST_Request;
@@ -284,6 +285,24 @@ final class ToolsController {
 				'quotas_count'  => count( $res['quotas'] ),
 				'promos_count'  => count( $res['promos'] ),
 				'toolbox_count' => count( $res['toolbox'] ),
+			)
+		);
+	}
+
+	/**
+	 * Persist dismissal of the Overview dynamic fleet promo card (`POST /wpcy/v1/tools/dismiss-fleet-promo`).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
+	 * @return WP_REST_Response
+	 */
+	public function dismiss_fleet_promo( WP_REST_Request $request ): WP_REST_Response {
+		unset( $request );
+		FleetDetector::dismiss_promo();
+
+		return RestError::ok(
+			array(
+				'dismissed' => true,
 			)
 		);
 	}

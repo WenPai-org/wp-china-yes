@@ -277,6 +277,18 @@ trait ConflictDetectorScanTrait {
 	}
 
 	/**
+	 * Public accessor for active site + network plugin slugs (`directory_slug => plugin_basename`).
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param list<string>|null $explicit Optional explicit active basenames list.
+	 * @return array<string, string>
+	 */
+	public static function get_active_plugin_slugs( ?array $explicit = null ): array {
+		return self::active_plugin_slugs( $explicit );
+	}
+
+	/**
 	 * Build a map of `directory_slug => plugin_basename` for currently active site + network plugins.
 	 *
 	 * @param list<string>|null $explicit Optional explicit active basenames list.

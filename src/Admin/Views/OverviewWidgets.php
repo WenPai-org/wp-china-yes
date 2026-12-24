@@ -13,6 +13,7 @@ namespace WenPai\ChinaYes\Admin\Views;
 use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
+use WenPai\ChinaYes\Diagnostics\FleetDetector;
 use WenPai\ChinaYes\Services\Catalog\PublicCatalog;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -322,6 +323,13 @@ final class OverviewWidgets {
 			);
 		}
 
+		if ( empty( $wl['hide_links'] ) && empty( $wl['promo_hidden'] ) && ! FleetDetector::is_promo_dismissed() ) {
+			$fleet_args = self::fleet_ad_slot_args( FleetDetector::detect() );
+			if ( null !== $fleet_args ) {
+				return $fleet_args;
+			}
+		}
+
 		if ( function_exists( 'get_transient' ) ) {
 			$catalog = get_transient( 'wpcy_catalog' );
 			if ( is_array( $catalog ) && isset( $catalog['promos'] ) && is_array( $catalog['promos'] ) && array() !== $catalog['promos'] ) {
@@ -379,5 +387,131 @@ final class OverviewWidgets {
 				),
 			),
 		);
+	}
+
+	/**
+	 * Build a tailored Overview promo card when multi-site or cluster ownership signals are detected.
+	 *
+	 * @param array<string, mixed> $fleet Fleet detection snapshot.
+	 * @return array<string, mixed>|null
+	 */
+	public static function fleet_ad_slot_args( array $fleet ): ?array {
+		$tier  = (string) ( $fleet['recommend_tier'] ?? '' );
+		$count = max( 1, (int) ( $fleet['effective_site_count'] ?? 1 ) );
+
+		if ( 'multisite_dashboard' === $tier ) {
+			return array(
+				'dismissible'       => false,
+				'fleet_dismissible' => true,
+				'title'             => __( '多站点配套', 'wp-china-yes' ),
+				'attrs'             => array( 'data-wpcy-fleet-promo' => 'multisite_dashboard' ),
+				'slides'            => array(
+					array(
+						'badge'      => __( '多站点配套', 'wp-china-yes' ),
+						'sub'        => __( '文派多站点', 'wp-china-yes' ),
+						'title'      => __( '升级现代化多站点统一仪表盘', 'wp-china-yes' ),
+						'desc'       => __( '安装文派多站点仪表盘（WPMultisite Dashboard），在网络后台集中查看站点状态、批量管理插件与主题。', 'wp-china-yes' ),
+						'pills'      => array( __( '网络总览', 'wp-china-yes' ), __( '批量管理', 'wp-china-yes' ) ),
+						'foot_meta'  => __( '多站点网络配套', 'wp-china-yes' ),
+						'cta_label'  => __( '了解多站点仪表盘 ↗', 'wp-china-yes' ),
+						'cta_url'    => 'https://wpmultisite.com',
+						'cta_target' => '_blank',
+					),
+				),
+			);
+		}
+
+		if ( 'multisite' === $tier ) {
+			return array(
+				'dismissible'       => false,
+				'fleet_dismissible' => true,
+				'title'             => __( '多站管理', 'wp-china-yes' ),
+				'attrs'             => array( 'data-wpcy-fleet-promo' => 'multisite' ),
+				'slides'            => array(
+					array(
+						'badge'      => __( '多站管理', 'wp-china-yes' ),
+						'sub'        => __( '文派多站点', 'wp-china-yes' ),
+						'title'      => sprintf(
+							/* translators: %d: detected site count */
+							__( '检测到名下已有 %d 个独立站点', 'wp-china-yes' ),
+							$count
+						),
+						'desc'       => __( '可通过文派多站点合并管理，或搭配文派小蜜蜂实现跨站集中巡检与批量维护。', 'wp-china-yes' ),
+						'pills'      => array( __( '合并管理', 'wp-china-yes' ), __( '跨站运维', 'wp-china-yes' ) ),
+						'foot_meta'  => __( '多站运维建议', 'wp-china-yes' ),
+						'cta_label'  => __( '了解文派多站点 ↗', 'wp-china-yes' ),
+						'cta_url'    => 'https://wpmultisite.com',
+						'cta_target' => '_blank',
+					),
+				),
+			);
+		}
+
+		if ( 'cluster' === $tier ) {
+			return array(
+				'dismissible'       => false,
+				'fleet_dismissible' => true,
+				'title'             => __( '站群方案', 'wp-china-yes' ),
+				'attrs'             => array( 'data-wpcy-fleet-promo' => 'cluster' ),
+				'slides'            => array(
+					array(
+						'badge'      => __( '站群方案', 'wp-china-yes' ),
+						'sub'        => __( '薇晓朵站群', 'wp-china-yes' ),
+						'title'      => sprintf(
+							/* translators: %d: detected site count */
+							__( '检测到名下已有 %d 个站点，可升级站群托管', 'wp-china-yes' ),
+							$count
+						),
+						'desc'       => __( '了解薇晓朵站群方案与建站机构 OEM 白标，面向多站托管与批量交付。', 'wp-china-yes' ),
+						'pills'      => array( __( '站群托管', 'wp-china-yes' ), __( 'OEM 白标', 'wp-china-yes' ) ),
+						'foot_meta'  => __( '站群托管建议', 'wp-china-yes' ),
+						'cta_label'  => __( '了解薇晓朵站群 ↗', 'wp-china-yes' ),
+						'cta_url'    => 'https://www.weixiaoduo.com/multisite-services',
+						'cta_target' => '_blank',
+					),
+				),
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Render the Overview ad slot card, attaching a subtle `不再提示` button for dynamic fleet suggestions.
+	 *
+	 * @param array<string, mixed> $ad_args Args returned by `overview_ad_slot_args()`.
+	 * @return string
+	 */
+	public static function overview_ad_slot_html( array $ad_args ): string {
+		$fleet_dismissible = ! empty( $ad_args['fleet_dismissible'] );
+		unset( $ad_args['fleet_dismissible'] );
+
+		$html = \Wenpai_Admin_UI::ad_slot_html( $ad_args );
+		if ( ! $fleet_dismissible || '' === $html ) {
+			return $html;
+		}
+
+		$dismiss_btn = '<div class="head-actions">'
+			. '<button type="button" class="btn btn-ghost btn-sm" data-wpcy-dismiss-fleet="1">'
+			. esc_html__( '不再提示', 'wp-china-yes' )
+			. '</button></div>';
+
+		$replaced = preg_replace(
+			'/<\/div><\/div><div class="wenpai-card__body">/',
+			'</div>' . $dismiss_btn . '</div><div class="wenpai-card__body">',
+			$html,
+			1
+		);
+		return is_string( $replaced ) ? $replaced : $html;
+	}
+
+	/**
+	 * Echo the Overview ad slot card cleanly.
+	 *
+	 * @param array<string, mixed> $ad_args Args returned by `overview_ad_slot_args()`.
+	 */
+	public static function render_overview_ad_slot( array $ad_args ): void {
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside Wenpai_Admin_UI::ad_slot_html() and overview_ad_slot_html().
+		echo self::overview_ad_slot_html( $ad_args );
 	}
 }

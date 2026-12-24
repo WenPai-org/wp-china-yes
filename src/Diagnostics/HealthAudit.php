@@ -44,7 +44,8 @@ final class HealthAudit {
 	 *         fixable: bool,
 	 *         weight: int
 	 *     }>,
-	 *     slow_resource_ruleset: array<string, mixed>
+	 *     slow_resource_ruleset: array<string, mixed>,
+	 *     smtp: array<string, mixed>
 	 * }
 	 */
 	public static function evaluate( array $settings, array $probes = array() ): array {
@@ -330,6 +331,7 @@ final class HealthAudit {
 			'avg_latency_ms'        => $avg_ms,
 			'items'                 => $items,
 			'slow_resource_ruleset' => SlowResourceAudit::summarize(),
+			'smtp'                  => SmtpAudit::evaluate( $settings ),
 		);
 	}
 

@@ -227,7 +227,7 @@ final class NoticeControlModule implements ConditionalModule {
 			return;
 		}
 
-		$css = PromoRules::build_css();
+		$css = PromoRules::build_css( PromoRules::current_active_slugs() );
 		if ( '' === $css ) {
 			return;
 		}

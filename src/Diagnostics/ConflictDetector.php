@@ -26,7 +26,7 @@ final class ConflictDetector {
 	 * @var array<string, array{file: string, const: string, name: string, top: bool, pages: list<string>, installable: bool, url: string, synergy: string}>
 	 */
 	public const COMPANIONS = array(
-		'wpavatar'             => array(
+		'wpavatar'               => array(
 			'file'        => 'wpavatar/wpavatar.php',
 			'const'       => 'WPAVATAR_VERSION',
 			'name'        => '文派头像（WPAvatar）',
@@ -36,7 +36,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/avatar',
 			'synergy'     => '头像源切换、首字头像生成与本地缓存已自动交由文派头像接管，避免双重过滤。',
 		),
-		'wpfonts'              => array(
+		'wpfonts'                => array(
 			'file'        => 'wpfonts/wpfonts.php',
 			'const'       => 'WPFONTS_VERSION',
 			'name'        => '文派字库（WPFonts）',
@@ -46,7 +46,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/webfonts',
 			'synergy'     => '中文字体切片与区块编辑器字体库已与文派字库协同工作。',
 		),
-		'wpsss'                => array(
+		'wpsss'                  => array(
 			'file'        => 'wpsss/wpsss.php',
 			'const'       => 'WPSSS_VERSION',
 			'name'        => '文派智储（WPSSS）',
@@ -56,7 +56,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/wpsss',
 			'synergy'     => '媒体库对象存储同步与自定义加速域名已由文派智储接管。',
 		),
-		'wpslug'               => array(
+		'wpslug'                 => array(
 			'file'        => 'wpslug/wpslug.php',
 			'const'       => 'WPSLUG_VERSION',
 			'name'        => '文派素格（WPSlug）',
@@ -66,7 +66,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/slug',
 			'synergy'     => '中文标题与媒体文件名转别名已由文派素格协同管理。',
 		),
-		'wpmind'               => array(
+		'wpmind'                 => array(
 			'file'        => 'wpmind/wpmind.php',
 			'const'       => 'WPMIND_VERSION',
 			'name'        => '文派心思（WPMind）',
@@ -76,7 +76,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/mind',
 			'synergy'     => '多模型 AI 接口路由与 GEO 搜索优化已由文派心思接管。',
 		),
-		'wpbridge'             => array(
+		'wpbridge'               => array(
 			'file'        => 'wpbridge/wpbridge.php',
 			'const'       => 'WPBRIDGE_VERSION',
 			'name'        => '文派云桥（WPBridge）',
@@ -86,7 +86,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/bridge',
 			'synergy'     => '生态插件目录浏览与商业更新通道已与文派云桥协同联动。',
 		),
-		'wpstatic'             => array(
+		'wpstatic'               => array(
 			'file'        => 'wpstatic/wpstatic.php',
 			'const'       => 'WPSTATIC_VERSION',
 			'name'        => '萌芽静态加速（WPStatic）',
@@ -96,7 +96,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/static',
 			'synergy'     => '核心静态文件托管与公共库白名单已由萌芽静态加速接管。',
 		),
-		'wpcomments'           => array(
+		'wpcomments'             => array(
 			'file'        => 'wpcomments/wpcomments.php',
 			'const'       => 'WPCOMMENTS_VERSION',
 			'name'        => '文派品注（WPComments）',
@@ -106,7 +106,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/comments',
 			'synergy'     => '评论审核流转与快捷回复模板已由文派品注接管。',
 		),
-		'wp-chinese-converter' => array(
+		'wp-chinese-converter'   => array(
 			'file'        => 'wp-chinese-converter/wp-chinese-converter.php',
 			'const'       => 'WPCC_VERSION',
 			'name'        => '文派译词（WPCC）',
@@ -116,7 +116,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/chinese-converter',
 			'synergy'     => '多地区中文简繁转换与语言切换标记已由文派译词接管。',
 		),
-		'wpphoto'              => array(
+		'wpphoto'                => array(
 			'file'        => 'wpphoto/wpphoto.php',
 			'const'       => 'WPPHOTO_VERSION',
 			'name'        => '墨图图库（WPPhoto）',
@@ -126,7 +126,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/photo',
 			'synergy'     => '矢量图标检索与免版权配图插入已由墨图图库接管。',
 		),
-		'wpicp'                => array(
+		'wpicp'                  => array(
 			'file'        => 'wpicp/wpicp.php',
 			'const'       => 'WPICP_VERSION',
 			'name'        => '文派备案（WPICP）',
@@ -136,7 +136,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/icp',
 			'synergy'     => '前台页脚工信部 ICP 与公安联网备案标识已由文派备案接管。',
 		),
-		'bisheng'              => array(
+		'bisheng'                => array(
 			'file'        => 'bisheng/bisheng.php',
 			'const'       => 'BISHENG_VERSION',
 			'name'        => '笔笙编辑器（Bisheng）',
@@ -146,7 +146,7 @@ final class ConflictDetector {
 			'url'         => 'https://bisheng.wenpai.cn',
 			'synergy'     => 'AI 原生可视化 HTML 页面编辑与站点品牌样式已与笔笙编辑器协同。',
 		),
-		'wpdocs'               => array(
+		'wpdocs'                 => array(
 			'file'        => 'wpdocs/wpdocs.php',
 			'const'       => 'WPDOCS_VERSION',
 			'name'        => '文派文档（WPDocs）',
@@ -156,7 +156,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/document',
 			'synergy'     => '站点知识库与帮助文档目录已由文派文档协同管理。',
 		),
-		'wpbee'                => array(
+		'wpbee'                  => array(
 			'file'        => 'wpbee/wpbee.php',
 			'const'       => 'WPBEE_VERSION',
 			'name'        => '文派小蜜蜂（WPBee）',
@@ -166,7 +166,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpbee.com',
 			'synergy'     => '多站点集中托管与远程运维通道已由文派小蜜蜂协同管理。',
 		),
-		'wpcaptcha'            => array(
+		'wpcaptcha'              => array(
 			'file'        => 'wpcaptcha/wpcaptcha.php',
 			'const'       => 'WPCAPTCHA_VERSION',
 			'name'        => '文派验证（WPCaptcha）',
@@ -176,7 +176,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/captcha',
 			'synergy'     => '登录与表单人机验证防护已由文派验证协同管理。',
 		),
-		'wpdate'               => array(
+		'wpdate'                 => array(
 			'file'        => 'wpdate/wpdate.php',
 			'const'       => 'WPDATE_VERSION',
 			'name'        => '文派日历（WPDate）',
@@ -186,7 +186,7 @@ final class ConflictDetector {
 			'url'         => 'https://wpcy.com/date',
 			'synergy'     => '中文农历、节气与日程显示已由文派日历协同管理。',
 		),
-		'wpmaps'               => array(
+		'wpmaps'                 => array(
 			'file'        => 'wpmaps/wpmaps.php',
 			'const'       => 'WPMAPS_VERSION',
 			'name'        => '文派地图（WPMaps）',
@@ -195,6 +195,16 @@ final class ConflictDetector {
 			'installable' => false,
 			'url'         => 'https://maps.motucloud.com/',
 			'synergy'     => '国内地图嵌入与位置名片展示已由文派地图协同管理。',
+		),
+		'wp-multisite-dashboard' => array(
+			'file'        => 'wp-multisite-dashboard/wp-multisite-dashboard.php',
+			'const'       => 'WPMUD_VERSION',
+			'name'        => '文派多站点仪表盘（WPMultisite Dashboard）',
+			'top'         => false,
+			'pages'       => array( 'wpmud', 'wp-multisite-dashboard' ),
+			'installable' => false,
+			'url'         => 'https://wpmultisite.com',
+			'synergy'     => '多站点网络总览与子站点批量运维已由文派多站点仪表盘协同管理。',
 		),
 	);
 

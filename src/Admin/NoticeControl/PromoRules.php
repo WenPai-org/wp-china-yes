@@ -3,6 +3,7 @@
  * Curated built-in CSS rules for persistent third-party promotional banners in wp-admin.
  *
  * Strictly protects WordPress core updates, security alerts, Site Health, and generic notice classes.
+ * Supports per-active-plugin CSS pruning plus auto-detection of active ad-heavy plugins.
  * Zero remote rule fetching, zero per-request DB writes.
  *
  * @package WenPai\ChinaYes
@@ -13,12 +14,14 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\NoticeControl;
 
+use WenPai\ChinaYes\Diagnostics\ConflictDetector;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
 /**
- * Built-in promotional banner selector registry and safety sanitizer.
+ * Built-in promotional banner selector registry, active-plugin detector, and safety sanitizer.
  */
 final class PromoRules {
 
@@ -66,156 +69,178 @@ final class PromoRules {
 	/**
 	 * Curated built-in selectors for well-known persistent third-party promotional banners.
 	 *
-	 * Kept intentionally lean and focused on high-confidence upsell/review banners that often
-	 * render outside standard `admin_notices` or stay pinned in plugin sidebars.
-	 *
 	 * @return list<array{id: string, plugin: string, selector: string, label: string}>
 	 */
 	public static function builtin_rules(): array {
-		return array(
-			array(
-				'id'       => 'woocommerce-connect-promo',
-				'plugin'   => 'woocommerce',
-				'selector' => '.wc-connect-banner',
-				'label'    => 'WooCommerce 扩展推广横幅',
-			),
-			array(
-				'id'       => 'yoast-license-promo',
-				'plugin'   => 'wordpress-seo',
-				'selector' => '.yst-license-notice',
-				'label'    => 'Yoast SEO 高级版推销条',
-			),
-			array(
-				'id'       => 'yoast-sidebar-upsell',
-				'plugin'   => 'wordpress-seo',
-				'selector' => '.yoast_premium_upsell',
-				'label'    => 'Yoast SEO 侧栏升级广告',
-			),
-			array(
-				'id'       => 'yoast-section-upsell',
-				'plugin'   => 'wordpress-seo',
-				'selector' => '.yoast-settings-section-upsell',
-				'label'    => 'Yoast SEO 设置区推广卡',
-			),
-			array(
-				'id'       => 'elementor-extended-promo',
-				'plugin'   => 'elementor',
-				'selector' => '.e-notice--extended',
-				'label'    => 'Elementor Pro 扩展推广条',
-			),
-			array(
-				'id'       => 'elementor-go-pro-banner',
-				'plugin'   => 'elementor',
-				'selector' => '.e-admin-top-bar__secondary-area .e-admin-top-bar__bar-button--go-pro',
-				'label'    => 'Elementor 顶栏升级按钮',
-			),
-			array(
-				'id'       => 'wpforms-review-promo',
-				'plugin'   => 'wpforms-lite',
-				'selector' => '.wpforms-review-notice',
-				'label'    => 'WPForms 评分推广条',
-			),
-			array(
-				'id'       => 'wpforms-upgrade-bar',
-				'plugin'   => 'wpforms-lite',
-				'selector' => '#wpforms-header-temp',
-				'label'    => 'WPForms 顶部升级横幅',
-			),
-			array(
-				'id'       => 'rank-math-review-promo',
-				'plugin'   => 'seo-by-rank-math',
-				'selector' => '.rank-math-review-notice',
-				'label'    => 'Rank Math 评分与升级提示',
-			),
-			array(
-				'id'       => 'aioseo-review-promo',
-				'plugin'   => 'all-in-one-seo-pack',
-				'selector' => '.aioseo-review-plugin-cta',
-				'label'    => 'All in One SEO 评分推广条',
-			),
-			array(
-				'id'       => 'monsterinsights-review-promo',
-				'plugin'   => 'google-analytics-for-wordpress',
-				'selector' => '.monsterinsights-notice-review',
-				'label'    => 'MonsterInsights 评分与升级提示',
-			),
-			array(
-				'id'       => 'optinmonster-review-promo',
-				'plugin'   => 'optinmonster',
-				'selector' => '.om-review-notice',
-				'label'    => 'OptinMonster 评分推广条',
-			),
-			array(
-				'id'       => 'wp-mail-smtp-pro-banner',
-				'plugin'   => 'wp-mail-smtp',
-				'selector' => '#wp-mail-smtp-pro-banner',
-				'label'    => 'WP Mail SMTP 顶部升级横幅',
-			),
-			array(
-				'id'       => 'wp-mail-smtp-review',
-				'plugin'   => 'wp-mail-smtp',
-				'selector' => '.wp-mail-smtp-review-notice',
-				'label'    => 'WP Mail SMTP 评分推广条',
-			),
-			array(
-				'id'       => 'smush-pro-upsell',
-				'plugin'   => 'wp-smushit',
-				'selector' => '#smush-box-pro-features',
-				'label'    => 'Smush 高级版功能广告盒',
-			),
-			array(
-				'id'       => 'wpmudev-cross-sell',
-				'plugin'   => 'wpmudev',
-				'selector' => '#sui-cross-sell-footer',
-				'label'    => 'WPMU DEV 交叉推广页脚',
-			),
-			array(
-				'id'       => 'metaslider-optin',
-				'plugin'   => 'ml-slider',
-				'selector' => '#metaslider-optin-notice',
-				'label'    => 'MetaSlider 推广订阅条',
-			),
-			array(
-				'id'       => 'extendify-announcement',
-				'plugin'   => 'extendify',
-				'selector' => '#extendifysdk_announcement',
-				'label'    => 'Extendify 推广横幅',
-			),
-			array(
-				'id'       => 'jetpack-jitm-upgrade',
-				'plugin'   => 'jetpack',
-				'selector' => '.jitm-banner.is-upgrade-premium',
-				'label'    => 'Jetpack 付费升级横幅',
-			),
-			array(
-				'id'       => 'freemius-promo',
-				'plugin'   => 'freemius',
-				'selector' => '.fs-notice.promotion',
-				'label'    => 'Freemius 通用促销横幅',
-			),
-			array(
-				'id'       => 'neve-upsell',
-				'plugin'   => 'neve',
-				'selector' => '.neve-notice-upsell',
-				'label'    => 'Neve 主题升级横幅',
-			),
-			array(
-				'id'       => 'wp-rocket-imagify-upsell',
-				'plugin'   => 'wp-rocket',
-				'selector' => '.rocket-promo-banner',
-				'label'    => 'WP Rocket 促销横幅',
-			),
+		return PromoRulesCatalog::rules();
+	}
+
+	/**
+	 * Collect active site/network plugin slugs (plus active theme stylesheet/template when known).
+	 *
+	 * @return list<string>
+	 */
+	public static function current_active_slugs(): array {
+		$slugs = array_keys( ConflictDetector::get_active_plugin_slugs() );
+		if ( function_exists( 'get_stylesheet' ) ) {
+			$sheet = strtolower( trim( (string) get_stylesheet() ) );
+			if ( '' !== $sheet ) {
+				$slugs[] = $sheet;
+			}
+		}
+		if ( function_exists( 'get_template' ) ) {
+			$tpl = strtolower( trim( (string) get_template() ) );
+			if ( '' !== $tpl ) {
+				$slugs[] = $tpl;
+			}
+		}
+		return array_values( array_unique( $slugs ) );
+	}
+
+	/**
+	 * Detect active third-party plugins that match built-in promotional banner rules.
+	 *
+	 * @param list<string>|null $active_slugs Optional explicit active plugin slugs (for testing).
+	 * @return array{
+	 *     plugins: list<array{slug: string, name: string, rule_count: int}>,
+	 *     plugin_count: int,
+	 *     rule_count: int
+	 * }
+	 */
+	public static function detect_active_ad_plugins( ?array $active_slugs = null ): array {
+		$slug_set = self::normalize_slug_set( null !== $active_slugs ? $active_slugs : self::current_active_slugs() );
+
+		$counts_by_plugin = array();
+		foreach ( self::builtin_rules() as $rule ) {
+			$plugin_key = $rule['plugin'];
+			if ( ! self::matches_plugin_key( $plugin_key, $slug_set ) ) {
+				continue;
+			}
+			if ( ! isset( $counts_by_plugin[ $plugin_key ] ) ) {
+				$counts_by_plugin[ $plugin_key ] = 0;
+			}
+			++$counts_by_plugin[ $plugin_key ];
+		}
+
+		$plugins    = array();
+		$rule_total = 0;
+		foreach ( $counts_by_plugin as $plugin_key => $count ) {
+			$plugins[]   = array(
+				'slug'       => $plugin_key,
+				'name'       => PromoRulesCatalog::PLUGIN_NAMES[ $plugin_key ] ?? $plugin_key,
+				'rule_count' => $count,
+			);
+			$rule_total += $count;
+		}
+
+		$result = array(
+			'plugins'      => $plugins,
+			'plugin_count' => count( $plugins ),
+			'rule_count'   => $rule_total,
 		);
+
+		if ( null === $active_slugs && function_exists( 'apply_filters' ) ) {
+			$filtered = apply_filters( 'wpcy_active_ad_plugins', $result );
+			if ( is_array( $filtered ) && isset( $filtered['plugins'] ) && is_array( $filtered['plugins'] ) ) {
+				$clean_plugins = array();
+				$clean_rules   = 0;
+				foreach ( $filtered['plugins'] as $entry ) {
+					if ( ! is_array( $entry ) ) {
+						continue;
+					}
+					$slug = isset( $entry['slug'] ) && is_string( $entry['slug'] ) ? trim( $entry['slug'] ) : '';
+					$name = isset( $entry['name'] ) && is_string( $entry['name'] ) ? trim( $entry['name'] ) : $slug;
+					$rcnt = isset( $entry['rule_count'] ) && is_numeric( $entry['rule_count'] ) ? max( 1, (int) $entry['rule_count'] ) : 1;
+					if ( '' === $slug ) {
+						continue;
+					}
+					$clean_plugins[] = array(
+						'slug'       => $slug,
+						'name'       => $name,
+						'rule_count' => $rcnt,
+					);
+					$clean_rules    += $rcnt;
+				}
+				$result = array(
+					'plugins'      => $clean_plugins,
+					'plugin_count' => isset( $filtered['plugin_count'] ) && is_numeric( $filtered['plugin_count'] ) ? max( 0, (int) $filtered['plugin_count'] ) : count( $clean_plugins ),
+					'rule_count'   => isset( $filtered['rule_count'] ) && is_numeric( $filtered['rule_count'] ) ? max( 0, (int) $filtered['rule_count'] ) : $clean_rules,
+				);
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Build the quiet advisory copy shown when `admin.hide_promo` is OFF and ad-heavy plugins are active.
+	 *
+	 * @param array{plugins: list<array{slug: string, name: string, rule_count: int}>, plugin_count: int, rule_count: int} $detected Detection result.
+	 * @return string
+	 */
+	public static function advisory_message( array $detected ): string {
+		$count = $detected['plugin_count'];
+		if ( $count < 1 ) {
+			return '';
+		}
+		$names = array();
+		foreach ( array_slice( $detected['plugins'], 0, 3 ) as $entry ) {
+			$names[] = $entry['name'];
+		}
+		$joined = implode( '、', $names );
+		if ( 1 === $count ) {
+			$tpl = function_exists( '__' )
+				/* translators: %s: active ad-heavy plugin name */
+				? __( '检测到站点启用了 %s 含高频推广条的第三方插件，建议开启「后台去广告」，纯 CSS 隐藏商业横幅，不影响系统更新与安全告警。', 'wp-china-yes' )
+				: '检测到站点启用了 %s 含高频推广条的第三方插件，建议开启「后台去广告」，纯 CSS 隐藏商业横幅，不影响系统更新与安全告警。';
+			return sprintf( $tpl, $joined );
+		}
+		$tpl = function_exists( '__' )
+			/* translators: 1: comma-separated plugin names, 2: active plugin count */
+			? __( '检测到站点启用了 %1$s 等 %2$d 款含高频推广条的第三方插件，建议开启「后台去广告」，纯 CSS 隐藏商业横幅，不影响系统更新与安全告警。', 'wp-china-yes' )
+			: '检测到站点启用了 %1$s 等 %2$d 款含高频推广条的第三方插件，建议开启「后台去广告」，纯 CSS 隐藏商业横幅，不影响系统更新与安全告警。';
+		return sprintf( $tpl, $joined, $count );
+	}
+
+	/**
+	 * Build the live matched summary copy shown when `admin.hide_promo` is ON and ad-heavy plugins are active.
+	 *
+	 * @param array{plugins: list<array{slug: string, name: string, rule_count: int}>, plugin_count: int, rule_count: int} $detected Detection result.
+	 * @return string
+	 */
+	public static function matched_summary_message( array $detected ): string {
+		if ( $detected['plugin_count'] < 1 ) {
+			return '';
+		}
+		$tpl = function_exists( '__' )
+			/* translators: 1: active plugin count, 2: matched rule count */
+			? __( '已为当前站点匹配 %1$d 款第三方插件的 %2$d 条广告屏蔽规则（核心更新与安全告警始终保留）', 'wp-china-yes' )
+			: '已为当前站点匹配 %1$d 款第三方插件的 %2$d 条广告屏蔽规则（核心更新与安全告警始终保留）';
+		return sprintf( $tpl, $detected['plugin_count'], $detected['rule_count'] );
 	}
 
 	/**
 	 * Resolve active sanitized CSS selectors (built-in rules + optional filter extensions).
 	 *
+	 * When `$active_slugs` is null, returns all built-in rules (preserving full compatibility).
+	 * When `$active_slugs` is provided, emits only rules matching active plugins plus universal SDKs
+	 * (`freemius`, `wpmudev`, `bsf`).
+	 *
+	 * @param list<string>|null $active_slugs Optional list of active plugin/theme slugs for CSS pruning.
 	 * @return list<string>
 	 */
-	public static function active_selectors(): array {
-		$raw = array();
+	public static function active_selectors( ?array $active_slugs = null ): array {
+		$slug_set = null !== $active_slugs ? self::normalize_slug_set( $active_slugs ) : null;
+		$raw      = array();
+
 		foreach ( self::builtin_rules() as $rule ) {
+			if ( null !== $slug_set ) {
+				$plugin_key   = $rule['plugin'];
+				$is_universal = in_array( $plugin_key, PromoRulesCatalog::UNIVERSAL_SDK_PLUGINS, true );
+				if ( ! $is_universal && ! self::matches_plugin_key( $plugin_key, $slug_set ) ) {
+					continue;
+				}
+			}
 			$raw[] = $rule['selector'];
 		}
 
@@ -242,9 +267,11 @@ final class PromoRules {
 
 	/**
 	 * Build a single CSS rule string hiding all active promotional selectors.
+	 *
+	 * @param list<string>|null $active_slugs Optional list of active plugin/theme slugs for CSS pruning.
 	 */
-	public static function build_css(): string {
-		$selectors = self::active_selectors();
+	public static function build_css( ?array $active_slugs = null ): string {
+		$selectors = self::active_selectors( $active_slugs );
 		if ( array() === $selectors ) {
 			return '';
 		}
@@ -318,5 +345,58 @@ final class PromoRules {
 
 		// Reject selectors made purely of generic WordPress classes (e.g. `.notice.notice-warning`).
 		return ! $has_specific_tok;
+	}
+
+	/**
+	 * Normalize a list of plugin slugs or basenames into a lowercase lookup map.
+	 *
+	 * @param array<int, string> $slugs Raw slugs or plugin basenames.
+	 * @return array<string, true>
+	 */
+	private static function normalize_slug_set( array $slugs ): array {
+		$set = array();
+		foreach ( $slugs as $raw ) {
+			$item = strtolower( trim( $raw ) );
+			if ( '' === $item ) {
+				continue;
+			}
+			$slash = strpos( $item, '/' );
+			$slug  = false !== $slash ? substr( $item, 0, $slash ) : basename( $item, '.php' );
+			$slug  = trim( $slug );
+			if ( '' !== $slug ) {
+				$set[ $slug ] = true;
+			}
+		}
+		return $set;
+	}
+
+	/**
+	 * Whether a canonical rule plugin key matches any active plugin/theme slug in `$slug_set`.
+	 *
+	 * @param string              $plugin_key Canonical plugin key from `PromoRulesCatalog`.
+	 * @param array<string, true> $slug_set   Normalized active slugs lookup map.
+	 * @return bool
+	 */
+	private static function matches_plugin_key( string $plugin_key, array $slug_set ): bool {
+		if ( isset( $slug_set[ $plugin_key ] ) ) {
+			return true;
+		}
+		if ( isset( PromoRulesCatalog::PLUGIN_ALIASES[ $plugin_key ] ) ) {
+			foreach ( PromoRulesCatalog::PLUGIN_ALIASES[ $plugin_key ] as $alias ) {
+				if ( isset( $slug_set[ $alias ] ) ) {
+					return true;
+				}
+			}
+		}
+		if ( isset( PromoRulesCatalog::PLUGIN_PREFIXES[ $plugin_key ] ) ) {
+			foreach ( PromoRulesCatalog::PLUGIN_PREFIXES[ $plugin_key ] as $prefix ) {
+				foreach ( array_keys( $slug_set ) as $active ) {
+					if ( 0 === strpos( $active, $prefix ) ) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 }

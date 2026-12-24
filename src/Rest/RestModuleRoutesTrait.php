@@ -444,6 +444,16 @@ trait RestModuleRoutesTrait {
 
 		register_rest_route(
 			self::NAMESPACE,
+			'/tools/dismiss-fleet-promo',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $tools, 'dismiss_fleet_promo' ),
+				'permission_callback' => array( Permissions::class, 'manage_options_write' ),
+			)
+		);
+
+		register_rest_route(
+			self::NAMESPACE,
 			'/manifest',
 			array(
 				'methods'             => 'GET',
