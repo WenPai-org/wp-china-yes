@@ -65,6 +65,7 @@ final class ServiceCatalog {
 				'category'      => 'ops',
 				'title'         => __( 'WP.org 镜像', 'wp-china-yes' ),
 				'icon'          => 'cloud',
+				'brand_icon'    => 'wpbridge',
 				'short_desc'    => __( '核心、主题、插件与中文语言包镜像 · WenPai.org', 'wp-china-yes' ),
 				'desc'          => __( '为 WordPress 核心、插件、主题更新与中文翻译包提供国内高速镜像及自动故障回退。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派云桥（WPBridge）', 'wp-china-yes' ),
@@ -80,6 +81,7 @@ final class ServiceCatalog {
 				'category'      => 'ops',
 				'title'         => __( '公共前端库', 'wp-china-yes' ),
 				'icon'          => 'flash',
+				'brand_icon'    => 'admincdn',
 				'short_desc'    => __( 'Google Fonts、CDNJS、jsDelivr 与核心静态加速 · adminCDN', 'wp-china-yes' ),
 				'desc'          => __( '由萌芽加速（adminCDN）提供常用开源前端库与静态资源的国内分发加速。', 'wp-china-yes' ),
 				'plugin_name'   => __( '萌芽静态加速（WPStatic）', 'wp-china-yes' ),
@@ -95,6 +97,7 @@ final class ServiceCatalog {
 				'category'      => 'media',
 				'title'         => __( 'Cravatar 头像', 'wp-china-yes' ),
 				'icon'          => 'image',
+				'brand_icon'    => 'cravatar',
 				'short_desc'    => __( 'Gravatar 国内替代与全球双线分发 · Cravatar 默认头像', 'wp-china-yes' ),
 				'desc'          => __( '由 Cravatar 提供国内外双线头像加速，消除头像破图与跨海等待。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派头像（WPAvatar）', 'wp-china-yes' ),
@@ -112,19 +115,20 @@ final class ServiceCatalog {
 				'icon'          => 'feedback',
 				'short_desc'    => __( '评论审核工作流、常用回复模板与垃圾评论拦截 · WPComments', 'wp-china-yes' ),
 				'desc'          => __( '为站点评论区提供高效的审核流转、快捷回复模板与垃圾信息过滤。', 'wp-china-yes' ),
-				'plugin_name'   => __( '文派评论（WPComments）', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派品注（WPComments）', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpcomments',
 				'plugin_file'   => 'wpcomments/wpcomments.php',
 				'plugin_admin'  => $opt_entry . 'wpcomments-settings',
 				'plugin_url'    => 'https://wpcy.com/comments',
 				'plugin_pitch'  => __( '提供常用回复短语、评论者身份标识与自动化垃圾评论拦截能力。', 'wp-china-yes' ),
-				'takeover_desc' => __( '评论审核与常用回复工作流已由文派评论（WPComments）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '评论审核与常用回复工作流已由文派品注（WPComments）接管。', 'wp-china-yes' ),
 			),
 			'ai'         => array(
 				'group'         => 'ext',
 				'category'      => 'ai',
 				'title'         => __( 'AI 智能与 GEO', 'wp-china-yes' ),
 				'icon'          => 'wpmind',
+				'brand_icon'    => 'wpmind',
 				'short_desc'    => __( '多模型 AI 网关路由、写作辅助与生成式搜索优化 · WPMind', 'wp-china-yes' ),
 				'desc'          => __( '统一接入国内外主流大模型接口，提供故障自动切换与生成式引擎优化（GEO）。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派心思（WPMind）', 'wp-china-yes' ),
@@ -170,6 +174,7 @@ final class ServiceCatalog {
 				'category'      => 'media',
 				'title'         => __( '中文字体', 'wp-china-yes' ),
 				'icon'          => 'feather',
+				'brand_icon'    => 'windfonts',
 				'short_desc'    => __( '云端 WOFF2 中文动态子集字体库与古腾堡集成 · Windfonts', 'wp-china-yes' ),
 				'desc'          => __( '通过文风字体（Windfonts）按需加载轻量中文子集切片，兼顾中文排版品质与首屏速度。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派字库（WPFonts）', 'wp-china-yes' ),
@@ -185,6 +190,7 @@ final class ServiceCatalog {
 				'category'      => 'media',
 				'title'         => __( '图标与图库', 'wp-china-yes' ),
 				'icon'          => 'image',
+				'brand_icon'    => 'motucloud',
 				'short_desc'    => __( '墨图爱可矢量图标与免版权高清图片库 · WPPhoto', 'wp-china-yes' ),
 				'desc'          => __( '集成墨图云集（MotuCloud）开源矢量图标与免版权图库，由墨图图库插件统一承载。', 'wp-china-yes' ),
 				'plugin_name'   => __( '墨图图库（WPPhoto）', 'wp-china-yes' ),
@@ -202,13 +208,13 @@ final class ServiceCatalog {
 				'icon'          => 'equalizer',
 				'short_desc'    => __( '中文标题自动转拼音或英文固定链接别名 · WPSlug', 'wp-china-yes' ),
 				'desc'          => __( '自动将文章、分类法与上传媒体的中文名称转换为干净的拼音或英文别名。', 'wp-china-yes' ),
-				'plugin_name'   => __( '文派别名（WPSlug）', 'wp-china-yes' ),
+				'plugin_name'   => __( '文派素格（WPSlug）', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpslug',
 				'plugin_file'   => 'wpslug/wpslug.php',
 				'plugin_admin'  => $opt_entry . 'wpslug',
 				'plugin_url'    => 'https://wpcy.com/slug',
 				'plugin_pitch'  => __( '支持本地拼音、多语种翻译与音译别名生成，内置历史文章批量转换与自定义词表。', 'wp-china-yes' ),
-				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派别名（WPSlug）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派素格（WPSlug）接管。', 'wp-china-yes' ),
 			),
 			'converter'  => array(
 				'group'         => 'ext',
@@ -230,6 +236,7 @@ final class ServiceCatalog {
 				'category'      => 'media',
 				'title'         => __( '可视化页面编辑', 'wp-china-yes' ),
 				'icon'          => 'bisheng',
+				'brand_icon'    => 'bisheng',
 				'short_desc'    => __( 'AI 原生可视化 HTML 页面编辑与整页模板库 · Bisheng', 'wp-china-yes' ),
 				'desc'          => __( '提供前台实景编辑、站点品牌样式同步、便携页面包与外部智能体协同接口。', 'wp-china-yes' ),
 				'plugin_name'   => __( '笔笙编辑器（Bisheng）', 'wp-china-yes' ),
@@ -260,6 +267,7 @@ final class ServiceCatalog {
 				'category'      => 'ops',
 				'title'         => __( '多站点托管运维', 'wp-china-yes' ),
 				'icon'          => 'server',
+				'brand_icon'    => 'wpbee',
 				'short_desc'    => __( '多站批量巡检、安全更新与远程运维连接器 · WPBee', 'wp-china-yes' ),
 				'desc'          => __( '连接文派小蜜蜂控制台，集中查看多站点健康状态、安全巡检与批量维护任务。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派小蜜蜂（WPBee）', 'wp-china-yes' ),
@@ -328,9 +336,15 @@ final class ServiceCatalog {
 				if ( 'wp-china-yes' === $slug || self::is_internal_first_entry( $slug, $entry ) ) {
 					continue;
 				}
+				$canonical_labels = array(
+					'wpslug'     => __( '文派素格（WPSlug）', 'wp-china-yes' ),
+					'wpcomments' => __( '文派品注（WPComments）', 'wp-china-yes' ),
+				);
 				if ( isset( $slug_to_id[ $slug ] ) ) {
 					$cid = $slug_to_id[ $slug ];
-					if ( ! empty( $entry['label'] ) ) {
+					if ( isset( $canonical_labels[ $slug ] ) ) {
+						$catalog[ $cid ]['plugin_name'] = $canonical_labels[ $slug ];
+					} elseif ( ! empty( $entry['label'] ) ) {
 						$catalog[ $cid ]['plugin_name'] = (string) $entry['label'];
 					}
 					if ( ! empty( $entry['url'] ) ) {
@@ -344,11 +358,13 @@ final class ServiceCatalog {
 				$detect_files     = isset( $entry['detect_files'] ) && is_array( $entry['detect_files'] ) ? $entry['detect_files'] : array();
 				$plugin_file      = ! empty( $detect_files[0] ) ? (string) $detect_files[0] : $slug . '/' . $slug . '.php';
 				$menu_slug        = ! empty( $entry['menu_slug'] ) ? (string) $entry['menu_slug'] : $slug;
+				$brand_key        = BrandIcons::resolve( $slug );
 				$catalog[ $slug ] = array(
 					'group'         => 'ext',
 					'category'      => ! empty( $entry['category'] ) ? sanitize_key( (string) $entry['category'] ) : 'ops',
 					'title'         => '' !== $short_title ? $short_title : $label,
 					'icon'          => ! empty( $entry['icon'] ) ? sanitize_key( (string) $entry['icon'] ) : 'sparkle',
+					'brand_icon'    => $brand_key,
 					'short_desc'    => $default_desc,
 					'desc'          => $default_desc,
 					'plugin_name'   => $label,

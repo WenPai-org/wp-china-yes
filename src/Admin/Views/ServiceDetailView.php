@@ -200,6 +200,8 @@ final class ServiceDetailView {
 		$can_install = ! function_exists( 'current_user_can' ) || current_user_can( 'install_plugins' );
 		$can_act     = ! function_exists( 'current_user_can' ) || current_user_can( 'activate_plugins' );
 		$clean_name  = (string) preg_replace( '/（[^）]+）$/u', '', $spec['plugin_name'] );
+		$brand_key   = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
+		$brand_svg   = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--row' );
 		$row_icon    = ( '' !== $spec['plugin_slug'] && class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( $spec['plugin_slug'] ) )
 			? $spec['plugin_slug']
 			: 'wpcy';
@@ -213,6 +215,7 @@ final class ServiceDetailView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $row_icon,
+					'icon_html'    => $brand_svg,
 					'state'        => 'ok',
 					'title'        => $clean_name . $ver_label,
 					'desc'         => $active_desc,
@@ -256,6 +259,7 @@ final class ServiceDetailView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'plug',
+					'icon_html'    => $brand_svg,
 					'state'        => 'warn',
 					'title'        => $clean_name,
 					'desc'         => $spec['plugin_pitch'],
@@ -293,6 +297,7 @@ final class ServiceDetailView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'download',
+					'icon_html'    => $brand_svg,
 					'title'        => $clean_name,
 					'desc'         => $spec['plugin_pitch'],
 					'pill'         => array(
@@ -331,6 +336,7 @@ final class ServiceDetailView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'download',
+					'icon_html'    => $brand_svg,
 					'title'        => $clean_name,
 					'desc'         => $spec['plugin_pitch'],
 					'pill'         => array(

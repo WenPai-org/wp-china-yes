@@ -98,6 +98,7 @@ final class FeaturesView {
 			array(
 				'id'     => 'news',
 				'icon'   => 'feedback',
+				'brand'  => ( $wl['enabled'] && '' !== $wl['news_feed_url'] ) ? '' : 'wptea',
 				'title'  => __( '资讯与公告源', 'wp-china-yes' ),
 				'desc'   => __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
 				'active' => $news_enabled,
@@ -123,8 +124,8 @@ final class FeaturesView {
 			array(
 				'id'     => 'whitelabel',
 				'icon'   => 'sparkle',
-				'title'  => __( '全套白标', 'wp-china-yes' ),
-				'desc'   => __( '一次设置即可将全站文派插件统一替换为自有品牌与支持入口。', 'wp-china-yes' ),
+				'title'  => __( '建站机构 OEM', 'wp-china-yes' ),
+				'desc'   => __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' ),
 				'active' => $wl['enabled'],
 				'pill'   => ! $wl['entitled']
 					? __( '需授权', 'wp-china-yes' )
@@ -135,7 +136,7 @@ final class FeaturesView {
 						? ( '' !== $wl['brand_name'] ? sprintf( /* translators: %s: brand name */ __( '当前品牌：%s', 'wp-china-yes' ), $wl['brand_name'] ) : __( '全套白标已生效', 'wp-china-yes' ) )
 						: __( '已获授权，开启即生效', 'wp-china-yes' ) ),
 				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) ),
-				'btn'    => ! $wl['entitled'] ? __( '了解与开通', 'wp-china-yes' ) : __( '配置', 'wp-china-yes' ),
+				'btn'    => ! $wl['entitled'] ? __( '查看白标项', 'wp-china-yes' ) : __( '配置', 'wp-china-yes' ),
 			),
 		);
 
@@ -154,7 +155,7 @@ final class FeaturesView {
 		if ( ! empty( $active_mods ) ) {
 			$grid_items = array();
 			foreach ( $active_mods as $mod ) {
-				$ctl_html     = ! empty( $mod['toggle'] )
+				$ctl_html      = ! empty( $mod['toggle'] )
 					? KitUi::switch_control( (string) $mod['toggle'], true, $locked, array( 'data-wpcy-instant' => '1' ), false )
 					: \Wenpai_Admin_UI::pill_html(
 						array(
@@ -162,10 +163,14 @@ final class FeaturesView {
 							'state' => 'ok',
 						)
 					);
-				$grid_items[] = array(
+				$mod_brand_svg = ! empty( $mod['brand'] )
+					? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--card' )
+					: '';
+				$grid_items[]  = array(
 					'title'          => $mod['title'],
 					'desc'           => $mod['desc'],
 					'icon'           => $mod['icon'],
+					'icon_html'      => $mod_brand_svg,
 					'tone'           => '',
 					'control_html'   => $ctl_html,
 					'status'         => $mod['metric'],
@@ -206,11 +211,43 @@ final class FeaturesView {
 				),
 			)
 		);
+		$icon_can_switch = ! empty( $wl['enabled'] ) && ! $locked && ! $wl['locked'];
+		$icon_style_val  = $wl['enabled'] ? $wl['icon_style'] : 'brand';
+		$icon_seg_html   = \Wenpai_Admin_UI::seg_radio_html(
+			array(
+				'name'     => 'wl_icon_style',
+				'value'    => $icon_style_val,
+				'label'    => __( '图标风格', 'wp-china-yes' ),
+				'disabled' => ! $icon_can_switch,
+				'items'    => array(
+					'brand' => __( '品牌图标', 'wp-china-yes' ),
+					'font'  => __( '字体图标', 'wp-china-yes' ),
+				),
+				'attrs'    => array( 'data-wpcy-icon-mode' => '1' ),
+			)
+		);
+		$icon_row_args   = array(
+			'icon'         => 'image',
+			'title'        => __( '图标风格', 'wp-china-yes' ),
+			'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
+			'control_html' => $icon_seg_html,
+		);
+		if ( ! $wl['enabled'] ) {
+			$icon_row_args['pill'] = array(
+				'text'  => __( '白标解锁', 'wp-china-yes' ),
+				'state' => 'mute',
+			);
+		}
+		\Wenpai_Admin_UI::row( $icon_row_args );
 		foreach ( $inactive_mods as $mod ) {
-			$is_gated = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
+			$is_gated      = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
+			$mod_brand_svg = ! empty( $mod['brand'] )
+				? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
+				: '';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $mod['icon'],
+					'icon_html'    => $mod_brand_svg,
 					'title'        => $mod['title'],
 					'desc'         => $mod['desc'],
 					'pill'         => array(
@@ -273,9 +310,13 @@ final class FeaturesView {
 				'tile'  => false,
 			)
 		);
+		$news_brand_svg = ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
+			? ''
+			: BrandIcons::ui_svg( 'wptea', 'wpcy-brand-svg wpcy-brand-svg--row' );
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'feedback',
+				'icon_html'    => $news_brand_svg,
 				'state'        => $news_enabled ? 'ok' : '',
 				'title'        => __( '启用资讯与公告推送', 'wp-china-yes' ),
 				'desc'         => __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
@@ -358,6 +399,13 @@ final class FeaturesView {
 				echo '<input type="hidden" name="wl_workspace_url" value="' . esc_attr( $wl['workspace_url'] ) . '">';
 				echo '<input type="hidden" name="wl_status_page_url" value="' . esc_attr( $wl['status_page_url'] ) . '">';
 				echo '<input type="hidden" name="wl_ticket_url" value="' . esc_attr( $wl['ticket_url'] ) . '">';
+				echo '<input type="hidden" name="wl_icon_style" value="' . esc_attr( $wl['icon_style'] ) . '">';
+				echo '<input type="hidden" name="wl_author_name" value="' . esc_attr( $wl['author_name'] ) . '">';
+				echo '<input type="hidden" name="wl_author_uri" value="' . esc_attr( $wl['author_uri'] ) . '">';
+				if ( ! empty( $wl['agency_mode'] ) ) {
+					echo '<input type="hidden" name="wl_agency_mode" value="1">';
+				}
+				echo '<input type="hidden" name="wl_agency_key" value="' . esc_attr( $wl['agency_key'] ) . '">';
 			}
 
 			\Wenpai_Admin_UI::card_open(

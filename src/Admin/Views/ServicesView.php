@@ -148,14 +148,7 @@ final class ServicesView {
 		echo '<div class="wenpai-stack" data-wpcy-screen="services" data-wpcy-services-section="' . esc_attr( $section ) . '">';
 
 		if ( 'partners' === $section ) {
-			if ( class_exists( '\Wenpai_Admin_UI', false ) ) {
-				\Wenpai_Admin_UI::partner_plugins(
-					array(
-						'title'           => __( '生态伙伴插件', 'wp-china-yes' ),
-						'show_all_drawer' => true,
-					)
-				);
-			}
+			self::render_partners_section( $wl );
 			echo '</div>';
 			return;
 		}
@@ -236,10 +229,13 @@ final class ServicesView {
 				$status_tone = 'mute';
 			}
 
+			$brand_key   = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
+			$brand_svg   = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--card' );
 			$svc_items[] = array(
 				'title'          => $spec['title'],
 				'desc'           => $spec['short_desc'],
 				'icon'           => $spec['icon'],
+				'icon_html'      => $brand_svg,
 				'tone'           => $icon_tone,
 				'control_html'   => $ctl_html,
 				'status'         => $metric_text,
@@ -377,6 +373,7 @@ final class ServicesView {
 			),
 			array(
 				'icon'       => 'link',
+				'brand'      => 'admincdn',
 				'title'      => __( 'adminCDN 外链体检', 'wp-china-yes' ),
 				'tip'        => __( '检测任意网页中的海外慢资源、失联脚本与字体外链，并给出国内镜像替代建议。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
@@ -388,6 +385,7 @@ final class ServicesView {
 			),
 			array(
 				'icon'       => 'server',
+				'brand'      => 'wenpai',
 				'title'      => __( '文派数聚开放数据', 'wp-china-yes' ),
 				'tip'        => __( '提供 WordPress 版本、中文语言包、PHP 生命周期与安全摘要等公开静态数据接口。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
@@ -410,6 +408,7 @@ final class ServicesView {
 			),
 			array(
 				'icon'       => 'sparkle',
+				'brand'      => 'motucloud',
 				'title'      => __( '墨图爱可矢量图标库', 'wp-china-yes' ),
 				'tip'        => __( '免费检索开源 SVG 矢量图标，支持一键复制代码或按品牌配色导出。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
@@ -431,9 +430,13 @@ final class ServicesView {
 			if ( '' !== $item['target'] ) {
 				$btn_args['target'] = $item['target'];
 			}
+			$app_brand_svg = ! empty( $item['brand'] )
+				? BrandIcons::ui_svg( (string) $item['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
+				: '';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $item['icon'],
+					'icon_html'    => $app_brand_svg,
 					'title'        => $item['title'],
 					'tip'          => $item['tip'],
 					'pill'         => array(
@@ -477,5 +480,127 @@ final class ServicesView {
 			);
 			\Wenpai_Admin_UI::card_close();
 		}
+	}
+
+	/**
+	 * Render the 「生态伙伴插件」 section with bundled brand icons (`feimail`, `cyberforums`).
+	 *
+	 * Respects white-label `hide_links` and the active icon style (`brand` vs `font`).
+	 *
+	 * @param array<string, mixed> $wl Resolved white-label state.
+	 * @return void
+	 */
+	private static function render_partners_section( array $wl ): void {
+		$hide_unlinked = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
+		$partners      = array(
+			array(
+				'slug'  => 'feimail-smtp',
+				'file'  => 'feimail-smtp/feimail-smtp.php',
+				'brand' => 'feimail',
+				'icon'  => 'feedback',
+				'title' => __( '菲邮 SMTP（feiMail）', 'wp-china-yes' ),
+				'desc'  => __( '稳定事务邮件与 SMTP 通道配置，解决注册、找回密码与订单邮件丢信。', 'wp-china-yes' ),
+				'url'   => 'https://feimail.com',
+			),
+			array(
+				'slug'  => 'cyberforums-connect',
+				'file'  => 'cyberforums-connect/cyberforums-connect.php',
+				'brand' => 'cyberforums',
+				'icon'  => 'link',
+				'title' => __( '赛博论坛（Cyberforums）', 'wp-china-yes' ),
+				'desc'  => __( '高级连接器让 WordPress 与 Discourse 社区同步、话题嵌入与身份桥接。', 'wp-china-yes' ),
+				'url'   => 'https://meta.cyberforums.com',
+			),
+		);
+
+		$visible = array();
+		foreach ( $partners as $partner ) {
+			$state = ServiceCatalog::detect_companion_plugin( $partner['file'], $partner['slug'] );
+			if ( $hide_unlinked && ! $state['installed'] && ! $state['active'] ) {
+				continue;
+			}
+			$partner['state'] = $state;
+			$visible[]        = $partner;
+		}
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '生态伙伴插件', 'wp-china-yes' ),
+				'tile'  => false,
+			)
+		);
+
+		if ( array() === $visible ) {
+			\Wenpai_Admin_UI::notice(
+				array(
+					'tone' => 'info',
+					'text' => __( '当前站点未安装生态伙伴插件。', 'wp-china-yes' ),
+				)
+			);
+			\Wenpai_Admin_UI::card_close();
+			return;
+		}
+
+		foreach ( $visible as $item ) {
+			$pstate    = $item['state'];
+			$brand_svg = BrandIcons::ui_svg( $item['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' );
+			if ( ! empty( $pstate['active'] ) ) {
+				$pill     = array(
+					'text'  => __( '已启用', 'wp-china-yes' ),
+					'state' => 'ok',
+				);
+				$ctl_html = \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '打开设置', 'wp-china-yes' ),
+						'href'    => \WenPai\ChinaYes\Diagnostics\ConflictDetector::resolve_companion_admin_url( $item['slug'], $item['file'] ),
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				);
+			} elseif ( ! empty( $pstate['installed'] ) ) {
+				$pill     = array(
+					'text'  => __( '已安装', 'wp-china-yes' ),
+					'state' => 'warn',
+				);
+				$ctl_html = \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '前往启用', 'wp-china-yes' ),
+						'href'    => KitUi::wp_admin_link( 'plugins.php' ),
+						'variant' => 'secondary',
+						'size'    => 'sm',
+					)
+				);
+			} else {
+				$pill     = array(
+					'text'  => __( '未安装', 'wp-china-yes' ),
+					'state' => 'mute',
+				);
+				$ctl_html = $hide_unlinked
+					? ''
+					: \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '了解 ↗', 'wp-china-yes' ),
+							'href'    => $item['url'],
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					);
+			}
+
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => $item['icon'],
+					'icon_html'    => $brand_svg,
+					'state'        => ! empty( $pstate['active'] ) ? 'ok' : '',
+					'title'        => $item['title'],
+					'desc'         => $item['desc'],
+					'pill'         => $pill,
+					'control_html' => $ctl_html,
+				)
+			);
+		}
+
+		\Wenpai_Admin_UI::card_close();
 	}
 }

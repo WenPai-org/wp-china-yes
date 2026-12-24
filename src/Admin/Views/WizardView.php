@@ -183,12 +183,14 @@ final class WizardView {
 			\Wenpai_Admin_UI::card_open( array( 'tile' => false ) );
 			$starters = ConflictDetector::wizard_starter_items( $profile );
 			foreach ( $starters as $starter ) {
-				$slug   = $starter['slug'];
-				$pstate = ServiceCatalog::detect_companion_plugin( $starter['file'], $slug );
+				$slug      = $starter['slug'];
+				$pstate    = ServiceCatalog::detect_companion_plugin( $starter['file'], $slug );
+				$brand_svg = BrandIcons::ui_svg( $slug, 'wpcy-brand-svg wpcy-brand-svg--row' );
 				if ( $pstate['active'] ) {
 					\Wenpai_Admin_UI::row(
 						array(
 							'icon'         => $starter['icon'],
+							'icon_html'    => $brand_svg,
 							'state'        => 'ok',
 							'title'        => $starter['name'],
 							'tip'          => $starter['short_desc'],
@@ -221,6 +223,7 @@ final class WizardView {
 					\Wenpai_Admin_UI::row(
 						array(
 							'icon'         => $starter['icon'],
+							'icon_html'    => $brand_svg,
 							'state'        => $pstate['installed'] ? 'warn' : '',
 							'title'        => $starter['name'],
 							'tip'          => $starter['short_desc'],

@@ -97,18 +97,20 @@ trait OverviewWidgetsToolsTrait {
 		if ( ! $hide_eco ) {
 			$shuju_apps = array(
 				array(
-					'label'  => __( '外链体检', 'wp-china-yes' ),
-					'icon'   => 'link',
-					'title'  => __( 'adminCDN 外部慢资源与阻断排查工具', 'wp-china-yes' ),
-					'href'   => 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=overview',
-					'target' => '_blank',
+					'label'     => __( '外链体检', 'wp-china-yes' ),
+					'icon'      => 'link',
+					'icon_html' => BrandIcons::ui_svg( 'admincdn', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
+					'title'     => __( 'adminCDN 外部慢资源与阻断排查工具', 'wp-china-yes' ),
+					'href'      => 'https://admincdn.com/lab/link-auditor/?utm_source=wpcy_plugin&utm_medium=overview',
+					'target'    => '_blank',
 				),
 				array(
-					'label'  => __( '数聚 API', 'wp-china-yes' ),
-					'icon'   => 'server',
-					'title'  => __( '文派数聚开源静态镜像与 WordPress 开放数据接口', 'wp-china-yes' ),
-					'href'   => 'https://data.wenpai.net/?utm_source=wpcy_plugin&utm_medium=overview',
-					'target' => '_blank',
+					'label'     => __( '数聚 API', 'wp-china-yes' ),
+					'icon'      => 'server',
+					'icon_html' => BrandIcons::ui_svg( 'wenpai', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
+					'title'     => __( '文派数聚开源静态镜像与 WordPress 开放数据接口', 'wp-china-yes' ),
+					'href'      => 'https://data.wenpai.net/?utm_source=wpcy_plugin&utm_medium=overview',
+					'target'    => '_blank',
 				),
 				array(
 					'label'  => __( '中文沙箱', 'wp-china-yes' ),
@@ -118,11 +120,12 @@ trait OverviewWidgetsToolsTrait {
 					'target' => '_blank',
 				),
 				array(
-					'label'  => __( '矢量图标', 'wp-china-yes' ),
-					'icon'   => 'sparkle',
-					'title'  => __( '墨图爱可免费开源矢量图标检索与 SVG 复制', 'wp-china-yes' ),
-					'href'   => 'https://icons.motucloud.com/?utm_source=wpcy_plugin&utm_medium=overview',
-					'target' => '_blank',
+					'label'     => __( '矢量图标', 'wp-china-yes' ),
+					'icon'      => 'sparkle',
+					'icon_html' => BrandIcons::ui_svg( 'motucloud', 'wpcy-brand-svg wpcy-brand-svg--grid' ),
+					'title'     => __( '墨图爱可免费开源矢量图标检索与 SVG 复制', 'wp-china-yes' ),
+					'href'      => 'https://icons.motucloud.com/?utm_source=wpcy_plugin&utm_medium=overview',
+					'target'    => '_blank',
 				),
 			);
 		}
@@ -182,7 +185,7 @@ trait OverviewWidgetsToolsTrait {
 			),
 			array(
 				'svc'   => 'slug',
-				'label' => __( '文派别名', 'wp-china-yes' ),
+				'label' => __( '文派素格', 'wp-china-yes' ),
 				'icon'  => 'equalizer',
 			),
 			array(
@@ -197,7 +200,7 @@ trait OverviewWidgetsToolsTrait {
 			),
 			array(
 				'svc'   => 'noise',
-				'label' => __( '文派评论', 'wp-china-yes' ),
+				'label' => __( '文派品注', 'wp-china-yes' ),
 				'icon'  => 'feedback',
 			),
 			array(
@@ -223,20 +226,23 @@ trait OverviewWidgetsToolsTrait {
 			if ( ! isset( $catalog[ $svc_id ] ) ) {
 				continue;
 			}
-			$spec   = $catalog[ $svc_id ];
-			$report = isset( $reports[ $svc_id ] ) ? $reports[ $svc_id ] : array();
-			$pstate = ServiceCatalog::detect_companion_plugin( $spec['plugin_file'], $spec['plugin_slug'] );
+			$spec      = $catalog[ $svc_id ];
+			$brand_key = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $svc_id );
+			$brand_svg = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--grid' );
+			$report    = isset( $reports[ $svc_id ] ) ? $reports[ $svc_id ] : array();
+			$pstate    = ServiceCatalog::detect_companion_plugin( $spec['plugin_file'], $spec['plugin_slug'] );
 
 			if ( $pstate['active'] ) {
 				$settings_href = ! empty( $report['action_url'] )
 					? $report['action_url']
 					: ConflictDetector::resolve_companion_admin_url( $spec['plugin_slug'], $spec['plugin_file'] );
 				$items[]       = array(
-					'label' => $def['label'],
-					'icon'  => $def['icon'],
-					'href'  => $settings_href,
-					'title' => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已启用，点击进入设置', 'wp-china-yes' ), $spec['plugin_name'] ),
-					'attrs' => array(
+					'label'     => $def['label'],
+					'icon'      => $def['icon'],
+					'icon_html' => $brand_svg,
+					'href'      => $settings_href,
+					'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已启用，点击进入设置', 'wp-china-yes' ), $spec['plugin_name'] ),
+					'attrs'     => array(
 						'data-wpcy-suite-slug'  => $spec['plugin_slug'],
 						'data-wpcy-suite-state' => 'active',
 					),
@@ -244,11 +250,12 @@ trait OverviewWidgetsToolsTrait {
 			} elseif ( $pstate['installed'] ) {
 				if ( $can_act ) {
 					$items[] = array(
-						'label' => $def['label'],
-						'icon'  => $def['icon'],
-						'state' => 'warn',
-						'title' => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已安装未启用，点击一键启用', 'wp-china-yes' ), $spec['plugin_name'] ),
-						'attrs' => array(
+						'label'     => $def['label'],
+						'icon'      => $def['icon'],
+						'icon_html' => $brand_svg,
+						'state'     => 'warn',
+						'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已安装未启用，点击一键启用', 'wp-china-yes' ), $spec['plugin_name'] ),
+						'attrs'     => array(
 							'data-wpcy-suite-slug'         => $spec['plugin_slug'],
 							'data-wpcy-suite-state'        => 'installed',
 							'data-wpcy-provision-slug'     => $spec['plugin_slug'],
@@ -264,12 +271,13 @@ trait OverviewWidgetsToolsTrait {
 					);
 				} else {
 					$items[] = array(
-						'label' => $def['label'],
-						'icon'  => $def['icon'],
-						'state' => 'warn',
-						'href'  => KitUi::page_url( 'wpcy-services', false, array( 'service' => $svc_id ) ),
-						'title' => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已安装未启用', 'wp-china-yes' ), $spec['plugin_name'] ),
-						'attrs' => array(
+						'label'     => $def['label'],
+						'icon'      => $def['icon'],
+						'icon_html' => $brand_svg,
+						'state'     => 'warn',
+						'href'      => KitUi::page_url( 'wpcy-services', false, array( 'service' => $svc_id ) ),
+						'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已安装未启用', 'wp-china-yes' ), $spec['plugin_name'] ),
+						'attrs'     => array(
 							'data-wpcy-suite-slug'  => $spec['plugin_slug'],
 							'data-wpcy-suite-state' => 'installed',
 						),
@@ -277,10 +285,11 @@ trait OverviewWidgetsToolsTrait {
 				}
 			} elseif ( $can_install && $can_act && ConflictDetector::is_companion_installable( $spec['plugin_slug'] ) ) {
 				$items[] = array(
-					'label' => $def['label'],
-					'icon'  => $def['icon'],
-					'title' => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 未安装，点击一键安装并启用', 'wp-china-yes' ), $spec['plugin_name'] ),
-					'attrs' => array(
+					'label'     => $def['label'],
+					'icon'      => $def['icon'],
+					'icon_html' => $brand_svg,
+					'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 未安装，点击一键安装并启用', 'wp-china-yes' ), $spec['plugin_name'] ),
+					'attrs'     => array(
 						'data-wpcy-suite-slug'           => $spec['plugin_slug'],
 						'data-wpcy-suite-state'          => 'missing',
 						'data-wpcy-provision-slug'       => $spec['plugin_slug'],
@@ -297,11 +306,12 @@ trait OverviewWidgetsToolsTrait {
 			} else {
 				$detail_href = KitUi::page_url( 'wpcy-services', false, array( 'service' => $svc_id ) );
 				$items[]     = array(
-					'label' => $def['label'],
-					'icon'  => $def['icon'],
-					'href'  => $detail_href,
-					'title' => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 查看组件详情与获取方式', 'wp-china-yes' ), $spec['plugin_name'] ),
-					'attrs' => array(
+					'label'     => $def['label'],
+					'icon'      => $def['icon'],
+					'icon_html' => $brand_svg,
+					'href'      => $detail_href,
+					'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 查看组件详情与获取方式', 'wp-china-yes' ), $spec['plugin_name'] ),
+					'attrs'     => array(
 						'data-wpcy-suite-slug'           => $spec['plugin_slug'],
 						'data-wpcy-suite-state'          => 'missing',
 						'data-wenpai-confirm-title'      => $spec['plugin_name'],

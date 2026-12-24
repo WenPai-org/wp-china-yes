@@ -79,7 +79,7 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( 'data-wpcy-naming-mode="1"', $features );
 		$this->assertStringContainsString( '品牌名称', $features );
 		$this->assertStringContainsString( '功能名称', $features );
-		$this->assertStringContainsString( '了解与开通', $features );
+		$this->assertStringContainsString( '查看白标项', $features );
 		$this->assertStringNotContainsString( 'style="', $features );
 
 		// Dynamic remote catalog merge on Services screen.

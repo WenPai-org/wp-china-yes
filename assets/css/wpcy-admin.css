@@ -124,3 +124,79 @@
 	color: var(--wenpai-accent);
 	background: var(--wenpai-accent-soft);
 }
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-brand-svg {
+	display: block;
+	flex: none;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-mark:has(.wpcy-brand-svg--topbar) {
+	background: transparent;
+	overflow: hidden;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-mark .wpcy-brand-svg--topbar {
+	width: var(--wenpai-size-mark);
+	height: var(--wenpai-size-mark);
+	max-width: none;
+	max-height: none;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-module-card__lead > .wenpai-row-ico {
+	width: var(--wenpai-size-logo-sm);
+	height: var(--wenpai-size-logo-sm);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-module-card__lead > .wenpai-row-ico > .wpcy-brand-svg--card {
+	width: var(--wenpai-size-logo-sm);
+	height: var(--wenpai-size-logo-sm);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .simple-row--bare > .wenpai-row-ico,
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-fold--bare > summary > .wenpai-row-ico {
+	width: var(--wenpai-size-logo-xs);
+	height: var(--wenpai-size-logo-xs);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-fold--bare:has(> summary > .wenpai-row-ico) > .wenpai-fold__body {
+	padding-inline-start: calc(var(--wenpai-size-logo-xs) + var(--wenpai-space-3));
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .simple-row--bare > .wenpai-row-ico > .wpcy-brand-svg--row {
+	width: var(--wenpai-size-logo-xs);
+	height: var(--wenpai-size-logo-xs);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-icon-box__glyph .wpcy-brand-svg--grid {
+	inline-size: var(--wenpai-size-logo-xs);
+	block-size: var(--wenpai-size-logo-xs);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-agency-callout {
+	padding: var(--wenpai-space-3) 0 var(--wenpai-space-1) calc(var(--wenpai-size-logo-xs) + var(--wenpai-space-3));
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-agency-entry {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--wenpai-space-2);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-agency-entry code {
+	font-size: var(--wenpai-text-meta);
+	word-break: break-all;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-auto-recommend-hint {
+	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-adv-manual--locked {
+	opacity: 0.72;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-help-service-plan {
+	margin-top: var(--wenpai-space-3);
+	border-top: 1px solid var(--wenpai-line-soft);
+}

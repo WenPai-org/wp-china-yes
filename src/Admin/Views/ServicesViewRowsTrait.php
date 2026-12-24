@@ -25,8 +25,8 @@ trait ServicesViewRowsTrait {
 		$can_install = ! function_exists( 'current_user_can' ) || current_user_can( 'install_plugins' );
 		$slug_labels = array(
 			'wpavatar'             => __( '文派头像', 'wp-china-yes' ),
-			'wpslug'               => __( '文派别名', 'wp-china-yes' ),
-			'wpcomments'           => __( '文派评论', 'wp-china-yes' ),
+			'wpslug'               => __( '文派素格', 'wp-china-yes' ),
+			'wpcomments'           => __( '文派品注', 'wp-china-yes' ),
 			'wp-chinese-converter' => __( '文派译词', 'wp-china-yes' ),
 			'wpsss'                => __( '文派智储', 'wp-china-yes' ),
 			'wpmind'               => __( '文派心思', 'wp-china-yes' ),
@@ -246,9 +246,12 @@ trait ServicesViewRowsTrait {
 			);
 		}
 
+		$brand_key = (string) ( $spec['brand_icon'] ?? $spec['plugin_slug'] ?? $id );
+		$brand_svg = BrandIcons::ui_svg( $brand_key, 'wpcy-brand-svg wpcy-brand-svg--row' );
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => $spec['icon'],
+				'icon_html'    => $brand_svg,
 				'state'        => $row_state,
 				'title'        => $spec['title'],
 				'desc'         => $row_desc,

@@ -17,14 +17,64 @@
 		const form = document.getElementById('wpcy-settings-form');
 		const isNetwork = !!(form && form.getAttribute('data-wpcy-network') === '1');
 
+		let profilePresets = {};
+		if (form && form.getAttribute('data-wpcy-profile-presets')) {
+			try {
+				profilePresets = JSON.parse(form.getAttribute('data-wpcy-profile-presets') || '{}');
+			} catch (e) {
+				profilePresets = {};
+			}
+		}
+
+		function syncAutoRecommendUi(applyValues) {
+			if (!form) return;
+			const autoEl = form.querySelector('input[name="auto_recommend"]');
+			const manualWrap = form.querySelector('[data-wpcy-adv-manual="1"]');
+			const hintEl = form.querySelector('[data-wpcy-auto-recommend-hint="1"]');
+			if (!autoEl || !manualWrap) return;
+			const isAuto = !!autoEl.checked;
+			if (hintEl) hintEl.hidden = !isAuto;
+			manualWrap.classList.toggle('wpcy-adv-manual--locked', isAuto);
+			if (isAuto && applyValues) {
+				const checkedProf = form.querySelector('input[name="profile"]:checked');
+				const prof = checkedProf ? checkedProf.value : 'domestic';
+				const preset = profilePresets[prof];
+				if (preset) {
+					const selMirror = form.querySelector('select[name="wporg_mirror"]');
+					const selScope = form.querySelector('select[name="public_assets_scope"]');
+					const selAvatar = form.querySelector('select[name="avatar_source"]');
+					const selPhoto = form.querySelector('select[name="icon_photos_mode"]');
+					const chkHb = form.querySelector('input[name="heartbeat"]');
+					const chkFeeds = form.querySelector('input[name="dashboard_feeds"]');
+					if (selMirror && !selMirror.hasAttribute('data-wpcy-net-locked')) selMirror.value = preset.wordpress_org;
+					if (selScope && !selScope.hasAttribute('data-wpcy-net-locked')) selScope.value = preset.public_assets;
+					if (selAvatar && !selAvatar.hasAttribute('data-wpcy-net-locked')) selAvatar.value = preset.avatar;
+					if (selPhoto && !selPhoto.hasAttribute('data-wpcy-net-locked')) selPhoto.value = preset.icon_photos;
+					if (chkHb && !chkHb.hasAttribute('data-wpcy-net-locked')) chkHb.checked = !!preset.heartbeat;
+					if (chkFeeds && !chkFeeds.hasAttribute('data-wpcy-net-locked')) chkFeeds.checked = !!preset.dashboard_feeds;
+				}
+			}
+			manualWrap.querySelectorAll('select, input').forEach(function (ctrl) {
+				const netLocked = ctrl.hasAttribute('data-wpcy-net-locked');
+				ctrl.disabled = isAuto || netLocked;
+			});
+		}
+
 		if (form) {
 			form.querySelectorAll('input[name="profile"]').forEach(function (radio) {
 				radio.addEventListener('change', function () {
 					form.querySelectorAll('.choice').forEach(function (lbl) {
 						lbl.classList.toggle('is-on', !!lbl.querySelector('input:checked'));
 					});
+					syncAutoRecommendUi(true);
 				});
 			});
+			const autoRecEl = form.querySelector('input[name="auto_recommend"]');
+			if (autoRecEl) {
+				autoRecEl.addEventListener('change', function () {
+					syncAutoRecommendUi(true);
+				});
+			}
 		}
 
 		document.querySelectorAll('input[data-wpcy-instant="1"]').forEach(function (input) {
@@ -35,21 +85,29 @@
 
 				const patch = {};
 				if (input.name === 'wporg_enabled') {
-					patch.connectivity = { wordpress_org: checked ? 'auto' : 'off' };
+					patch.connectivity = { auto_recommend: false, wordpress_org: checked ? 'auto' : 'off' };
 					const sel = form && form.querySelector('select[name="wporg_mirror"]');
 					if (sel) sel.value = checked ? 'auto' : 'off';
+					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
+					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false); }
 				} else if (input.name === 'public_assets_enabled') {
-					patch.connectivity = { public_assets: { scope: checked ? 'both' : 'off' } };
+					patch.connectivity = { auto_recommend: false, public_assets: { scope: checked ? 'both' : 'off' } };
 					const sel = form && form.querySelector('select[name="public_assets_scope"]');
 					if (sel) sel.value = checked ? 'both' : 'off';
+					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
+					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false); }
 				} else if (input.name === 'avatar_enabled') {
-					patch.connectivity = { avatar: checked ? 'cravatar_cn' : 'off' };
+					patch.connectivity = { auto_recommend: false, avatar: checked ? 'cravatar_cn' : 'off' };
 					const sel = form && form.querySelector('select[name="avatar_source"]');
 					if (sel) sel.value = checked ? 'cravatar_cn' : 'off';
+					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
+					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false); }
 				} else if (input.name === 'icon_photos_enabled') {
-					patch.connectivity = { icon_photos: { enabled: checked ? 'on' : 'off' } };
+					patch.connectivity = { auto_recommend: false, icon_photos: { enabled: checked ? 'on' : 'off' } };
 					const sel = form && form.querySelector('select[name="icon_photos_mode"]');
 					if (sel) sel.value = checked ? 'on' : 'off';
+					const autoEl = form && form.querySelector('input[name="auto_recommend"]');
+					if (autoEl && autoEl.checked) { autoEl.checked = false; syncAutoRecommendUi(false); }
 				} else if (input.name === 'admin_locale_follow') {
 					patch.connectivity = { admin_locale_follow: checked };
 					const card = input.closest('[data-wpcy-core-card]');
@@ -60,8 +118,10 @@
 					const card = input.closest('[data-wpcy-core-card]');
 					const iconEl = card && card.querySelector('.tile, .wenpai-row-ico');
 					if (iconEl) iconEl.classList.toggle('ok', checked);
-				} else if (input.name === 'admin_group_suite_menus') {
+				} else if (input.name === 'admin_group_suite_menus' || input.name === 'wl_agency_mode') {
 					patch.admin = { group_suite_menus: checked };
+				} else if (input.name === 'wl_agency_mode') {
+					patch.admin = { whitelabel: { agency_mode: checked } };
 				} else if (input.name === 'allow_site_override') {
 					patch.allow_site_override = checked;
 				}
@@ -91,6 +151,21 @@
 					})
 					.catch(function (err) {
 						notify('bad', (err && err.message) || '切换菜单名称风格失败，请稍后重试。');
+					});
+			});
+		});
+
+		document.querySelectorAll('[data-wpcy-icon-mode="1"] input[type="radio"]').forEach(function (radio) {
+			radio.addEventListener('change', function () {
+				if (!radio.checked || radio.disabled) return;
+				const style = radio.value === 'font' ? 'font' : 'brand';
+				api(settingsEndpoint(isNetwork), { method: 'PUT', body: { admin: { whitelabel: { icon_style: style } } } })
+					.then(function () {
+						showToast(style === 'font' ? '已切换为字体图标，正在刷新…' : '已切换为品牌图标，正在刷新…', 'ok');
+						setTimeout(function () { window.location.reload(); }, 350);
+					})
+					.catch(function (err) {
+						notify('bad', (err && err.message) || '切换图标风格失败，请稍后重试。');
 					});
 			});
 		});
@@ -143,24 +218,42 @@
 			});
 		}
 
+		const wlAgencyModeEl = form ? form.querySelector('input[name="wl_agency_mode"]') : null;
+		const wlAgencyFieldsEl = form ? form.querySelector('[data-wpcy-wl-agency-fields]') : null;
+		if (wlAgencyModeEl && wlAgencyFieldsEl) {
+			wlAgencyModeEl.addEventListener('change', function () {
+				wlAgencyFieldsEl.hidden = !wlAgencyModeEl.checked;
+			});
+		}
+
 		if (!form) return;
 
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
 			const fd = new FormData(form);
-			const connPatch = {
-				wordpress_org: String(fd.get('wporg_mirror') || 'auto'),
-				public_assets: { scope: String(fd.get('public_assets_scope') || 'both') },
-				avatar: String(fd.get('avatar_source') || 'cravatar_cn'),
-				heartbeat: fd.get('heartbeat') ? 'on' : 'off',
-				dashboard_feeds: fd.get('dashboard_feeds') ? 'block' : 'allow'
-			};
-			if (form.querySelector('select[name="icon_photos_mode"]')) {
-				connPatch.icon_photos = { enabled: String(fd.get('icon_photos_mode') || 'off') };
+			const autoEl = form.querySelector('input[name="auto_recommend"]');
+			const autoRec = autoEl ? !!autoEl.checked : null;
+			let connPatch;
+			if (autoRec === true) {
+				connPatch = { auto_recommend: true };
+			} else {
+				connPatch = {
+					wordpress_org: String(fd.get('wporg_mirror') || 'auto'),
+					public_assets: { scope: String(fd.get('public_assets_scope') || 'both') },
+					avatar: String(fd.get('avatar_source') || 'cravatar_cn'),
+					heartbeat: fd.get('heartbeat') ? 'on' : 'off',
+					dashboard_feeds: fd.get('dashboard_feeds') ? 'block' : 'allow'
+				};
+				if (autoRec === false) {
+					connPatch.auto_recommend = false;
+				}
+				if (form.querySelector('select[name="icon_photos_mode"]')) {
+					connPatch.icon_photos = { enabled: String(fd.get('icon_photos_mode') || 'off') };
+				}
 			}
 			const payload = {
 				profile: String(fd.get('profile') || 'domestic'),
-				apply_defaults: false,
+				apply_defaults: autoRec === true,
 				connectivity: connPatch
 			};
 			if (isNetwork) {
@@ -207,7 +300,12 @@
 						workspace_name: String(fd.get('wl_workspace_name') || '').trim(),
 						workspace_url: String(fd.get('wl_workspace_url') || '').trim(),
 						status_page_url: String(fd.get('wl_status_page_url') || '').trim(),
-						ticket_url: String(fd.get('wl_ticket_url') || '').trim()
+						ticket_url: String(fd.get('wl_ticket_url') || '').trim(),
+						icon_style: String(fd.get('wl_icon_style') || 'brand') === 'font' ? 'font' : 'brand',
+						author_name: String(fd.get('wl_author_name') || '').trim(),
+						author_uri: String(fd.get('wl_author_uri') || '').trim(),
+						agency_mode: !!fd.get('wl_agency_mode'),
+						agency_key: String(fd.get('wl_agency_key') || '').trim()
 					}
 				});
 			}

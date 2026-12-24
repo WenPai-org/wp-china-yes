@@ -10,7 +10,9 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
+use WenPai\ChinaYes\Config\Profile;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -30,15 +32,18 @@ final class SettingsView {
 	 * @param bool                 $network  Network admin screen.
 	 */
 	public static function render( array $settings, bool $locked, bool $network ): void {
-		$profile     = (string) ( $settings['profile'] ?? 'domestic' );
-		$conn        = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
-		$mirror      = KitUi::conn_mirror( $conn );
-		$avatar      = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
-		$heartbeat   = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
-		$feeds       = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
-		$scope       = KitUi::conn_scope( $settings, $conn );
-		$icon_mode   = isset( $conn['icon_photos']['enabled'] ) ? (string) $conn['icon_photos']['enabled'] : 'off';
-		$group_menus = ! empty( $settings['admin']['group_suite_menus'] );
+		$profile        = (string) ( $settings['profile'] ?? 'domestic' );
+		$conn           = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
+		$mirror         = KitUi::conn_mirror( $conn );
+		$avatar         = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
+		$heartbeat      = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
+		$feeds          = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
+		$scope          = KitUi::conn_scope( $settings, $conn );
+		$icon_mode      = isset( $conn['icon_photos']['enabled'] ) ? (string) $conn['icon_photos']['enabled'] : 'off';
+		$auto_recommend = ! array_key_exists( 'auto_recommend', $conn ) || (bool) $conn['auto_recommend'];
+		$group_menus    = ! empty( $settings['admin']['group_suite_menus'] );
+		$wl             = WhiteLabel::resolve( $settings );
+		$hide_brand     = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
 
 		$lede = $locked
 			? __( '当前站点继承网络设置，仅支持查看。', 'wp-china-yes' )
@@ -80,7 +85,20 @@ final class SettingsView {
 			);
 		}
 
-		echo '<form id="wpcy-settings-form" class="wenpai-stack" data-wpcy-network="' . ( $network ? '1' : '0' ) . '">';
+		$preset_map = array();
+		foreach ( Profile::matrix() as $p_key => $p_cfg ) {
+			$pc                   = $p_cfg['connectivity'];
+			$preset_map[ $p_key ] = array(
+				'wordpress_org'   => $pc['wordpress_org'],
+				'public_assets'   => $pc['public_assets']['scope'],
+				'avatar'          => $pc['avatar'],
+				'icon_photos'     => $pc['icon_photos']['enabled'],
+				'heartbeat'       => 'on' === $pc['heartbeat'],
+				'dashboard_feeds' => 'block' === $pc['dashboard_feeds'],
+			);
+		}
+		$presets_json = function_exists( 'wp_json_encode' ) ? (string) wp_json_encode( $preset_map ) : (string) json_encode( $preset_map ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- fallback for standalone unit tests.
+		echo '<form id="wpcy-settings-form" class="wenpai-stack" data-wpcy-network="' . ( $network ? '1' : '0' ) . '" data-wpcy-profile-presets="' . esc_attr( $presets_json ) . '">';
 
 		\Wenpai_Admin_UI::card_open();
 		$profile_disabled = MultisiteUi::is_field_disabled( 'profile', $locked, $network );
@@ -143,12 +161,16 @@ final class SettingsView {
 				'head_control_html' => $preset_btn,
 			)
 		);
-		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover, string $lock_key ) use ( $locked, $network ): void {
+		$render_core_row = static function ( string $icon, string $title, string $tip, string $toggle_name, bool $checked, ?array $takeover, string $lock_key, string $brand = '' ) use ( $locked, $network, $hide_brand ): void {
 			$row_disabled = MultisiteUi::is_field_disabled( $lock_key, $locked, $network );
 			$suffix       = MultisiteUi::field_control_suffix( $lock_key, $network );
 			$ctl_html     = null !== $takeover ? $takeover['control'] : KitUi::toggle_control( $toggle_name, $checked, $row_disabled );
+			$brand_svg    = ( ! $hide_brand && '' !== $brand )
+				? BrandIcons::ui_svg( $brand, 'wpcy-brand-svg wpcy-brand-svg--row' )
+				: '';
 			$row_args     = array(
 				'icon'         => $icon,
+				'icon_html'    => $brand_svg,
 				'title'        => $title,
 				'tip'          => $tip,
 				'control_html' => $ctl_html . $suffix,
@@ -173,7 +195,8 @@ final class SettingsView {
 			'wporg_enabled',
 			'off' !== $mirror,
 			$wporg_tk,
-			'connectivity.wordpress_org'
+			'connectivity.wordpress_org',
+			'wpbridge'
 		);
 		$render_core_row(
 			'flash',
@@ -184,7 +207,8 @@ final class SettingsView {
 			'public_assets_enabled',
 			'off' !== $scope,
 			$static_tk,
-			'connectivity.public_assets.scope'
+			'connectivity.public_assets.scope',
+			'admincdn'
 		);
 		$render_core_row(
 			'image',
@@ -195,7 +219,8 @@ final class SettingsView {
 			'avatar_enabled',
 			'off' !== $avatar,
 			$avatar_tk,
-			'connectivity.avatar'
+			'connectivity.avatar',
+			'cravatar'
 		);
 		$render_core_row(
 			'sparkle',
@@ -206,61 +231,105 @@ final class SettingsView {
 			'icon_photos_enabled',
 			'off' !== $icon_mode,
 			$photo_tk,
-			'connectivity.icon_photos.enabled'
+			'connectivity.icon_photos.enabled',
+			'motucloud'
 		);
 
-		$adv_html  = KitUi::field_row_select(
-			'wporg_mirror',
-			__( 'WordPress.org 下载源', 'wp-china-yes' ),
-			'',
-			array(
-				'auto' => __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
-				'off'  => __( '直连 WordPress.org 官方源', 'wp-china-yes' ),
-			),
-			$mirror,
-			MultisiteUi::is_field_disabled( 'connectivity.wordpress_org', $locked, $network )
+		$adv_html   = KitUi::field_row_checkbox(
+			'auto_recommend',
+			__( '使用推荐设置', 'wp-china-yes' ),
+			__( '按站点场景自动选择线路与参数。', 'wp-china-yes' ),
+			$auto_recommend,
+			$locked
 		);
-		$adv_html .= KitUi::field_row_select(
-			'public_assets_scope',
-			__( '公共前端库生效范围', 'wp-china-yes' ),
-			__( '跨境站建议选「仅后台」，避免改写海外访客前台资源。', 'wp-china-yes' ),
-			array(
-				'both'     => __( '后台与前台同时加速', 'wp-china-yes' ),
-				'admin'    => __( '仅后台加速', 'wp-china-yes' ),
-				'frontend' => __( '仅前台加速', 'wp-china-yes' ),
-				'off'      => __( '未开启', 'wp-china-yes' ),
+		$adv_html  .= '<p class="section-desc wpcy-auto-recommend-hint" data-wpcy-auto-recommend-hint="1"' . ( $auto_recommend ? '' : ' hidden' ) . '>'
+			. esc_html__( '已按站点场景自动托管，关闭后可手工调整。', 'wp-china-yes' )
+			. '</p>';
+		$adv_html  .= '<div data-wpcy-adv-manual="1"' . ( $auto_recommend ? ' class="wpcy-adv-manual--locked"' : '' ) . '>';
+		$lock_wporg = MultisiteUi::is_field_disabled( 'connectivity.wordpress_org', $locked, $network );
+		$lock_scope = MultisiteUi::is_field_disabled( 'connectivity.public_assets.scope', $locked, $network );
+		$lock_avt   = MultisiteUi::is_field_disabled( 'connectivity.avatar', $locked, $network );
+		$lock_photo = MultisiteUi::is_field_disabled( 'connectivity.icon_photos.enabled', $locked, $network );
+		$lock_hb    = MultisiteUi::is_field_disabled( 'connectivity.heartbeat', $locked, $network );
+		$lock_feed  = MultisiteUi::is_field_disabled( 'connectivity.dashboard_feeds', $locked, $network );
+		$tag_locked = static function ( string $html, bool $net_locked ): string {
+			if ( ! $net_locked ) {
+				return $html;
+			}
+			return (string) preg_replace( '/<(select|input)/', '<$1 data-wpcy-net-locked="1"', $html, 1 );
+		};
+		$adv_html  .= $tag_locked(
+			KitUi::field_row_select(
+				'wporg_mirror',
+				__( 'WordPress.org 下载源', 'wp-china-yes' ),
+				'',
+				array(
+					'auto' => __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
+					'off'  => __( '直连 WordPress.org 官方源', 'wp-china-yes' ),
+				),
+				$mirror,
+				$auto_recommend || $lock_wporg
 			),
-			$scope,
-			MultisiteUi::is_field_disabled( 'connectivity.public_assets.scope', $locked, $network )
+			$lock_wporg
 		);
-		$adv_html .= KitUi::field_row_select(
-			'avatar_source',
-			__( 'Cravatar 头像线路', 'wp-china-yes' ),
-			'',
-			array(
-				'cravatar_cn'     => __( 'Cravatar 中国线路', 'wp-china-yes' ),
-				'cravatar_global' => __( 'Cravatar 国际线路', 'wp-china-yes' ),
-				'off'             => __( '未开启（使用原始 Gravatar）', 'wp-china-yes' ),
+		$adv_html  .= $tag_locked(
+			KitUi::field_row_select(
+				'public_assets_scope',
+				__( '公共前端库生效范围', 'wp-china-yes' ),
+				__( '跨境站建议选「仅后台」，避免改写海外访客前台资源。', 'wp-china-yes' ),
+				array(
+					'both'     => __( '后台与前台同时加速', 'wp-china-yes' ),
+					'admin'    => __( '仅后台加速', 'wp-china-yes' ),
+					'frontend' => __( '仅前台加速', 'wp-china-yes' ),
+					'off'      => __( '未开启', 'wp-china-yes' ),
+				),
+				$scope,
+				$auto_recommend || $lock_scope
 			),
-			$avatar,
-			MultisiteUi::is_field_disabled( 'connectivity.avatar', $locked, $network )
+			$lock_scope
 		);
-		$adv_html .= KitUi::field_row_select(
-			'icon_photos_mode',
-			__( '图标与图库镜像范围', 'wp-china-yes' ),
-			'',
-			array(
-				'on'    => __( '后台与前台同时加速', 'wp-china-yes' ),
-				'admin' => __( '仅后台加速', 'wp-china-yes' ),
-				'off'   => __( '未开启', 'wp-china-yes' ),
+		$adv_html  .= $tag_locked(
+			KitUi::field_row_select(
+				'avatar_source',
+				__( 'Cravatar 头像线路', 'wp-china-yes' ),
+				'',
+				array(
+					'cravatar_cn'     => __( 'Cravatar 中国线路', 'wp-china-yes' ),
+					'cravatar_global' => __( 'Cravatar 国际线路', 'wp-china-yes' ),
+					'off'             => __( '未开启（使用原始 Gravatar）', 'wp-china-yes' ),
+				),
+				$avatar,
+				$auto_recommend || $lock_avt
 			),
-			$icon_mode,
-			MultisiteUi::is_field_disabled( 'connectivity.icon_photos.enabled', $locked, $network )
+			$lock_avt
 		);
-		$adv_html .= KitUi::field_row_checkbox( 'heartbeat', __( '降低后台心跳频率', 'wp-china-yes' ), __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒', 'wp-china-yes' ), $heartbeat, MultisiteUi::is_field_disabled( 'connectivity.heartbeat', $locked, $network ) );
-		$adv_html .= KitUi::field_row_checkbox( 'dashboard_feeds', __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ), __( '跳过后台首页对海外官方活动与英文新闻源的连接', 'wp-china-yes' ), $feeds, MultisiteUi::is_field_disabled( 'connectivity.dashboard_feeds', $locked, $network ) );
+		$adv_html  .= $tag_locked(
+			KitUi::field_row_select(
+				'icon_photos_mode',
+				__( '图标与图库镜像范围', 'wp-china-yes' ),
+				'',
+				array(
+					'on'    => __( '后台与前台同时加速', 'wp-china-yes' ),
+					'admin' => __( '仅后台加速', 'wp-china-yes' ),
+					'off'   => __( '未开启', 'wp-china-yes' ),
+				),
+				$icon_mode,
+				$auto_recommend || $lock_photo
+			),
+			$lock_photo
+		);
+		$adv_html  .= $tag_locked(
+			KitUi::field_row_checkbox( 'heartbeat', __( '降低后台心跳频率', 'wp-china-yes' ), __( '停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒', 'wp-china-yes' ), $heartbeat, $auto_recommend || $lock_hb ),
+			$lock_hb
+		);
+		$adv_html  .= $tag_locked(
+			KitUi::field_row_checkbox( 'dashboard_feeds', __( '屏蔽仪表盘外部资讯', 'wp-china-yes' ), __( '跳过后台首页对海外官方活动与英文新闻源的连接', 'wp-china-yes' ), $feeds, $auto_recommend || $lock_feed ),
+			$lock_feed
+		);
+		$adv_html  .= '</div>';
 
-		$summary = ( 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : __( '国内镜像', 'wp-china-yes' ) )
+		$summary = ( $auto_recommend ? __( '自动推荐', 'wp-china-yes' ) . ' · ' : '' )
+			. ( 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : __( '国内镜像', 'wp-china-yes' ) )
 			. ' · ' . ( 'off' === $scope ? __( '前端库未开启', 'wp-china-yes' ) : __( '前端库已开启', 'wp-china-yes' ) )
 			. ' · ' . ( $heartbeat ? __( '心跳已降频', 'wp-china-yes' ) : __( '默认心跳频率', 'wp-china-yes' ) );
 
@@ -281,7 +350,6 @@ final class SettingsView {
 		if ( $network ) {
 			MultisiteUi::render_network_policy_card( $settings );
 		} else {
-			$wl        = WhiteLabel::resolve( $settings );
 			$suite_lbl = ( $wl['enabled'] && '' !== $wl['brand_name'] )
 				? $wl['brand_name']
 				: __( '文派', 'wp-china-yes' );
@@ -299,6 +367,69 @@ final class SettingsView {
 					'control_html' => KitUi::toggle_control( 'admin_group_suite_menus', $group_menus, $locked ),
 				)
 			);
+			$wl_url = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
+			if ( ! $wl['enabled'] ) {
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => 'lock',
+						'title'        => __( '代理商模式', 'wp-china-yes' ),
+						'tip'          => __( '隐藏侧栏菜单，仅限专属地址访问。', 'wp-china-yes' ),
+						'pill'         => array(
+							'text'  => __( '白标解锁', 'wp-china-yes' ),
+							'state' => 'mute',
+						),
+						'control_html' => \Wenpai_Admin_UI::button_html(
+							array(
+								'label'   => __( '配置白标', 'wp-china-yes' ),
+								'href'    => $wl_url,
+								'variant' => 'ghost',
+								'size'    => 'sm',
+							)
+						),
+					)
+				);
+			} else {
+				$agency_on  = ! empty( $wl['agency_mode'] );
+				$agency_key = (string) $wl['agency_key'];
+				$agency_ctl = KitUi::toggle_control( 'wl_agency_mode', $agency_on, $locked || $wl['locked'] )
+					. \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '配置密钥', 'wp-china-yes' ),
+							'href'    => $wl_url,
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					);
+				$agency_row = array(
+					'icon'         => 'lock',
+					'state'        => $agency_on ? 'ok' : '',
+					'title'        => __( '代理商模式', 'wp-china-yes' ),
+					'tip'          => __( '隐藏侧栏菜单，仅限专属地址访问。', 'wp-china-yes' ),
+					'control_html' => $agency_ctl,
+				);
+				if ( $agency_on ) {
+					$agency_row['pill'] = array(
+						'text'  => __( '已隐藏菜单', 'wp-china-yes' ),
+						'state' => 'ok',
+					);
+				}
+				\Wenpai_Admin_UI::row( $agency_row );
+				if ( $agency_on && '' !== $agency_key ) {
+					$entry_url = AgencyMode::entry_url( $agency_key );
+					$copy_html = \Wenpai_Admin_UI::copy_button_html(
+						array(
+							'text'    => $entry_url,
+							'label'   => __( '复制入口', 'wp-china-yes' ),
+							'variant' => 'secondary',
+							'class'   => 'btn-sm',
+						)
+					);
+					echo '<div class="wpcy-agency-callout"><div class="wpcy-agency-entry"><span>' . esc_html__( '专属入口：', 'wp-china-yes' ) . '</span><code>' . esc_html( $entry_url ) . '</code>';
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit copy_button_html output.
+					echo $copy_html;
+					echo '</div><p class="section-desc">' . esc_html__( "应急解锁常量：define('WPCY_AGENCY_UNLOCK', true);", 'wp-china-yes' ) . '</p></div>';
+				}
+			}
 			\Wenpai_Admin_UI::card_close();
 		}
 		if ( ! $locked ) {
