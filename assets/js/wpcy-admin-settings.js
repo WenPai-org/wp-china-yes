@@ -447,7 +447,15 @@
 			}
 			if (form.querySelector('input[name="noise_form"]')) {
 				payload.modules = { notice_control: !!fd.get('notice_control') };
-				payload.admin = { hide_promo: !!fd.get('hide_promo') };
+				const exemptInputs = form.querySelectorAll('input[name="promo_exempt_slugs[]"]');
+				const noiseAdmin = { hide_promo: !!fd.get('hide_promo') };
+				if (exemptInputs.length > 0) {
+					noiseAdmin.promo_exempt_slugs = Array.prototype.slice.call(exemptInputs)
+						.filter(function (el) { return el.checked; })
+						.map(function (el) { return el.value; })
+						.filter(Boolean);
+				}
+				payload.admin = noiseAdmin;
 			}
 			const wlToggle = form.querySelector('input[name="wl_enabled"]');
 			if (wlToggle && !wlToggle.disabled) {

@@ -60,11 +60,13 @@ final class Defaults {
 				),
 			),
 			'admin'                => array(
-				'hide_promo'        => true,
-				'news_enabled'      => true,
-				'group_suite_menus' => false,
-				'menu_naming_mode'  => 'brand',
-				'whitelabel'        => array(
+				'hide_promo'         => true,
+				'promo_exempt_slugs' => array(),
+				'ui_mode'            => 'standard',
+				'news_enabled'       => true,
+				'group_suite_menus'  => false,
+				'menu_naming_mode'   => 'brand',
+				'whitelabel'         => array(
 					'enabled'         => false,
 					'brand_name'      => '',
 					'help_url'        => '',

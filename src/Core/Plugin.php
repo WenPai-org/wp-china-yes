@@ -13,6 +13,7 @@ use WenPai\ChinaYes\Admin\AdminModule;
 use WenPai\ChinaYes\Admin\Announcements\AnnouncementsModule;
 use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\NoticeControl\NoticeControlModule;
+use WenPai\ChinaYes\Agent\AgentAbilities;
 use WenPai\ChinaYes\Apps\AppsModule;
 use WenPai\ChinaYes\Apps\CachedEntitlements;
 use WenPai\ChinaYes\Config\MultisiteStore;
@@ -132,6 +133,7 @@ final class Plugin {
 		self::register_self_updater();
 		self::register_golden_hooks();
 		Abilities::register_hooks();
+		AgentAbilities::register_hooks();
 
 		$plugin = self::create();
 		$plugin->register_lifecycle_hooks();

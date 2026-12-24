@@ -182,6 +182,29 @@ final class NoticeControlModule implements ConditionalModule {
 	}
 
 	/**
+	 * Normalized list of per-plugin ad-blocker exemption slugs (`admin.promo_exempt_slugs`).
+	 *
+	 * @return list<string>
+	 */
+	public function exempt_slugs(): array {
+		$raw = $this->config->get( 'admin.promo_exempt_slugs', array() );
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$clean = array();
+		foreach ( $raw as $item ) {
+			if ( ! is_string( $item ) ) {
+				continue;
+			}
+			$slug = strtolower( trim( $item ) );
+			if ( '' !== $slug ) {
+				$clean[] = $slug;
+			}
+		}
+		return array_values( array_unique( $clean ) );
+	}
+
+	/**
 	 * Structured diagnostics snapshot for admin/REST consumers.
 	 *
 	 * @return array{
@@ -189,6 +212,7 @@ final class NoticeControlModule implements ConditionalModule {
 	 *     hide_promo_enabled: bool,
 	 *     native_hub_detected: bool,
 	 *     builtin_promo_count: int,
+	 *     exempt_slugs: list<string>,
 	 *     mode: string,
 	 *     items: list<array{id: string, plugin: string, label: string}>
 	 * }
@@ -203,6 +227,7 @@ final class NoticeControlModule implements ConditionalModule {
 			);
 		}
 
+		$exempt = $this->exempt_slugs();
 		$native = NoticeCenter::has_native_notification_center();
 		$mode   = $native ? 'yield_to_native' : ( $this->drawer_enabled() ? 'drawer' : 'off' );
 
@@ -210,7 +235,8 @@ final class NoticeControlModule implements ConditionalModule {
 			'drawer_enabled'      => $this->drawer_enabled(),
 			'hide_promo_enabled'  => $this->hide_promo_enabled(),
 			'native_hub_detected' => $native,
-			'builtin_promo_count' => count( PromoRules::active_selectors() ),
+			'builtin_promo_count' => count( PromoRules::active_selectors( null, $exempt ) ),
+			'exempt_slugs'        => $exempt,
 			'mode'                => $mode,
 			'items'               => $items,
 		);
@@ -227,7 +253,7 @@ final class NoticeControlModule implements ConditionalModule {
 			return;
 		}
 
-		$css = PromoRules::build_css( PromoRules::current_active_slugs() );
+		$css = PromoRules::build_css( PromoRules::current_active_slugs(), $this->exempt_slugs() );
 		if ( '' === $css ) {
 			return;
 		}

@@ -139,6 +139,7 @@ final class AdminModule implements Module {
 		add_action( 'network_admin_menu', array( $this, 'add_network_pages' ) );
 		add_action( 'admin_page_access_denied', array( $this, 'redirect_legacy_options_url' ) );
 		add_action( 'admin_init', array( $this, 'handle_agency_access' ), 0 );
+		add_action( 'admin_init', array( $this, 'handle_safe_mode_reset' ), 0 );
 		add_action( 'admin_init', array( $this, 'maybe_redirect_wrong_parent' ), 1 );
 		add_action( 'admin_init', array( $this, 'maybe_redirect_onboarding' ) );
 		add_action( 'admin_head', array( $this, 'hide_onboarding_submenu' ) );
@@ -196,19 +197,64 @@ final class AdminModule implements Module {
 	 * @since 4.1.0
 	 */
 	public function register_plugin_list_links(): void {
-		if ( ! defined( 'CHINA_YES_PLUGIN_FILE' ) || ! class_exists( '\Wenpai_Admin_Shell', false ) ) {
+		if ( ! defined( 'CHINA_YES_PLUGIN_FILE' ) ) {
 			return;
 		}
-		\Wenpai_Admin_Shell::register_plugin_links(
-			(string) constant( 'CHINA_YES_PLUGIN_FILE' ),
-			array(
-				'slug'         => 'wp-china-yes',
-				'menu_slug'    => self::SLUG,
-				'homepage_url' => 'https://wpcy.com',
-				'docs_url'     => 'https://wpcy.com/document',
-				'support_url'  => 'https://wpcy.com/go/support',
-			)
-		);
+		$plugin_file = (string) constant( 'CHINA_YES_PLUGIN_FILE' );
+		if ( class_exists( '\Wenpai_Admin_Shell', false ) ) {
+			\Wenpai_Admin_Shell::register_plugin_links(
+				$plugin_file,
+				array(
+					'slug'         => 'wp-china-yes',
+					'menu_slug'    => self::SLUG,
+					'homepage_url' => 'https://wpcy.com',
+					'docs_url'     => 'https://wpcy.com/document',
+					'support_url'  => 'https://wpcy.com/go/support',
+				)
+			);
+		}
+		if ( function_exists( 'plugin_basename' ) ) {
+			$basename = plugin_basename( $plugin_file );
+			add_filter( 'plugin_action_links_' . $basename, array( $this, 'filter_plugin_action_links' ), 20 );
+			add_filter( 'network_admin_plugin_action_links_' . $basename, array( $this, 'filter_plugin_action_links' ), 20 );
+		}
+	}
+
+	/**
+	 * Append the Safe Mode escape hatch link (`重置界面模式`) on `plugins.php` when `ui_mode !== 'standard'`.
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param mixed $links Existing plugin action links.
+	 * @return mixed
+	 */
+	public function filter_plugin_action_links( $links ) {
+		if ( ! is_array( $links ) ) {
+			return $links;
+		}
+		$reset_link = UiMode::plugin_action_reset_link( $this->repository->all() );
+		if ( '' !== $reset_link ) {
+			$links['wpcy_reset_ui_mode'] = $reset_link;
+		}
+		return $links;
+	}
+
+	/**
+	 * Handle Safe Mode escape hatch reset (`plugins.php?action=wpcy_reset_ui_mode&_wpnonce=...`).
+	 *
+	 * @since 4.1.0
+	 */
+	public function handle_safe_mode_reset(): void {
+		if ( ! UiMode::handle_safe_mode_reset_request( $this->repository ) ) {
+			return;
+		}
+		$target = ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'network_admin_url' ) )
+			? network_admin_url( 'plugins.php?wpcy_mode_reset=1' )
+			: ( function_exists( 'admin_url' ) ? admin_url( 'plugins.php?wpcy_mode_reset=1' ) : 'plugins.php?wpcy_mode_reset=1' );
+		if ( function_exists( 'wp_safe_redirect' ) ) {
+			wp_safe_redirect( $target );
+			exit;
+		}
 	}
 
 	/**

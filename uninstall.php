@@ -216,7 +216,12 @@ function wpcy_uninstall_golden_extras(): void {
 	delete_option( '_wpcy_demo_backup' );
 	delete_option( '_wpcy_demo_state' );
 	delete_option( '_wpcy_demo_stats' );
+	delete_option( 'wpcy_pending_plans' );
+	delete_option( 'wpcy_agent_snapshots' );
+	delete_option( 'wpcy_agent_audit_log' );
+	delete_option( 'wpcy_cloud_compliance_state' );
 	delete_transient( 'wpcy_fleet_db_wp_count' );
+	delete_transient( 'wpcy_agent_write_rate' );
 }
 
 function wpcy_uninstall_blog(): void {

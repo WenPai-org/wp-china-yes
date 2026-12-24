@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\ProvidersView;
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 use WenPai\ChinaYes\Services\SiteBinding\ServiceProvisioningModule;
@@ -32,6 +33,7 @@ final class LicensesView {
 	 * @param bool                 $locked   Whether subsite settings are network-locked.
 	 */
 	public static function render( array $settings, bool $locked = false ): void {
+		$locked             = $locked || UiMode::is_soft_locked( $settings );
 		$wl                 = WhiteLabel::resolve( $settings );
 		$is_bound           = KitUi::is_site_bound();
 		$wl_const           = defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' );
@@ -62,6 +64,7 @@ final class LicensesView {
 		);
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="licenses">';
+		AgentViewHelpers::render_agent_lock_banner( $settings );
 
 		\Wenpai_Admin_UI::card_open(
 			array(

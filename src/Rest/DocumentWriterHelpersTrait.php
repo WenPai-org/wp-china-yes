@@ -101,6 +101,39 @@ trait DocumentWriterHelpersTrait {
 	}
 
 	/**
+	 * Normalize incoming `admin.promo_exempt_slugs` (lowercase, trimmed, deduplicated plugin slugs).
+	 *
+	 * @since 4.1.0
+	 *
+	 * @param array<string, mixed> $incoming PUT body.
+	 * @return array<string, mixed>
+	 */
+	private function normalize_incoming_admin( array $incoming ): array {
+		if ( ! isset( $incoming['admin'] ) || ! is_array( $incoming['admin'] ) ) {
+			return $incoming;
+		}
+		if ( ! array_key_exists( 'promo_exempt_slugs', $incoming['admin'] ) ) {
+			return $incoming;
+		}
+		$raw = $incoming['admin']['promo_exempt_slugs'];
+		if ( ! is_array( $raw ) ) {
+			return $incoming;
+		}
+		$clean = array();
+		foreach ( $raw as $item ) {
+			if ( ! is_string( $item ) ) {
+				continue;
+			}
+			$slug = preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $item ) ) );
+			if ( is_string( $slug ) && '' !== $slug ) {
+				$clean[] = substr( $slug, 0, 128 );
+			}
+		}
+		$incoming['admin']['promo_exempt_slugs'] = array_values( array_unique( $clean ) );
+		return $incoming;
+	}
+
+	/**
 	 * Collapse a leftover split avatar object into one enum.
 	 *
 	 * @since 4.0.0

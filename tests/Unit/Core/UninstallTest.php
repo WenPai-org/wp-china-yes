@@ -81,6 +81,10 @@ class UninstallTest extends TestCase {
 
 		$this->assertContains( 'wpcy_onboarding_redirected', $deleted );
 		$this->assertContains( 'wpcy_providers', $deleted );
+		$this->assertContains( 'wpcy_pending_plans', $deleted );
+		$this->assertContains( 'wpcy_agent_snapshots', $deleted );
+		$this->assertContains( 'wpcy_agent_audit_log', $deleted );
+		$this->assertContains( 'wpcy_cloud_compliance_state', $deleted );
 		$this->assertNotContains( 'wp_china_yes', $deleted );
 		$this->assertNotContains( DataStore::SCHEMA_VERSION_OPTION, $deleted );
 		$this->assertSame( Plugin::CRON_HOOKS, $cleared );

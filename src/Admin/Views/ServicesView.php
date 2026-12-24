@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\AppsView;
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 
@@ -32,6 +33,7 @@ final class ServicesView {
 	 * @param bool                 $locked   Whether subsite settings are locked.
 	 */
 	public static function render( array $settings, bool $locked = false ): void {
+		$locked  = $locked || UiMode::is_soft_locked( $settings );
 		$raw_app = isset( $_GET['app'] ) ? (string) wp_unslash( $_GET['app'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by regex below.
 		$app_id  = (string) preg_replace( '/[^a-zA-Z0-9_.-]/', '', $raw_app );
 		if ( '' !== $app_id ) {
@@ -146,6 +148,7 @@ final class ServicesView {
 		}
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="services" data-wpcy-services-section="' . esc_attr( $section ) . '">';
+		AgentViewHelpers::render_agent_lock_banner( $settings );
 
 		if ( 'partners' === $section ) {
 			self::render_partners_section( $wl );

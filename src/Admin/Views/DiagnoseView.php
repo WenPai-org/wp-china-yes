@@ -14,6 +14,7 @@ use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\ManifestStatusCard;
 use WenPai\ChinaYes\Admin\NoticeControl\PromoRules;
 use WenPai\ChinaYes\Admin\ProbeSnapshot;
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\Checker;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
@@ -310,15 +311,19 @@ final class DiagnoseView {
 		);
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="diagnose" data-wpcy-diagnose-section="' . esc_attr( $section ) . '">';
+		AgentViewHelpers::render_compliance_banner();
+		AgentViewHelpers::render_minimal_mode_bar( $settings );
+		AgentViewHelpers::render_agent_lock_banner( $settings );
+		$effective_locked = $locked || UiMode::is_soft_locked( $settings );
 
 		if ( 'audit' === $section ) {
-			self::render_audit_section( $settings, $probes, $locked, $recovery );
+			self::render_audit_section( $settings, $probes, $effective_locked, $recovery );
 		} elseif ( 'network' === $section ) {
 			self::render_network_section();
 		} elseif ( 'security' === $section ) {
 			self::render_security_section( $settings, $sec_snapshot );
 		} elseif ( 'tools' === $section ) {
-			self::render_tools_section( $locked );
+			self::render_tools_section( $effective_locked );
 		} else {
 			\Wenpai_Admin_UI::card_open(
 				array(
@@ -568,6 +573,8 @@ final class DiagnoseView {
 			)
 		);
 		\Wenpai_Admin_UI::card_close();
+
+		AgentViewHelpers::render_diagnose_agent_tools( $locked );
 	}
 
 	/**
@@ -885,6 +892,8 @@ final class DiagnoseView {
 		);
 
 		\Wenpai_Admin_UI::card_close();
+
+		AgentViewHelpers::render_diagnose_agent_tools( $locked );
 	}
 
 	/**

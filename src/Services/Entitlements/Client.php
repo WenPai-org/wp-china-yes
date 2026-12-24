@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Services\Entitlements;
 
+use WenPai\ChinaYes\Core\CloudCompliance;
 use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Services\SiteBinding\ChallengeClient;
 use WP_Error;
@@ -247,9 +248,12 @@ final class Client {
 	 */
 	private function get( string $url, string $credential ) {
 		$request_id = self::new_id();
-		$headers    = array(
-			'Accept'       => 'application/json',
-			'X-Request-Id' => $request_id,
+		$headers    = array_merge(
+			array(
+				'Accept'       => 'application/json',
+				'X-Request-Id' => $request_id,
+			),
+			CloudCompliance::request_headers()
 		);
 		if ( '' !== $credential ) {
 			$headers[ self::AUTH_HEADER ] = 'Bearer ' . $credential;
@@ -266,6 +270,8 @@ final class Client {
 			$this->log_failure( 'Entitlements HTTP error.', $url, $request_id, 0 );
 			return self::unavailable();
 		}
+
+		CloudCompliance::ingest_response( $response );
 
 		$code = self::response_code( $response );
 		if ( $code < 200 || $code >= 300 ) {

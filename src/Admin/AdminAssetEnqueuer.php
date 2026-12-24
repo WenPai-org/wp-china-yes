@@ -30,6 +30,7 @@ final class AdminAssetEnqueuer {
 		'settings',
 		'diagnose',
 		'wizard',
+		'agent',
 	);
 
 	/**
