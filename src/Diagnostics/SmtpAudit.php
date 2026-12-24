@@ -119,7 +119,7 @@ final class SmtpAudit {
 			return array(
 				'id'             => 'smtp',
 				'label'          => $label,
-				'icon'           => 'mail',
+				'icon'           => 'inbox',
 				'configured'     => true,
 				'feimail_active' => $feimail_active,
 				'plugin'         => $matched_plugin,
@@ -158,7 +158,7 @@ final class SmtpAudit {
 		return array(
 			'id'             => 'smtp',
 			'label'          => $label,
-			'icon'           => 'mail',
+			'icon'           => 'inbox',
 			'configured'     => false,
 			'feimail_active' => false,
 			'plugin'         => '',

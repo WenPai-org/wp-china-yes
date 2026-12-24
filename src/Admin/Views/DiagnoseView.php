@@ -443,6 +443,7 @@ final class DiagnoseView {
 		if ( ! empty( $audit['smtp'] ) ) {
 			$smtp       = $audit['smtp'];
 			$smtp_ok    = ! empty( $smtp['configured'] );
+			$smtp_warn  = 'warn' === (string) ( $smtp['severity'] ?? '' );
 			$smtp_label = (string) ( $smtp['action_label'] ?? '' );
 			$smtp_url   = (string) ( $smtp['action_url'] ?? '' );
 			$smtp_ctl   = ( ! $smtp_ok && '' !== $smtp_label && '' !== $smtp_url )
@@ -457,10 +458,10 @@ final class DiagnoseView {
 				: '';
 			\Wenpai_Admin_UI::row(
 				array(
-					'icon'         => (string) ( $smtp['icon'] ?? 'mail' ),
+					'icon'         => (string) ( $smtp['icon'] ?? 'inbox' ),
 					'title'        => (string) ( $smtp['label'] ?? '' ),
-					'desc'         => $smtp_ok ? '' : (string) ( $smtp['detail'] ?? '' ),
-					'tip'          => $smtp_ok ? (string) ( $smtp['detail'] ?? '' ) : '',
+					'desc'         => $smtp_warn ? (string) ( $smtp['detail'] ?? '' ) : '',
+					'tip'          => $smtp_warn ? '' : (string) ( $smtp['detail'] ?? '' ),
 					'pill'         => array(
 						'text'  => (string) ( $smtp['pill'] ?? '' ),
 						'state' => (string) ( $smtp['status'] ?? 'mute' ),
