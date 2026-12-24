@@ -89,6 +89,10 @@ class ManifestStatusCardTest extends TestCase {
 		$html = ManifestStatusCard::render_html( $manifest, true );
 
 		$this->assertStringContainsString( 'data-wpcy-manifest-card="1"', $html );
+		$this->assertStringContainsString( '<details class="wenpai-fold', $html );
+		$this->assertStringNotContainsString( ' open><summary>', $html );
+		$this->assertStringContainsString( '镜像调度与安全清单', $html );
+		$this->assertStringContainsString( '主渠道（updates.wenpai.net） · 正常加速调度', $html );
 		$this->assertStringContainsString( '#2026112601', $html );
 		$this->assertStringContainsString( 'admincdn-test-2026-11', $html );
 		$this->assertStringContainsString( 'class_down:npm', $html );

@@ -72,7 +72,14 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '兼顾海内外访客，加速选项可按需细分线路。', $settings );
 		$this->assertStringContainsString( 'data-wpcy-apply-preset="1"', $settings );
 		$this->assertStringContainsString( '应用当前场景推荐', $settings );
+		$this->assertStringContainsString( 'data-wpcy-ui-prefs-card="1"', $settings );
+		$this->assertStringContainsString( '后台界面与菜单', $settings );
+		$this->assertStringContainsString( 'data-wpcy-ui-mode="1"', $settings );
 		$this->assertStringContainsString( 'admin_group_suite_menus', $settings );
+		$this->assertStringContainsString( 'data-wpcy-naming-mode="1"', $settings );
+		$this->assertStringContainsString( '品牌名称', $settings );
+		$this->assertStringContainsString( '功能名称', $settings );
+		$this->assertStringContainsString( 'data-wpcy-icon-mode="1"', $settings );
 		$this->assertStringNotContainsString( 'style="', $settings );
 
 		$features = $this->render_page( 'wpcy-features' );
@@ -82,9 +89,9 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '前后台语言分离', $features );
 		$this->assertStringContainsString( '资讯与公告源', $features );
 		$this->assertStringContainsString( '默认源来自 WPTEA', $features );
-		$this->assertStringContainsString( 'data-wpcy-naming-mode="1"', $features );
-		$this->assertStringContainsString( '品牌名称', $features );
-		$this->assertStringContainsString( '功能名称', $features );
+		$this->assertStringNotContainsString( 'data-wpcy-ui-mode="1"', $features );
+		$this->assertStringNotContainsString( 'data-wpcy-naming-mode="1"', $features );
+		$this->assertStringNotContainsString( 'data-wpcy-icon-mode="1"', $features );
 		$this->assertStringContainsString( '查看白标项', $features );
 		$this->assertStringNotContainsString( 'style="', $features );
 
@@ -157,6 +164,10 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( 'data-wpcy-tool="clear-transients"', $diagnose_tools );
 		$this->assertStringContainsString( 'data-wpcy-tool="toggle-maintenance"', $diagnose_tools );
 		$this->assertStringContainsString( 'data-wpcy-tool="site-snapshot"', $diagnose_tools );
+		$this->assertStringContainsString( 'data-wpcy-open-tools-card="1"', $diagnose_tools );
+		$this->assertStringContainsString( '站外开放诊断工具', $diagnose_tools );
+		$this->assertStringContainsString( 'WordPress 速度与字体体检', $diagnose_tools );
+		$this->assertStringContainsString( 'https://tools.modiqi.com/', $diagnose_tools );
 		$this->assertStringNotContainsString( 'style="', $diagnose_tools );
 
 		$wizard = $this->render_page( 'wpcy-onboarding' );
@@ -346,5 +357,60 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( 'WordPress 6.8.1 中文维护包说明', $widget_html );
 		$this->assertStringContainsString( '已替换默认慢速海外新闻源', $widget_html );
 		$this->assertStringNotContainsString( 'style="', $widget_html );
+	}
+
+	/**
+	 * ServicesView keeps the 3 built-in core cards pinned first and triage-sorts active companion cards
+	 * into attention (`bad`/`warn`) -> healthy (`ok`) -> muted/other stably.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_services_module_grid_triage_sorts_attention_companions_after_builtins(): void {
+		if ( ! function_exists( '\get_plugins' ) ) {
+			eval( // phpcs:ignore Squiz.PHP.Eval.Discouraged -- isolated process WP plugin registry stub for triage sort test.
+				'function get_plugins() {
+					return array(
+						"wpmind/wpmind.php" => array( "Version" => "2.0.0" ),
+						"wpsss/wpsss.php"   => array( "Version" => "1.5.0" ),
+						"wpslug/wpslug.php" => array( "Version" => "1.4.0" ),
+						"wpbee/wpbee.php"   => array( "Version" => "1.0.0" ),
+					);
+				}'
+			);
+		}
+		\WenPai\ChinaYes\Tests\Unit\Config\OptionStore::$options['active_plugins'] = array(
+			'wpmind/wpmind.php',
+			'wpsss/wpsss.php',
+			'wpslug/wpslug.php',
+			'wpbee/wpbee.php',
+		);
+
+		AdminStore::$hooks['wpcy_service_status'][] = static function ( $reports ): array {
+			$reports            = is_array( $reports ) ? $reports : array();
+			$reports['ai']      = array(
+				'pill'  => '运行中',
+				'state' => 'ok',
+			);
+			$reports['storage'] = array(
+				'pill'  => '待配置',
+				'state' => 'warn',
+			);
+			$reports['slug']    = array(
+				'pill'  => '未启用',
+				'state' => 'mute',
+			);
+			$reports['wpbee']   = array(
+				'pill'  => '待接入',
+				'state' => 'bad',
+			);
+			return $reports;
+		};
+
+		$services_html = $this->render_page( 'wpcy-services' );
+		preg_match_all( '/data-wpcy-core-card="([^"]+)"/', $services_html, $matches );
+		$order = $matches[1];
+
+		$this->assertSame( array( 'wporg', 'admincdn', 'cravatar', 'storage', 'wpbee', 'ai', 'slug' ), $order );
 	}
 }

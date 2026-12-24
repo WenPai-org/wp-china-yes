@@ -325,7 +325,7 @@ final class DiagnoseView {
 		} elseif ( 'security' === $section ) {
 			self::render_security_section( $settings, $sec_snapshot );
 		} elseif ( 'tools' === $section ) {
-			self::render_tools_section( $effective_locked );
+			self::render_tools_section( $settings, $effective_locked );
 		} else {
 			\Wenpai_Admin_UI::card_open(
 				array(
@@ -399,11 +399,78 @@ final class DiagnoseView {
 		);
 		foreach ( $audit['items'] as $item ) {
 			$row_control = '';
-			if ( 'conflicts' === $item['id'] && 'ok' !== $item['status'] && function_exists( 'admin_url' ) ) {
+			if ( 'wporg' === $item['id'] && ! $hide_brand ) {
 				$row_control = \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '查看冲突', 'wp-china-yes' ),
-						'href'    => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'env' ) ),
+						'label'   => __( '接口测试', 'wp-china-yes' ),
+						'href'    => OnlineToolLinks::wpcy_checker_url( 'wporg' ),
+						'target'  => '_blank',
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				);
+			} elseif ( 'public_assets' === $item['id'] && ! $hide_brand ) {
+				$row_control = \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '资源体检', 'wp-china-yes' ),
+						'href'    => OnlineToolLinks::link_auditor_url(),
+						'target'  => '_blank',
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				);
+			} elseif ( 'avatar' === $item['id'] && ! $hide_brand ) {
+				$row_control = \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '头像体检', 'wp-china-yes' ),
+						'href'    => OnlineToolLinks::cravatar_site_audit_url(),
+						'target'  => '_blank',
+						'variant' => 'ghost',
+						'size'    => 'sm',
+					)
+				);
+			} elseif ( 'conflicts' === $item['id'] ) {
+				if ( 'ok' !== $item['status'] ) {
+					$conflict_btns = array();
+					if ( function_exists( 'admin_url' ) ) {
+						$conflict_btns[] = \Wenpai_Admin_UI::button_html(
+							array(
+								'label'   => __( '查看冲突', 'wp-china-yes' ),
+								'href'    => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'env' ) ),
+								'variant' => 'ghost',
+								'size'    => 'sm',
+							)
+						);
+					}
+					if ( ! $hide_brand ) {
+						$conflict_btns[] = \Wenpai_Admin_UI::button_html(
+							array(
+								'label'   => __( 'adminCDN 工具', 'wp-china-yes' ),
+								'href'    => OnlineToolLinks::admincdn_lab_url( 'conflicts' ),
+								'target'  => '_blank',
+								'variant' => 'ghost',
+								'size'    => 'sm',
+							)
+						);
+					}
+					$row_control = implode( ' ', $conflict_btns );
+				} elseif ( ! $hide_brand ) {
+					$row_control = \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '工具箱', 'wp-china-yes' ),
+							'href'    => OnlineToolLinks::admincdn_lab_url( 'conflicts' ),
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					);
+				}
+			} elseif ( 'probes' === $item['id'] && ! $hide_brand ) {
+				$row_control = \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '节点测试', 'wp-china-yes' ),
+						'href'    => OnlineToolLinks::wpcy_checker_url( 'probes' ),
+						'target'  => '_blank',
 						'variant' => 'ghost',
 						'size'    => 'sm',
 					)
@@ -452,14 +519,10 @@ final class DiagnoseView {
 			);
 		}
 		if ( ! empty( $audit['smtp'] ) ) {
-			$smtp       = $audit['smtp'];
-			$smtp_ok    = ! empty( $smtp['configured'] );
-			$smtp_warn  = 'warn' === (string) ( $smtp['severity'] ?? '' );
-			$smtp_label = (string) ( $smtp['action_label'] ?? '' );
-			$smtp_url   = (string) ( $smtp['action_url'] ?? '' );
-			$smtp_ctl   = '';
-			if ( ! $hide_brand ) {
-				$smtp_ctl .= \Wenpai_Admin_UI::button_html(
+			$smtp      = $audit['smtp'];
+			$smtp_warn = 'warn' === (string) ( $smtp['severity'] ?? '' );
+			$smtp_ctl  = ! $hide_brand
+				? \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '发信检测', 'wp-china-yes' ),
 						'href'    => OnlineToolLinks::email_domain_checker_url(),
@@ -467,21 +530,8 @@ final class DiagnoseView {
 						'variant' => 'ghost',
 						'size'    => 'sm',
 					)
-				);
-			}
-			if ( ! $smtp_ok && '' !== $smtp_label && '' !== $smtp_url ) {
-				if ( '' !== $smtp_ctl ) {
-					$smtp_ctl .= ' ';
-				}
-				$smtp_ctl .= \Wenpai_Admin_UI::button_html(
-					array(
-						'label'   => $smtp_label,
-						'href'    => $smtp_url,
-						'variant' => 'ghost',
-						'size'    => 'sm',
-					)
-				);
-			}
+				)
+				: '';
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => (string) ( $smtp['icon'] ?? 'inbox' ),
@@ -543,6 +593,30 @@ final class DiagnoseView {
 					)
 				);
 			}
+		}
+		if ( ! $hide_brand ) {
+			\Wenpai_Admin_UI::row(
+				array(
+					'icon'         => 'tools',
+					'icon_html'    => BrandIcons::ui_svg( 'modiqi', 'wpcy-brand-svg wpcy-brand-svg--row' ),
+					'title'        => __( '莫蒂奇开放工具', 'wp-china-yes' ),
+					'tip'          => __( '提供 WordPress 速度与字体体检、DNS 与安全响应头、AI 爬虫与 llms.txt 等 70+ 免费在线站长工具。', 'wp-china-yes' ),
+					'pill'         => array(
+						'text'  => __( '70+ 工具', 'wp-china-yes' ),
+						'state' => 'mute',
+					),
+					'control_html' => \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '打开工具箱', 'wp-china-yes' ),
+							'href'    => OnlineToolLinks::with_utm( 'https://tools.modiqi.com/', 'diagnostics', 'modiqi_tools' ),
+							'target'  => '_blank',
+							'variant' => 'ghost',
+							'size'    => 'sm',
+						)
+					),
+					'attrs'        => array( 'data-wpcy-audit-item' => 'modiqi_tools' ),
+				)
+			);
 		}
 		WorkspaceSection::render_diagnose_row( $settings );
 		\Wenpai_Admin_UI::card_foot(
@@ -781,9 +855,12 @@ final class DiagnoseView {
 	 *
 	 * Consolidates low-level site maintenance actions moved out of Overview.
 	 *
-	 * @param bool $locked Whether subsite settings are network-locked.
+	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @param bool                 $locked   Whether subsite settings are network-locked.
 	 */
-	private static function render_tools_section( bool $locked ): void {
+	private static function render_tools_section( array $settings, bool $locked ): void {
+		$wl          = WhiteLabel::resolve( $settings );
+		$hide_brand  = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
 		$maint_on    = MaintenanceModule::is_enabled();
 		$maint_attrs = array(
 			'data-wpcy-tool'        => 'toggle-maintenance',
@@ -926,6 +1003,44 @@ final class DiagnoseView {
 		);
 
 		\Wenpai_Admin_UI::card_close();
+
+		if ( ! $hide_brand ) {
+			\Wenpai_Admin_UI::card_open(
+				array(
+					'title' => __( '站外开放诊断工具', 'wp-china-yes' ),
+					'tile'  => false,
+					'attrs' => array( 'data-wpcy-open-tools-card' => '1' ),
+				)
+			);
+			foreach ( OnlineToolLinks::modiqi_tools_catalog() as $tool ) {
+				$tool_brand_svg = '' !== $tool['brand']
+					? BrandIcons::ui_svg( $tool['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
+					: '';
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => $tool['icon'],
+						'icon_html'    => $tool_brand_svg,
+						'title'        => $tool['title'],
+						'tip'          => $tool['tip'],
+						'pill'         => array(
+							'text'  => __( '免费公开', 'wp-china-yes' ),
+							'state' => 'mute',
+						),
+						'control_html' => \Wenpai_Admin_UI::button_html(
+							array(
+								'label'   => $tool['btn_label'],
+								'href'    => $tool['href'],
+								'target'  => '_blank',
+								'variant' => 'ghost',
+								'size'    => 'sm',
+							)
+						),
+						'attrs'        => array( 'data-wpcy-open-tool' => $tool['id'] ),
+					)
+				);
+			}
+			\Wenpai_Admin_UI::card_close();
+		}
 
 		AgentViewHelpers::render_diagnose_agent_tools( $locked );
 	}

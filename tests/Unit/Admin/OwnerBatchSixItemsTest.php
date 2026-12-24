@@ -86,11 +86,14 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$disp_off = WhiteLabel::filter_display( array( 'brand' => '文派叶子' ), $settings );
 		$this->assertArrayNotHasKey( 'icon_style', $disp_off );
 
-		// Features page exposes 品牌图标风格 row without redundant 需授权 pill (OEM row below already shows it).
+		// Settings page exposes 品牌图标风格 row (moved from Features) without redundant 需授权 pill; Features OEM row shows 需授权.
+		$settings_off = $this->render_page( 'wpcy-connect', $settings );
+		$this->assertStringContainsString( '品牌图标风格', $settings_off );
+		$this->assertStringNotContainsString( '白标解锁', $settings_off );
+
 		$features_off = $this->render_page( 'wpcy-features', $settings );
-		$this->assertStringContainsString( '品牌图标风格', $features_off );
+		$this->assertStringNotContainsString( '品牌图标风格', $features_off );
 		$this->assertSame( 1, substr_count( $features_off, '需授权' ) );
-		$this->assertStringNotContainsString( '白标解锁', $features_off );
 		$this->assertStringContainsString( '建站机构 OEM', $features_off );
 		$this->assertStringNotContainsString( '配置白标', $features_off );
 

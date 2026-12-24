@@ -104,7 +104,7 @@ final class WorkspaceBridge {
 		} else {
 			$default = array(
 				'slug'            => 'weixiaoduo',
-				'name'            => __( '薇晓朵站点工作空间', 'wp-china-yes' ),
+				'name'            => __( '薇晓朵数字工作空间', 'wp-china-yes' ),
 				'tagline'         => __( '免费接入 2 站，提供站外巡检、状态页与长期托管入口', 'wp-china-yes' ),
 				'workspace_url'   => self::build_default_workspace_url(),
 				'status_page_url' => 'https://status.weixiaoduo.com',

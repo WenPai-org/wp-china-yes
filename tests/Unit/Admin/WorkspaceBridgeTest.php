@@ -56,7 +56,7 @@ class WorkspaceBridgeTest extends TestCase {
 		$html = (string) ob_get_clean();
 
 		$this->assertStringContainsString( '站点工作空间与增长服务', $html );
-		$this->assertStringContainsString( '薇晓朵站点工作空间', $html );
+		$this->assertStringContainsString( '薇晓朵数字工作空间', $html );
 		$this->assertStringContainsString( 'https://account.weixiaoduo.com/sites?source=wpcy', $html );
 		$this->assertStringContainsString( 'utm_source=wpcy_plugin&amp;utm_medium=services&amp;utm_content=workspace', $html );
 		$this->assertStringContainsString( 'https://modiqi.com?utm_source=wpcy_plugin&amp;utm_medium=services&amp;utm_content=modiqi_seo', $html );

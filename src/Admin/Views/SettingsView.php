@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\AgencyMode;
+use WenPai\ChinaYes\Admin\SuiteMenuHelper;
 use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Profile;
@@ -518,15 +519,18 @@ final class SettingsView {
 		if ( $network ) {
 			MultisiteUi::render_network_policy_card( $settings );
 		} else {
-			$suite_lbl = ( $wl['enabled'] && '' !== $wl['brand_name'] )
+			$is_minimal = UiMode::is_minimal( $settings );
+			$suite_lbl  = ( $wl['enabled'] && '' !== $wl['brand_name'] )
 				? $wl['brand_name']
 				: __( '文派', 'wp-china-yes' );
 			\Wenpai_Admin_UI::card_open(
 				array(
-					'title' => __( '后台菜单整理', 'wp-china-yes' ),
+					'title' => __( '后台界面与菜单', 'wp-china-yes' ),
 					'tile'  => false,
+					'attrs' => array( 'data-wpcy-ui-prefs-card' => '1' ),
 				)
 			);
+			AgentViewHelpers::render_mode_selector_row( $settings, $locked );
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'equalizer',
@@ -535,6 +539,51 @@ final class SettingsView {
 					'control_html' => KitUi::toggle_control( 'admin_group_suite_menus', $group_menus, $locked ),
 				)
 			);
+			if ( ! $is_minimal ) {
+				$naming_mode = SuiteMenuHelper::resolve_naming_mode( $settings );
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => 'layout',
+						'title'        => __( '插件菜单名称风格', 'wp-china-yes' ),
+						'tip'          => __( '切换全站文派插件的菜单显示名称：品牌名称显示文派系列短名（如叶子、素格、心思、智储），功能名称直观标注用途（如加速、别名、智能、存储）。开启全套白标时以自定义品牌名为准。', 'wp-china-yes' ),
+						'control_html' => \Wenpai_Admin_UI::seg_radio_html(
+							array(
+								'name'     => 'admin_menu_naming_mode',
+								'value'    => $naming_mode,
+								'label'    => __( '插件菜单名称风格', 'wp-china-yes' ),
+								'disabled' => $locked,
+								'items'    => array(
+									'brand'      => __( '品牌名称', 'wp-china-yes' ),
+									'functional' => __( '功能名称', 'wp-china-yes' ),
+								),
+								'attrs'    => array( 'data-wpcy-naming-mode' => '1' ),
+							)
+						),
+					)
+				);
+				$icon_can_switch = ! empty( $wl['enabled'] ) && ! $locked && ! $wl['locked'];
+				$icon_style_val  = $wl['enabled'] ? $wl['icon_style'] : 'brand';
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => 'image',
+						'title'        => __( '品牌图标风格', 'wp-china-yes' ),
+						'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
+						'control_html' => \Wenpai_Admin_UI::seg_radio_html(
+							array(
+								'name'     => 'wl_icon_style',
+								'value'    => $icon_style_val,
+								'label'    => __( '品牌图标风格', 'wp-china-yes' ),
+								'disabled' => ! $icon_can_switch,
+								'items'    => array(
+									'brand' => __( '品牌图标', 'wp-china-yes' ),
+									'font'  => __( '字体图标', 'wp-china-yes' ),
+								),
+								'attrs'    => array( 'data-wpcy-icon-mode' => '1' ),
+							)
+						),
+					)
+				);
+			}
 			$wl_url = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
 			if ( ! empty( $wl['enabled'] ) ) {
 				$agency_on  = ! empty( $wl['agency_mode'] );

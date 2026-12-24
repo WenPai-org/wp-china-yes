@@ -79,12 +79,13 @@ final class BrandIcons {
 	/**
 	 * Brands that use the steady `rounded` badge variant at 20–24px inside plugin cards/rows/grids.
 	 *
-	 * Brands with strong self-contained silhouettes (`wpcy`, `wpbridge`, `wpmind`, `bisheng`,
+	 * Brands with strong self-contained silhouettes (`wpcy`, `wpmind`, `bisheng`,
 	 * `wpbee`, `wapuu`) default to `mark`.
 	 *
 	 * @var list<string>
 	 */
 	private const ROUNDED_UI_BRANDS = array(
+		'wpbridge',
 		'windfonts',
 		'motucloud',
 		'cravatar',

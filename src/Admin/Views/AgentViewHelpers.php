@@ -63,6 +63,7 @@ final class AgentViewHelpers {
 				'href'    => $url,
 				'target'  => '_blank',
 				'variant' => 0 === $idx ? 'primary' : 'secondary',
+				'size'    => 'sm',
 			);
 		}
 
@@ -97,6 +98,7 @@ final class AgentViewHelpers {
 				'label'   => __( '切换回标准模式', 'wp-china-yes' ),
 				'type'    => 'button',
 				'variant' => 'secondary',
+				'size'    => 'sm',
 				'attrs'   => array( 'data-wpcy-switch-mode' => UiMode::MODE_STANDARD ),
 			);
 		}
@@ -145,6 +147,7 @@ final class AgentViewHelpers {
 					'label'   => __( '临时解锁 30 分钟', 'wp-china-yes' ),
 					'type'    => 'button',
 					'variant' => 'primary',
+					'size'    => 'sm',
 					'attrs'   => array( 'data-wpcy-agent-unlock' => '1' ),
 				),
 			);
@@ -153,6 +156,7 @@ final class AgentViewHelpers {
 					'label'   => __( '退出 Agent 模式', 'wp-china-yes' ),
 					'type'    => 'button',
 					'variant' => 'secondary',
+					'size'    => 'sm',
 					'attrs'   => array( 'data-wpcy-switch-mode' => UiMode::MODE_STANDARD ),
 				);
 			}
@@ -175,6 +179,7 @@ final class AgentViewHelpers {
 				'label'   => __( '立即恢复锁定', 'wp-china-yes' ),
 				'type'    => 'button',
 				'variant' => 'secondary',
+				'size'    => 'sm',
 				'attrs'   => array( 'data-wpcy-agent-relock' => '1' ),
 			),
 		);
@@ -183,6 +188,7 @@ final class AgentViewHelpers {
 				'label'   => __( '退出 Agent 模式', 'wp-china-yes' ),
 				'type'    => 'button',
 				'variant' => 'ghost',
+				'size'    => 'sm',
 				'attrs'   => array( 'data-wpcy-switch-mode' => UiMode::MODE_STANDARD ),
 			);
 		}

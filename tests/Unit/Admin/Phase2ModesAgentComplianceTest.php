@@ -89,7 +89,16 @@ final class Phase2ModesAgentComplianceTest extends TestCase {
 		$min_html = $this->render_page( 'wpcy', $settings );
 		$this->assertStringContainsString( 'data-wpcy-minimal-bar="1"', $min_html );
 		$this->assertStringContainsString( '切换回标准模式', $min_html );
+		$this->assertStringContainsString( 'btn-sm" data-wpcy-switch-mode="standard"', $min_html );
 		$this->assertStringNotContainsString( '精选推荐', $min_html );
+
+		// Minimal mode Settings card renders only the 2 essential rows (mode + menu grouping) and hides naming/icon style rows.
+		$min_settings_html = $this->render_page( 'wpcy-connect', $settings );
+		$this->assertStringContainsString( 'data-wpcy-ui-prefs-card="1"', $min_settings_html );
+		$this->assertStringContainsString( 'data-wpcy-ui-mode="1"', $min_settings_html );
+		$this->assertStringContainsString( 'admin_group_suite_menus', $min_settings_html );
+		$this->assertStringNotContainsString( 'data-wpcy-naming-mode="1"', $min_settings_html );
+		$this->assertStringNotContainsString( 'data-wpcy-icon-mode="1"', $min_settings_html );
 
 		// Constant WPCY_UI_MODE overrides persisted admin.ui_mode.
 		AdminStore::$hooks['wpcy_ui_mode_constant_override'][] = static function (): array {
@@ -203,12 +212,28 @@ final class Phase2ModesAgentComplianceTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-wpcy-agent-base="wpmind"', $oem_agent_html );
 		$this->assertStringNotContainsString( 'data-wpcy-agent-base="wpbee"', $oem_agent_html );
 
-		// Mode selector exists in Features -> 更多内置功能 and Wizard Step 1.
-		$std_settings = Defaults::settings();
-		$feat_html    = $this->render_page( 'wpcy-features', $std_settings );
-		$this->assertStringContainsString( 'data-wpcy-ui-mode="1"', $feat_html );
+		// Mode selector exists in Settings -> 后台界面与菜单 and Wizard Step 1 (moved out of Features).
+		$std_settings  = Defaults::settings();
+		$settings_html = $this->render_page( 'wpcy-connect', $std_settings );
+		$this->assertStringContainsString( 'data-wpcy-ui-prefs-card="1"', $settings_html );
+		$this->assertStringContainsString( 'data-wpcy-ui-mode="1"', $settings_html );
+		$this->assertStringContainsString( 'data-wpcy-naming-mode="1"', $settings_html );
+		$this->assertStringContainsString( 'data-wpcy-icon-mode="1"', $settings_html );
+		$feat_html = $this->render_page( 'wpcy-features', $std_settings );
+		$this->assertStringNotContainsString( 'data-wpcy-ui-mode="1"', $feat_html );
 		$wiz_html = $this->render_page( 'wpcy-onboarding', $std_settings );
 		$this->assertStringContainsString( 'data-wpcy-wizard-ui-mode="1"', $wiz_html );
+
+		// Agency OEM mode row remains accessible in Minimal Mode Settings card.
+		$oem_min                                       = Defaults::settings();
+		$oem_min['admin']['ui_mode']                   = UiMode::MODE_MINIMAL;
+		$oem_min['admin']['whitelabel']['enabled']     = true;
+		$oem_min['admin']['whitelabel']['agency_mode'] = false;
+		$oem_min_html                                  = $this->render_page( 'wpcy-connect', $oem_min );
+		$this->assertStringContainsString( 'data-wpcy-ui-mode="1"', $oem_min_html );
+		$this->assertStringContainsString( 'wl_agency_mode', $oem_min_html );
+		$this->assertStringNotContainsString( 'data-wpcy-naming-mode="1"', $oem_min_html );
+		$this->assertStringNotContainsString( 'data-wpcy-icon-mode="1"', $oem_min_html );
 	}
 
 	/**

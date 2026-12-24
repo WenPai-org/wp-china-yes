@@ -113,13 +113,14 @@ final class ManifestStatusCard {
 			array( 'data-wpcy-action' => 'client-probe-toggle' )
 		);
 
-		\Wenpai_Admin_UI::card_open(
-			array(
-				'title' => __( '镜像调度与安全清单', 'wp-china-yes' ),
-				'tile'  => false,
-				'attrs' => array( 'data-wpcy-manifest-card' => '1' ),
-			)
-		);
+		$has          = ! empty( $snap['has_manifest'] );
+		$source       = (string) ( $snap['active_source'] ?? 'static_fallback' );
+		$ks           = ! empty( $snap['kill_switch'] );
+		$source_label = self::source_label( $source, $has );
+		$ks_summary   = $ks ? __( '已暂停加速（直连官方源）', 'wp-china-yes' ) : __( '正常加速调度', 'wp-china-yes' );
+		$fold_summary = $source_label . ' · ' . $ks_summary;
+
+		ob_start();
 		\Wenpai_Admin_UI::status_list(
 			array(
 				'attrs' => array( 'data-wpcy-manifest-list' => '1' ),
@@ -129,7 +130,7 @@ final class ManifestStatusCard {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'refresh',
-				'state'        => ! empty( $snap['kill_switch'] ) ? 'bad' : '',
+				'state'        => $ks ? 'bad' : '',
 				'title'        => __( '同步安全清单', 'wp-china-yes' ),
 				'tip'          => __( '优先从主渠道获取并校验数字签名，异常时自动切换备用源或保留 7 天内本地缓存。', 'wp-china-yes' ),
 				'control_html' => \Wenpai_Admin_UI::button_html(
@@ -150,6 +151,36 @@ final class ManifestStatusCard {
 				'control_html' => $toggle_html,
 			)
 		);
+		$body_html = (string) ob_get_clean();
+
+		$fold_item = array(
+			'icon'      => 'shield-check',
+			'state'     => $ks ? 'bad' : '',
+			'title'     => __( '镜像调度与安全清单', 'wp-china-yes' ),
+			'desc'      => $fold_summary,
+			'open'      => false,
+			'body_html' => $body_html,
+		);
+		if ( $ks ) {
+			$fold_item['pill'] = array(
+				'label' => __( '已暂停加速', 'wp-china-yes' ),
+				'tone'  => 'bad',
+			);
+		}
+
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'tile'  => false,
+				'attrs' => array( 'data-wpcy-manifest-card' => '1' ),
+			)
+		);
+		$fold_html = \Wenpai_Admin_UI::fold_list_html(
+			array(
+				'items' => array( $fold_item ),
+			)
+		);
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit fold_list_html output.
+		echo $fold_html;
 		\Wenpai_Admin_UI::card_close();
 	}
 
