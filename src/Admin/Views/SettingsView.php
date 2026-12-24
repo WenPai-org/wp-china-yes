@@ -206,7 +206,7 @@ final class SettingsView {
 		);
 		$render_core_row(
 			'flash',
-			$wl_active ? __( '公共前端库加速', 'wp-china-yes' ) : __( '公共前端库加速（adminCDN）', 'wp-china-yes' ),
+			$wl_active ? __( '公共前端库加速', 'wp-china-yes' ) : __( 'adminCDN 公共前端库加速', 'wp-china-yes' ),
 			$wpstatic_on
 				? ( $wl_active
 					? __( '静态库托管与白名单规则已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )
@@ -234,7 +234,7 @@ final class SettingsView {
 		);
 		$render_core_row(
 			'sparkle',
-			__( '图标与免版权图库镜像', 'wp-china-yes' ),
+			$wl_active ? __( '图标与免版权图库', 'wp-china-yes' ) : __( 'MotuCloud 图标与免版权图库', 'wp-china-yes' ),
 			$wpphoto_on
 				? ( $wl_active
 					? __( '矢量图标与免版权配图检索已由独立插件接管；下方折叠高级区仅作停用后的回退配置。', 'wp-china-yes' )

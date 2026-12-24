@@ -421,6 +421,16 @@ body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select:di
 	color: var(--wenpai-ink-3);
 }
 
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-legal__issuer-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-legal__issuer-link:hover {
+	color: var(--wenpai-accent);
+	text-decoration: underline;
+}
+
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-intro {
 	margin: 0 0 var(--wenpai-space-3);
 	font-size: var(--wenpai-text-caption);
