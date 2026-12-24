@@ -96,24 +96,20 @@ final class WhiteLabelView {
 				: '';
 			$pillars    = array(
 				array(
-					'icon'  => 'sparkle',
-					'title' => __( '品牌与图标', 'wp-china-yes' ),
-					'desc'  => __( '品牌名、作者署名与字体图标', 'wp-china-yes' ),
+					'icon' => 'sparkle',
+					'desc' => __( '品牌名、作者署名与字体图标', 'wp-china-yes' ),
 				),
 				array(
-					'icon'  => 'layout',
-					'title' => __( '文档与公告', 'wp-china-yes' ),
-					'desc'  => __( '自有帮助、工单与客户公告源', 'wp-china-yes' ),
+					'icon' => 'layout',
+					'desc' => __( '自有帮助、工单与客户公告源', 'wp-china-yes' ),
 				),
 				array(
-					'icon'  => 'shield-check',
-					'title' => __( '代理商模式', 'wp-china-yes' ),
-					'desc'  => __( '专属密钥入口与自有推荐位', 'wp-china-yes' ),
+					'icon' => 'shield-check',
+					'desc' => __( '专属密钥入口与自有推荐位', 'wp-china-yes' ),
 				),
 				array(
-					'icon'  => 'tools',
-					'title' => __( '离线与锁定', 'wp-china-yes' ),
-					'desc'  => __( '72 小时离线缓存与常量锁定', 'wp-china-yes' ),
+					'icon' => 'tools',
+					'desc' => __( '72 小时离线缓存与常量锁定', 'wp-china-yes' ),
 				),
 			);
 
@@ -148,8 +144,7 @@ final class WhiteLabelView {
 				echo '<div class="wpcy-oem-feat">';
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
 				echo '<span class="wpcy-oem-feat__ico" aria-hidden="true">' . KitUi::kit_icon( $pillar['icon'] ) . '</span>';
-				echo '<div class="wpcy-oem-feat__t">' . esc_html( $pillar['title'] ) . '</div>';
-				echo '<div class="wpcy-oem-feat__d">' . esc_html( $pillar['desc'] ) . '</div>';
+				echo '<span class="wpcy-oem-feat__d">' . esc_html( $pillar['desc'] ) . '</span>';
 				echo '</div>';
 			}
 			echo '</div>';
