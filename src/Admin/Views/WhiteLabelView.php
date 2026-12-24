@@ -265,7 +265,7 @@ final class WhiteLabelView {
 						'icon'      => 'info',
 						'title'     => __( '部署锁定说明（wp-config.php）', 'wp-china-yes' ),
 						'desc'      => __( '交付客户站时可通过 PHP 常量固定白标参数，防止后台误改', 'wp-china-yes' ),
-						'body_html' => '<p class="meta">' . esc_html__( '在 wp-config.php 中定义 WPCY_WHITELABEL 为 true 可锁定白标开关，并支持 WPCY_WHITELABEL_NAME、WPCY_WHITELABEL_NEWS_URL、WPCY_WHITELABEL_HIDE_PROMO、WPCY_WHITELABEL_STUDIO_MODE、WPCY_WHITELABEL_WORKSPACE_URL、WPCY_WHITELABEL_STATUS_URL 与 WPCY_WHITELABEL_TICKET_URL、WPCY_WHITELABEL_ICON_STYLE、WPCY_WHITELABEL_AUTHOR_NAME、WPCY_WHITELABEL_AUTHOR_URI、WPCY_AGENCY_MODE、WPCY_AGENCY_KEY 与应急解锁 WPCY_AGENCY_UNLOCK 等常量。', 'wp-china-yes' ) . '</p>',
+						'body_html' => self::render_constants_reference_html(),
 					),
 				),
 			)
@@ -330,18 +330,73 @@ final class WhiteLabelView {
 				$effective_text
 			);
 
+		$clauses = array(
+			array(
+				__( '代码许可', 'wp-china-yes' ),
+				__( '本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 协议自由使用、修改与商用。', 'wp-china-yes' ),
+			),
+			array(
+				__( '品牌与商标', 'wp-china-yes' ),
+				__( '开源许可仅涵盖代码本身；「文派®」「墨图®」「WPCY®」等注册商标、图形标识与默认署名权受法律保护，未经商业白标（OEM）授权不得移除或替换为第三方品牌。', 'wp-china-yes' ),
+			),
+			array(
+				__( '云服务与分发', 'wp-china-yes' ),
+				__( '免费云端加速与更新服务仅面向终端站点提供，不适用于云厂商、主机托管机构及主机面板的批量预装分发；如需将本插件及生态组件封装至系统镜像或托管模板，须取得书面商业授权。', 'wp-china-yes' ),
+			),
+		);
+
 		echo '<div class="wpcy-oem-legal" data-wpcy-oem-legal="1">';
 		echo '<div class="wpcy-oem-legal__head">';
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
 		echo '<span class="wpcy-oem-legal__ico" aria-hidden="true">' . KitUi::kit_icon( 'shield-check' ) . '</span>';
-		echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与品牌商标声明', 'wp-china-yes' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与商标授权声明', 'wp-china-yes' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__hint">' . esc_html__( '启用白标许可后本声明自动隐藏', 'wp-china-yes' ) . '</span>';
 		echo '<a class="wpcy-oem-legal__link" href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">' . esc_html__( '用户协议 ↗', 'wp-china-yes' ) . '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wp-china-yes' ) . '</span></a>';
 		echo '</div>';
-		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 许可自由使用、修改及商用。开源许可仅及代码本身；「文派®」「墨图®」「WPCY®」等商标、图形标识及默认署名权利归属本公司，未经商业白标（OEM）授权不得移除或替换为第三方品牌。启用白标许可后本声明自动隐藏。', 'wp-china-yes' ) . '</p>';
+		echo '<dl class="wpcy-oem-legal__list">';
+		foreach ( $clauses as $clause ) {
+			echo '<div class="wpcy-oem-legal__row">';
+			echo '<dt class="wpcy-oem-legal__term">' . esc_html( $clause[0] ) . '</dt>';
+			echo '<dd class="wpcy-oem-legal__desc">' . esc_html( $clause[1] ) . '</dd>';
+			echo '</div>';
+		}
+		echo '</dl>';
 		echo '<div class="wpcy-oem-legal__foot">';
 		echo '<span class="wpcy-oem-legal__grant">' . esc_html( $grant_line ) . '</span>';
-		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '文派（广州）科技有限公司', 'wp-china-yes' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '服务与权利主体：文派（广州）科技有限公司 · 汉中菲比斯网络技术有限公司 · 莫蒂奇数字技术（苏州）有限公司', 'wp-china-yes' ) . '</span>';
 		echo '</div>';
 		echo '</div>';
+	}
+
+	/**
+	 * Render a structured 2-column wp-config.php constant reference table.
+	 *
+	 * @return string
+	 */
+	private static function render_constants_reference_html(): string {
+		$rows = array(
+			array( 'WPCY_WHITELABEL', __( '设为 true 锁定白标开关，后台转为只读', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_NAME', __( '自定义品牌名称（顶栏与菜单）', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_ICON_STYLE', __( '品牌图标风格（brand 或 font）', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_AUTHOR_NAME', __( '插件列表全局作者名称', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_AUTHOR_URI', __( '插件列表全局作者链接', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_NEWS_URL', __( '自定义概览公告源接口地址', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_HIDE_PROMO', __( '设为 true 隐藏概览左下推荐位', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_STUDIO_MODE', __( '设为 true 启用工作室交付卡模式', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_WORKSPACE_URL', __( '工作室工作空间入口地址', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_STATUS_URL', __( '客户状态页地址', 'wp-china-yes' ) ),
+			array( 'WPCY_WHITELABEL_TICKET_URL', __( '专属工单入口地址', 'wp-china-yes' ) ),
+			array( 'WPCY_AGENCY_MODE', __( '设为 true 隐藏侧栏菜单', 'wp-china-yes' ) ),
+			array( 'WPCY_AGENCY_KEY', __( '代理商隐身专属访问密钥', 'wp-china-yes' ) ),
+			array( 'WPCY_AGENCY_UNLOCK', __( '设为 true 应急恢复侧栏菜单', 'wp-china-yes' ) ),
+		);
+
+		$html  = '<p class="wpcy-const-intro">' . esc_html__( '在 wp-config.php 中定义以下常量即可固定参数，避免客户在后台误改：', 'wp-china-yes' ) . '</p>';
+		$html .= '<div class="wpcy-const-wrap"><table class="wpcy-const-table"><tbody>';
+		foreach ( $rows as $pair ) {
+			$html .= '<tr><td class="wpcy-const-table__name"><code>' . esc_html( $pair[0] ) . '</code></td><td class="wpcy-const-table__desc">' . esc_html( $pair[1] ) . '</td></tr>';
+		}
+		$html .= '</tbody></table></div>';
+		return $html;
 	}
 }

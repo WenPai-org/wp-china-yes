@@ -91,7 +91,7 @@ final class ConflictDetector {
 			'const'       => 'WPSTATIC_VERSION',
 			'name'        => '萌芽静态加速（WPStatic）',
 			'top'         => false,
-			'pages'       => array( 'wpstatic' ),
+			'pages'       => array( 'wpstatic', 'admincdn', 'wp-admincdn' ),
 			'installable' => false,
 			'url'         => 'https://wpcy.com/static',
 			'synergy'     => '核心静态文件托管与公共库白名单已由萌芽静态加速接管。',
@@ -326,7 +326,18 @@ final class ConflictDetector {
 			return true;
 		}
 		$active_map = self::active_plugin_slugs();
-		return isset( $active_map[ $slug ] );
+		if ( isset( $active_map[ $slug ] ) ) {
+			return true;
+		}
+		if ( 'wpstatic' === $slug ) {
+			if ( defined( 'ADMINCDN_VERSION' ) || isset( $active_map['admincdn'] ) || isset( $active_map['wp-admincdn'] ) ) {
+				return true;
+			}
+			if ( function_exists( 'apply_filters' ) && (bool) apply_filters( 'wpcy_admincdn_companion_active', false ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

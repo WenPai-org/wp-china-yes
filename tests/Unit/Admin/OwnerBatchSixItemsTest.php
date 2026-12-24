@@ -86,10 +86,10 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$disp_off = WhiteLabel::filter_display( array( 'brand' => '文派叶子' ), $settings );
 		$this->assertArrayNotHasKey( 'icon_style', $disp_off );
 
-		// Features page exposes 品牌图标风格 row with 需授权 pill when white-label is off.
+		// Features page exposes 品牌图标风格 row without redundant 需授权 pill (OEM row below already shows it).
 		$features_off = $this->render_page( 'wpcy-features', $settings );
 		$this->assertStringContainsString( '品牌图标风格', $features_off );
-		$this->assertStringContainsString( '需授权', $features_off );
+		$this->assertSame( 1, substr_count( $features_off, '需授权' ) );
 		$this->assertStringNotContainsString( '白标解锁', $features_off );
 		$this->assertStringContainsString( '建站机构 OEM', $features_off );
 		$this->assertStringNotContainsString( '配置白标', $features_off );
@@ -171,19 +171,56 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( 'wl_author_name', $wl_html );
 		$this->assertStringContainsString( 'wl_author_uri', $wl_html );
 
-		// Unentitled WhiteLabelView displays 建站机构 OEM title, marketing showcase, and verbatim GPLv3+ / trademark declaration.
+		// Unentitled WhiteLabelView displays 建站机构 OEM title, marketing showcase, and structured GPLv3+ / trademark / cloud-vendor declaration.
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
 		$wl_unentitled_html                            = $this->render_page( 'wpcy-features', Defaults::settings(), array( 'module' => 'whitelabel' ) );
 		$this->assertStringContainsString( '建站机构 OEM', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-showcase="1"', $wl_unentitled_html );
-		$this->assertStringContainsString( '开源许可与品牌商标声明', $wl_unentitled_html );
-		$this->assertStringContainsString( '依 GNU GPLv3+ 许可自由使用、修改及商用', $wl_unentitled_html );
+		$this->assertStringContainsString( '开源许可与商标授权声明', $wl_unentitled_html );
+		$this->assertStringContainsString( '依 GNU GPLv3+ 协议自由使用、修改与商用', $wl_unentitled_html );
 		$this->assertStringContainsString( '「文派®」「墨图®」「WPCY®」', $wl_unentitled_html );
 		$this->assertStringContainsString( '未经商业白标（OEM）授权不得移除或替换为第三方品牌', $wl_unentitled_html );
-		$this->assertStringContainsString( '启用白标许可后本声明自动隐藏。', $wl_unentitled_html );
+		$this->assertStringContainsString( '不适用于云厂商、主机托管机构及主机面板的批量预装分发', $wl_unentitled_html );
+		$this->assertStringContainsString( '封装至系统镜像或托管模板，须取得书面商业授权', $wl_unentitled_html );
+		$this->assertStringContainsString( '启用白标许可后本声明自动隐藏', $wl_unentitled_html );
 		$this->assertStringContainsString( '文派（广州）科技有限公司', $wl_unentitled_html );
+		$this->assertStringContainsString( '汉中菲比斯网络技术有限公司', $wl_unentitled_html );
+		$this->assertStringContainsString( '莫蒂奇数字技术（苏州）有限公司', $wl_unentitled_html );
 		$this->assertStringContainsString( '开源免费使用', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
+		$this->assertStringContainsString( 'class="wpcy-const-table"', $wl_unentitled_html );
+		$this->assertStringContainsString( '<code>WPCY_WHITELABEL</code>', $wl_unentitled_html );
+		$this->assertStringContainsString( '<code>WPCY_AGENCY_UNLOCK</code>', $wl_unentitled_html );
+
+		// Companion takeover pills use concise 2-char names by default and neutralize to 已加速 under OEM white-label.
+		OptionStore::$options['active_plugins'] = array(
+			'wpbridge/wpbridge.php',
+			'admincdn/admincdn.php',
+			'wpavatar/wpavatar.php',
+			'wpphoto/wpphoto.php',
+		);
+		$settings_takeover_html                 = $this->render_page( 'wpcy-connect', Defaults::settings() );
+		$this->assertStringContainsString( '已由云桥接管', $settings_takeover_html );
+		$this->assertStringContainsString( '已由萌芽接管', $settings_takeover_html );
+		$this->assertStringContainsString( '已由初认接管', $settings_takeover_html );
+		$this->assertStringContainsString( '已由墨图接管', $settings_takeover_html );
+		AdminStore::$hooks['wpcy_whitelabel_entitled']         = array(
+			static function () {
+				return true;
+			},
+		);
+		$wl_connect_settings                                   = Defaults::settings();
+		$wl_connect_settings['admin']['whitelabel']['enabled'] = true;
+		$settings_takeover_wl_html                             = $this->render_page( 'wpcy-connect', $wl_connect_settings );
+		$this->assertSame( 4, substr_count( $settings_takeover_wl_html, '已加速' ) );
+		$this->assertStringNotContainsString( '已由云桥接管', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( '已由萌芽接管', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( '已由初认接管', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( '已由墨图接管', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( 'adminCDN', $settings_takeover_wl_html );
+		$this->assertStringNotContainsString( 'Cravatar 公共头像加速', $settings_takeover_wl_html );
+		OptionStore::$options['active_plugins']        = array();
+		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array();
 
 		// When commercial white-label is entitled AND enabled, the declaration auto-hides.
 		AdminStore::$hooks['wpcy_whitelabel_entitled']        = array(
