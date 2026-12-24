@@ -371,6 +371,25 @@ body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select:di
 	color: var(--wenpai-ink-3);
 }
 
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-legal__foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wenpai-space-3);
+	flex-wrap: wrap;
+	margin-top: var(--wenpai-space-3);
+	padding-top: var(--wenpai-space-2-5);
+	border-top: 1px solid var(--wenpai-line-soft);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
+	color: var(--wenpai-ink-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-legal__issuer {
+	color: var(--wenpai-ink-2);
+}
+
 @media (max-width: 960px) {
 	.wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-features {
 		grid-template-columns: repeat(2, minmax(0, 1fr));

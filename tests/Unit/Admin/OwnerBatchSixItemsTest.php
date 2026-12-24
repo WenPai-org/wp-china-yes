@@ -180,6 +180,8 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '100% 无加密，遵循 GPLv3+ 协议开源', $wl_unentitled_html );
 		$this->assertStringContainsString( '文派®、墨图®、WPCY®', $wl_unentitled_html );
 		$this->assertStringContainsString( '请订购文派叶子商业白标（OEM）授权。', $wl_unentitled_html );
+		$this->assertStringContainsString( '文派（广州）科技有限公司', $wl_unentitled_html );
+		$this->assertStringContainsString( 'GPLv3+ 开源代码使用权', $wl_unentitled_html );
 		$this->assertStringContainsString( 'https://wpcy.com/agreement', $wl_unentitled_html );
 		$this->assertStringContainsString( 'wenpai-field--select', $wl_unentitled_html );
 		$this->assertStringContainsString( 'data-wpcy-oem-preview-fold="1"', $wl_unentitled_html );
