@@ -59,6 +59,7 @@ final class BrandIcons {
 		'wpbridge',
 		'wenpai',
 		'feibisi',
+		'weixiaoduo',
 		'motucloud',
 	);
 
@@ -88,6 +89,7 @@ final class BrandIcons {
 		'motucloud',
 		'cravatar',
 		'modiqi',
+		'weixiaoduo',
 	);
 
 	/**
@@ -122,6 +124,8 @@ final class BrandIcons {
 		'wptea'               => 'wptea',
 		'wenpai'              => 'wenpai',
 		'feibisi'             => 'feibisi',
+		'weixiaoduo'          => 'weixiaoduo',
+		'wxd'                 => 'weixiaoduo',
 		'motucloud'           => 'motucloud',
 		'motuicons'           => 'motucloud',
 		'wpphoto'             => 'motucloud',
