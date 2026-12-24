@@ -67,7 +67,7 @@
 				}
 				if (quotasEl && pubCnt > 0) {
 					const firstNum = quotasEl.querySelector('.wenpai-quota-item__num');
-					if (firstNum && /基础免费额度/.test(firstNum.textContent || '')) {
+					if (firstNum && /(?:基础)?免费额度/.test(firstNum.textContent || '')) {
 						firstNum.textContent = '近 7 日 ' + pubCnt + ' 次加速';
 					}
 				}

@@ -220,11 +220,11 @@ final class OverviewWidgets {
 			);
 			$filtered = apply_filters( 'wpcy_quota_items', $items, $context );
 			if ( is_array( $filtered ) ) {
-				$items = self::sanitize_quota_items( $filtered );
+				$items = $filtered;
 			}
 		}
 
-		return $items;
+		return self::sanitize_quota_items( $items );
 	}
 
 	/**
@@ -234,7 +234,14 @@ final class OverviewWidgets {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private static function sanitize_quota_items( array $raw ): array {
-		$clean = array();
+		$legacy_names  = array(
+			'文风中文字体分片服务' => __( 'Windfonts 字体分片服务', 'wp-china-yes' ),
+			'心思 AI 接口服务' => __( '文派心思 AI 接口服务', 'wp-china-yes' ),
+		);
+		$legacy_usages = array(
+			'基础免费额度生效中' => __( '免费额度生效中', 'wp-china-yes' ),
+		);
+		$clean         = array();
 		foreach ( $raw as $entry ) {
 			if ( ! is_array( $entry ) ) {
 				continue;
@@ -243,9 +250,16 @@ final class OverviewWidgets {
 			if ( '' === $name ) {
 				continue;
 			}
+			if ( isset( $legacy_names[ $name ] ) ) {
+				$name = $legacy_names[ $name ];
+			}
+			$usage = isset( $entry['usage'] ) ? sanitize_text_field( (string) $entry['usage'] ) : '';
+			if ( isset( $legacy_usages[ $usage ] ) ) {
+				$usage = $legacy_usages[ $usage ];
+			}
 			$row = array(
 				'name'  => $name,
-				'usage' => isset( $entry['usage'] ) ? sanitize_text_field( (string) $entry['usage'] ) : '',
+				'usage' => $usage,
 			);
 			if ( isset( $entry['id'] ) && is_string( $entry['id'] ) && '' !== $entry['id'] ) {
 				$row['id'] = sanitize_key( $entry['id'] );
