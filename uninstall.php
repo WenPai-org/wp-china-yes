@@ -182,6 +182,7 @@ function wpcy_uninstall_cron_hooks(): void {
 			'wpcy_sync_public_catalog',
 			'wpcy_binding_confirm',
 			'wpcy_usage_beacon',
+			'wpcy_install_register_sync',
 		);
 
 	foreach ( $hooks as $hook ) {

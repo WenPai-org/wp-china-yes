@@ -60,7 +60,7 @@ final class WhiteLabelView {
 				'title'      => __( '建站机构 OEM', 'wp-china-yes' ),
 				'back_url'   => $back_url,
 				'back_label' => __( '返回功能列表', 'wp-china-yes' ),
-				'lede'       => __( '将全站文派系列插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ),
+				'lede'       => $entitled ? __( '将全站文派系列插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ) : '',
 				'aside_html' => $aside_html,
 			)
 		);
@@ -96,32 +96,28 @@ final class WhiteLabelView {
 				: '';
 			$pillars    = array(
 				array(
-					'icon'  => 'sparkle',
-					'title' => __( '品牌署名与图标风格', 'wp-china-yes' ),
-					'desc'  => __( '替换顶栏品牌、侧栏菜单、插件作者署名，支持切换单色字体图标。', 'wp-china-yes' ),
+					'icon' => 'sparkle',
+					'desc' => __( '品牌名、作者署名与字体图标', 'wp-china-yes' ),
 				),
 				array(
-					'icon'  => 'layout',
-					'title' => __( '自有文档与公告源', 'wp-china-yes' ),
-					'desc'  => __( '自定义帮助中心、反馈工单、产品文档链接与概览页公告源。', 'wp-china-yes' ),
+					'icon' => 'layout',
+					'desc' => __( '自有帮助、工单与客户公告源', 'wp-china-yes' ),
 				),
 				array(
-					'icon'  => 'shield-check',
-					'title' => __( '代理商模式与推荐位', 'wp-china-yes' ),
-					'desc'  => __( '支持专属密钥隐藏后台菜单，概览推荐位可替换为你的运维服务。', 'wp-china-yes' ),
+					'icon' => 'shield-check',
+					'desc' => __( '专属密钥入口与自有推荐位', 'wp-china-yes' ),
 				),
 				array(
-					'icon'  => 'tools',
-					'title' => __( '离线缓存与常量锁定', 'wp-china-yes' ),
-					'desc'  => __( '支持 72 小时离线缓存保护，并可通过 wp-config.php 常量只读锁定。', 'wp-china-yes' ),
+					'icon' => 'tools',
+					'desc' => __( '72 小时离线缓存与常量锁定', 'wp-china-yes' ),
 				),
 			);
 
 			echo '<section class="card wpcy-oem-card" data-wpcy-oem-showcase="1">';
-			echo '<div class="wpcy-oem-hero">';
-			echo '<div class="wpcy-oem-hero__main">';
-			echo '<div class="wpcy-oem-hero__kicker">';
-			echo '<span class="wpcy-oem-hero__eyebrow">' . esc_html__( '商业白标授权', 'wp-china-yes' ) . '</span>';
+			echo '<div class="wpcy-oem-head">';
+			echo '<div class="wpcy-oem-head__copy">';
+			echo '<div class="wpcy-oem-kicker">';
+			echo '<span class="wpcy-oem-eyebrow">' . esc_html__( '商业白标授权', 'wp-china-yes' ) . '</span>';
 			$unentitled_pill = \Wenpai_Admin_UI::pill_html(
 				array(
 					'text'  => __( '未授权', 'wp-china-yes' ),
@@ -131,43 +127,26 @@ final class WhiteLabelView {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside pill_html.
 			echo $unentitled_pill;
 			echo '</div>';
-			echo '<h2 class="wpcy-oem-hero__title">' . esc_html__( '为建站服务商与企业站点，一套授权统一替换为自有品牌', 'wp-china-yes' ) . '</h2>';
-			echo '<p class="wpcy-oem-hero__desc">' . esc_html__( '全站文派插件同步自有品牌与支持入口，不影响加速与自动更新。', 'wp-china-yes' ) . '</p>';
-			echo '<div class="wpcy-oem-pillars">';
-			foreach ( $pillars as $pillar ) {
-				echo '<div class="wpcy-oem-pillar">';
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
-				echo '<span class="wpcy-oem-pillar__ico" aria-hidden="true">' . KitUi::kit_icon( $pillar['icon'] ) . '</span>';
-				echo '<div class="wpcy-oem-pillar__text">';
-				echo '<div class="wpcy-oem-pillar__t">' . esc_html( $pillar['title'] ) . '</div>';
-				echo '<div class="wpcy-oem-pillar__d">' . esc_html( $pillar['desc'] ) . '</div>';
-				echo '</div>';
-				echo '</div>';
-			}
+			echo '<h2 class="wpcy-oem-title">' . esc_html__( '用你的品牌，交付全站文派插件', 'wp-china-yes' ) . '</h2>';
+			echo '<p class="wpcy-oem-desc">' . esc_html__( '一次配置同步全站品牌名称、图标风格、文档入口与作者署名，不影响加速与更新。', 'wp-china-yes' ) . '</p>';
 			echo '</div>';
-			echo '</div>';
-			echo '<aside class="wpcy-oem-hero__aside">';
-			echo '<div class="wpcy-oem-aside__eyebrow">' . esc_html__( '授权状态', 'wp-china-yes' ) . '</div>';
-			echo '<div class="wpcy-oem-aside__title">' . esc_html__( '当前站点尚未关联白标授权', 'wp-china-yes' ) . '</div>';
-			echo '<p class="wpcy-oem-aside__desc">' . esc_html__( '开通后绑定本站，即可编辑下方全部定制项。', 'wp-china-yes' ) . '</p>';
-			echo '<div class="wpcy-oem-aside__actions">';
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside button_html.
-			echo $primary_bt;
+			echo '<div class="wpcy-oem-actions">';
 			if ( '' !== $bind_bt ) {
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside button_html.
 				echo $bind_bt;
 			}
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside button_html.
+			echo $primary_bt;
 			echo '</div>';
-			echo '</aside>';
 			echo '</div>';
-			echo '<div class="wpcy-oem-legal">';
-			echo '<div class="wpcy-oem-legal__head">';
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
-			echo '<span class="wpcy-oem-legal__ico" aria-hidden="true">' . KitUi::kit_icon( 'shield-check' ) . '</span>';
-			echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与品牌商标声明', 'wp-china-yes' ) . '</span>';
-			echo '<a class="wpcy-oem-legal__link" href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">' . esc_html__( '用户协议 ↗', 'wp-china-yes' ) . '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wp-china-yes' ) . '</span></a>';
-			echo '</div>';
-			echo '<p class="wpcy-oem-legal__body">' . esc_html__( '文派叶子（WPCY.COM）及文派开源生态全部 WordPress 产品功能代码均 100% 无加密，遵循 GPLv3+ 协议开源，任何个人与机构均可自由使用、修改与商用；开源许可仅涵盖代码使用权，文派®、墨图®、WPCY® 及生态各组件名称、图形标识与默认品牌署名受中国与国际商标与品牌规范保护。如需为客户交付替换品牌名、图标风格、作者署名、服务链接等自定义品牌功能，请订购文派叶子商业白标（OEM）授权。', 'wp-china-yes' ) . '</p>';
+			echo '<div class="wpcy-oem-features">';
+			foreach ( $pillars as $pillar ) {
+				echo '<div class="wpcy-oem-feat">';
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
+				echo '<span class="wpcy-oem-feat__ico" aria-hidden="true">' . KitUi::kit_icon( $pillar['icon'] ) . '</span>';
+				echo '<span class="wpcy-oem-feat__d">' . esc_html( $pillar['desc'] ) . '</span>';
+				echo '</div>';
+			}
 			echo '</div>';
 			echo '</section>';
 		} elseif ( $wl['locked'] ) {
@@ -305,6 +284,64 @@ final class WhiteLabelView {
 			);
 		}
 		echo '</form>';
+		if ( ! $entitled ) {
+			self::render_legal_notice();
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * Render the quiet open-source license, trademark, and per-site grant footer.
+	 *
+	 * Automatically hidden once commercial white-label license is active.
+	 */
+	private static function render_legal_notice(): void {
+		$site_host = '';
+		if ( function_exists( 'home_url' ) ) {
+			$raw_url = (string) home_url();
+			$parsed  = function_exists( 'wp_parse_url' ) ? wp_parse_url( $raw_url, PHP_URL_HOST ) : parse_url( $raw_url, PHP_URL_HOST ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- fallback when wp_parse_url stub absent.
+			if ( is_string( $parsed ) && '' !== $parsed ) {
+				$site_host = $parsed;
+			}
+		}
+
+		$effective_text = __( '自启用起生效', 'wp-china-yes' );
+		if ( function_exists( 'get_option' ) ) {
+			$installed_raw = get_option( 'wpcy_installed_at', '' );
+			if ( is_string( $installed_raw ) && preg_match( '/^(\d{4}-\d{2}-\d{2})/', $installed_raw, $m ) ) {
+				$effective_text = sprintf(
+					/* translators: %s: installation date (YYYY-MM-DD) */
+					__( '自 %s 起生效', 'wp-china-yes' ),
+					$m[1]
+				);
+			}
+		}
+
+		$grant_line = '' !== $site_host
+			? sprintf(
+				/* translators: 1: site domain, 2: effective date text */
+				__( '授予站点 %1$s：开源免费使用（%2$s）', 'wp-china-yes' ),
+				$site_host,
+				$effective_text
+			)
+			: sprintf(
+				/* translators: %s: effective date text */
+				__( '当前站点授权：开源免费使用（%s）', 'wp-china-yes' ),
+				$effective_text
+			);
+
+		echo '<div class="wpcy-oem-legal" data-wpcy-oem-legal="1">';
+		echo '<div class="wpcy-oem-legal__head">';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- safe SVG from kit_icon.
+		echo '<span class="wpcy-oem-legal__ico" aria-hidden="true">' . KitUi::kit_icon( 'shield-check' ) . '</span>';
+		echo '<span class="wpcy-oem-legal__title">' . esc_html__( '开源许可与品牌商标声明', 'wp-china-yes' ) . '</span>';
+		echo '<a class="wpcy-oem-legal__link" href="https://wpcy.com/agreement" target="_blank" rel="noopener noreferrer">' . esc_html__( '用户协议 ↗', 'wp-china-yes' ) . '<span class="screen-reader-text">' . esc_html__( '（在新标签页打开）', 'wp-china-yes' ) . '</span></a>';
+		echo '</div>';
+		echo '<p class="wpcy-oem-legal__body">' . esc_html__( '本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 许可自由使用、修改及商用。开源许可仅及代码本身；「文派®」「墨图®」「WPCY®」等商标、图形标识及默认署名权利归属本公司，未经商业白标（OEM）授权不得移除或替换为第三方品牌。启用白标许可后本声明自动隐藏。', 'wp-china-yes' ) . '</p>';
+		echo '<div class="wpcy-oem-legal__foot">';
+		echo '<span class="wpcy-oem-legal__grant">' . esc_html( $grant_line ) . '</span>';
+		echo '<span class="wpcy-oem-legal__issuer">' . esc_html__( '文派（广州）科技有限公司', 'wp-china-yes' ) . '</span>';
+		echo '</div>';
 		echo '</div>';
 	}
 }

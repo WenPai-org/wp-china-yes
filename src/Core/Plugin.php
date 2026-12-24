@@ -83,6 +83,7 @@ final class Plugin {
 		PublicCatalog::CRON_HOOK,
 		SiteBindingModule::CRON_HOOK,
 		SuiteTelemetry::CRON_HOOK,
+		InstallRegistration::CRON_HOOK,
 	);
 
 	/**
@@ -349,6 +350,10 @@ final class Plugin {
 	 */
 	public function run(): void {
 		$this->registry->boot( $this->environment->context() );
+		if ( function_exists( 'add_action' ) ) {
+			add_action( 'admin_init', array( InstallRegistration::class, 'on_admin_init' ), 20 );
+			add_action( InstallRegistration::CRON_HOOK, array( InstallRegistration::class, 'on_cron_sync' ) );
+		}
 	}
 
 	/**
@@ -391,10 +396,10 @@ final class Plugin {
 			return;
 		}
 		$existing = get_option( 'wpcy_installed_at', '' );
-		if ( is_string( $existing ) && '' !== $existing ) {
-			return;
+		if ( ! is_string( $existing ) || '' === $existing ) {
+			update_option( 'wpcy_installed_at', gmdate( 'Y-m-d\TH:i:s\Z' ), false );
 		}
-		update_option( 'wpcy_installed_at', gmdate( 'Y-m-d\TH:i:s\Z' ), false );
+		InstallRegistration::schedule_if_needed();
 	}
 
 	/**

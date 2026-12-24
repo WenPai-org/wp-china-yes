@@ -14,6 +14,7 @@ use PHPUnit\Framework\TestCase;
 use WenPai\ChinaYes\Admin\Announcements\AnnouncementsModule;
 use WenPai\ChinaYes\Connectivity\PublicAssets\Manifest;
 use WenPai\ChinaYes\Connectivity\PublicAssets\SlowResourceRuleset;
+use WenPai\ChinaYes\Core\InstallRegistration;
 use WenPai\ChinaYes\Core\Plugin;
 use WenPai\ChinaYes\Core\SuiteTelemetry;
 use WenPai\ChinaYes\Diagnostics\DiagnosticsModule;
@@ -83,6 +84,7 @@ class PluginDeactivateTest extends TestCase {
 			'wpcy_sync_public_catalog',
 			'wpcy_binding_confirm',
 			'wpcy_usage_beacon',
+			'wpcy_install_register_sync',
 		);
 
 		$this->assertSame( $expected, Plugin::CRON_HOOKS );
@@ -96,6 +98,7 @@ class PluginDeactivateTest extends TestCase {
 				PublicCatalog::CRON_HOOK,
 				SiteBindingModule::CRON_HOOK,
 				SuiteTelemetry::CRON_HOOK,
+				InstallRegistration::CRON_HOOK,
 			),
 			Plugin::CRON_HOOKS
 		);
