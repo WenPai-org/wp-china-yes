@@ -81,7 +81,7 @@ trait AgentViewHelpersToolsTrait {
 			array(
 				'icon'         => 'download',
 				'title'        => __( '导出 Agent 审计日志', 'wp-china-yes' ),
-				'tip'          => __( '导出最近最多 100 条 Agent 建议、变更、审批与回滚记录，自动排除所有密钥与隐私信息，可用于排错或客户交付凭证。', 'wp-china-yes' ),
+				'tip'          => __( '导出最近最多 100 条 Agent 建议、变更、审批与回滚记录，自动排除所有密钥与敏感凭据，可用于排错或客户交付凭证。', 'wp-china-yes' ),
 				'pill'         => array(
 					'text'  => sprintf(
 						/* translators: %d: audit log count */

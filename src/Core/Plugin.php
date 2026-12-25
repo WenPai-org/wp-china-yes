@@ -347,7 +347,7 @@ final class Plugin {
 		$registry->add( new ServiceProvisioningModule( $config, $logger ) );
 		$entitlements = new EntitlementsModule( $config, $logger );
 		$registry->add( new AppsModule( null, null, new CachedEntitlements( $entitlements ), null, $logger ) );
-		$registry->add( new RestModule( $config, $checker, null, $counters, $events, $manifest ) );
+		$registry->add( new RestModule( $config, $checker, null, $counters, $events, $manifest, $logger ) );
 		$registry->add( new AdminModule( $config ) );
 		$registry->add( new MaintenanceModule( $config ) );
 		$registry->add( $entitlements );

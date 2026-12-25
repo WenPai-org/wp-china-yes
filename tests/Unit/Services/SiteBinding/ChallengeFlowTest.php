@@ -75,9 +75,10 @@ class ChallengeFlowTest extends TestCase {
 		$this->assertSame( 200, $empty->get_status() );
 		$this->assertSame(
 			array(
-				'status'    => 'unbound',
-				'site_hash' => null,
-				'bound_at'  => null,
+				'status'     => 'unbound',
+				'site_hash'  => null,
+				'bound_at'   => null,
+				'last_error' => null,
 			),
 			$empty->get_data()
 		);
@@ -176,9 +177,13 @@ class ChallengeFlowTest extends TestCase {
 		$this->queue_json( array( 'revoked' => true ) );
 		$revoked = $module->revoke();
 		$this->assertSame( 'revoked', $revoked['status'] );
+		$this->assertNull( $revoked['site_hash'] );
+		$this->assertNull( $revoked['bound_at'] );
 		$stored = get_option( Schema::SITE_IDENTITY );
 		$this->assertNull( $stored['binding']['credential'] );
 		$this->assertNull( $stored['binding']['challenge_id'] );
+		$this->assertNull( $stored['binding']['site_hash'] );
+		$this->assertNull( $stored['binding']['bound_at'] );
 
 		$revoke_req = null;
 		foreach ( BindingStore::$requests as $row ) {
@@ -296,5 +301,88 @@ class ChallengeFlowTest extends TestCase {
 		}
 
 		$this->assertSame( 'failed', $module->snapshot()['status'] );
+		$this->assertIsArray( $module->snapshot()['last_error'] );
+		$this->assertSame( 'wpcy_binding_start_failed', $module->snapshot()['last_error']['code'] );
+	}
+
+	/**
+	 * Localhost and private hosts fail fast with 400 wpcy_binding_local_site and zero HTTP requests.
+	 */
+	public function test_start_rejects_local_or_private_host_with_400() {
+		$module = $this->module();
+		foreach ( array( 'http://localhost:8888', 'http://127.0.0.1:8080', 'http://192.168.1.50', 'https://dev.local', 'https://example.test' ) as $url ) {
+			BindingStore::$site_url = $url;
+			BindingStore::$requests = array();
+			$result                 = $module->start();
+			$this->assertInstanceOf( WP_Error::class, $result, 'Expected rejection for ' . $url );
+			$this->assertSame( 'wpcy_binding_local_site', $result->get_error_code() );
+			$this->assertSame( 400, $result->get_error_data()['status'] );
+			$this->assertSame( array(), BindingStore::$requests );
+		}
+
+		// Filter override allows local host explicitly when requested.
+		BindingStore::$site_url = 'http://localhost:8888';
+		add_filter(
+			'wpcy_binding_allow_local_host',
+			static function (): bool {
+				return true;
+			}
+		);
+		$this->queue_json( $this->start_fixture );
+		$this->queue_json( $this->confirm_fixture );
+		$allowed = $module->start();
+		$this->assertIsArray( $allowed );
+		$this->assertSame( 'bound', $allowed['status'] );
+	}
+
+	/**
+	 * Expired challenge in cron_confirm() marks failed immediately without waiting 10 retries, and persists last_error.
+	 */
+	public function test_cron_confirm_marks_failed_immediately_when_challenge_expired() {
+		$module = $this->module();
+		$this->queue_json( $this->start_fixture );
+		$started = $module->start();
+		$this->assertIsArray( $started );
+		$this->assertSame( 'pending', $started['status'] );
+		$this->assertIsArray( $started['last_error'] );
+		$this->assertSame( 'wpcy_binding_start_failed', $started['last_error']['code'] );
+
+		// Expire the challenge transient.
+		$key                           = SiteBindingModule::TRANSIENT_PREFIX . $this->start_fixture['challenge_id'];
+		RestStore::$transients[ $key ] = array(
+			'challenge_token' => $this->start_fixture['challenge_token'],
+			'expires_at'      => '2020-01-01T00:00:00Z',
+		);
+
+		$module->cron_confirm();
+		$snap = $module->snapshot();
+		$this->assertSame( 'failed', $snap['status'] );
+		$this->assertIsArray( $snap['last_error'] );
+		$this->assertSame( 'wpcy_binding_not_pending', $snap['last_error']['code'] );
+		$this->assertSame( array(), BindingStore::$cron );
+	}
+
+	/**
+	 * BindingController enforces multisite allow_site_override=false lock on start and delete.
+	 */
+	public function test_binding_controller_enforces_multisite_network_lock() {
+		OptionStore::$multisite                                = true;
+		RestStore::$caps['manage_network_options']             = false;
+		OptionStore::$site_options[ Schema::NETWORK_SETTINGS ] = array(
+			'schema_version'      => 2,
+			'allow_site_override' => false,
+		);
+		$repo       = new Repository();
+		$controller = new BindingController( $repo );
+
+		$start_res = $controller->start( new WP_REST_Request() );
+		$this->assertInstanceOf( WP_Error::class, $start_res );
+		$this->assertSame( 'wpcy_network_locked', $start_res->get_error_code() );
+		$this->assertSame( 403, $start_res->get_error_data()['status'] );
+
+		$del_res = $controller->delete_item( new WP_REST_Request() );
+		$this->assertInstanceOf( WP_Error::class, $del_res );
+		$this->assertSame( 'wpcy_network_locked', $del_res->get_error_code() );
+		$this->assertSame( 403, $del_res->get_error_data()['status'] );
 	}
 }

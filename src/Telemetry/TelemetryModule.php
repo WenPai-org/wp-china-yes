@@ -10,10 +10,14 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Telemetry;
 
+use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Repository;
+use WenPai\ChinaYes\Core\EcoServices;
 use WenPai\ChinaYes\Core\Environment;
+use WenPai\ChinaYes\Core\InstallRegistration;
 use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Core\Module;
+use WenPai\ChinaYes\Core\SuiteTelemetry;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -125,13 +129,19 @@ final class TelemetryModule implements Module {
 	}
 
 	/**
-	 * Schedule the first run with a 0–6h jitter when none is pending.
+	 * Schedule the first run with a 0–6h jitter when reporting is enabled and none is pending.
 	 *
 	 * Runs on init, after pluggable.php.
 	 *
 	 * @since 4.0.0
 	 */
 	public function ensure_scheduled(): void {
+		if ( ! $this->is_reporting_allowed() ) {
+			if ( function_exists( 'wp_clear_scheduled_hook' ) && wp_next_scheduled( self::CRON_HOOK ) ) {
+				wp_clear_scheduled_hook( self::CRON_HOOK );
+			}
+			return;
+		}
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			$delay = wp_rand( 0, 6 * HOUR_IN_SECONDS );
 			wp_schedule_single_event( time() + $delay, self::CRON_HOOK );
@@ -144,6 +154,13 @@ final class TelemetryModule implements Module {
 	 * @since 4.0.0
 	 */
 	public function send_report(): void {
+		if ( ! $this->is_reporting_allowed() ) {
+			if ( function_exists( 'wp_clear_scheduled_hook' ) && wp_next_scheduled( self::CRON_HOOK ) ) {
+				wp_clear_scheduled_hook( self::CRON_HOOK );
+			}
+			return;
+		}
+
 		$today     = gmdate( 'Y-m-d' );
 		$last_sent = get_transient( 'wpcy_telemetry_last_sent' );
 		if ( $last_sent === $today ) {
@@ -209,6 +226,47 @@ final class TelemetryModule implements Module {
 	 */
 	public function deactivate(): void {
 		wp_clear_scheduled_hook( self::CRON_HOOK );
+	}
+
+	/**
+	 * Whether compatibility telemetry reporting is allowed under offline, opt-out, white-label, and host rules.
+	 *
+	 * @return bool
+	 */
+	private function is_reporting_allowed(): bool {
+		if ( EcoServices::is_offline_mode() ) {
+			return false;
+		}
+		if ( ! SuiteTelemetry::is_opted_in() ) {
+			return false;
+		}
+
+		$settings = $this->config instanceof Repository && function_exists( 'get_option' )
+			? $this->config->all()
+			: array();
+		$wl       = WhiteLabel::resolve( $settings );
+		if ( ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ) ) {
+			return false;
+		}
+
+		$allow_local = function_exists( 'apply_filters' )
+			&& (bool) apply_filters( 'wpcy_telemetry_allow_local_host', false );
+		if ( ! $allow_local && function_exists( 'home_url' ) ) {
+			$home_url = (string) home_url();
+			if ( '' !== trim( $home_url ) ) {
+				$parts = function_exists( 'wp_parse_url' )
+					? wp_parse_url( $home_url )
+					: parse_url( $home_url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- unit bootstrap fallback.
+				$host  = is_array( $parts ) && isset( $parts['host'] )
+					? strtolower( trim( (string) $parts['host'] ) )
+					: '';
+				if ( '' !== $host && InstallRegistration::is_local_or_private_host( $host ) ) {
+					return false;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	/**

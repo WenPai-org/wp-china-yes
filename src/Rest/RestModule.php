@@ -14,6 +14,7 @@ use WenPai\ChinaYes\Admin\RecoveryPage;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Connectivity\PublicAssets\Manifest;
 use WenPai\ChinaYes\Core\Environment;
+use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Core\Module;
 use WenPai\ChinaYes\Diagnostics\Checker;
 use WenPai\ChinaYes\Stats\Counters;
@@ -80,6 +81,13 @@ final class RestModule implements Module {
 	private ?Manifest $manifest;
 
 	/**
+	 * Kernel logger.
+	 *
+	 * @var Logger|null
+	 */
+	private ?Logger $logger;
+
+	/**
 	 * Constructor. Does not register hooks.
 	 *
 	 * @since 4.0.0
@@ -90,13 +98,15 @@ final class RestModule implements Module {
 	 * @param Counters|null     $counters      Daily counters.
 	 * @param Events|null       $events        Event log.
 	 * @param Manifest|null     $manifest      Signed mirror manifest client.
+	 * @param Logger|null       $logger        Failure sink.
 	 */
-	public function __construct( Repository $repository, $checker = null, $recovery_page = null, $counters = null, $events = null, ?Manifest $manifest = null ) {
+	public function __construct( Repository $repository, $checker = null, $recovery_page = null, $counters = null, $events = null, ?Manifest $manifest = null, ?Logger $logger = null ) {
 		$this->repository    = $repository;
 		$this->recovery_page = $recovery_page instanceof RecoveryPage ? $recovery_page : null;
 		$this->counters      = $counters instanceof Counters ? $counters : null;
 		$this->events        = $events instanceof Events ? $events : null;
 		$this->manifest      = $manifest;
+		$this->logger        = $logger;
 		$this->checker       = $checker instanceof Checker
 			? $checker
 			: new Checker( null, null, null, $repository, null, $this->events() );

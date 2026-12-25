@@ -37,6 +37,7 @@ trait ProviderServiceHelpersTrait {
 			'name'            => $name,
 			'status'          => $status,
 			'connection'      => $item['connection'],
+			'bridge_managed'  => UpdateBridge::wpbridge_manages_provider( $id ),
 			'email_masked'    => $item['email_masked'],
 			'connected_at'    => $item['connected_at'],
 			'last_checked_at' => $item['last_checked_at'],

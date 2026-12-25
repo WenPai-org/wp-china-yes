@@ -50,7 +50,7 @@ final class ProvisioningClient {
 	 *
 	 * @since 4.1.0
 	 */
-	public const TIMEOUT_REVOKE = 5;
+	public const TIMEOUT_REVOKE = 3;
 
 	/**
 	 * Kernel logger. Null skips log lines.

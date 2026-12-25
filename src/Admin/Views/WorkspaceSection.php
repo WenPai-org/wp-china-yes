@@ -115,20 +115,45 @@ final class WorkspaceSection {
 			return;
 		}
 
-		$status    = WorkspaceBridge::status();
-		$connected = is_array( $status ) && ! empty( $status['connected'] );
-		$target    = self::resolve_workspace_url( $provider, $status, 'diagnostics' );
+		$status     = WorkspaceBridge::status();
+		$connected  = is_array( $status ) && ! empty( $status['connected'] );
+		$state      = is_array( $status ) ? (string) $status['state'] : '';
+		$needs_conn = ! $connected && is_array( $status ) && in_array( $state, array( 'pending', 'degraded' ), true );
+		$manage_url = is_array( $status ) ? (string) $status['manage_url'] : '';
+		$target     = self::resolve_workspace_url( $provider, $status, 'diagnostics' );
 
-		$pill_text  = $connected ? (string) $status['state_label'] : __( '站外可选', 'wp-china-yes' );
-		$pill_state = $connected ? self::map_pill_state( (string) $status['state'] ) : 'mute';
+		if ( $connected ) {
+			$pill_text  = (string) $status['state_label'];
+			$pill_state = self::map_pill_state( $state );
+			$tip_text   = '' !== (string) $status['summary']
+				? (string) $status['summary']
+				: __( '本地体检仅覆盖当前 WordPress 实例；接入站外工作空间可获得宕机监测、状态页与维护留档。', 'wp-china-yes' );
+		} elseif ( $needs_conn ) {
+			$pill_text  = '' !== (string) $status['state_label']
+				? (string) $status['state_label']
+				: ( 'degraded' === $state ? __( '需重连', 'wp-china-yes' ) : __( '待接入', 'wp-china-yes' ) );
+			$pill_state = 'warn';
+			$tip_text   = '' !== (string) $status['summary']
+				? (string) $status['summary']
+				: __( '站外托管连接尚未就绪或需要重新验证，请前往连接设置完成配对。', 'wp-china-yes' );
+		} else {
+			$pill_text  = __( '站外可选', 'wp-china-yes' );
+			$pill_state = 'mute';
+			$tip_text   = __( '本地体检仅覆盖当前 WordPress 实例；接入站外工作空间可获得宕机监测、状态页与维护留档。', 'wp-china-yes' );
+		}
 
-		$tip_text = $connected && '' !== (string) $status['summary']
-			? (string) $status['summary']
-			: __( '本地体检仅覆盖当前 WordPress 实例；接入站外工作空间可获得宕机监测、状态页与维护留档。', 'wp-china-yes' );
-
-		$btn_label = $connected ? __( '进入工作空间', 'wp-china-yes' ) : __( '了解工作空间', 'wp-china-yes' );
-		$btn_html  = '' !== $target
-			? \Wenpai_Admin_UI::button_html(
+		if ( $needs_conn && '' !== $manage_url ) {
+			$btn_html = \Wenpai_Admin_UI::button_html(
+				array(
+					'label'   => 'degraded' === $state ? __( '重新连接', 'wp-china-yes' ) : __( '去连接', 'wp-china-yes' ),
+					'href'    => $manage_url,
+					'variant' => 'secondary',
+					'size'    => 'sm',
+				)
+			);
+		} elseif ( '' !== $target ) {
+			$btn_label = $connected ? __( '进入工作空间', 'wp-china-yes' ) : __( '了解工作空间', 'wp-china-yes' );
+			$btn_html  = \Wenpai_Admin_UI::button_html(
 				array(
 					'label'   => $btn_label,
 					'href'    => $target,
@@ -136,8 +161,10 @@ final class WorkspaceSection {
 					'variant' => 'ghost',
 					'size'    => 'sm',
 				)
-			)
-			: '';
+			);
+		} else {
+			$btn_html = '';
+		}
 
 		\Wenpai_Admin_UI::row(
 			array(
@@ -162,17 +189,20 @@ final class WorkspaceSection {
 	 */
 	private static function render_workspace_row( array $provider, ?array $status ): void {
 		$connected  = is_array( $status ) && ! empty( $status['connected'] );
+		$state      = is_array( $status ) ? (string) ( $status['state'] ?? '' ) : '';
 		$target_url = self::resolve_workspace_url( $provider, $status, 'services' );
 		$manage_url = is_array( $status ) ? (string) ( $status['manage_url'] ?? '' ) : '';
 
 		if ( $connected ) {
 			$pill_text  = (string) $status['state_label'];
-			$pill_state = self::map_pill_state( (string) $status['state'] );
-			$tip        = '' !== (string) $status['summary'] ? (string) $status['summary'] : (string) $provider['tagline'];
-		} elseif ( is_array( $status ) && 'pending' === (string) ( $status['state'] ?? '' ) ) {
-			$pill_text  = (string) $status['state_label'];
+			$pill_state = self::map_pill_state( $state );
+			$tip        = '' !== (string) ( $status['summary'] ?? '' ) ? (string) $status['summary'] : (string) $provider['tagline'];
+		} elseif ( is_array( $status ) && in_array( $state, array( 'pending', 'degraded' ), true ) ) {
+			$pill_text  = '' !== (string) ( $status['state_label'] ?? '' )
+				? (string) $status['state_label']
+				: ( 'degraded' === $state ? __( '需重连', 'wp-china-yes' ) : __( '待接入', 'wp-china-yes' ) );
 			$pill_state = 'warn';
-			$tip        = '' !== (string) $status['summary'] ? (string) $status['summary'] : (string) $provider['tagline'];
+			$tip        = '' !== (string) ( $status['summary'] ?? '' ) ? (string) $status['summary'] : (string) $provider['tagline'];
 		} else {
 			$pill_text  = ! empty( $provider['is_whitelabel'] ) ? __( '工作室托管', 'wp-china-yes' ) : __( '免费 2 站', 'wp-china-yes' );
 			$pill_state = 'mute';
@@ -181,9 +211,12 @@ final class WorkspaceSection {
 
 		$controls = '';
 		if ( '' !== $manage_url ) {
-			$controls .= \Wenpai_Admin_UI::button_html(
+			$manage_label = $connected
+				? __( '管理连接', 'wp-china-yes' )
+				: ( 'degraded' === $state ? __( '重新连接', 'wp-china-yes' ) : __( '去连接', 'wp-china-yes' ) );
+			$controls    .= \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => $connected ? __( '管理连接', 'wp-china-yes' ) : __( '去连接', 'wp-china-yes' ),
+					'label'   => $manage_label,
 					'href'    => $manage_url,
 					'variant' => 'ghost',
 					'size'    => 'sm',
@@ -315,8 +348,8 @@ final class WorkspaceSection {
 	 * @param string                    $medium   UTM medium (`services` or `diagnostics`).
 	 */
 	private static function resolve_workspace_url( array $provider, ?array $status, string $medium = 'services' ): string {
-		if ( ! empty( $provider['is_whitelabel'] ) && '' !== (string) ( $provider['workspace_url'] ?? '' ) ) {
-			return (string) $provider['workspace_url'];
+		if ( ! empty( $provider['is_whitelabel'] ) ) {
+			return (string) ( $provider['workspace_url'] ?? '' );
 		}
 		$raw = ( is_array( $status ) && '' !== (string) ( $status['workspace_url'] ?? '' ) )
 			? (string) $status['workspace_url']

@@ -28,6 +28,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ProvidersController {
 
 	/**
+	 * Settings and multisite policy repository.
+	 *
+	 * @var Repository
+	 */
+	private Repository $repository;
+
+	/**
 	 * Provider operations.
 	 *
 	 * @var ProviderService
@@ -44,9 +51,10 @@ final class ProvidersController {
 	 * @param Logger|null          $logger     Failure sink.
 	 */
 	public function __construct( $service = null, $repository = null, $logger = null ) {
-		$this->service = $service instanceof ProviderService
+		$this->repository = $repository instanceof Repository ? $repository : new Repository( $logger );
+		$this->service    = $service instanceof ProviderService
 			? $service
-			: new ProviderService( null, null, null, null, $logger, $repository );
+			: new ProviderService( null, null, null, null, $logger, $this->repository );
 	}
 
 	/**
@@ -130,6 +138,10 @@ final class ProvidersController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function connect( WP_REST_Request $request ) {
+		$locked = $this->network_locked_error();
+		if ( null !== $locked ) {
+			return $locked;
+		}
 		$id = $this->id( $request );
 		if ( is_wp_error( $id ) ) {
 			return $id;
@@ -154,6 +166,10 @@ final class ProvidersController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function delete_item( WP_REST_Request $request ) {
+		$locked = $this->network_locked_error();
+		if ( null !== $locked ) {
+			return $locked;
+		}
 		$id = $this->id( $request );
 		if ( is_wp_error( $id ) ) {
 			return $id;
@@ -172,12 +188,38 @@ final class ProvidersController {
 	 * @return WP_REST_Response|WP_Error
 	 */
 	public function test_item( WP_REST_Request $request ) {
+		$locked = $this->network_locked_error();
+		if ( null !== $locked ) {
+			return $locked;
+		}
 		$id = $this->id( $request );
 		if ( is_wp_error( $id ) ) {
 			return $id;
 		}
 
 		return $this->respond( $this->service->test( $id ) );
+	}
+
+	/**
+	 * Enforce multisite `allow_site_override = false` lock for subsite admins.
+	 *
+	 * @return WP_Error|null
+	 */
+	private function network_locked_error(): ?WP_Error {
+		if (
+			function_exists( 'is_multisite' )
+			&& is_multisite()
+			&& false === $this->repository->get( 'allow_site_override', true )
+			&& ! current_user_can( 'manage_network_options' )
+		) {
+			return RestError::make(
+				'wpcy_network_locked',
+				__( '网络管理员已锁定子站点配置，子站管理员无法修改商业更新源连接。', 'wp-china-yes' ),
+				403
+			);
+		}
+
+		return null;
 	}
 
 	/**

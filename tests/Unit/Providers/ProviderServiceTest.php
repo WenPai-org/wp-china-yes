@@ -43,15 +43,43 @@ class ProviderServiceTest extends TestCase {
 	}
 
 	/**
-	 * Unbound connect is 403 wpcy_provider_binding_required.
+	 * Unbound site can connect commercial update providers directly without WenPai Passport binding.
 	 */
-	public function test_connect_unbound_is_403() {
+	public function test_connect_unbound_succeeds() {
+		BindingStore::$responses = array(
+			array(
+				'code' => 200,
+				'body' => '{"success":true,"data":{"product_list":[{"product_id":12,"slug":"demo-plugin","title":"Demo"}]}}',
+			),
+		);
+		$service                 = $this->service( 'unbound' );
+		$result                  = $service->connect( 'weixiaoduo-mall', 'a@example.com', 'WXD-UNBOUND-KEY' );
+		$this->assertIsArray( $result );
+		$this->assertSame( 'connected', $result['connection'] );
+		$this->assertSame( 'a***@example.com', $result['email_masked'] );
+		$this->assertSame( 1, $result['product_count'] );
+		$this->assertFalse( $result['bridge_managed'] );
+		$this->assertSame( 'WXD-UNBOUND-KEY', ( new Store() )->license_key( 'weixiaoduo-mall' ) );
+	}
+
+	/**
+	 * Public item exposes bridge_managed when WPBridge manages the provider.
+	 */
+	public function test_public_item_exposes_bridge_managed_flag() {
 		$service = $this->service( 'unbound' );
-		$result  = $service->connect( 'weixiaoduo-mall', 'a@example.com', 'key' );
-		$this->assertInstanceOf( WP_Error::class, $result );
-		$this->assertSame( 'wpcy_provider_binding_required', $result->get_error_code() );
-		$this->assertSame( 403, $result->get_error_data()['status'] );
-		$this->assertArrayNotHasKey( ( new Store() )->license_option( 'weixiaoduo-mall' ), OptionStore::$options );
+		$this->assertFalse( $service->public_item( 'weixiaoduo-mall' )['bridge_managed'] );
+
+		add_filter(
+			'wpcy_wpbridge_manages_provider',
+			static function ( $val, string $id ) {
+				unset( $val );
+				return 'weixiaoduo-mall' === $id;
+			},
+			10,
+			2
+		);
+		$this->assertTrue( $service->public_item( 'weixiaoduo-mall' )['bridge_managed'] );
+		$this->assertFalse( $service->public_item( 'wenpai-marketplace' )['bridge_managed'] );
 	}
 
 	/**

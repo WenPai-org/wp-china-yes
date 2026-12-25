@@ -236,7 +236,7 @@ final class ChallengeClient {
 		$url        = self::api_root() . '/sites/' . rawurlencode( $hash ) . '/connection';
 		$args       = array(
 			'method'    => 'DELETE',
-			'timeout'   => 5,
+			'timeout'   => 3,
 			'sslverify' => true,
 			'headers'   => array(
 				self::AUTH_HEADER => 'Bearer ' . $credential,

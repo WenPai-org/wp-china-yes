@@ -430,10 +430,10 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		// Security section renders 在线核验 external ghost links for all 4 rows when non-OEM.
 		$sec_html = $this->render_page( 'wpcy-diagnose', $settings, array( 'section' => 'security' ) );
 		$this->assertSame( 4, substr_count( $sec_html, '>在线核验<' ) );
-		$this->assertStringContainsString( 'https://data.wenpai.net/examples/eol?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=php_eol', $sec_html );
-		$this->assertStringContainsString( 'https://data.wenpai.net/examples/eol?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=wp_eol', $sec_html );
-		$this->assertStringContainsString( 'https://data.wenpai.net/examples/wp-integrity?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=wp_integrity', $sec_html );
-		$this->assertStringContainsString( 'https://data.wenpai.net/examples/pkg-vuln?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=pkg_vuln', $sec_html );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=php_eol', $sec_html );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=wp_eol', $sec_html );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/wp-integrity.html?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=wp_integrity', $sec_html );
+		$this->assertStringContainsString( 'https://data.wenpai.net/examples/pkg-vuln.html?utm_source=wpcy_plugin&amp;utm_medium=security_audit&amp;utm_content=pkg_vuln', $sec_html );
 
 		// Configured SMTP site still gets 发信检测 for SPF/DKIM/DMARC verification when non-OEM.
 		OptionStore::$options['active_plugins'] = array( 'feimail-smtp/feimail-smtp.php' );

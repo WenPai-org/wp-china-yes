@@ -37,14 +37,14 @@ trait RestModuleRoutesTrait {
 		$site_blocklist = new SiteBlocklistController( null, $this->repository );
 		$migration      = new MigrationReportController();
 		$recovery       = new RecoveryController( new RecoveryActions( $this->repository ) );
-		$binding        = new BindingController( $this->repository );
-		$wallet         = new WalletController( $this->repository );
+		$binding        = new BindingController( $this->repository, null, $this->logger );
+		$wallet         = new WalletController( $this->repository, null, $this->logger );
 		$stats          = new StatsController( $this->counters() );
 		$event_log      = new EventsController( $this->events() );
 		$suite          = new SuiteController();
 		$tools          = new ToolsController( $this->repository, $this->checker );
 		$manifest_ctrl  = new ManifestController( $this->manifest ?? new Manifest( $this->repository ) );
-		( new ProvidersController( null, $this->repository ) )->register_routes();
+		( new ProvidersController( null, $this->repository, $this->logger ) )->register_routes();
 		( new AgentController( $this->repository ) )->register_routes();
 
 		register_rest_route(

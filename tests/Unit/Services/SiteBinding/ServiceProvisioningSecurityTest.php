@@ -119,7 +119,8 @@ class ServiceProvisioningSecurityTest extends TestCase {
 
 		// Bind WPCY WITHOUT provisioning `wpw_wpmind_*`: delegated hook redeems via site HMAC and syncs cache.
 		$this->bind_site( $repo, $logger );
-		$custom_topup = ServiceProvisioningModule::DEFAULT_TOPUP_URL . '&pack=5000';
+		$this->assertSame( 'https://wenpai.net/my-account/', ServiceProvisioningSanitizer::DEFAULT_TOPUP_URL );
+		$custom_topup = ServiceProvisioningModule::DEFAULT_TOPUP_URL . '?pack=5000';
 		$this->queue_json(
 			array(
 				'points_added'  => 20000,

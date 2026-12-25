@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# wp-env: /providers REST shape, unbound 403, stub-bound connect, products, delete.
+# wp-env: /providers REST shape, unbound connect 200, stub-bound connect, products, delete.
 # Usage: WP_CLI="npx wp-env run cli wp" bash tests/integration-providers.sh
 set -euo pipefail
 
@@ -71,7 +71,7 @@ if "license_key" in blob:
 print("get-providers-ok binding_status=" + str(data.get("binding_status")))
 '
 
-echo "==> POST connect unbound → 403 wpcy_provider_binding_required"
+echo "==> POST connect unbound → 200 connected (commercial license independent of site binding)"
 UNBOUND_RAW="$($WP_CLI eval '
 wp_set_current_user( 1 );
 $request = new WP_REST_Request( "POST", "/wpcy/v1/providers/weixiaoduo-mall/connect" );
@@ -89,13 +89,17 @@ raw = sys.stdin.read()
 start = raw.find("{")
 data, _ = json.JSONDecoder().raw_decode(raw[start:])
 inner = data.get("data") or {}
-code = inner.get("code") or (inner.get("data") or {}).get("code")
-# WP_REST_Response error shape: {code, message, data:{status}}
-if inner.get("code") != "wpcy_provider_binding_required" and data.get("status") != 403:
-    # rest_do_request wraps WP_Error as {code, message, data}
-    if inner.get("code") != "wpcy_provider_binding_required":
-        raise SystemExit("expected binding_required, got " + json.dumps(data)[:500])
-print("unbound-403-ok")
+if data.get("status") != 200 or inner.get("connection") != "connected":
+    raise SystemExit("expected unbound 200 connected, got " + json.dumps(data)[:500])
+if "bridge_managed" not in inner:
+    raise SystemExit("missing bridge_managed in provider response")
+print("unbound-connect-200-ok")
+'
+$WP_CLI eval '
+wp_set_current_user( 1 );
+$request = new WP_REST_Request( "DELETE", "/wpcy/v1/providers/weixiaoduo-mall" );
+$request->set_header( "X-WP-Nonce", wp_create_nonce( "wp_rest" ) );
+rest_do_request( $request );
 '
 
 echo "==> stub binding=bound"

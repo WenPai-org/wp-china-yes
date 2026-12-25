@@ -2,7 +2,7 @@
 /**
  * SuiteRegistrar registration and D-54 Help Page opt-in zero-PII UsageBeacon controller.
  *
- * Strictly opt-in (default OFF), zero PII, suppressed in white-label mode,
+ * Default ON (user can opt out in Help -> Environment & Support), zero plaintext PII, suppressed in white-label mode,
  * and targets https://updates.wenpai.net/api/v1/telemetry via WP-Cron only.
  *
  * @package WenPai\ChinaYes\Core
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SuiteTelemetry {
 
 	/**
-	 * Non-autoload opt-in option key (strictly default false).
+	 * Non-autoload opt-in option key (default ON; user can opt out in Help -> Environment & Support).
 	 *
 	 * @var string
 	 */

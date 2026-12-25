@@ -144,8 +144,9 @@ class WalletRedeemTest extends TestCase {
 		);
 
 		$req->json  = array(
-			'code'           => $raw_card_input,
-			'source_service' => 'wp-china-yes',
+			'code'            => $raw_card_input,
+			'source_service'  => 'wp-china-yes',
+			'idempotency_key' => 'redeem_client_01J_FIXED',
 		);
 		$controller = new WalletController( $repo, $provisioning, $logger );
 		$response   = $controller->redeem( $req );
@@ -161,7 +162,8 @@ class WalletRedeemTest extends TestCase {
 		$redeem_body = json_decode( (string) $redeem_req['args']['body'], true );
 		$this->assertSame( 'WP-PROMO-7K4M-9P2Q-3V8X', $redeem_body['code'] );
 		$this->assertSame( 'wp-china-yes', $redeem_body['source_service'] );
-		$this->assertStringStartsWith( 'redeem_', $redeem_body['idempotency_key'] );
+		$this->assertSame( 'redeem_client_01J_FIXED', $redeem_body['idempotency_key'] );
+		$this->assertSame( 'redeem_client_01J_FIXED', $redeem_req['args']['headers']['Idempotency-Key'] );
 
 		// Cached wallet is immediately visible via `wenpai_site_identity`.
 		$identity = apply_filters( 'wenpai_site_identity', null );

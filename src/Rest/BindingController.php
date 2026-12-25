@@ -27,6 +27,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BindingController {
 
 	/**
+	 * Settings and multisite policy repository.
+	 *
+	 * @var Repository
+	 */
+	private Repository $repository;
+
+	/**
 	 * Challenge state machine.
 	 *
 	 * @var SiteBindingModule
@@ -43,13 +50,13 @@ final class BindingController {
 	 * @param Logger|null            $logger     Failure sink.
 	 */
 	public function __construct( $repository = null, $binding = null, $logger = null ) {
+		$this->repository = $repository instanceof Repository ? $repository : new Repository( $logger );
 		if ( $binding instanceof SiteBindingModule ) {
 			$this->binding = $binding;
 			return;
 		}
 
-		$repo          = $repository instanceof Repository ? $repository : new Repository( $logger );
-		$this->binding = new SiteBindingModule( $repo, $logger );
+		$this->binding = new SiteBindingModule( $this->repository, $logger );
 	}
 
 	/**
@@ -77,21 +84,53 @@ final class BindingController {
 	 */
 	public function start( WP_REST_Request $request ) {
 		unset( $request );
+		$locked = $this->network_locked_error();
+		if ( null !== $locked ) {
+			return $locked;
+		}
+
 		return $this->respond( $this->binding->start() );
 	}
 
 	/**
-	 * DELETE /binding. Local revoke only (server path 待定 M0).
+	 * DELETE /binding. Clears local binding state and triggers best-effort remote revoke.
 	 *
 	 * @since 4.0.0
 	 *
 	 * @param WP_REST_Request $request Request.
 	 * @phpstan-param WP_REST_Request<array<string, mixed>> $request
-	 * @return WP_REST_Response
+	 * @return WP_REST_Response|WP_Error
 	 */
-	public function delete_item( WP_REST_Request $request ): WP_REST_Response {
+	public function delete_item( WP_REST_Request $request ) {
 		unset( $request );
+		$locked = $this->network_locked_error();
+		if ( null !== $locked ) {
+			return $locked;
+		}
+
 		return RestError::ok( $this->binding->revoke() );
+	}
+
+	/**
+	 * Enforce multisite `allow_site_override = false` lock for subsite admins.
+	 *
+	 * @return WP_Error|null
+	 */
+	private function network_locked_error(): ?WP_Error {
+		if (
+			function_exists( 'is_multisite' )
+			&& is_multisite()
+			&& false === $this->repository->get( 'allow_site_override', true )
+			&& ! current_user_can( 'manage_network_options' )
+		) {
+			return RestError::make(
+				'wpcy_network_locked',
+				__( '网络管理员已锁定子站点配置，子站管理员无法修改站点绑定。', 'wp-china-yes' ),
+				403
+			);
+		}
+
+		return null;
 	}
 
 	/**

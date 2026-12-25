@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Services\SiteBinding;
 
 use WenPai\ChinaYes\Core\Logger;
+use WenPai\ChinaYes\Core\LogScrubber;
 use WenPai\ChinaYes\Services\Catalog\CatalogModule;
 use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
 use WP_Error;
@@ -25,7 +26,7 @@ trait SiteBindingHelpersTrait {
 	 *
 	 * @since 4.0.0
 	 *
-	 * @return array{status: string, site_hash: string|null, bound_at: string|null}|WP_Error
+	 * @return array{status: string, site_hash: string|null, bound_at: string|null, last_error: array{code: string, message: string}|null}|WP_Error
 	 */
 	public function confirm() {
 		if ( ! ChallengeClient::outbound_allowed() ) {
@@ -60,11 +61,13 @@ trait SiteBindingHelpersTrait {
 
 		$now     = gmdate( 'Y-m-d\TH:i:s\Z' );
 		$binding = array(
-			'status'       => 'bound',
-			'site_hash'    => $result['site_hash'],
-			'credential'   => $sealed,
-			'bound_at'     => $now,
-			'challenge_id' => null,
+			'status'             => 'bound',
+			'site_hash'          => $result['site_hash'],
+			'credential'         => $sealed,
+			'bound_at'           => $now,
+			'challenge_id'       => null,
+			'last_error_code'    => null,
+			'last_error_message' => null,
 		);
 
 		$identity['binding'] = $binding;
@@ -115,6 +118,14 @@ trait SiteBindingHelpersTrait {
 			return;
 		}
 
+		if ( is_wp_error( $confirmed ) ) {
+			$this->record_last_error( $confirmed );
+			if ( 'wpcy_binding_not_pending' === $confirmed->get_error_code() ) {
+				$this->mark_failed( $challenge_id );
+				return;
+			}
+		}
+
 		$attempts = $this->bump_attempts( $challenge_id );
 		if ( $attempts >= self::MAX_CONFIRM_ATTEMPTS ) {
 			$this->mark_failed( $challenge_id );
@@ -131,7 +142,7 @@ trait SiteBindingHelpersTrait {
 	 *
 	 * @since 4.0.0
 	 *
-	 * @return array{status: string, site_hash: string|null, bound_at: string|null}
+	 * @return array{status: string, site_hash: string|null, bound_at: string|null, last_error: array{code: string, message: string}|null}
 	 */
 	public function revoke(): array {
 		$identity     = $this->repository->get_identity();
@@ -144,10 +155,14 @@ trait SiteBindingHelpersTrait {
 			? $this->credentials->open( $binding['credential'] )
 			: null;
 
-		$binding['status']       = 'revoked';
-		$binding['credential']   = null;
-		$binding['challenge_id'] = null;
-		$identity['binding']     = $binding;
+		$binding['status']             = 'revoked';
+		$binding['site_hash']          = null;
+		$binding['bound_at']           = null;
+		$binding['credential']         = null;
+		$binding['challenge_id']       = null;
+		$binding['last_error_code']    = null;
+		$binding['last_error_message'] = null;
+		$identity['binding']           = $binding;
 		$this->repository->set_identity( $identity );
 
 		if ( '' !== $challenge_id ) {
@@ -202,7 +217,7 @@ trait SiteBindingHelpersTrait {
 	/**
 	 * Current binding object with safe defaults.
 	 *
-	 * @return array{status: string, site_hash: string|null, credential: string|null, bound_at: string|null, challenge_id: string|null}
+	 * @return array{status: string, site_hash: string|null, credential: string|null, bound_at: string|null, challenge_id: string|null, last_error_code: string|null, last_error_message: string|null}
 	 */
 	private function binding(): array {
 		return $this->binding_from( $this->repository->get_identity() );
@@ -212,18 +227,83 @@ trait SiteBindingHelpersTrait {
 	 * Binding segment of an identity document.
 	 *
 	 * @param array<string, mixed> $identity Identity.
-	 * @return array{status: string, site_hash: string|null, credential: string|null, bound_at: string|null, challenge_id: string|null}
+	 * @return array{status: string, site_hash: string|null, credential: string|null, bound_at: string|null, challenge_id: string|null, last_error_code: string|null, last_error_message: string|null}
 	 */
 	private function binding_from( array $identity ): array {
 		$raw = isset( $identity['binding'] ) && is_array( $identity['binding'] ) ? $identity['binding'] : array();
 
 		return array(
-			'status'       => isset( $raw['status'] ) && is_string( $raw['status'] ) ? $raw['status'] : 'unbound',
-			'site_hash'    => isset( $raw['site_hash'] ) && is_string( $raw['site_hash'] ) ? $raw['site_hash'] : null,
-			'credential'   => isset( $raw['credential'] ) && is_string( $raw['credential'] ) ? $raw['credential'] : null,
-			'bound_at'     => isset( $raw['bound_at'] ) && is_string( $raw['bound_at'] ) ? $raw['bound_at'] : null,
-			'challenge_id' => isset( $raw['challenge_id'] ) && is_string( $raw['challenge_id'] ) ? $raw['challenge_id'] : null,
+			'status'             => isset( $raw['status'] ) && is_string( $raw['status'] ) ? $raw['status'] : 'unbound',
+			'site_hash'          => isset( $raw['site_hash'] ) && is_string( $raw['site_hash'] ) ? $raw['site_hash'] : null,
+			'credential'         => isset( $raw['credential'] ) && is_string( $raw['credential'] ) ? $raw['credential'] : null,
+			'bound_at'           => isset( $raw['bound_at'] ) && is_string( $raw['bound_at'] ) ? $raw['bound_at'] : null,
+			'challenge_id'       => isset( $raw['challenge_id'] ) && is_string( $raw['challenge_id'] ) ? $raw['challenge_id'] : null,
+			'last_error_code'    => isset( $raw['last_error_code'] ) && is_string( $raw['last_error_code'] ) && '' !== $raw['last_error_code'] ? $raw['last_error_code'] : null,
+			'last_error_message' => isset( $raw['last_error_message'] ) && is_string( $raw['last_error_message'] ) && '' !== $raw['last_error_message'] ? $raw['last_error_message'] : null,
 		);
+	}
+
+	/**
+	 * Persist sanitized confirm failure metadata on the binding record.
+	 *
+	 * @param WP_Error $error Confirm failure.
+	 */
+	private function record_last_error( WP_Error $error ): void {
+		$raw_code = (string) $error->get_error_code();
+		$code     = substr( (string) preg_replace( '/[^a-zA-Z0-9._-]/', '', $raw_code ), 0, 64 );
+		$raw_msg  = (string) $error->get_error_message();
+		$scrubbed = ( new LogScrubber() )->scrub( $raw_msg );
+		$clean    = trim( (string) preg_replace( '/[\x00-\x1F\x7F]+/', ' ', strip_tags( $scrubbed ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- sanitize stored error text even outside WP.
+		if ( function_exists( 'mb_substr' ) ) {
+			$clean = mb_substr( $clean, 0, 240, 'UTF-8' );
+		} else {
+			$clean = substr( $clean, 0, 240 );
+		}
+
+		$identity                      = $this->repository->get_identity();
+		$binding                       = $this->binding_from( $identity );
+		$binding['last_error_code']    = '' !== $code ? $code : 'wpcy_binding_confirm_failed';
+		$binding['last_error_message'] = '' !== $clean ? $clean : __( '暂时无法完成站点绑定，请稍后重试。', 'wp-china-yes' );
+		$identity['binding']           = $binding;
+		$this->repository->set_identity( $identity );
+	}
+
+	/**
+	 * Build the public `last_error` payload for snapshot() and start() responses.
+	 *
+	 * @param array{status: string, site_hash: string|null, credential: string|null, bound_at: string|null, challenge_id: string|null, last_error_code: string|null, last_error_message: string|null} $binding Binding record.
+	 * @return array{code: string, message: string}|null
+	 */
+	private function format_last_error( array $binding ): ?array {
+		if ( ! is_string( $binding['last_error_code'] ) || '' === $binding['last_error_code'] ) {
+			return null;
+		}
+
+		return array(
+			'code'    => $binding['last_error_code'],
+			'message' => is_string( $binding['last_error_message'] ) ? $binding['last_error_message'] : '',
+		);
+	}
+
+	/**
+	 * Extract normalized lowercase host from a URL without relying on wp_parse_url's optional 2nd param.
+	 *
+	 * @param string $url Raw URL.
+	 * @return string
+	 */
+	private static function extract_host( string $url ): string {
+		$trimmed = trim( $url );
+		if ( '' === $trimmed ) {
+			return '';
+		}
+		$parts = function_exists( 'wp_parse_url' )
+			? wp_parse_url( $trimmed )
+			: parse_url( $trimmed ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- fallback when wp_parse_url stub absent.
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+			return '';
+		}
+
+		return strtolower( trim( $parts['host'] ) );
 	}
 
 	/**
@@ -239,11 +319,13 @@ trait SiteBindingHelpersTrait {
 		}
 
 		$identity['binding'] = array(
-			'status'       => 'pending',
-			'site_hash'    => $previous['site_hash'],
-			'credential'   => $previous['credential'],
-			'bound_at'     => $previous['bound_at'],
-			'challenge_id' => $result['challenge_id'],
+			'status'             => 'pending',
+			'site_hash'          => $previous['site_hash'],
+			'credential'         => $previous['credential'],
+			'bound_at'           => $previous['bound_at'],
+			'challenge_id'       => $result['challenge_id'],
+			'last_error_code'    => null,
+			'last_error_message' => null,
 		);
 		$this->repository->set_identity( $identity );
 
