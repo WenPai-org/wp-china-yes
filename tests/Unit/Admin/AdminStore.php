@@ -102,6 +102,21 @@ final class AdminStore {
 	public static $blog_stack = array();
 
 	/**
+	 * Action execution counts returned by did_action() in Admin unit tests.
+	 * Defaults to `init => 1` so existing post-init tests keep translating normally.
+	 *
+	 * @var array<string, int>
+	 */
+	public static $did_actions = array( 'init' => 1 );
+
+	/**
+	 * Recorded __() translation calls for pre-init textdomain assertions.
+	 *
+	 * @var array<int, array{text: string, domain: string}>
+	 */
+	public static $translations = array();
+
+	/**
 	 * Clear bags between tests.
 	 *
 	 * @return void
@@ -119,6 +134,8 @@ final class AdminStore {
 		self::$blog_id        = 1;
 		self::$blog_options   = array();
 		self::$blog_stack     = array();
+		self::$did_actions    = array( 'init' => 1 );
+		self::$translations   = array();
 	}
 
 	/**

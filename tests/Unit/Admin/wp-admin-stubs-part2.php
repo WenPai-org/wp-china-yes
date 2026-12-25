@@ -59,15 +59,30 @@ if ( ! function_exists( 'get_current_user_id' ) ) {
 
 if ( ! function_exists( '__' ) ) {
 	/**
-	 * Identity translation.
+	 * Identity translation that records calls for pre-init guard tests.
 	 *
 	 * @param string $text   Text.
 	 * @param string $domain Domain.
 	 * @return string
 	 */
 	function __( $text, $domain = 'default' ) {
-		unset( $domain );
+		AdminStore::$translations[] = array(
+			'text'   => (string) $text,
+			'domain' => (string) $domain,
+		);
 		return $text;
+	}
+}
+
+if ( ! function_exists( 'did_action' ) ) {
+	/**
+	 * Action counter backed by AdminStore::$did_actions.
+	 *
+	 * @param string $hook_name Hook name.
+	 * @return int
+	 */
+	function did_action( $hook_name ) {
+		return (int) ( AdminStore::$did_actions[ (string) $hook_name ] ?? 0 );
 	}
 }
 
