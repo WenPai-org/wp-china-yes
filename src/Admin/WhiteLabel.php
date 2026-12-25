@@ -95,8 +95,11 @@ final class WhiteLabel {
 					return $wl['brand_name'];
 				}
 				$mode = SuiteMenuHelper::resolve_naming_mode( $settings );
-				// wenpai-lint-disable-next-line copy -- explicit brand-mode naming switch requested for WPSlug.
-				return 'functional' === $mode ? __( '文派别名', 'wp-china-yes' ) : __( '文派素格', 'wp-china-yes' );
+				if ( 'functional' === $mode ) {
+					// wenpai-lint-disable-next-line copy -- explicit brand-mode naming switch requested for WPSlug.
+					return self::can_translate() ? __( '文派别名', 'wp-china-yes' ) : '文派别名';
+				}
+				return self::can_translate() ? __( '文派素格', 'wp-china-yes' ) : '文派素格';
 			},
 			20
 		);
@@ -176,8 +179,12 @@ final class WhiteLabel {
 		if ( ! $wl['enabled'] ) {
 			if ( 'wpslug' === $clean ) {
 				$mode = SuiteMenuHelper::resolve_naming_mode( $settings );
-				// wenpai-lint-disable-next-line copy -- explicit brand-mode naming switch requested for WPSlug.
-				$display['brand'] = 'functional' === $mode ? __( '文派别名', 'wp-china-yes' ) : __( '文派素格', 'wp-china-yes' );
+				if ( 'functional' === $mode ) {
+					// wenpai-lint-disable-next-line copy -- explicit brand-mode naming switch requested for WPSlug.
+					$display['brand'] = self::can_translate() ? __( '文派别名', 'wp-china-yes' ) : '文派别名';
+				} else {
+					$display['brand'] = self::can_translate() ? __( '文派素格', 'wp-china-yes' ) : '文派素格';
+				}
 			}
 			return $display;
 		}
@@ -190,10 +197,11 @@ final class WhiteLabel {
 
 		$is_wpcy = '' === $clean || 'wp-china-yes' === $clean || 'wpcy' === $clean;
 		if ( $is_wpcy ) {
-			$wpcy_brand            = '' !== $wl['brand_name'] ? $wl['brand_name'] : __( '站点加速', 'wp-china-yes' );
+			$default_wpcy_brand    = self::can_translate() ? __( '站点加速', 'wp-china-yes' ) : '站点加速';
+			$wpcy_brand            = '' !== $wl['brand_name'] ? $wl['brand_name'] : $default_wpcy_brand;
 			$display['brand']      = $wpcy_brand;
 			$display['name']       = $wpcy_brand;
-			$display['menu_label'] = __( '加速', 'wp-china-yes' );
+			$display['menu_label'] = self::can_translate() ? __( '加速', 'wp-china-yes' ) : '加速';
 		} else {
 			$func = SuiteMenuHelper::menu_label_for_slug( $clean, 'functional' );
 			if ( '' !== $func ) {
@@ -204,7 +212,8 @@ final class WhiteLabel {
 			if ( '' !== $wl['brand_name'] ) {
 				$composed = '' !== $func ? ( $wl['brand_name'] . ' · ' . $func ) : $wl['brand_name'];
 			} else {
-				$composed = '' !== $func ? $func : __( '站点模块', 'wp-china-yes' );
+				$default_module = self::can_translate() ? __( '站点模块', 'wp-china-yes' ) : '站点模块';
+				$composed       = '' !== $func ? $func : $default_module;
 			}
 			$display['brand'] = $composed;
 			$display['name']  = $composed;
@@ -501,7 +510,7 @@ final class WhiteLabel {
 		if ( $wl['enabled'] && '' !== $wl['brand_name'] ) {
 			return $wl['brand_name'];
 		}
-		return __( '文派叶子', 'wp-china-yes' );
+		return self::can_translate() ? __( '文派叶子', 'wp-china-yes' ) : '文派叶子';
 	}
 
 	/**
@@ -517,17 +526,35 @@ final class WhiteLabel {
 		$wl = self::resolve( $settings );
 		if ( ! $wl['enabled'] ) {
 			if ( ! empty( $settings['admin']['group_suite_menus'] ) ) {
-				return __( '文派', 'wp-china-yes' );
+				return self::can_translate() ? __( '文派', 'wp-china-yes' ) : '文派';
 			}
 			$mode = SuiteMenuHelper::resolve_naming_mode( $settings );
-			return 'functional' === $mode
-				? __( '加速', 'wp-china-yes' )
-				: __( '叶子', 'wp-china-yes' );
+			if ( 'functional' === $mode ) {
+				return self::can_translate() ? __( '加速', 'wp-china-yes' ) : '加速';
+			}
+			return self::can_translate() ? __( '叶子', 'wp-china-yes' ) : '叶子';
 		}
 		if ( '' !== $wl['brand_name'] ) {
 			return $wl['brand_name'];
 		}
-		return __( '文派', 'wp-china-yes' );
+		return self::can_translate() ? __( '文派', 'wp-china-yes' ) : '文派';
+	}
+
+	/**
+	 * Whether WordPress translation helpers (`__()`) are safe to call without triggering
+	 * WordPress 6.7+ `_load_textdomain_just_in_time` notices before `init`.
+	 *
+	 * Companion plugins may invoke `wenpai_plugin_display` or `wpslug_brand_name` during
+	 * `plugins_loaded` before `init`; during that window fall back to literal defaults.
+	 */
+	private static function can_translate(): bool {
+		if ( ! function_exists( '__' ) ) {
+			return false;
+		}
+		if ( function_exists( 'did_action' ) ) {
+			return (bool) did_action( 'init' ) || ( function_exists( 'doing_action' ) && doing_action( 'init' ) );
+		}
+		return true;
 	}
 
 	/**

@@ -315,4 +315,80 @@ class WhiteLabelTest extends TestCase {
 		set_transient( EntitlementsModule::TRANSIENT_FRESH, array(), 3600 );
 		$this->assertSame( 'oem_unsigned', CloudCompliance::brand_state( $wl_on ) );
 	}
+
+	/**
+	 * Calling WhiteLabel display/brand/menu helpers before `init` must never call `__()`
+	 * (avoiding WP 6.7+ `_load_textdomain_just_in_time` notices when companion plugins
+	 * apply `wenpai_plugin_display` or `wpslug_brand_name` during `plugins_loaded`).
+	 */
+	public function test_pre_init_calls_do_not_trigger_translation_loading(): void {
+		AdminStore::$did_actions  = array();
+		AdminStore::$translations = array();
+
+		$repo     = new Repository();
+		$settings = Defaults::settings();
+		$repo->save_option( Schema::SETTINGS, $settings );
+		WhiteLabel::register( $repo );
+
+		// Brand mode + functional mode before init via filters and direct calls.
+		$filtered_brand = apply_filters( 'wenpai_plugin_display', array(), 'wpslug' );
+		$this->assertSame( '文派素格', $filtered_brand['brand'] );
+		$this->assertSame( '文派素格', apply_filters( 'wpslug_brand_name', '' ) );
+
+		$functional                              = $settings;
+		$functional['admin']['menu_naming_mode'] = 'functional';
+		$repo->save_option( Schema::SETTINGS, $functional );
+		$filtered_func = WhiteLabel::filter_display( array(), $functional, 'wpslug' );
+		// wenpai-lint-disable-next-line copy -- testing functional brand-mode switch.
+		$this->assertSame( '文派别名', $filtered_func['brand'] );
+		// wenpai-lint-disable-next-line copy -- testing functional brand-mode switch.
+		$this->assertSame( '文派别名', apply_filters( 'wpslug_brand_name', '' ) );
+
+		// Default brand_name() and menu_name() paths before init.
+		$this->assertSame( '文派叶子', WhiteLabel::brand_name( $settings ) );
+		$this->assertSame( '叶子', WhiteLabel::menu_name( $settings ) );
+		$this->assertSame( '加速', WhiteLabel::menu_name( $functional ) );
+
+		$grouped                               = $settings;
+		$grouped['admin']['group_suite_menus'] = true;
+		$this->assertSame( '文派', WhiteLabel::menu_name( $grouped ) );
+
+		// Entitled white-label with empty brand_name exercises WPCY and generic module fallbacks.
+		set_transient(
+			EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				'entitlements' => array(
+					array(
+						'service' => 'whitelabel',
+						'status'  => 'active',
+					),
+				),
+			),
+			HOUR_IN_SECONDS
+		);
+		$wl_empty                                      = $settings;
+		$wl_empty['admin']['whitelabel']['enabled']    = true;
+		$wl_empty['admin']['whitelabel']['brand_name'] = '';
+		$wpcy_wl                                       = WhiteLabel::filter_display( array(), $wl_empty, 'wp-china-yes' );
+		$this->assertSame( '站点加速', $wpcy_wl['brand'] );
+		$this->assertSame( '加速', $wpcy_wl['menu_label'] );
+		$other_wl = WhiteLabel::filter_display( array(), $wl_empty, 'unknown-addon' );
+		$this->assertSame( '站点模块', $other_wl['brand'] );
+		$this->assertSame( '文派', WhiteLabel::menu_name( $wl_empty ) );
+
+		$this->assertSame(
+			array(),
+			AdminStore::$translations,
+			'WhiteLabel must not invoke __() before init has fired.'
+		);
+
+		// After init fires, __() IS invoked normally with wp-china-yes textdomain.
+		AdminStore::$did_actions = array( 'init' => 1 );
+		WhiteLabel::filter_display( array(), $settings, 'wpslug' );
+		WhiteLabel::brand_name( $settings );
+		WhiteLabel::menu_name( $settings );
+		$domains = array_unique( array_column( AdminStore::$translations, 'domain' ) );
+		$this->assertSame( array( 'wp-china-yes' ), $domains );
+		$this->assertGreaterThanOrEqual( 3, count( AdminStore::$translations ) );
+	}
 }
