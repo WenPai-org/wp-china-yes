@@ -25,3 +25,7 @@ phpcs.xml.dist
 phpstan.neon.dist
 phpunit.xml.dist
 .phpunit.result.cache
+
+# WordPress.org & repository visual assets (never ship in plugin ZIP)
+.wordpress-org
+.wordpress-org/

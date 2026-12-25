@@ -62,6 +62,7 @@ run_package() {
       --exclude '.gitignore' \
       --exclude '.github/' \
       --exclude '.tushuo/' \
+      --exclude '.wordpress-org/' \
       --exclude '.distignore' \
       --exclude '.wp-env.json' \
       --exclude 'dist/' \
