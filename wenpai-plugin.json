@@ -27,10 +27,15 @@
     "wp-china-yes.php",
     "uninstall.php",
     "readme.txt",
-    "license",
+    "LICENSE",
     "assets",
     "languages",
     "lib",
     "src"
-  ]
+  ],
+  "visual": {
+    "store_assets_dir": ".wordpress-org",
+    "accent": "#2E9E6E",
+    "archetype": "layered-telemetry-sheets"
+  }
 }
