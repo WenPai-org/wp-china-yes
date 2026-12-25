@@ -256,9 +256,7 @@ trait DocumentWriterHelpersTrait {
 		if ( ! AgencyMode::is_active( $clean ) ) {
 			return;
 		}
-		$key = isset( $clean['admin']['whitelabel']['agency_key'] ) && is_string( $clean['admin']['whitelabel']['agency_key'] )
-			? $clean['admin']['whitelabel']['agency_key']
-			: '';
+		$key = \WenPai\ChinaYes\Admin\WhiteLabel::resolve( $clean )['agency_key'];
 		if ( AgencyMode::is_valid_key( $key ) ) {
 			AgencyMode::grant_session( $key );
 		}

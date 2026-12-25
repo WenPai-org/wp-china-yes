@@ -38,32 +38,46 @@ final class OverviewWidgets {
 	 * @param array<string, mixed>|null $wporg_probe   Cached WP.org probe.
 	 * @param array<string, mixed>|null $pub_probe     Cached adminCDN probe.
 	 * @param array<string, mixed>|null $ava_probe     Cached Cravatar probe.
+	 * @param array<string, mixed>      $wl            Optional resolved white-label state.
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function overview_channel_cells( string $mirror, string $scope, string $avatar, bool $locale_follow, bool $noise_on, ?array $wporg_probe, ?array $pub_probe, ?array $ava_probe ): array {
+	public static function overview_channel_cells( string $mirror, string $scope, string $avatar, bool $locale_follow, bool $noise_on, ?array $wporg_probe, ?array $pub_probe, ?array $ava_probe, array $wl = array() ): array {
 		$wporg_res  = is_array( $wporg_probe ) && isset( $wporg_probe['result'] ) ? (string) $wporg_probe['result'] : '';
 		$pub_res    = is_array( $pub_probe ) && isset( $pub_probe['result'] ) ? (string) $pub_probe['result'] : '';
 		$ava_res    = is_array( $ava_probe ) && isset( $ava_probe['result'] ) ? (string) $ava_probe['result'] : '';
 		$wporg_warn = 'fallback' === $wporg_res || 'down' === $wporg_res;
 		$pub_warn   = 'fallback' === $pub_res || 'down' === $pub_res;
 		$ava_warn   = 'fallback' === $ava_res || 'down' === $ava_res;
+		$wl_on      = ! empty( $wl['enabled'] );
 
 		$wporg_ok_label = __( '国内自建加速源已接管', 'wp-china-yes' );
-		$pub_ok_map     = array(
-			'both'     => __( '萌芽加速前后台已启用', 'wp-china-yes' ),
-			'admin'    => __( '萌芽加速仅后台已启用', 'wp-china-yes' ),
-			'frontend' => __( '萌芽加速仅前台已启用', 'wp-china-yes' ),
-		);
+		$pub_ok_map     = $wl_on
+			? array(
+				'both'     => __( '静态资源前后台已加速', 'wp-china-yes' ),
+				'admin'    => __( '静态资源仅后台已加速', 'wp-china-yes' ),
+				'frontend' => __( '静态资源仅前台已加速', 'wp-china-yes' ),
+			)
+			: array(
+				'both'     => __( '萌芽加速前后台已启用', 'wp-china-yes' ),
+				'admin'    => __( '萌芽加速仅后台已启用', 'wp-china-yes' ),
+				'frontend' => __( '萌芽加速仅前台已启用', 'wp-china-yes' ),
+			);
 		$pub_ok_label   = $pub_ok_map[ $scope ] ?? $pub_ok_map['both'];
-		$ava_ok_label   = 'cravatar_global' === $avatar
-			? __( '初认头像国际节点已启用', 'wp-china-yes' )
-			: __( '初认头像中国节点已启用', 'wp-china-yes' );
-		$wpavatar_on    = ConflictDetector::is_companion_active( 'wpavatar' );
+		if ( $wl_on ) {
+			$ava_ok_label = 'cravatar_global' === $avatar
+				? __( '公共头像国际节点已启用', 'wp-china-yes' )
+				: __( '公共头像中国节点已启用', 'wp-china-yes' );
+		} else {
+			$ava_ok_label = 'cravatar_global' === $avatar
+				? __( '初认头像国际节点已启用', 'wp-china-yes' )
+				: __( '初认头像中国节点已启用', 'wp-china-yes' );
+		}
+		$wpavatar_on = ConflictDetector::is_companion_active( 'wpavatar' );
 
 		if ( $locale_follow && $noise_on ) {
-			$locale_val = __( '译笺前后台语言已分离 · 已减噪', 'wp-china-yes' );
+			$locale_val = $wl_on ? __( '前后台语言已分离 · 已减噪', 'wp-china-yes' ) : __( '译笺前后台语言已分离 · 已减噪', 'wp-china-yes' );
 		} elseif ( $locale_follow ) {
-			$locale_val = __( '译笺前后台语言已分离', 'wp-china-yes' );
+			$locale_val = $wl_on ? __( '前后台语言已分离', 'wp-china-yes' ) : __( '译笺前后台语言已分离', 'wp-china-yes' );
 		} elseif ( $noise_on ) {
 			$locale_val = __( '后台通知与心跳已减噪', 'wp-china-yes' );
 		} else {
@@ -94,7 +108,7 @@ final class OverviewWidgets {
 			array(
 				'label'       => __( '系统内置头像', 'wp-china-yes' ),
 				'value'       => $wpavatar_on
-					? __( '初认头像加速源已接管', 'wp-china-yes' )
+					? ( $wl_on ? __( '独立头像插件已接管', 'wp-china-yes' ) : __( '初认头像加速源已接管', 'wp-china-yes' ) )
 					: ( 'off' === $avatar ? __( '原始 Gravatar', 'wp-china-yes' ) : ( $ava_warn ? __( '探测波动 · 已自动回退', 'wp-china-yes' ) : $ava_ok_label ) ),
 				'tone'        => ( ! $wpavatar_on && $ava_warn ) ? 'warn' : '',
 				'attrs'       => array( 'data-wpcy-channel' => 'cravatar' ),
@@ -153,17 +167,19 @@ final class OverviewWidgets {
 	 * @param string               $svc_url  Services directory URL.
 	 * @param array<string, mixed> $settings Current settings snapshot.
 	 * @param bool                 $is_bound Whether the site is currently bound to WenPai Cloud.
+	 * @param array<string, mixed> $wl       Optional resolved white-label state.
 	 * @return array<int, array<string, mixed>>
 	 */
-	public static function overview_quota_items( string $svc_url, array $settings = array(), bool $is_bound = false ): array {
+	public static function overview_quota_items( string $svc_url, array $settings = array(), bool $is_bound = false, array $wl = array() ): array {
+		$wl_on = ! empty( $wl['enabled'] );
 		$items = null;
-		if ( function_exists( 'get_transient' ) ) {
+		if ( ! $wl_on && function_exists( 'get_transient' ) ) {
 			$catalog = get_transient( 'wpcy_catalog' );
 			if ( is_array( $catalog ) && isset( $catalog['quotas'] ) && is_array( $catalog['quotas'] ) && array() !== $catalog['quotas'] ) {
 				$items = $catalog['quotas'];
 			}
 		}
-		if ( null === $items ) {
+		if ( ! $wl_on && null === $items ) {
 			$pub = PublicCatalog::cached();
 			if ( isset( $pub['quotas'] ) && is_array( $pub['quotas'] ) && array() !== $pub['quotas'] ) {
 				$items = $pub['quotas'];
@@ -174,7 +190,7 @@ final class OverviewWidgets {
 			$items = array(
 				array(
 					'id'           => 'admincdn',
-					'name'         => __( 'adminCDN 静态资源加速', 'wp-china-yes' ),
+					'name'         => $wl_on ? __( '公共静态资源加速', 'wp-china-yes' ) : __( 'adminCDN 静态资源加速', 'wp-china-yes' ),
 					'usage'        => __( '免费额度生效中', 'wp-china-yes' ),
 					'percent'      => 24,
 					'note'         => __( '超额自动切慢速通道或按需补充', 'wp-china-yes' ),
@@ -183,16 +199,16 @@ final class OverviewWidgets {
 				),
 				array(
 					'id'           => 'wpfonts',
-					'name'         => __( 'Windfonts 字体分片服务', 'wp-china-yes' ),
+					'name'         => $wl_on ? __( '网页字体分片服务', 'wp-china-yes' ) : __( 'Windfonts 字体分片服务', 'wp-china-yes' ),
 					'usage'        => __( '按扩展插件同步', 'wp-china-yes' ),
 					'percent'      => 8,
-					'note'         => __( '启用文风字体后在此汇总消耗', 'wp-china-yes' ),
+					'note'         => $wl_on ? __( '启用字体扩展后在此汇总消耗', 'wp-china-yes' ) : __( '启用文风字体后在此汇总消耗', 'wp-china-yes' ),
 					'action_label' => __( '浏览目录', 'wp-china-yes' ),
 					'action_url'   => $svc_url,
 				),
 				array(
 					'id'           => 'wpmind',
-					'name'         => __( '文派心思 AI 接口服务', 'wp-china-yes' ),
+					'name'         => $wl_on ? __( 'AI 接口服务', 'wp-china-yes' ) : __( '文派心思 AI 接口服务', 'wp-china-yes' ),
 					'usage'        => __( '按调用额度计量', 'wp-china-yes' ),
 					'percent'      => 4,
 					'note'         => __( '支持自有密钥或站点绑定额度', 'wp-china-yes' ),
@@ -201,12 +217,12 @@ final class OverviewWidgets {
 				),
 				array(
 					'id'    => 'motucloud',
-					'name'  => __( '墨图图库与智储同步', 'wp-china-yes' ),
+					'name'  => $wl_on ? __( '媒体与对象存储同步', 'wp-china-yes' ) : __( '墨图图库与智储同步', 'wp-china-yes' ),
 					'usage' => __( '当前不限额', 'wp-china-yes' ),
 				),
 				array(
 					'id'    => 'cravatar',
-					'name'  => __( 'Cravatar 头像与 WP.org 镜像', 'wp-china-yes' ),
+					'name'  => $wl_on ? __( '公共头像与更新镜像', 'wp-china-yes' ) : __( 'Cravatar 头像与 WP.org 镜像', 'wp-china-yes' ),
 					'usage' => __( '永久免费', 'wp-china-yes' ),
 				),
 			);

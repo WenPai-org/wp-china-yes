@@ -151,6 +151,16 @@
 
 	window.wpcyAdminKit = {
 		cfg: cfg,
+		isWhiteLabel: function () {
+			const wl = (cfg && cfg.siteContext && cfg.siteContext.whitelabel) || (cfg && cfg.settings && cfg.settings.admin && cfg.settings.admin.whitelabel) || {};
+			return !!wl.enabled;
+		},
+		brandName: function () {
+			const wl = (cfg && cfg.siteContext && cfg.siteContext.whitelabel) || (cfg && cfg.settings && cfg.settings.admin && cfg.settings.admin.whitelabel) || {};
+			const name = typeof wl.brand_name === 'string' ? wl.brand_name.trim() : '';
+			if (wl.enabled) return name || '站点加速';
+			return name || '文派叶子';
+		},
 		makePill: makePill,
 		notify: notify,
 		toast: toast,

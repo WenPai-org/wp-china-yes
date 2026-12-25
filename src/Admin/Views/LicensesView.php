@@ -33,12 +33,35 @@ final class LicensesView {
 	 * @param bool                 $locked   Whether subsite settings are network-locked.
 	 */
 	public static function render( array $settings, bool $locked = false ): void {
-		$locked             = $locked || UiMode::is_soft_locked( $settings );
-		$wl                 = WhiteLabel::resolve( $settings );
-		$is_bound           = KitUi::is_site_bound();
-		$wl_const           = defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' );
-		$hide_links         = ( ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ) )
+		$locked     = $locked || UiMode::is_soft_locked( $settings );
+		$wl         = WhiteLabel::resolve( $settings );
+		$is_bound   = KitUi::is_site_bound();
+		$wl_const   = defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' );
+		$wl_on      = ! empty( $wl['enabled'] );
+		$hide_links = ( $wl_on && ! empty( $wl['hide_links'] ) )
 			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
+		if ( $wl_on && $hide_links ) {
+			\Wenpai_Admin_Shell::page_head(
+				__( '授权与账号', 'wp-china-yes' ),
+				'',
+				\Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => __( '返回概览', 'wp-china-yes' ),
+						'href'    => KitUi::page_url( 'wpcy' ),
+						'variant' => 'secondary',
+					)
+				)
+			);
+			echo '<div class="wenpai-stack" data-wpcy-screen="licenses">';
+			\Wenpai_Admin_UI::notice(
+				array(
+					'tone' => 'info',
+					'text' => __( '当前站点已启用白标精简模式，通行证管理入口已隐藏。', 'wp-china-yes' ),
+				)
+			);
+			echo '</div>';
+			return;
+		}
 		$suppress_bind_ui   = ! $is_bound && ( $wl_const || $hide_links );
 		$scan               = ConflictDetector::scan();
 		$comp_count         = count( $scan['synergies'] );
@@ -77,8 +100,10 @@ final class LicensesView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'user',
-					'title'        => __( '文派通行证', 'wp-china-yes' ),
-					'desc'         => __( '绑定一次即可同步全站额度与授权状态，已装文派组件自动复用。', 'wp-china-yes' ),
+					'title'        => $wl_on ? __( '云端服务账号', 'wp-china-yes' ) : __( '文派通行证', 'wp-china-yes' ),
+					'desc'         => $wl_on
+						? __( '绑定一次即可同步全站额度与授权状态，已装配套组件自动复用。', 'wp-china-yes' )
+						: __( '绑定一次即可同步全站额度与授权状态，已装文派组件自动复用。', 'wp-china-yes' ),
 					'pill'         => array(
 						'text'  => $is_bound ? __( '已绑定', 'wp-china-yes' ) : __( '未绑定', 'wp-china-yes' ),
 						'state' => $is_bound ? 'ok' : 'mute',
@@ -101,7 +126,9 @@ final class LicensesView {
 			array(
 				'icon'         => 'shield-check',
 				'title'        => __( '全套品牌白标', 'wp-china-yes' ),
-				'desc'         => __( '满足商业和个性品牌需求，一次授权覆盖全站文派组件品牌与推荐位。', 'wp-china-yes' ),
+				'desc'         => $wl_on
+					? __( '满足商业和个性品牌需求，一次授权覆盖全站配套组件品牌与推荐位。', 'wp-china-yes' )
+					: __( '满足商业和个性品牌需求，一次授权覆盖全站文派组件品牌与推荐位。', 'wp-china-yes' ),
 				'pill'         => array(
 					'text'  => ! empty( $wl['entitled'] ) ? __( '已授权', 'wp-china-yes' ) : __( '未开通', 'wp-china-yes' ),
 					'state' => ! empty( $wl['entitled'] ) ? 'ok' : 'mute',
@@ -120,7 +147,9 @@ final class LicensesView {
 			array(
 				'icon'         => 'link',
 				'title'        => __( '组件联动', 'wp-china-yes' ),
-				'desc'         => __( '向文派心思、文派智储、文派头像等已启用插件共享站点身份与云额度。', 'wp-china-yes' ),
+				'desc'         => $wl_on
+					? __( '向已启用的配套扩展插件共享站点身份与云端额度。', 'wp-china-yes' )
+					: __( '向文派心思、文派智储、文派头像等已启用插件共享站点身份与云额度。', 'wp-china-yes' ),
 				'pill'         => array(
 					'text'  => $comp_count > 0
 						? sprintf( /* translators: %d: active WenPai companion plugin count */ __( '%d 款已联动', 'wp-china-yes' ), $comp_count )

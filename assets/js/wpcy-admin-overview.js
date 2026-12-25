@@ -61,8 +61,9 @@
 					trendSumEl.textContent = '累计 ' + totalAcc + ' 次请求';
 				}
 				if (trendLegendEl) {
+					const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
 					trendLegendEl.textContent = totalAcc > 0
-						? ('静态库 ' + pubCnt + ' 次 · Cravatar 头像 ' + avaCnt + ' 次 · 更新镜像 ' + wporgCnt + ' 次')
+						? ('静态库 ' + pubCnt + ' 次 · ' + (isWl ? '公共头像 ' : 'Cravatar 头像 ') + avaCnt + ' 次 · 更新镜像 ' + wporgCnt + ' 次')
 						: '等待首批加速请求 · 产生访问后按日汇总';
 				}
 				if (quotasEl && pubCnt > 0) {
@@ -187,8 +188,13 @@
 			if (newsEl) {
 				const ul = document.createElement('ul');
 				ul.className = 'wenpai-tag-feed';
+				const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
 				if (!cachedNotices.length) {
-					ul.appendChild(buildTagFeedRow('茶馆', 'accent', '当前没有未读社区动态与维护通知', 'https://wptea.com/', '', '', null));
+					if (isWl) {
+						ul.appendChild(buildTagFeedRow('动态', 'accent', '当前没有未读公告与维护通知', '', '', '', null));
+					} else {
+						ul.appendChild(buildTagFeedRow('茶馆', 'accent', '当前没有未读社区动态与维护通知', 'https://wptea.com/', '', '', null));
+					}
 				} else {
 					cachedNotices.slice(0, 15).forEach(function (item) {
 						const src = item.source || '';
@@ -196,7 +202,7 @@
 							? '版本'
 							: (item.tone === 'warn'
 								? '公告'
-								: (src === 'wptea' ? '茶馆' : (src === 'one' ? '官方' : '动态')));
+								: (src === 'wptea' ? (isWl ? '动态' : '茶馆') : (src === 'one' ? '官方' : '动态')));
 						const tone = item.tone === 'warn' ? 'warn' : ((tag === '版本' || tag === '茶馆') ? 'accent' : '');
 						ul.appendChild(buildTagFeedRow(
 							tag,
@@ -239,7 +245,8 @@
 					ssrSugNodes = ssrSugNodes.filter(function (li) { return li.getAttribute('data-wpcy-sug-row') !== 'sug.passport'; });
 					const quotaTab = document.querySelector('[data-wenpai-tabs="wpcy-side"] [data-wenpai-tab="quota"]');
 					if (quotaTab) {
-						quotaTab.setAttribute('data-wenpai-foot-meta', '已关联文派云通行证 · 额度自动同步');
+						const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
+						quotaTab.setAttribute('data-wenpai-foot-meta', isWl ? '已关联云端账号 · 额度自动同步' : '已关联文派云通行证 · 额度自动同步');
 					}
 					if (ssrSugNodes.length !== prevLen) {
 						renderEventsAndNews();
@@ -411,7 +418,8 @@
 						btn.disabled = false;
 					});
 				} else if (kind === 'reserved-slot') {
-					showToast('文派轻便工具箱预留位，后续版本按需接入', 'ok');
+					const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
+					showToast(isWl ? '快捷工具预留位，后续版本按需接入' : '文派轻便工具箱预留位，后续版本按需接入', 'ok');
 				}
 			});
 		});
@@ -425,7 +433,8 @@
 				const ver = rep.source_version ? ' ' + rep.source_version : '';
 				const migratedCount = Array.isArray(rep.migrated) ? rep.migrated.length : 0;
 				const span = document.createElement('span');
-				span.textContent = '已从旧版文派叶子' + ver + ' 平滑导入 ' + migratedCount + ' 项兼容设置，原有配置已自动留存备份。';
+				const brand = typeof kit.brandName === 'function' ? kit.brandName() : '文派叶子';
+				span.textContent = '已从旧版' + brand + ver + ' 平滑导入 ' + migratedCount + ' 项兼容设置，原有配置已自动留存备份。';
 				div.appendChild(span);
 				migEl.appendChild(div);
 			}).catch(function () {});

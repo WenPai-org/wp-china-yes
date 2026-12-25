@@ -160,7 +160,7 @@ trait FeaturesViewDetailsTrait {
 		$promo_count = count( PromoRules::active_selectors() );
 		$native_hub  = NoticeCenter::has_native_notification_center();
 		$drawer_tip  = $native_hub
-			? __( '已检测到新版 WordPress 原生通知中心，文派叶子自动退让不重复收纳。', 'wp-china-yes' )
+			? sprintf( /* translators: %s: active brand name */ __( '已检测到新版 WordPress 原生通知中心，%s自动退让不重复收纳。', 'wp-china-yes' ), WhiteLabel::brand_name( $settings ) )
 			: __( '将第三方插件的非关键提示收纳到顶部工具栏「通知」抽屉，保留系统更新、错误与安全告警，并自动兼容新版 WordPress 通知中心。', 'wp-china-yes' );
 		$promo_tip   = sprintf(
 			/* translators: %d: count of curated built-in promo rules */

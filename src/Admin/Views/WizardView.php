@@ -34,7 +34,11 @@ final class WizardView {
 		$wl                       = WhiteLabel::resolve( $settings );
 		$hide_eco                 = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
 		$home_url                 = KitUi::page_url( 'wpcy' );
-		$scan                     = ConflictDetector::scan();
+		$wl_on                    = ! empty( $wl['enabled'] );
+		$brand                    = $wl_on
+			? ( '' !== $wl['brand_name'] ? $wl['brand_name'] : __( '站点加速', 'wp-china-yes' ) )
+			: WhiteLabel::brand_name( $settings );
+		$scan                     = ConflictDetector::scan( null, $wl_on );
 		$shell                    = KitUi::shell_args( '', $version, $links, false, $settings );
 		$shell['tabs']            = array();
 		$shell['head_right_html'] = \Wenpai_Admin_UI::button_html(
@@ -68,7 +72,7 @@ final class WizardView {
 
 		echo '<div data-wpcy-wiz-step="0">';
 		echo '<div class="wenpai-wizard__hero">';
-		echo '<h1>' . esc_html__( '欢迎使用文派叶子', 'wp-china-yes' ) . '</h1>';
+		echo '<h1>' . esc_html( sprintf( /* translators: %s: active brand name */ __( '欢迎使用%s', 'wp-china-yes' ), $brand ) ) . '</h1>';
 		echo '<p>' . esc_html__( '选择站点部署场景，自动配置推荐加速策略。', 'wp-china-yes' ) . '</p>';
 		echo '</div>';
 		\Wenpai_Admin_UI::card_open( array( 'tile' => false ) );
@@ -141,10 +145,10 @@ final class WizardView {
 		echo '<div data-wpcy-wiz-step="1" hidden>';
 		echo '<div class="wenpai-wizard__hero">';
 		echo '<h1>' . esc_html__( '环境与冲突检测', 'wp-china-yes' ) . '</h1>';
-		echo '<p>' . esc_html__( '核查同类改写插件与文派生态组件的协同状态。', 'wp-china-yes' ) . '</p>';
+		echo '<p>' . esc_html( $wl_on ? __( '核查同类改写插件与配套扩展组件的协同状态。', 'wp-china-yes' ) : __( '核查同类改写插件与文派生态组件的协同状态。', 'wp-china-yes' ) ) . '</p>';
 		echo '</div>';
 		\Wenpai_Admin_UI::card_open( array( 'tile' => false ) );
-		DiagnoseView::render_conflict_and_synergy_rows( $scan );
+		DiagnoseView::render_conflict_and_synergy_rows( $scan, $wl_on );
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'start'     => true,
@@ -179,10 +183,10 @@ final class WizardView {
 			echo '<div data-wpcy-wiz-step="2" hidden>';
 			echo '<div class="wenpai-wizard__hero">';
 			echo '<h1>' . esc_html__( '装机组件推荐', 'wp-china-yes' ) . '</h1>';
-			echo '<p>' . esc_html__( '按需开启常用开源组件，启用后自动与文派叶子协同。', 'wp-china-yes' ) . '</p>';
+			echo '<p>' . esc_html( sprintf( /* translators: %s: active brand name */ __( '按需开启常用开源组件，启用后自动与%s协同。', 'wp-china-yes' ), $brand ) ) . '</p>';
 			echo '</div>';
 			\Wenpai_Admin_UI::card_open( array( 'tile' => false ) );
-			$starters = ConflictDetector::wizard_starter_items( $profile );
+			$starters = ConflictDetector::wizard_starter_items( $profile, $wl_on );
 			foreach ( $starters as $starter ) {
 				$slug      = $starter['slug'];
 				$pstate    = ServiceCatalog::detect_companion_plugin( $starter['file'], $slug );

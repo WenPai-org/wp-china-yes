@@ -18,6 +18,8 @@ namespace WenPai\ChinaYes\Core;
 
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Repository;
+use WenPai\ChinaYes\Config\Schema;
+use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -77,7 +79,10 @@ final class CloudCompliance {
 	);
 
 	/**
-	 * Resolve the site's read-only brand state (`default`, `oem_signed`, or `oem_unsigned`).
+	 * Resolve the site's read-only brand state (`default`, `oem_signed`, `oem_cache_cold`, or `oem_unsigned`).
+	 *
+	 * Avoids false-positive `oem_unsigned` reports when white-label is disabled (even if draft fields remain saved)
+	 * or when a bound site's entitlement transients are cold and pending refresh.
 	 *
 	 * @param array<string, mixed> $settings Effective settings snapshot.
 	 */
@@ -86,17 +91,39 @@ final class CloudCompliance {
 			? $settings['admin']['whitelabel']
 			: array();
 
-		$wl           = WhiteLabel::resolve( $settings );
-		$wants_wl     = ! empty( $raw['enabled'] ) || ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) );
-		$custom_brand = ! empty( $raw['brand_name'] ) || ! empty( $raw['hide_links'] ) || ! empty( $raw['agency_mode'] );
+		$wl       = WhiteLabel::resolve( $settings );
+		$wants_wl = ! empty( $raw['enabled'] ) || ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) );
 
 		if ( $wl['enabled'] && $wl['entitled'] ) {
 			return 'oem_signed';
 		}
-		if ( ( $wants_wl || $custom_brand ) && ! $wl['entitled'] ) {
+		if ( $wants_wl && ! $wl['entitled'] ) {
+			if ( self::is_entitlement_cache_cold_for_bound_site() ) {
+				return 'oem_cache_cold';
+			}
 			return 'oem_unsigned';
 		}
 		return 'default';
+	}
+
+	/**
+	 * Whether this site is bound to WenPai Cloud and both fresh and stale entitlement transients are absent.
+	 */
+	private static function is_entitlement_cache_cold_for_bound_site(): bool {
+		if ( ! function_exists( 'get_option' ) || ! function_exists( 'get_transient' ) ) {
+			return false;
+		}
+		$identity = get_option( Schema::SITE_IDENTITY, array() );
+		$bound    = is_array( $identity )
+			&& isset( $identity['binding'] )
+			&& is_array( $identity['binding'] )
+			&& 'bound' === (string) ( $identity['binding']['status'] ?? '' );
+		if ( ! $bound ) {
+			return false;
+		}
+		$fresh = get_transient( EntitlementsModule::TRANSIENT_FRESH );
+		$stale = get_transient( EntitlementsModule::TRANSIENT_STALE );
+		return false === $fresh && false === $stale;
 	}
 
 	/**

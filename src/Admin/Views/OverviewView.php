@@ -44,8 +44,10 @@ final class OverviewView {
 		$noise_on      = 'on' === (string) ( $conn['heartbeat'] ?? 'off' ) || 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
 		$is_minimal    = UiMode::is_minimal( $settings );
 		$is_agent      = UiMode::is_agent( $settings );
-		$news_enabled  = ! $is_minimal && ( ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'] );
 		$wl            = WhiteLabel::resolve( $settings );
+		$news_enabled  = ! $is_minimal
+			&& ( ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'] )
+			&& ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['news_feed_url'] );
 		$is_bound      = KitUi::is_site_bound();
 		$active_count  = ( 'off' !== $mirror ? 1 : 0 ) + ( 'off' !== $scope ? 1 : 0 ) + ( 'off' !== $avatar ? 1 : 0 ) + ( ( $locale_follow || $noise_on ) ? 1 : 0 );
 
@@ -186,7 +188,7 @@ final class OverviewView {
 					'text'         => sprintf( /* translators: %d: fallback channel count */ __( '%d 项通道发生自动回退，系统正定期自动复检', 'wp-china-yes' ), max( 1, $issue_count ) ),
 					'action_label' => __( '展开查看', 'wp-china-yes' ),
 				),
-				'channels'  => OverviewWidgets::overview_channel_cells( $mirror, $scope, $avatar, $locale_follow, $noise_on, $wporg_probe, $pub_probe, $ava_probe ),
+				'channels'  => OverviewWidgets::overview_channel_cells( $mirror, $scope, $avatar, $locale_follow, $noise_on, $wporg_probe, $pub_probe, $ava_probe, $wl ),
 			)
 		);
 
@@ -219,7 +221,7 @@ final class OverviewView {
 		\Wenpai_Admin_UI::card_close();
 
 		$quota_foot_meta = $is_bound
-			? __( '已关联文派通行证 · 额度自动同步', 'wp-china-yes' )
+			? ( $wl['enabled'] ? __( '已关联云端账号 · 额度自动同步', 'wp-china-yes' ) : __( '已关联文派通行证 · 额度自动同步', 'wp-china-yes' ) )
 			: __( '扩展插件额度随站点绑定同步', 'wp-china-yes' );
 		$side_tabs       = \Wenpai_Admin_UI::view_tabs_html(
 			array(
@@ -268,8 +270,8 @@ final class OverviewView {
 								'attrs' => array( 'data-wpcy-latency' => '1' ),
 								'items' => array(
 									OverviewWidgets::overview_metric_tile( 'wporg', __( 'WP.org 镜像', 'wp-china-yes' ), __( '免费', 'wp-china-yes' ), __( '国内镜像', 'wp-china-yes' ), $wporg_probe ),
-									OverviewWidgets::overview_metric_tile( 'cravatar', __( 'Cravatar 头像', 'wp-china-yes' ), __( '免费', 'wp-china-yes' ), __( '中国线路', 'wp-china-yes' ), $ava_probe ),
-									OverviewWidgets::overview_metric_tile( 'admincdn', 'adminCDN', '', __( '前后台加速', 'wp-china-yes' ), $pub_probe ),
+									OverviewWidgets::overview_metric_tile( 'cravatar', $wl['enabled'] ? __( '公共头像', 'wp-china-yes' ) : __( 'Cravatar 头像', 'wp-china-yes' ), __( '免费', 'wp-china-yes' ), __( '中国线路', 'wp-china-yes' ), $ava_probe ),
+									OverviewWidgets::overview_metric_tile( 'admincdn', $wl['enabled'] ? __( '公共静态库', 'wp-china-yes' ) : 'adminCDN', '', __( '前后台加速', 'wp-china-yes' ), $pub_probe ),
 									ProbeSnapshot::overview_browser_tile(),
 								),
 							)
@@ -280,7 +282,7 @@ final class OverviewView {
 						'html' => \Wenpai_Admin_UI::quota_list_html(
 							array(
 								'attrs' => array( 'data-wpcy-quotas' => '1' ),
-								'items' => OverviewWidgets::overview_quota_items( $svc_url, $settings, $is_bound ),
+								'items' => OverviewWidgets::overview_quota_items( $svc_url, $settings, $is_bound, $wl ),
 							)
 						),
 					),
@@ -306,13 +308,21 @@ final class OverviewView {
 		echo '</div>';
 
 		// Row 3: Micro-tag Activity Log & WPTee Community Feed (Zero-jump view_panes).
+		$news_tab_label  = $wl['enabled'] ? __( '公告动态', 'wp-china-yes' ) : __( '茶馆动态', 'wp-china-yes' );
+		$news_card_title = $wl['enabled']
+			? sprintf(
+				/* translators: %s: white-label brand name */
+				__( '%s 动态', 'wp-china-yes' ),
+				'' !== $wl['brand_name'] ? $wl['brand_name'] : __( '站点', 'wp-china-yes' )
+			)
+			: __( '文派茶馆动态', 'wp-china-yes' );
 		$feed_head_ctl = '';
 		if ( $news_enabled ) {
 			$feed_head_ctl = '<a class="btn btn-ghost btn-sm" href="' . esc_url( $news_set_url ) . '" data-wpcy-news-manage="1" hidden>' . esc_html__( '管理订阅', 'wp-china-yes' ) . '</a>'
 				. \Wenpai_Admin_UI::view_tabs_html(
 					array(
 						'group'      => 'wpcy-feed',
-						'aria_label' => __( '运行记录与社区动态切换', 'wp-china-yes' ),
+						'aria_label' => __( '运行记录与公告动态切换', 'wp-china-yes' ),
 						'items'      => array(
 							array(
 								'id'         => 'events',
@@ -322,8 +332,8 @@ final class OverviewView {
 							),
 							array(
 								'id'         => 'news',
-								'label'      => __( '茶馆动态', 'wp-china-yes' ),
-								'card_title' => __( '文派茶馆动态', 'wp-china-yes' ),
+								'label'      => $news_tab_label,
+								'card_title' => $news_card_title,
 							),
 						),
 					)
@@ -362,9 +372,9 @@ final class OverviewView {
 					'scrollable' => true,
 					'items'      => array(
 						array(
-							'tag'   => __( '茶馆', 'wp-china-yes' ),
+							'tag'   => $wl['enabled'] ? __( '动态', 'wp-china-yes' ) : __( '茶馆', 'wp-china-yes' ),
 							'tone'  => 'accent',
-							'title' => __( '正在同步文派茶馆动态…', 'wp-china-yes' ),
+							'title' => $wl['enabled'] ? __( '正在同步最新公告动态…', 'wp-china-yes' ) : __( '正在同步文派茶馆动态…', 'wp-china-yes' ),
 						),
 					),
 				)
@@ -409,24 +419,28 @@ final class OverviewView {
 			),
 		);
 
-		$tools_head_ctl = $hide_eco
+		$suite_tab_lbl   = $wl['enabled'] ? __( '配套组件', 'wp-china-yes' ) : __( '文派组件', 'wp-china-yes' );
+		$quick_foot_meta = $wl['enabled']
+			? __( '快捷工具与扩展应用 · 维护工具已收纳至诊断页', 'wp-china-yes' )
+			: __( '文派数聚与轻便应用 · 维护工具已收纳至诊断页', 'wp-china-yes' );
+		$tools_head_ctl  = $hide_eco
 			? '<span class="meta">' . esc_html__( '快捷入口', 'wp-china-yes' ) . '</span>'
 			: \Wenpai_Admin_UI::view_tabs_html(
 				array(
 					'group'      => 'wpcy-tools',
-					'aria_label' => __( '快捷应用与文派组件切换', 'wp-china-yes' ),
+					'aria_label' => $wl['enabled'] ? __( '快捷应用与配套组件切换', 'wp-china-yes' ) : __( '快捷应用与文派组件切换', 'wp-china-yes' ),
 					'items'      => array(
 						array(
 							'id'         => 'quick',
 							'label'      => __( '快捷应用', 'wp-china-yes' ),
 							'active'     => true,
 							'card_title' => __( '快捷应用', 'wp-china-yes' ),
-							'foot_meta'  => __( '文派数聚与轻便应用 · 维护工具已收纳至诊断页', 'wp-china-yes' ),
+							'foot_meta'  => $quick_foot_meta,
 						),
 						array(
 							'id'         => 'suite',
-							'label'      => __( '文派组件', 'wp-china-yes' ),
-							'card_title' => __( '文派组件', 'wp-china-yes' ),
+							'label'      => $suite_tab_lbl,
+							'card_title' => $suite_tab_lbl,
 							'foot_meta'  => __( '已安装直达组件设置 · 未安装点击提示安装', 'wp-china-yes' ),
 						),
 					),
@@ -485,7 +499,7 @@ final class OverviewView {
 				'start'   => true,
 				'meta'    => $hide_eco
 					? __( '站点诊断与维护快捷入口', 'wp-china-yes' )
-					: __( '文派数聚与轻便应用 · 维护工具已收纳至诊断页', 'wp-china-yes' ),
+					: $quick_foot_meta,
 				'actions' => $foot_acts,
 			)
 		);

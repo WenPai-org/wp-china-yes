@@ -232,9 +232,9 @@ final class KitUi {
 			$display = $defaults;
 		}
 		$brand_name   = ! empty( $display['brand'] ) ? (string) $display['brand'] : $defaults['brand'];
-		$help_url     = ! empty( $display['help_url'] ) ? (string) $display['help_url'] : $defaults['help_url'];
-		$feedback_url = ! empty( $display['feedback_url'] ) ? (string) $display['feedback_url'] : $defaults['feedback_url'];
-		$docs_url     = ! empty( $display['docs_url'] ) ? (string) $display['docs_url'] : $defaults['docs_url'];
+		$help_url     = ! empty( $display['help_url'] ) ? (string) $display['help_url'] : ( $wl['enabled'] && $network ? '' : $defaults['help_url'] );
+		$feedback_url = ! empty( $display['feedback_url'] ) ? (string) $display['feedback_url'] : ( $wl['enabled'] ? '' : $defaults['feedback_url'] );
+		$docs_url     = ! empty( $display['docs_url'] ) ? (string) $display['docs_url'] : ( $wl['enabled'] ? '' : $defaults['docs_url'] );
 
 		$mark_html = self::leaf_mark();
 		if ( $wl['enabled'] && $wl['hide_logo'] ) {
@@ -243,9 +243,11 @@ final class KitUi {
 			$mark_html = '<img class="wpcy-mark-img" src="' . esc_url( $wl['logo_url'] ) . '" alt="' . esc_attr( $brand_name ) . '" width="22" height="22">';
 		}
 
-		$footer_version = ( $wl['enabled'] && '' !== $wl['brand_name'] )
-			? $brand_name . ' ' . $version
-			: 'WPCY ' . $version;
+		if ( $wl['enabled'] ) {
+			$footer_version = ( '' !== $wl['brand_name'] ? $brand_name : __( '站点加速', 'wp-china-yes' ) ) . ' ' . $version;
+		} else {
+			$footer_version = 'WPCY ' . $version;
+		}
 
 		$args = array(
 			'slug'           => 'wpcy',
@@ -255,23 +257,24 @@ final class KitUi {
 			'current'        => $current,
 			'tabs'           => $tabs,
 			'version'        => $footer_version,
+			'whitelabel'     => (bool) $wl['enabled'],
 			'main_class'     => 'wenpai-measure-wide',
 			'row_icon_style' => 'bare',
 		);
 
 		$show_links = ! ( $wl['enabled'] && $wl['hide_links'] ) || '' !== $wl['help_url'] || '' !== $wl['feedback_url'] || '' !== $wl['docs_url'];
 		if ( $show_links ) {
-			if ( ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['help_url'] ) ) {
+			if ( '' !== $help_url && ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['help_url'] ) ) {
 				$args['help_url']       = $help_url;
 				$args['help_label']     = __( '帮助', 'wp-china-yes' );
 				$args['help_icon_html'] = self::kit_icon( 'help' );
 			}
-			if ( ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['feedback_url'] ) ) {
+			if ( '' !== $feedback_url && ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['feedback_url'] ) ) {
 				$args['feedback_url']       = $feedback_url;
 				$args['feedback_label']     = __( '反馈', 'wp-china-yes' );
 				$args['feedback_icon_html'] = self::kit_icon( 'feedback' );
 			}
-			if ( ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['docs_url'] ) ) {
+			if ( '' !== $docs_url && ! ( $wl['enabled'] && $wl['hide_links'] && '' === $wl['docs_url'] ) ) {
 				$args['doc_url']   = $docs_url;
 				$args['doc_label'] = __( '使用文档', 'wp-china-yes' );
 			}

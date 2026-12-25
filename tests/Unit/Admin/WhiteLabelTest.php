@@ -11,8 +11,11 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Tests\Unit\Admin;
 
 use PHPUnit\Framework\TestCase;
+use WenPai\ChinaYes\Admin\AgencyMode;
+use WenPai\ChinaYes\Admin\SuiteMenuHelper;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Defaults;
+use WenPai\ChinaYes\Core\CloudCompliance;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
@@ -131,6 +134,7 @@ class WhiteLabelTest extends TestCase {
 
 		WhiteLabel::register( $repo );
 		$this->assertArrayHasKey( 'wenpai_plugin_display', AdminStore::$hooks );
+		$this->assertArrayHasKey( 'wenpai_admin_ui_whitelabel_config', AdminStore::$hooks );
 		$this->assertArrayHasKey( 'wpslug_brand_name', AdminStore::$hooks );
 		$this->assertArrayHasKey( 'all_plugins', AdminStore::$hooks );
 
@@ -138,7 +142,9 @@ class WhiteLabelTest extends TestCase {
 		$filtered   = $display_cb(
 			array(
 				'brand'        => '文派素格',
+				'name'         => '文派素格',
 				'plugin_name'  => 'WPSlug',
+				'homepage_url' => 'https://wpcy.com/slug',
 				'help_url'     => 'https://wpcy.com/slug',
 				'feedback_url' => 'https://wpcy.com/support',
 				'docs_url'     => 'https://wpcy.com/document',
@@ -146,12 +152,25 @@ class WhiteLabelTest extends TestCase {
 			'wpslug'
 		);
 
-		$this->assertSame( '星云数字', $filtered['brand'] );
+		$this->assertSame( '星云数字 · 别名', $filtered['brand'] );
+		$this->assertSame( '星云数字 · 别名', $filtered['name'] );
+		$this->assertSame( '别名', $filtered['menu_label'] );
+		$this->assertTrue( $filtered['whitelabel'] );
+		$this->assertTrue( $filtered['hide_links'] );
+		$this->assertSame( 'https://nebula.example.com/logo.svg', $filtered['logo_url'] );
+		$this->assertFalse( $filtered['hide_logo'] );
 		$this->assertSame( 'WPSlug', $filtered['plugin_name'] );
 		$this->assertSame( 'https://nebula.example.com/help', $filtered['help_url'] );
-		$this->assertSame( 'https://wpcy.com/support', $filtered['feedback_url'] );
+		$this->assertSame( '', $filtered['feedback_url'] );
+		$this->assertSame( '', $filtered['homepage_url'] );
 		$this->assertSame( 'https://nebula.example.com/docs', $filtered['docs_url'] );
 		$this->assertSame( 'https://nebula.example.com/news.json', $filtered['news_feed_url'] );
+
+		$wl_cfg_cb = AdminStore::$hooks['wenpai_admin_ui_whitelabel_config'][0];
+		$wl_cfg    = $wl_cfg_cb( array(), 'wpslug', array() );
+		$this->assertTrue( $wl_cfg['active'] );
+		$this->assertTrue( $wl_cfg['enabled'] );
+		$this->assertTrue( $wl_cfg['hide_links'] );
 
 		$wpslug_cb = AdminStore::$hooks['wpslug_brand_name'][0];
 		$this->assertSame( '星云数字', $wpslug_cb( '文派素格' ) );
@@ -182,5 +201,118 @@ class WhiteLabelTest extends TestCase {
 		$this->assertSame( '星云数字', $plugins['wpsss/wpsss.php']['Author'] );
 		$this->assertSame( 'https://nebula.example.com/docs', $plugins['wpsss/wpsss.php']['PluginURI'] );
 		$this->assertSame( 'Third Party', $plugins['other-vendor/other-tool.php']['Author'] );
+	}
+
+	/**
+	 * Under white-label, SuiteMenuHelper uses functional labels for all submenus and non-wpcy hubs
+	 * while preserving the configured brand hub label, and `all_plugins` blanks default WenPai URIs when hide_links=true.
+	 */
+	public function test_whitelabel_menus_use_functional_submenus_and_hide_plugin_uris(): void {
+		set_transient(
+			EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				array(
+					'service' => 'oem',
+					'status'  => 'active',
+				),
+			),
+			3600
+		);
+
+		$settings                                      = Defaults::settings();
+		$settings['admin']['group_suite_menus']        = true;
+		$settings['admin']['whitelabel']['enabled']    = true;
+		$settings['admin']['whitelabel']['brand_name'] = '测试数字工坊';
+		$settings['admin']['whitelabel']['hide_links'] = true;
+
+		// Blank AuthorURI/PluginURI when hide_links=true and custom author_uri/docs_url are empty.
+		$plugins = WhiteLabel::apply_all_plugins_override(
+			array(
+				'wp-china-yes/wp-china-yes.php' => array(
+					'Name'       => '文派叶子',
+					'Author'     => 'WenPai.org',
+					'AuthorName' => 'WenPai.org',
+					'AuthorURI'  => 'https://wenpai.org',
+					'PluginURI'  => 'https://wpcy.com',
+				),
+			),
+			$settings
+		);
+		$this->assertSame( '', $plugins['wp-china-yes/wp-china-yes.php']['AuthorURI'] );
+		$this->assertSame( '', $plugins['wp-china-yes/wp-china-yes.php']['PluginURI'] );
+
+		// Menu normalization under white-label: no duplicate brand names under wpcy/Settings, standalone hubs neutralized.
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- isolated unit test menu fixture.
+		$GLOBALS['menu'] = array(
+			array( '叶子', 'manage_options', 'wpcy' ),
+			array( '心思', 'manage_options', 'wpmind' ),
+			array( '笔笙', 'manage_options', 'bisheng' ),
+		);
+		// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- isolated unit test submenu fixture.
+		$GLOBALS['submenu'] = array(
+			'wpcy'                => array(
+				array( '测试数字工坊', 'manage_options', 'wpcy' ),
+				array( '测试数字工坊', 'manage_options', 'wpsss' ),
+				array( '测试数字工坊', 'manage_options', 'wpcaptcha' ),
+				array( '测试数字工坊', 'manage_options', 'wpmaps' ),
+			),
+			'options-general.php' => array(
+				array( '测试数字工坊', 'manage_options', 'wpsss' ),
+				array( '测试数字工坊', 'manage_options', 'wpmaps' ),
+			),
+		);
+
+		SuiteMenuHelper::collapse_internal_submenus( $settings );
+
+		$this->assertSame( '测试数字工坊', $GLOBALS['menu'][0][0] );
+		$this->assertSame( '智能', $GLOBALS['menu'][1][0] );
+		$this->assertSame( '建站', $GLOBALS['menu'][2][0] );
+		$this->assertSame( '加速', $GLOBALS['submenu']['wpcy'][0][0] );
+		$this->assertSame( '存储', $GLOBALS['submenu']['wpcy'][1][0] );
+		$this->assertSame( '验证', $GLOBALS['submenu']['wpcy'][2][0] );
+		$this->assertSame( '地图', $GLOBALS['submenu']['wpcy'][3][0] );
+		$this->assertSame( '存储', $GLOBALS['submenu']['options-general.php'][0][0] );
+		$this->assertSame( '地图', $GLOBALS['submenu']['options-general.php'][1][0] );
+
+		// Agency mode hiding wpcy must NOT swallow companion menus.
+		$settings['admin']['whitelabel']['agency_mode'] = true;
+		$settings['admin']['whitelabel']['agency_key']  = 'AbCdEfGhIjKlMnOpQrSt';
+		$repo = new Repository();
+		$repo->save_option( Schema::SETTINGS, $settings );
+		$this->assertTrue( AgencyMode::should_hide_menu( $settings, 1 ) );
+		$this->assertSame( '', SuiteMenuHelper::filter_suite_parent_slug( $repo, false, '', 'wpsss' ) );
+	}
+
+	/**
+	 * CloudCompliance::brand_state() does not false-positive `oem_unsigned` on cold entitlement cache
+	 * for a bound site or when white-label is disabled with residual draft fields.
+	 */
+	public function test_cloud_compliance_brand_state_avoids_cold_cache_and_disabled_draft_false_positives(): void {
+		$repo = new Repository();
+
+		// 1. Disabled WL with residual saved brand_name / hide_links / agency_mode -> `default`.
+		$draft_off                                       = Defaults::settings();
+		$draft_off['admin']['whitelabel']['enabled']     = false;
+		$draft_off['admin']['whitelabel']['brand_name']  = '历史草稿品牌';
+		$draft_off['admin']['whitelabel']['hide_links']  = true;
+		$draft_off['admin']['whitelabel']['agency_mode'] = true;
+		$this->assertSame( 'default', CloudCompliance::brand_state( $draft_off ) );
+
+		// 2. Active WL on unbound site without entitlement -> `oem_unsigned`.
+		$wl_on                                   = Defaults::settings();
+		$wl_on['admin']['whitelabel']['enabled'] = true;
+		$this->assertSame( 'oem_unsigned', CloudCompliance::brand_state( $wl_on ) );
+
+		// 3. Bound site with cold entitlement cache (both transients absent) -> `oem_cache_cold` (NOT `oem_unsigned`).
+		$identity                      = $repo->get_identity();
+		$identity['binding']['status'] = 'bound';
+		$repo->set_identity( $identity );
+		delete_transient( EntitlementsModule::TRANSIENT_FRESH );
+		delete_transient( EntitlementsModule::TRANSIENT_STALE );
+		$this->assertSame( 'oem_cache_cold', CloudCompliance::brand_state( $wl_on ) );
+
+		// 4. Bound site with confirmed non-OEM cached entitlement -> `oem_unsigned`.
+		set_transient( EntitlementsModule::TRANSIENT_FRESH, array(), 3600 );
+		$this->assertSame( 'oem_unsigned', CloudCompliance::brand_state( $wl_on ) );
 	}
 }

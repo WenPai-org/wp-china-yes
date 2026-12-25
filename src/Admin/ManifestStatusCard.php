@@ -28,10 +28,11 @@ final class ManifestStatusCard {
 	 *
 	 * @since 4.1.0
 	 *
-	 * @param array<string, mixed> $snap Manifest status snapshot.
+	 * @param array<string, mixed> $snap       Manifest status snapshot.
+	 * @param bool                 $wl_enabled Whether active white-label mode hides internal channel domains.
 	 * @return list<array<string, mixed>>
 	 */
-	public static function items_from_snapshot( array $snap ): array {
+	public static function items_from_snapshot( array $snap, bool $wl_enabled = false ): array {
 		$has      = ! empty( $snap['has_manifest'] );
 		$source   = (string) ( $snap['active_source'] ?? 'static_fallback' );
 		$version  = (int) ( $snap['version'] ?? 0 );
@@ -43,7 +44,7 @@ final class ManifestStatusCard {
 		$reason   = (string) ( $snap['switch_reason'] ?? '' );
 		$last_err = (string) ( $snap['last_error'] ?? '' );
 
-		$source_label = self::source_label( $source, $has );
+		$source_label = self::source_label( $source, $has, $wl_enabled );
 		$age_label    = self::format_age( $age, $stale );
 
 		$items = array(
@@ -90,33 +91,36 @@ final class ManifestStatusCard {
 	 *
 	 * @since 4.1.0
 	 *
-	 * @param Manifest|null $manifest             Optional manifest client override.
-	 * @param bool|null     $client_probe_enabled Optional diagnostics.client_probe_enabled override.
+	 * @param Manifest|null             $manifest             Optional manifest client override.
+	 * @param bool|null                 $client_probe_enabled Optional diagnostics.client_probe_enabled override.
+	 * @param array<string, mixed>|null $settings             Optional settings snapshot for white-label resolution.
 	 */
-	public static function render( ?Manifest $manifest = null, ?bool $client_probe_enabled = null ): void {
+	public static function render( ?Manifest $manifest = null, ?bool $client_probe_enabled = null, ?array $settings = null ): void {
 		if ( ! class_exists( '\Wenpai_Admin_UI', false ) ) {
 			return;
 		}
 
-		$client   = null !== $manifest ? $manifest : new Manifest();
-		$snap     = $client->status_snapshot();
-		$items    = self::items_from_snapshot( $snap );
-		$probe_on = null !== $client_probe_enabled
+		$repo         = new Repository();
+		$effective    = null !== $settings ? $settings : $repo->all();
+		$wl           = WhiteLabel::resolve( $effective );
+		$wl_on        = ! empty( $wl['enabled'] );
+		$client       = null !== $manifest ? $manifest : new Manifest();
+		$snap         = $client->status_snapshot();
+		$items        = self::items_from_snapshot( $snap, $wl_on );
+		$probe_on     = null !== $client_probe_enabled
 			? $client_probe_enabled
-			: (bool) ( new Repository() )->get( 'diagnostics.client_probe_enabled', true );
-		$disabled = function_exists( 'is_multisite' ) && is_multisite() && ! ( function_exists( 'is_network_admin' ) && is_network_admin() );
-
-		$toggle_html = KitUi::switch_control(
+			: (bool) $repo->get( 'diagnostics.client_probe_enabled', true );
+		$disabled     = function_exists( 'is_multisite' ) && is_multisite() && ! ( function_exists( 'is_network_admin' ) && is_network_admin() );
+		$toggle_html  = KitUi::switch_control(
 			'diagnostics_client_probe_enabled',
 			$probe_on,
 			$disabled,
 			array( 'data-wpcy-action' => 'client-probe-toggle' )
 		);
-
 		$has          = ! empty( $snap['has_manifest'] );
 		$source       = (string) ( $snap['active_source'] ?? 'static_fallback' );
 		$ks           = ! empty( $snap['kill_switch'] );
-		$source_label = self::source_label( $source, $has );
+		$source_label = self::source_label( $source, $has, $wl_on );
 		$ks_summary   = $ks ? __( '已暂停加速（直连官方源）', 'wp-china-yes' ) : __( '正常加速调度', 'wp-china-yes' );
 		$fold_summary = $source_label . ' · ' . $ks_summary;
 
@@ -147,7 +151,9 @@ final class ManifestStatusCard {
 			array(
 				'icon'         => 'eye',
 				'title'        => __( '浏览器连通性监测', 'wp-china-yes' ),
-				'tip'          => __( '帮助文派判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。', 'wp-china-yes' ),
+				'tip'          => $wl_on
+					? __( '帮助判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。', 'wp-china-yes' )
+					: __( '帮助文派判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。', 'wp-china-yes' ),
 				'control_html' => $toggle_html,
 			)
 		);
@@ -199,24 +205,25 @@ final class ManifestStatusCard {
 	/**
 	 * Format source label without forbidden terminology.
 	 *
-	 * @param string $source Source key.
-	 * @param bool   $has    Whether manifest cache exists.
+	 * @param string $source     Source key.
+	 * @param bool   $has        Whether manifest cache exists.
+	 * @param bool   $wl_enabled Whether active white-label mode hides internal channel domains.
 	 */
-	private static function source_label( string $source, bool $has ): string {
+	private static function source_label( string $source, bool $has, bool $wl_enabled = false ): string {
 		if ( ! $has ) {
 			return __( '内置默认映射', 'wp-china-yes' );
 		}
 		if ( 'primary' === $source ) {
-			return __( '主渠道（updates.wenpai.net）', 'wp-china-yes' );
+			return $wl_enabled ? __( '主调度渠道', 'wp-china-yes' ) : __( '主渠道（updates.wenpai.net）', 'wp-china-yes' );
 		}
 		if ( 'secondary' === $source ) {
-			return __( '备用渠道（status.admincdn.com）', 'wp-china-yes' );
+			return $wl_enabled ? __( '备用调度渠道', 'wp-china-yes' ) : __( '备用渠道（status.admincdn.com）', 'wp-china-yes' );
 		}
 		if ( 'backup_wenpai' === $source ) {
-			return __( '容灾备用渠道（status.wenpai.com.cn）', 'wp-china-yes' );
+			return $wl_enabled ? __( '容灾备用渠道 A', 'wp-china-yes' ) : __( '容灾备用渠道（status.wenpai.com.cn）', 'wp-china-yes' );
 		}
 		if ( 'backup_feibisi' === $source ) {
-			return __( '容灾备用渠道（status.feibisi.com.cn）', 'wp-china-yes' );
+			return $wl_enabled ? __( '容灾备用渠道 B', 'wp-china-yes' ) : __( '容灾备用渠道（status.feibisi.com.cn）', 'wp-china-yes' );
 		}
 		return __( '本地最近有效缓存', 'wp-china-yes' );
 	}

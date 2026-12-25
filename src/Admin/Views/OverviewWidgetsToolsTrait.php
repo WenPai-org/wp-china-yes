@@ -65,16 +65,18 @@ trait OverviewWidgetsToolsTrait {
 
 		$extra     = array();
 		$raw_tools = array();
-		if ( function_exists( 'get_transient' ) ) {
-			$catalog = get_transient( 'wpcy_catalog' );
-			if ( is_array( $catalog ) && isset( $catalog['toolbox'] ) && is_array( $catalog['toolbox'] ) && array() !== $catalog['toolbox'] ) {
-				$raw_tools = $catalog['toolbox'];
+		if ( ! $hide_eco && empty( $wl['enabled'] ) ) {
+			if ( function_exists( 'get_transient' ) ) {
+				$catalog = get_transient( 'wpcy_catalog' );
+				if ( is_array( $catalog ) && isset( $catalog['toolbox'] ) && is_array( $catalog['toolbox'] ) && array() !== $catalog['toolbox'] ) {
+					$raw_tools = $catalog['toolbox'];
+				}
 			}
-		}
-		if ( array() === $raw_tools ) {
-			$pub = PublicCatalog::cached();
-			if ( isset( $pub['toolbox'] ) && is_array( $pub['toolbox'] ) ) {
-				$raw_tools = $pub['toolbox'];
+			if ( array() === $raw_tools ) {
+				$pub = PublicCatalog::cached();
+				if ( isset( $pub['toolbox'] ) && is_array( $pub['toolbox'] ) ) {
+					$raw_tools = $pub['toolbox'];
+				}
 			}
 		}
 		foreach ( $raw_tools as $tool ) {
@@ -94,7 +96,7 @@ trait OverviewWidgetsToolsTrait {
 		}
 
 		$shuju_apps = array();
-		if ( ! $hide_eco ) {
+		if ( ! $hide_eco && empty( $wl['enabled'] ) ) {
 			$shuju_apps = array(
 				array(
 					'label'     => __( '外链体检', 'wp-china-yes' ),
@@ -144,7 +146,7 @@ trait OverviewWidgetsToolsTrait {
 				'label'  => __( '全部应用', 'wp-china-yes' ),
 				'icon'   => 'add',
 				'dashed' => true,
-				'title'  => __( '查看全部文派数聚轻便应用与云端小工具', 'wp-china-yes' ),
+				'title'  => ! empty( $wl['enabled'] ) ? __( '查看全部站点扩展应用与工具', 'wp-china-yes' ) : __( '查看全部文派数聚轻便应用与云端小工具', 'wp-china-yes' ),
 				'href'   => '' !== $apps_url ? $apps_url : $svc_url,
 			);
 		}
@@ -163,59 +165,61 @@ trait OverviewWidgetsToolsTrait {
 	 * @return array<int, array<string, mixed>>
 	 */
 	public static function overview_suite_components( array $settings ): array {
-		$catalog     = ServiceCatalog::catalog();
+		$wl          = \WenPai\ChinaYes\Admin\WhiteLabel::resolve( $settings );
+		$wl_on       = ! empty( $wl['enabled'] );
+		$catalog     = ServiceCatalog::catalog( $wl_on );
 		$reports     = ServiceCatalog::status_reports( $settings );
 		$can_install = ! function_exists( 'current_user_can' ) || current_user_can( 'install_plugins' );
 		$can_act     = ! function_exists( 'current_user_can' ) || current_user_can( 'activate_plugins' );
 		$defs        = array(
 			array(
 				'svc'   => 'cravatar',
-				'label' => __( '文派头像', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '头像管理', 'wp-china-yes' ) : __( '文派头像', 'wp-china-yes' ),
 				'icon'  => 'user',
 			),
 			array(
 				'svc'   => 'windfonts',
-				'label' => __( '文派字库', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '中文字库', 'wp-china-yes' ) : __( '文派字库', 'wp-china-yes' ),
 				'icon'  => 'feather',
 			),
 			array(
 				'svc'   => 'storage',
-				'label' => __( '文派智储', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '对象存储', 'wp-china-yes' ) : __( '文派智储', 'wp-china-yes' ),
 				'icon'  => 'server',
 			),
 			array(
 				'svc'   => 'slug',
-				'label' => __( '文派素格', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '别名转换', 'wp-china-yes' ) : __( '文派素格', 'wp-china-yes' ),
 				'icon'  => 'equalizer',
 			),
 			array(
 				'svc'   => 'ai',
-				'label' => __( '文派心思', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '智能助手', 'wp-china-yes' ) : __( '文派心思', 'wp-china-yes' ),
 				'icon'  => 'wpmind',
 			),
 			array(
 				'svc'   => 'wporg',
-				'label' => __( '文派云桥', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '更新通道', 'wp-china-yes' ) : __( '文派云桥', 'wp-china-yes' ),
 				'icon'  => 'cloud',
 			),
 			array(
 				'svc'   => 'noise',
-				'label' => __( '文派品注', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '评论审核', 'wp-china-yes' ) : __( '文派品注', 'wp-china-yes' ),
 				'icon'  => 'feedback',
 			),
 			array(
 				'svc'   => 'converter',
-				'label' => __( '文派译词', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '简繁转换', 'wp-china-yes' ) : __( '文派译词', 'wp-china-yes' ),
 				'icon'  => 'map',
 			),
 			array(
 				'svc'   => 'motucloud',
-				'label' => __( '墨图图库', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '图库素材', 'wp-china-yes' ) : __( '墨图图库', 'wp-china-yes' ),
 				'icon'  => 'image',
 			),
 			array(
 				'svc'   => 'compliance',
-				'label' => __( '文派备案', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '备案公示', 'wp-china-yes' ) : __( '文派备案', 'wp-china-yes' ),
 				'icon'  => 'shield-check',
 			),
 		);

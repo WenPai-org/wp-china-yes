@@ -101,6 +101,18 @@ final class WhiteLabel {
 			20
 		);
 
+		// Shared white-label config hook consumed by wenpai-admin-ui kit and core components.
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Shared suite-wide white-label contract.
+		add_filter(
+			'wenpai_admin_ui_whitelabel_config',
+			static function ( $config, $plugin_slug = '', $args = array() ) use ( $repository ) {
+				unset( $plugin_slug, $args );
+				return self::filter_whitelabel_config( is_array( $config ) ? $config : array(), $repository->all() );
+			},
+			20,
+			3
+		);
+
 		// Display-only author override on plugins.php (never alters plugin file headers or Update URI).
 		add_filter(
 			'all_plugins',
@@ -115,40 +127,115 @@ final class WhiteLabel {
 	}
 
 	/**
-	 * Apply white-label overrides to a `wenpai_plugin_display` array.
-	 * Unfilled keys remain at each plugin's own defaults.
+	 * Populate the `wenpai_admin_ui_whitelabel_config` contract from resolved white-label state.
 	 *
-	 * @param array<string, string> $display     Default display map from the calling plugin.
-	 * @param array<string, mixed>  $settings    Settings snapshot.
-	 * @param string                $plugin_slug Optional calling plugin slug.
-	 * @return array<string, string>
+	 * @param array<string, mixed> $config   Default white-label config passed by the kit or core.
+	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @return array<string, mixed>
 	 */
-	public static function filter_display( array $display, array $settings, string $plugin_slug = '' ): array {
+	public static function filter_whitelabel_config( array $config, array $settings ): array {
 		$wl = self::resolve( $settings );
 		if ( ! $wl['enabled'] ) {
-			if ( 'wpslug' === sanitize_key( $plugin_slug ) ) {
+			return $config;
+		}
+		$config['active']     = true;
+		$config['enabled']    = true;
+		$config['hide_links'] = (bool) $wl['hide_links'];
+		$config['hide_logo']  = (bool) $wl['hide_logo'];
+		$config['icon_style'] = $wl['icon_style'];
+		if ( '' !== $wl['brand_name'] ) {
+			$config['brand_name'] = $wl['brand_name'];
+		}
+		if ( '' !== $wl['help_url'] ) {
+			$config['help_url'] = $wl['help_url'];
+		}
+		if ( '' !== $wl['feedback_url'] ) {
+			$config['feedback_url'] = $wl['feedback_url'];
+		}
+		if ( '' !== $wl['docs_url'] ) {
+			$config['docs_url'] = $wl['docs_url'];
+		}
+		if ( '' !== $wl['logo_url'] ) {
+			$config['logo_url'] = $wl['logo_url'];
+		}
+		return $config;
+	}
+
+	/**
+	 * Apply white-label overrides to a `wenpai_plugin_display` array.
+	 * Unfilled keys remain at each plugin's own defaults unless `hide_links` clears default WenPai links.
+	 *
+	 * @param array<string, mixed> $display     Default display map from the calling plugin.
+	 * @param array<string, mixed> $settings    Settings snapshot.
+	 * @param string               $plugin_slug Optional calling plugin slug.
+	 * @return array<string, mixed>
+	 */
+	public static function filter_display( array $display, array $settings, string $plugin_slug = '' ): array {
+		$wl    = self::resolve( $settings );
+		$clean = sanitize_key( $plugin_slug );
+		if ( ! $wl['enabled'] ) {
+			if ( 'wpslug' === $clean ) {
 				$mode = SuiteMenuHelper::resolve_naming_mode( $settings );
 				// wenpai-lint-disable-next-line copy -- explicit brand-mode naming switch requested for WPSlug.
 				$display['brand'] = 'functional' === $mode ? __( '文派别名', 'wp-china-yes' ) : __( '文派素格', 'wp-china-yes' );
 			}
 			return $display;
 		}
-		if ( '' !== $wl['brand_name'] ) {
-			$display['brand'] = $wl['brand_name'];
+
+		$display['whitelabel'] = true;
+		$display['hide_links'] = (bool) $wl['hide_links'];
+		$display['icon_style'] = $wl['icon_style'];
+		$display['logo_url']   = $wl['logo_url'];
+		$display['hide_logo']  = (bool) $wl['hide_logo'];
+
+		$is_wpcy = '' === $clean || 'wp-china-yes' === $clean || 'wpcy' === $clean;
+		if ( $is_wpcy ) {
+			$wpcy_brand            = '' !== $wl['brand_name'] ? $wl['brand_name'] : __( '站点加速', 'wp-china-yes' );
+			$display['brand']      = $wpcy_brand;
+			$display['name']       = $wpcy_brand;
+			$display['menu_label'] = __( '加速', 'wp-china-yes' );
+		} else {
+			$func = SuiteMenuHelper::menu_label_for_slug( $clean, 'functional' );
+			if ( '' !== $func ) {
+				$display['menu_label'] = $func;
+			} elseif ( ! isset( $display['menu_label'] ) ) {
+				$display['menu_label'] = '';
+			}
+			if ( '' !== $wl['brand_name'] ) {
+				$composed = '' !== $func ? ( $wl['brand_name'] . ' · ' . $func ) : $wl['brand_name'];
+			} else {
+				$composed = '' !== $func ? $func : __( '站点模块', 'wp-china-yes' );
+			}
+			$display['brand'] = $composed;
+			$display['name']  = $composed;
 		}
+
 		if ( '' !== $wl['help_url'] ) {
 			$display['help_url'] = $wl['help_url'];
+		} elseif ( $wl['hide_links'] ) {
+			$display['help_url'] = '';
 		}
 		if ( '' !== $wl['feedback_url'] ) {
 			$display['feedback_url'] = $wl['feedback_url'];
+			$display['support_url']  = $wl['feedback_url'];
+		} elseif ( $wl['hide_links'] ) {
+			$display['feedback_url'] = '';
+			$display['support_url']  = '';
 		}
 		if ( '' !== $wl['docs_url'] ) {
 			$display['docs_url'] = $wl['docs_url'];
+		} elseif ( $wl['hide_links'] ) {
+			$display['docs_url'] = '';
+		}
+		if ( $wl['hide_links'] ) {
+			$display['homepage_url'] = '';
 		}
 		if ( '' !== $wl['news_feed_url'] ) {
 			$display['news_feed_url'] = $wl['news_feed_url'];
+		} elseif ( $wl['hide_links'] ) {
+			$display['news_feed_url'] = '';
 		}
-		$display['icon_style'] = $wl['icon_style'];
+
 		return $display;
 	}
 
@@ -169,7 +256,8 @@ final class WhiteLabel {
 		}
 		$author_name = '' !== $wl['author_name'] ? $wl['author_name'] : $wl['brand_name'];
 		$author_uri  = '' !== $wl['author_uri'] ? $wl['author_uri'] : $wl['docs_url'];
-		if ( '' === $author_name && '' === $author_uri ) {
+		$hide_links  = ! empty( $wl['hide_links'] );
+		if ( '' === $author_name && '' === $author_uri && ! $hide_links ) {
 			return $plugins;
 		}
 		foreach ( $plugins as $file => $data ) {
@@ -183,6 +271,9 @@ final class WhiteLabel {
 			if ( '' !== $author_uri ) {
 				$plugins[ $file ]['AuthorURI'] = $author_uri;
 				$plugins[ $file ]['PluginURI'] = '' !== $wl['docs_url'] ? $wl['docs_url'] : $author_uri;
+			} elseif ( $hide_links ) {
+				$plugins[ $file ]['AuthorURI'] = '';
+				$plugins[ $file ]['PluginURI'] = '';
 			}
 		}
 		return $plugins;

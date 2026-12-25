@@ -33,14 +33,25 @@ final class HelpView {
 	 * @return void
 	 */
 	public static function render( array $links, array $settings = array(), string $version = '4.0.0' ): void {
-		$support_url   = ! empty( $links['help'] ) ? (string) $links['help'] : 'https://wpcy.com/go/support';
-		$doc_url       = ! empty( $links['docs'] ) ? (string) $links['docs'] : 'https://wpcy.com/document';
-		$wl            = WhiteLabel::resolve( $settings );
-		$conn          = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
-		$mirror        = KitUi::conn_mirror( $conn );
-		$scope         = KitUi::conn_scope( $settings, $conn );
-		$avatar        = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
-		$profile_label = KitUi::profile_label( (string) ( $settings['profile'] ?? 'domestic' ) );
+		$wl                 = WhiteLabel::resolve( $settings );
+		$wl_on              = ! empty( $wl['enabled'] );
+		$brand              = $wl_on
+			? ( '' !== $wl['brand_name'] ? $wl['brand_name'] : __( '站点加速', 'wp-china-yes' ) )
+			: WhiteLabel::brand_name( $settings );
+		$has_custom_docs    = $wl_on && '' !== $wl['docs_url'];
+		$doc_url            = $has_custom_docs
+			? $wl['docs_url']
+			: ( ! empty( $links['docs'] ) ? (string) $links['docs'] : 'https://wpcy.com/document' );
+		$custom_support_url = '' !== $wl['feedback_url'] ? $wl['feedback_url'] : $wl['help_url'];
+		$has_custom_support = $wl_on && '' !== $custom_support_url;
+		$support_url        = $has_custom_support
+			? $custom_support_url
+			: ( ! empty( $links['help'] ) ? (string) $links['help'] : 'https://wpcy.com/go/support' );
+		$conn               = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
+		$mirror             = KitUi::conn_mirror( $conn );
+		$scope              = KitUi::conn_scope( $settings, $conn );
+		$avatar             = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
+		$profile_label      = KitUi::profile_label( (string) ( $settings['profile'] ?? 'domestic' ) );
 
 		$wp_ver = '未知';
 		if ( isset( $GLOBALS['wp_version'] ) && is_string( $GLOBALS['wp_version'] ) && '' !== $GLOBALS['wp_version'] ) {
@@ -52,14 +63,14 @@ final class HelpView {
 			}
 		}
 
-		$channel_parts = array(
+		$channel_parts     = array(
 			'off' === $mirror ? __( 'WP.org 直连', 'wp-china-yes' ) : __( 'WP.org 镜像', 'wp-china-yes' ),
-			'off' === $scope ? __( 'adminCDN 未开启', 'wp-china-yes' ) : 'adminCDN',
-			'off' === $avatar ? __( 'Cravatar 未开启', 'wp-china-yes' ) : 'Cravatar',
+			'off' === $scope ? ( $wl_on ? __( '公共静态库未开启', 'wp-china-yes' ) : __( 'adminCDN 未开启', 'wp-china-yes' ) ) : ( $wl_on ? __( '公共静态库', 'wp-china-yes' ) : 'adminCDN' ),
+			'off' === $avatar ? ( $wl_on ? __( '公共头像未开启', 'wp-china-yes' ) : __( 'Cravatar 未开启', 'wp-china-yes' ) ) : ( $wl_on ? __( '公共头像', 'wp-china-yes' ) : 'Cravatar' ),
 		);
-		$channels_text = implode( ' · ', $channel_parts );
-		$env_runtime   = sprintf( 'WP %s / PHP %s', $wp_ver, PHP_VERSION );
-		$diag_items    = array(
+		$channels_text     = implode( ' · ', $channel_parts );
+		$env_runtime       = sprintf( 'WP %s / PHP %s', $wp_ver, PHP_VERSION );
+		$diag_items        = array(
 			array(
 				'label' => __( '当前版本', 'wp-china-yes' ),
 				'value' => $version,
@@ -77,16 +88,17 @@ final class HelpView {
 				'value' => $channels_text,
 			),
 		);
-		$copy_lines    = array(
-			'Plugin: WPCY ' . $version,
+		$copy_plugin_label = $wl_on ? $brand : 'WPCY';
+		$copy_lines        = array(
+			'Plugin: ' . $copy_plugin_label . ' ' . $version,
 			'Runtime: ' . $env_runtime,
 			'Profile: ' . $profile_label,
 			'Channels: ' . $channels_text,
 		);
-		$raw_entries   = class_exists( '\Wenpai_Admin_UI', false )
+		$raw_entries       = class_exists( '\Wenpai_Admin_UI', false )
 			? \Wenpai_Admin_UI::site_diagnostics_collect()
 			: array();
-		$companions    = array();
+		$companions        = array();
 		foreach ( $raw_entries as $entry ) {
 			if ( 'wp-china-yes' === $entry['slug'] || 'wpcy' === $entry['slug'] ) {
 				continue;
@@ -107,14 +119,23 @@ final class HelpView {
 		}
 		$copy_text = implode( "\n", $copy_lines );
 		$diag_meta = count( $companions ) > 0
-			? sprintf(
-				/* translators: 1: WPCY version, 2: PHP version, 3: companion WenPai plugin count */
-				__( 'WPCY %1$s · PHP %2$s · 含 %3$d 款文派插件', 'wp-china-yes' ),
-				$version,
-				PHP_VERSION,
-				count( $companions )
-			)
-			: sprintf( 'WPCY %s · PHP %s', $version, PHP_VERSION );
+			? ( $wl_on
+				? sprintf(
+					/* translators: 1: brand name, 2: version, 3: PHP version, 4: companion plugin count */
+					__( '%1$s %2$s · PHP %3$s · 含 %4$d 款配套插件', 'wp-china-yes' ),
+					$brand,
+					$version,
+					PHP_VERSION,
+					count( $companions )
+				)
+				: sprintf(
+					/* translators: 1: WPCY version, 2: PHP version, 3: companion WenPai plugin count */
+					__( 'WPCY %1$s · PHP %2$s · 含 %3$d 款文派插件', 'wp-china-yes' ),
+					$version,
+					PHP_VERSION,
+					count( $companions )
+				) )
+			: sprintf( '%s %s · PHP %s', $copy_plugin_label, $version, PHP_VERSION );
 
 		\Wenpai_Admin_Shell::page_head(
 			__( '帮助与支持', 'wp-china-yes' ),
@@ -132,7 +153,7 @@ final class HelpView {
 		\Wenpai_Admin_UI::help_page(
 			array(
 				'slug'        => 'wp-china-yes',
-				'whitelabel'  => ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ),
+				'whitelabel'  => $wl_on,
 				'quick_links' => array(
 					array(
 						'icon'  => 'settings',
@@ -152,7 +173,7 @@ final class HelpView {
 						'desc'     => __( '查阅配置说明与常见问题解答', 'wp-china-yes' ),
 						'href'     => $doc_url,
 						'target'   => '_blank',
-						'official' => true,
+						'official' => ! $has_custom_docs,
 					),
 				),
 				'groups'      => array(
@@ -168,35 +189,45 @@ final class HelpView {
 							),
 							array(
 								'title' => __( '国内镜像临时波动时会阻碍插件或系统更新吗？', 'wp-china-yes' ),
-								'body'  => __( '不会。文派叶子内置连通性健康巡检，一旦检测到镜像响应超时或异常，会自动将下载请求回退至 WordPress.org 官方源，并在概览页运行记录中留存说明。', 'wp-china-yes' ),
+								'body'  => sprintf(
+									/* translators: %s: active plugin brand name */
+									__( '不会。%s内置连通性健康巡检，一旦检测到镜像响应超时或异常，会自动将下载请求回退至 WordPress.org 官方源，并在概览页运行记录中留存说明。', 'wp-china-yes' ),
+									$brand
+								),
 							),
 						),
 					),
 					array(
 						'title' => __( '「功能」与「服务」的分工', 'wp-china-yes' ),
 						'icon'  => 'sparkle',
-						'desc'  => __( '文派叶子内置能力与文派生态独立插件如何协同工作。', 'wp-china-yes' ),
+						'desc'  => $wl_on
+							? sprintf( /* translators: %s: active plugin brand name */ __( '%s内置能力与配套独立插件如何协同工作。', 'wp-china-yes' ), $brand )
+							: __( '文派叶子内置能力与文派生态独立插件如何协同工作。', 'wp-china-yes' ),
 						'open'  => false,
 						'steps' => array(
 							array(
 								'title' => __( '「功能」与「服务」两个页面有什么区别？', 'wp-china-yes' ),
-								'body'  => __( '「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派素格、文派头像、文派字库等独立插件联动。', 'wp-china-yes' ),
+								'body'  => $wl_on
+									? sprintf( /* translators: %s: active plugin brand name */ __( '「功能」汇聚%s自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与品牌配置）；「服务」负责管理云端加速通道，并与对象存储、智能助手、别名转换、头像管理、中文字库等配套扩展插件联动。', 'wp-china-yes' ), $brand )
+									: __( '「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派素格、文派头像、文派字库等独立插件联动。', 'wp-china-yes' ),
 							),
 							array(
-								'title' => __( '安装独立插件后会与文派叶子的基础加速冲突吗？', 'wp-china-yes' ),
-								'body'  => __( '不会。文派叶子提供底层网络通道与连通性检测，启用对应独立插件后，「服务」页会自动将其置顶显示为「已接管」，由独立插件接手细粒度业务配置。', 'wp-china-yes' ),
+								'title' => sprintf( /* translators: %s: active plugin brand name */ __( '安装独立插件后会与%s的基础加速冲突吗？', 'wp-china-yes' ), $brand ),
+								'body'  => sprintf( /* translators: %s: active plugin brand name */ __( '不会。%s提供底层网络通道与连通性检测，启用对应独立插件后，「服务」页会自动将其置顶显示为「已接管」，由独立插件接手细粒度业务配置。', 'wp-china-yes' ), $brand ),
 							),
 						),
 					),
 					array(
-						'title' => __( '全套白标与交付锁定', 'wp-china-yes' ),
+						'title' => __( '品牌定制与交付锁定', 'wp-china-yes' ),
 						'icon'  => 'settings',
 						'desc'  => __( '如何为客户站点统一替换品牌名称并锁定后台配置。', 'wp-china-yes' ),
 						'open'  => false,
 						'steps' => array(
 							array(
-								'title' => __( '全套白标会修改插件源码或影响后续升级吗？', 'wp-china-yes' ),
-								'body'  => __( '不会。全套白标通过统一的显示接口替换全站文派系列插件的品牌名、帮助链接、文档链接与插件列表署名，插件目录名与在线更新通道保持完好；交付客户站时还可在 wp-config.php 中定义 WPCY_WHITELABEL 常量固定配置。', 'wp-china-yes' ),
+								'title' => __( '品牌白标会修改插件源码或影响后续升级吗？', 'wp-china-yes' ),
+								'body'  => $wl_on
+									? __( '不会。品牌白标通过统一的显示接口替换全站配套插件的品牌名、帮助链接、文档链接与插件列表署名，插件目录名与在线更新通道保持完好，并支持通过 wp-config.php 常量锁定交付配置。', 'wp-china-yes' )
+									: __( '不会。全套白标通过统一的显示接口替换全站文派系列插件的品牌名、帮助链接、文档链接与插件列表署名，插件目录名与在线更新通道保持完好；交付客户站时还可在 wp-config.php 中定义 WPCY_WHITELABEL 常量固定配置。', 'wp-china-yes' ),
 							),
 						),
 					),
@@ -206,7 +237,7 @@ final class HelpView {
 						'label'    => __( '技术支持↗', 'wp-china-yes' ),
 						'href'     => $support_url,
 						'new_tab'  => true,
-						'official' => true,
+						'official' => ! $has_custom_support,
 					),
 				),
 			)
@@ -274,7 +305,7 @@ final class HelpView {
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped kit status_list_html output.
 		echo $list_html;
 
-		$hide_plan = ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] );
+		$hide_plan = ! empty( $wl['enabled'] );
 		if ( ! $hide_plan ) {
 			$cfg       = SuiteTelemetry::help_page_config( $settings );
 			$opted_in  = ! empty( $cfg['enabled'] );

@@ -111,15 +111,17 @@ final class FeaturesView {
 			array(
 				'id'         => 'news',
 				'icon'       => 'feedback',
-				'brand'      => ( $wl['enabled'] && '' !== $wl['news_feed_url'] ) ? '' : 'wptea',
+				'brand'      => $wl['enabled'] ? '' : 'wptea',
 				'title'      => __( '资讯与公告源', 'wp-china-yes' ),
-				'desc'       => __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
+				'desc'       => $wl['enabled']
+					? __( '在概览与仪表盘展示站点维护通知与自定义公告源。', 'wp-china-yes' )
+					: __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
 				'active'     => true,
 				'pill'       => __( '已开启', 'wp-china-yes' ),
 				'pill_state' => 'ok',
 				'metric'     => ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
 					? __( '白标自定义公告源', 'wp-china-yes' )
-					: __( '默认源来自 WPTEA', 'wp-china-yes' ),
+					: ( $wl['enabled'] ? __( '支持接入自有公告源', 'wp-china-yes' ) : __( '默认源来自 WPTEA', 'wp-china-yes' ) ),
 				'url'        => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'news' ) ),
 			),
 			array(
@@ -261,7 +263,7 @@ final class FeaturesView {
 			? __( '需授权', 'wp-china-yes' )
 			: ( ! empty( $wl['locked'] ) ? __( '常量锁定', 'wp-china-yes' ) : ( $oem_active ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ) ) );
 		$oem_desc     = $oem_active && '' !== $wl['brand_name']
-			? sprintf( /* translators: %s: brand name */ __( '当前品牌：%s · 全站文派组件已同步自有品牌、图标风格与支持入口。', 'wp-china-yes' ), $wl['brand_name'] )
+			? sprintf( /* translators: %s: brand name */ __( '当前品牌：%s · 全站配套组件已同步自有品牌、图标风格与支持入口。', 'wp-china-yes' ), $wl['brand_name'] )
 			: __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' );
 		\Wenpai_Admin_UI::card_open(
 			array(
@@ -330,11 +332,11 @@ final class FeaturesView {
 		echo '<div class="wenpai-stack" data-wpcy-screen="feature-news">';
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title' => __( '文派茶馆与官方通知', 'wp-china-yes' ),
+				'title' => $wl['enabled'] ? __( '站内公告与维护通知', 'wp-china-yes' ) : __( '文派茶馆与官方通知', 'wp-china-yes' ),
 				'tile'  => false,
 			)
 		);
-		$news_brand_svg = ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
+		$news_brand_svg = $wl['enabled']
 			? ''
 			: BrandIcons::ui_svg( 'wptea', 'wpcy-brand-svg wpcy-brand-svg--row' );
 		\Wenpai_Admin_UI::row(
@@ -343,7 +345,9 @@ final class FeaturesView {
 				'icon_html' => $news_brand_svg,
 				'state'     => 'ok',
 				'title'     => __( '启用资讯与公告推送', 'wp-china-yes' ),
-				'desc'      => __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
+				'desc'      => $wl['enabled']
+					? __( '每日自动同步一次公告动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' )
+					: __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
 				'pill'      => array(
 					'text'  => __( '已开启', 'wp-china-yes' ),
 					'state' => 'ok',
@@ -448,7 +452,7 @@ final class FeaturesView {
 				__( '自定义新闻源地址', 'wp-china-yes' ),
 				__( '需返回包含标题、链接与摘要的 HTTPS 公告列表；留空保持默认源。', 'wp-china-yes' ),
 				$wl['news_feed_url'],
-				'https://wenpai.org/wp-json/agency/v1/news',
+				'https://agency.example.com/wp-json/agency/v1/news',
 				300,
 				$wl_locked
 			);

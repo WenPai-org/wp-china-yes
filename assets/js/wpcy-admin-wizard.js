@@ -136,7 +136,8 @@
 							}
 						});
 						if (okCount > 0 && manualCount === 0) {
-							stashFlashToast('ok', '场景配置已生效，已启用 ' + okCount + ' 款文派组件');
+							const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
+							stashFlashToast('ok', '场景配置已生效，已启用 ' + okCount + (isWl ? ' 款配套组件' : ' 款文派组件'));
 						} else if (okCount > 0 && manualCount > 0) {
 							stashFlashToast('warn', '已启用 ' + okCount + ' 款组件；另有 ' + manualCount + ' 款请前往服务目录查看');
 						} else if (manualCount > 0) {

@@ -299,6 +299,9 @@ trait AdminModuleWidgetsTrait {
 			}
 		}
 
+		$settings = $this->repository->all();
+		$wl       = WhiteLabel::resolve( $settings );
+
 		return array(
 			'site_url'       => function_exists( 'site_url' ) ? site_url() : '',
 			'wp_version'     => function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'version' ) : '',
@@ -308,6 +311,11 @@ trait AdminModuleWidgetsTrait {
 				'manage_options' => function_exists( 'current_user_can' ) ? current_user_can( 'manage_options' ) : false,
 			),
 			'active_plugins' => $plugins,
+			'whitelabel'     => array(
+				'enabled'    => (bool) $wl['enabled'],
+				'hide_links' => (bool) $wl['hide_links'],
+				'brand_name' => WhiteLabel::brand_name( $settings ),
+			),
 		);
 	}
 

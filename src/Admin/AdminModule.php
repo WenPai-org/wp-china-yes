@@ -232,7 +232,16 @@ final class AdminModule implements Module {
 		if ( ! is_array( $links ) ) {
 			return $links;
 		}
-		$reset_link = UiMode::plugin_action_reset_link( $this->repository->all() );
+		$settings = $this->repository->all();
+		if ( ! $this->in_network_admin() && AgencyMode::should_hide_menu( $settings ) ) {
+			foreach ( $links as $key => $link_html ) {
+				if ( is_string( $link_html ) && false !== strpos( $link_html, 'page=' . self::SLUG ) ) {
+					unset( $links[ $key ] );
+				}
+			}
+			return $links;
+		}
+		$reset_link = UiMode::plugin_action_reset_link( $settings );
 		if ( '' !== $reset_link ) {
 			$links['wpcy_reset_ui_mode'] = $reset_link;
 		}
