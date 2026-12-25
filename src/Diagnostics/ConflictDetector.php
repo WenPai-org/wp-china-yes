@@ -29,7 +29,7 @@ final class ConflictDetector {
 		'wpavatar'               => array(
 			'file'        => 'wpavatar/wpavatar.php',
 			'const'       => 'WPAVATAR_VERSION',
-			'name'        => '文派头像（WPAvatar）',
+			'name'        => '文派头像',
 			'top'         => false,
 			'pages'       => array( 'wpavatar-settings', 'wpavatar' ),
 			'installable' => true,
@@ -39,7 +39,7 @@ final class ConflictDetector {
 		'wpfonts'                => array(
 			'file'        => 'wpfonts/wpfonts.php',
 			'const'       => 'WPFONTS_VERSION',
-			'name'        => '文派字库（WPFonts）',
+			'name'        => '文派字库',
 			'top'         => false,
 			'pages'       => array( 'wpfonts', 'windfonts', 'wpwebfonts' ),
 			'installable' => false,
@@ -49,7 +49,7 @@ final class ConflictDetector {
 		'wpsss'                  => array(
 			'file'        => 'wpsss/wpsss.php',
 			'const'       => 'WPSSS_VERSION',
-			'name'        => '文派智储（WPSSS）',
+			'name'        => '文派智储',
 			'top'         => true,
 			'pages'       => array( 'wpsss' ),
 			'installable' => true,
@@ -59,7 +59,7 @@ final class ConflictDetector {
 		'wpslug'                 => array(
 			'file'        => 'wpslug/wpslug.php',
 			'const'       => 'WPSLUG_VERSION',
-			'name'        => '文派素格（WPSlug）',
+			'name'        => '文派素格',
 			'top'         => false,
 			'pages'       => array( 'wpslug' ),
 			'installable' => true,
@@ -69,7 +69,7 @@ final class ConflictDetector {
 		'wpmind'                 => array(
 			'file'        => 'wpmind/wpmind.php',
 			'const'       => 'WPMIND_VERSION',
-			'name'        => '文派心思（WPMind）',
+			'name'        => '文派心思',
 			'top'         => true,
 			'pages'       => array( 'wpmind' ),
 			'installable' => true,
@@ -79,7 +79,7 @@ final class ConflictDetector {
 		'wpbridge'               => array(
 			'file'        => 'wpbridge/wpbridge.php',
 			'const'       => 'WPBRIDGE_VERSION',
-			'name'        => '文派云桥（WPBridge）',
+			'name'        => '文派云桥',
 			'top'         => true,
 			'pages'       => array( 'wpbridge' ),
 			'installable' => true,
@@ -89,7 +89,7 @@ final class ConflictDetector {
 		'wpstatic'               => array(
 			'file'        => 'wpstatic/wpstatic.php',
 			'const'       => 'WPSTATIC_VERSION',
-			'name'        => '萌芽静态加速（WPStatic）',
+			'name'        => '萌芽静态加速',
 			'top'         => false,
 			'pages'       => array( 'wpstatic', 'admincdn', 'wp-admincdn' ),
 			'installable' => false,
@@ -99,7 +99,7 @@ final class ConflictDetector {
 		'wpcomments'             => array(
 			'file'        => 'wpcomments/wpcomments.php',
 			'const'       => 'WPCOMMENTS_VERSION',
-			'name'        => '文派品注（WPComments）',
+			'name'        => '文派品注',
 			'top'         => false,
 			'pages'       => array( 'wpcomments-settings', 'wpcomments' ),
 			'installable' => true,
@@ -109,7 +109,7 @@ final class ConflictDetector {
 		'wp-chinese-converter'   => array(
 			'file'        => 'wp-chinese-converter/wp-chinese-converter.php',
 			'const'       => 'WPCC_VERSION',
-			'name'        => '文派译词（WPCC）',
+			'name'        => '文派译词',
 			'top'         => false,
 			'pages'       => array( 'wp-chinese-converter' ),
 			'installable' => true,
@@ -119,7 +119,7 @@ final class ConflictDetector {
 		'wpphoto'                => array(
 			'file'        => 'wpphoto/wpphoto.php',
 			'const'       => 'WPPHOTO_VERSION',
-			'name'        => '墨图图库（WPPhoto）',
+			'name'        => '墨图图库',
 			'top'         => true,
 			'pages'       => array( 'wpphoto' ),
 			'installable' => false,
@@ -129,7 +129,7 @@ final class ConflictDetector {
 		'wpicp'                  => array(
 			'file'        => 'wpicp/wpicp.php',
 			'const'       => 'WPICP_VERSION',
-			'name'        => '文派备案（WPICP）',
+			'name'        => '文派备案',
 			'top'         => false,
 			'pages'       => array( 'wpicp', 'wpicp_license_settings' ),
 			'installable' => false,
@@ -139,7 +139,7 @@ final class ConflictDetector {
 		'bisheng'                => array(
 			'file'        => 'bisheng/bisheng.php',
 			'const'       => 'BISHENG_VERSION',
-			'name'        => '笔笙编辑器（Bisheng）',
+			'name'        => '笔笙编辑器',
 			'top'         => true,
 			'pages'       => array( 'bisheng' ),
 			'installable' => false,
@@ -149,7 +149,7 @@ final class ConflictDetector {
 		'wpdocs'                 => array(
 			'file'        => 'wpdocs/wpdocs.php',
 			'const'       => 'WPDOCS_VERSION',
-			'name'        => '文派文档（WPDocs）',
+			'name'        => '文派文档',
 			'top'         => true,
 			'pages'       => array( 'wpdocs' ),
 			'installable' => false,
@@ -159,7 +159,7 @@ final class ConflictDetector {
 		'wpbee'                  => array(
 			'file'        => 'wpbee/wpbee.php',
 			'const'       => 'WPBEE_VERSION',
-			'name'        => '文派小蜜蜂（WPBee）',
+			'name'        => '文派小蜜蜂',
 			'top'         => false,
 			'pages'       => array( 'wpbee' ),
 			'installable' => false,
@@ -169,7 +169,7 @@ final class ConflictDetector {
 		'wpcaptcha'              => array(
 			'file'        => 'wpcaptcha/wpcaptcha.php',
 			'const'       => 'WPCAPTCHA_VERSION',
-			'name'        => '文派验证（WPCaptcha）',
+			'name'        => '文派验证',
 			'top'         => false,
 			'pages'       => array( 'wpcaptcha' ),
 			'installable' => false,
@@ -179,7 +179,7 @@ final class ConflictDetector {
 		'wpdate'                 => array(
 			'file'        => 'wpdate/wpdate.php',
 			'const'       => 'WPDATE_VERSION',
-			'name'        => '文派日历（WPDate）',
+			'name'        => '文派日历',
 			'top'         => false,
 			'pages'       => array( 'wpdate' ),
 			'installable' => false,
@@ -189,7 +189,7 @@ final class ConflictDetector {
 		'wpmaps'                 => array(
 			'file'        => 'wpmaps/wpmaps.php',
 			'const'       => 'WPMAPS_VERSION',
-			'name'        => '文派地图（WPMaps）',
+			'name'        => '文派地图',
 			'top'         => false,
 			'pages'       => array( 'wpmaps' ),
 			'installable' => false,
@@ -199,7 +199,7 @@ final class ConflictDetector {
 		'wp-multisite-dashboard' => array(
 			'file'        => 'wp-multisite-dashboard/wp-multisite-dashboard.php',
 			'const'       => 'WPMUD_VERSION',
-			'name'        => '文派多站点仪表盘（WPMultisite Dashboard）',
+			'name'        => '文派多站点仪表盘',
 			'top'         => false,
 			'pages'       => array( 'wpmud', 'wp-multisite-dashboard' ),
 			'installable' => false,

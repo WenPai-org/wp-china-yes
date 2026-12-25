@@ -86,16 +86,23 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$disp_off = WhiteLabel::filter_display( array( 'brand' => '文派叶子' ), $settings );
 		$this->assertArrayNotHasKey( 'icon_style', $disp_off );
 
-		// Settings page exposes 品牌图标风格 row (moved from Features) without redundant 需授权 pill; Features OEM row shows 需授权.
+		// Settings page exposes 品牌图标风格 & 建站机构 OEM rows (all admin UI/brand prefs consolidated in Settings); Features has no orphaned OEM card.
 		$settings_off = $this->render_page( 'wpcy-connect', $settings );
 		$this->assertStringContainsString( '品牌图标风格', $settings_off );
+		$this->assertStringContainsString( '建站机构 OEM', $settings_off );
+		$this->assertSame( 1, substr_count( $settings_off, '需授权' ) );
 		$this->assertStringNotContainsString( '白标解锁', $settings_off );
+		$this->assertStringNotContainsString( '配置白标', $settings_off );
 
 		$features_off = $this->render_page( 'wpcy-features', $settings );
 		$this->assertStringNotContainsString( '品牌图标风格', $features_off );
-		$this->assertSame( 1, substr_count( $features_off, '需授权' ) );
-		$this->assertStringContainsString( '建站机构 OEM', $features_off );
-		$this->assertStringNotContainsString( '配置白标', $features_off );
+		$this->assertStringNotContainsString( '建站机构 OEM', $features_off );
+
+		// Minimal mode hides 建站机构 OEM in Settings when OEM is not active.
+		$minimal_settings                     = $settings;
+		$minimal_settings['admin']['ui_mode'] = 'minimal';
+		$settings_minimal                     = $this->render_page( 'wpcy-connect', $minimal_settings );
+		$this->assertStringNotContainsString( '建站机构 OEM', $settings_minimal );
 
 		// With white-label entitled & enabled, icon_style switches to font and suppresses brand SVGs.
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array(

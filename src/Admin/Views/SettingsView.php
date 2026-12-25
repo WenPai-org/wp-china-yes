@@ -585,6 +585,33 @@ final class SettingsView {
 				);
 			}
 			$wl_url = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
+			if ( ! $is_minimal || ! empty( $wl['enabled'] ) ) {
+				$oem_entitled = ! empty( $wl['entitled'] );
+				$oem_pill_txt = ! $oem_entitled
+					? __( '需授权', 'wp-china-yes' )
+					: ( ! empty( $wl['locked'] ) ? __( '常量锁定', 'wp-china-yes' ) : ( ! empty( $wl['enabled'] ) ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ) ) );
+				$oem_pill_st  = ! empty( $wl['enabled'] ) ? 'ok' : 'mute';
+				\Wenpai_Admin_UI::row(
+					array(
+						'icon'         => 'sparkle',
+						'state'        => ! empty( $wl['enabled'] ) ? 'ok' : '',
+						'title'        => __( '建站机构 OEM', 'wp-china-yes' ),
+						'desc'         => __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' ),
+						'pill'         => array(
+							'text'  => $oem_pill_txt,
+							'state' => $oem_pill_st,
+						),
+						'control_html' => \Wenpai_Admin_UI::button_html(
+							array(
+								'label'   => ! $oem_entitled ? __( '查看白标项', 'wp-china-yes' ) : __( '配置', 'wp-china-yes' ),
+								'href'    => $wl_url,
+								'variant' => ! $oem_entitled ? 'secondary' : 'ghost',
+								'size'    => 'sm',
+							)
+						),
+					)
+				);
+			}
 			if ( ! empty( $wl['enabled'] ) ) {
 				$agency_on  = ! empty( $wl['agency_mode'] );
 				$agency_key = (string) $wl['agency_key'];

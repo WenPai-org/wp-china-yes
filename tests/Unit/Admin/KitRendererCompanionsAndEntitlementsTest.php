@@ -210,7 +210,7 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 
 		$wizard = $this->render_page( 'wpcy-onboarding' );
 		$this->assertStringContainsString( 'data-wpcy-starter-slug="wpmind"', $wizard );
-		$this->assertStringContainsString( '文派心思（WPMind）', $wizard );
+		$this->assertStringContainsString( '文派心思', $wizard );
 	}
 
 	/**

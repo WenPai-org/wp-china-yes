@@ -80,6 +80,7 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '品牌名称', $settings );
 		$this->assertStringContainsString( '功能名称', $settings );
 		$this->assertStringContainsString( 'data-wpcy-icon-mode="1"', $settings );
+		$this->assertStringContainsString( '查看白标项', $settings );
 		$this->assertStringNotContainsString( 'style="', $settings );
 
 		$features = $this->render_page( 'wpcy-features' );
@@ -92,7 +93,7 @@ class KitRendererTest extends TestCase {
 		$this->assertStringNotContainsString( 'data-wpcy-ui-mode="1"', $features );
 		$this->assertStringNotContainsString( 'data-wpcy-naming-mode="1"', $features );
 		$this->assertStringNotContainsString( 'data-wpcy-icon-mode="1"', $features );
-		$this->assertStringContainsString( '查看白标项', $features );
+		$this->assertStringNotContainsString( '查看白标项', $features );
 		$this->assertStringNotContainsString( 'style="', $features );
 
 		// Dynamic remote catalog merge on Services screen.

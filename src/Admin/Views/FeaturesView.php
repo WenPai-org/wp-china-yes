@@ -124,23 +124,6 @@ final class FeaturesView {
 					: __( '核心白名单生效中', 'wp-china-yes' ),
 				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'outbound' ) ),
 			),
-			array(
-				'id'     => 'whitelabel',
-				'icon'   => 'sparkle',
-				'title'  => __( '建站机构 OEM', 'wp-china-yes' ),
-				'desc'   => __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' ),
-				'active' => $wl['enabled'],
-				'pill'   => ! $wl['entitled']
-					? __( '需授权', 'wp-china-yes' )
-					: ( $wl['locked'] ? __( '常量锁定', 'wp-china-yes' ) : ( $wl['enabled'] ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ) ) ),
-				'metric' => ! $wl['entitled']
-					? __( '商业交付 · 需授权', 'wp-china-yes' )
-					: ( $wl['enabled']
-						? ( '' !== $wl['brand_name'] ? sprintf( /* translators: %s: brand name */ __( '当前品牌：%s', 'wp-china-yes' ), $wl['brand_name'] ) : __( '全套白标已生效', 'wp-china-yes' ) )
-						: __( '已获授权，开启即生效', 'wp-china-yes' ) ),
-				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) ),
-				'btn'    => ! $wl['entitled'] ? __( '查看白标项', 'wp-china-yes' ) : __( '配置', 'wp-china-yes' ),
-			),
 		);
 
 		$active_mods   = array();
@@ -200,7 +183,7 @@ final class FeaturesView {
 					'tone'           => '',
 					'control_html'   => $ctl_html,
 					'status'         => $mod['metric'],
-					'action_label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
+					'action_label'   => __( '配置', 'wp-china-yes' ),
 					'action_url'     => $mod['url'],
 					'action_variant' => 'ghost',
 					'attrs'          => array( 'data-wpcy-core-card' => $mod['id'] ),
@@ -217,7 +200,6 @@ final class FeaturesView {
 				)
 			);
 			foreach ( $inactive_mods as $mod ) {
-				$is_gated      = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
 				$mod_brand_svg = ! empty( $mod['brand'] )
 					? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
 					: '';
@@ -233,9 +215,9 @@ final class FeaturesView {
 						),
 						'control_html' => \Wenpai_Admin_UI::button_html(
 							array(
-								'label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
+								'label'   => __( '配置', 'wp-china-yes' ),
 								'href'    => $mod['url'],
-								'variant' => $is_gated ? 'secondary' : 'ghost',
+								'variant' => 'ghost',
 								'size'    => 'sm',
 							)
 						),

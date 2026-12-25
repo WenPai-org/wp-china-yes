@@ -30,7 +30,7 @@ final class WhiteLabelView {
 	 * @param bool                 $locked   Whether subsite settings are locked.
 	 */
 	public static function render( array $settings, bool $locked ): void {
-		$back_url  = KitUi::page_url( 'wpcy-features' );
+		$back_url  = KitUi::page_url( 'wpcy-connect' );
 		$profile   = (string) ( $settings['profile'] ?? 'domestic' );
 		$conn      = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
 		$mirror    = KitUi::conn_mirror( $conn );
@@ -59,7 +59,7 @@ final class WhiteLabelView {
 			array(
 				'title'      => __( '建站机构 OEM', 'wp-china-yes' ),
 				'back_url'   => $back_url,
-				'back_label' => __( '返回功能列表', 'wp-china-yes' ),
+				'back_label' => __( '返回设置', 'wp-china-yes' ),
 				'lede'       => $entitled ? __( '将全站文派系列插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ) : '',
 				'aside_html' => $aside_html,
 			)
