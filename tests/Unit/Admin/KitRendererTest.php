@@ -89,6 +89,9 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '前后台语言分离', $features );
 		$this->assertStringContainsString( '资讯与公告源', $features );
 		$this->assertStringContainsString( '默认源来自 WPTEA', $features );
+		$this->assertStringContainsString( '站点维护模式', $features );
+		$this->assertStringContainsString( 'AI 协同与 Agent 模式', $features );
+		$this->assertStringContainsString( '商业白标与机构交付', $features );
 		$this->assertStringNotContainsString( 'data-wpcy-ui-mode="1"', $features );
 		$this->assertStringNotContainsString( 'data-wpcy-naming-mode="1"', $features );
 		$this->assertStringNotContainsString( 'data-wpcy-icon-mode="1"', $features );

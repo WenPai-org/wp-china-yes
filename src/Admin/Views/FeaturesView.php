@@ -10,10 +10,12 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+use WenPai\ChinaYes\Admin\MaintenanceModule;
 use WenPai\ChinaYes\Admin\NoticeControl\NoticeCenter;
 use WenPai\ChinaYes\Admin\NoticeControl\PromoRules;
 use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
+use WenPai\ChinaYes\Agent\AgentAbilities;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -73,84 +75,114 @@ final class FeaturesView {
 			__( '功能', 'wp-china-yes' )
 		);
 
+		$maint_on      = MaintenanceModule::is_enabled();
+		$mode_state    = UiMode::resolve( $settings );
+		$mode_label    = UiMode::mode_label( $mode_state['mode'] );
+		$ability_count = AgentAbilities::registered_count();
+
 		$modules = array(
 			array(
-				'id'     => 'locale',
-				'icon'   => 'map',
-				'title'  => __( '前后台语言分离', 'wp-china-yes' ),
-				'desc'   => __( '前台保持访客语言，管理后台跟随当前管理员语言。', 'wp-china-yes' ),
-				'active' => $locale_follow,
-				'pill'   => $locale_follow ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
-				'metric' => $locale_follow ? __( '跟随管理员语言', 'wp-china-yes' ) : __( '前后台同一语言', 'wp-china-yes' ),
-				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'locale' ) ),
-				'toggle' => 'admin_locale_follow',
+				'id'         => 'locale',
+				'icon'       => 'map',
+				'title'      => __( '前后台语言分离', 'wp-china-yes' ),
+				'desc'       => __( '前台保持访客语言，管理后台跟随当前管理员语言。', 'wp-china-yes' ),
+				'active'     => $locale_follow,
+				'pill'       => $locale_follow ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+				'pill_state' => $locale_follow ? 'ok' : 'mute',
+				'metric'     => $locale_follow ? __( '跟随管理员语言', 'wp-china-yes' ) : __( '前后台同一语言', 'wp-china-yes' ),
+				'url'        => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'locale' ) ),
+				'toggle'     => 'admin_locale_follow',
 			),
 			array(
-				'id'     => 'noise',
-				'icon'   => 'settings',
-				'title'  => __( '后台减噪与通知治理', 'wp-china-yes' ),
-				'desc'   => __( '收纳非关键通知、隐藏营销横幅并减少后台慢请求。', 'wp-china-yes' ),
-				'active' => $noise_on,
-				'pill'   => $noise_on ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
-				'metric' => ( $hide_promo && $ad_detected['plugin_count'] >= 1 )
+				'id'         => 'noise',
+				'icon'       => 'settings',
+				'title'      => __( '后台减噪与通知治理', 'wp-china-yes' ),
+				'desc'       => __( '收纳非关键通知、隐藏营销横幅并减少后台慢请求。', 'wp-china-yes' ),
+				'active'     => $noise_on,
+				'pill'       => $noise_on ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+				'pill_state' => $noise_on ? 'ok' : 'mute',
+				'metric'     => ( $hide_promo && $ad_detected['plugin_count'] >= 1 )
 					? PromoRules::matched_summary_message( $ad_detected )
 					: ( ( $notice_ctrl || $hide_promo )
 						? __( '通知收纳已生效', 'wp-china-yes' )
 						: __( '按需开启减噪', 'wp-china-yes' ) ),
-				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'noise' ) ),
+				'url'        => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'noise' ) ),
 			),
 			array(
-				'id'     => 'news',
-				'icon'   => 'feedback',
-				'brand'  => ( $wl['enabled'] && '' !== $wl['news_feed_url'] ) ? '' : 'wptea',
-				'title'  => __( '资讯与公告源', 'wp-china-yes' ),
-				'desc'   => __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
-				'active' => true,
-				'pill'   => __( '已开启', 'wp-china-yes' ),
-				'metric' => ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
+				'id'         => 'news',
+				'icon'       => 'feedback',
+				'brand'      => ( $wl['enabled'] && '' !== $wl['news_feed_url'] ) ? '' : 'wptea',
+				'title'      => __( '资讯与公告源', 'wp-china-yes' ),
+				'desc'       => __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
+				'active'     => true,
+				'pill'       => __( '已开启', 'wp-china-yes' ),
+				'pill_state' => 'ok',
+				'metric'     => ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
 					? __( '白标自定义公告源', 'wp-china-yes' )
 					: __( '默认源来自 WPTEA', 'wp-china-yes' ),
-				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'news' ) ),
+				'url'        => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'news' ) ),
 			),
 			array(
-				'id'     => 'outbound',
-				'icon'   => 'info',
-				'title'  => __( '外链治理', 'wp-china-yes' ),
-				'desc'   => __( '按域名阻断慢请求，支持实时检测外部网址连接策略。', 'wp-china-yes' ),
-				'active' => $bl_on,
-				'pill'   => $bl_on ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
-				'metric' => $bl_count > 0
+				'id'         => 'outbound',
+				'icon'       => 'info',
+				'title'      => __( '外链治理', 'wp-china-yes' ),
+				'desc'       => __( '按域名阻断慢请求，支持实时检测外部网址连接策略。', 'wp-china-yes' ),
+				'active'     => $bl_on,
+				'pill'       => $bl_on ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+				'pill_state' => $bl_on ? 'ok' : 'mute',
+				'metric'     => $bl_count > 0
 					? sprintf( /* translators: %d: host count */ __( '已设 %d 个拦截域名', 'wp-china-yes' ), $bl_count )
 					: __( '核心白名单生效中', 'wp-china-yes' ),
-				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'outbound' ) ),
+				'url'        => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'outbound' ) ),
 			),
 			array(
-				'id'     => 'whitelabel',
-				'icon'   => 'sparkle',
-				'title'  => __( '建站机构 OEM', 'wp-china-yes' ),
-				'desc'   => __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' ),
-				'active' => $wl['enabled'],
-				'pill'   => ! $wl['entitled']
-					? __( '需授权', 'wp-china-yes' )
-					: ( $wl['locked'] ? __( '常量锁定', 'wp-china-yes' ) : ( $wl['enabled'] ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ) ) ),
-				'metric' => ! $wl['entitled']
-					? __( '商业交付 · 需授权', 'wp-china-yes' )
-					: ( $wl['enabled']
-						? ( '' !== $wl['brand_name'] ? sprintf( /* translators: %s: brand name */ __( '当前品牌：%s', 'wp-china-yes' ), $wl['brand_name'] ) : __( '全套白标已生效', 'wp-china-yes' ) )
-						: __( '已获授权，开启即生效', 'wp-china-yes' ) ),
-				'url'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) ),
-				'btn'    => ! $wl['entitled'] ? __( '查看白标项', 'wp-china-yes' ) : __( '配置', 'wp-china-yes' ),
+				'id'         => 'maintenance',
+				'icon'       => 'shield-check',
+				'title'      => __( '站点维护模式', 'wp-china-yes' ),
+				'desc'       => __( '开启前台 HTTP 503 维护公告页，管理员与后台登录始终保持可用。', 'wp-china-yes' ),
+				'active'     => $maint_on,
+				'pill'       => $maint_on ? __( '维护中', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+				'pill_state' => $maint_on ? 'warn' : 'mute',
+				'metric'     => $maint_on
+					? __( '前台维护中（管理员可访问）', 'wp-china-yes' )
+					: __( '前台正常访问', 'wp-china-yes' ),
+				'url'        => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'tools' ) ),
+				'btn'        => __( '管理', 'wp-china-yes' ),
+			),
+			array(
+				'id'         => 'agent',
+				'icon'       => 'sparkle',
+				'title'      => __( 'AI 协同与 Agent 模式', 'wp-china-yes' ),
+				'desc'       => __( '开放 WordPress Abilities 接口，支持 Agent 软锁定、变更审计日志与快照回滚。', 'wp-china-yes' ),
+				'active'     => true,
+				'pill'       => UiMode::MODE_AGENT === $mode_state['mode']
+					? __( 'Agent 模式', 'wp-china-yes' )
+					: __( '已就绪', 'wp-china-yes' ),
+				'pill_state' => 'ok',
+				'metric'     => sprintf(
+					/* translators: 1: abilities count, 2: current mode label */
+					__( '已注册 %1$d 项能力 · 当前：%2$s', 'wp-china-yes' ),
+					$ability_count,
+					$mode_label
+				),
+				'url'        => KitUi::page_url( 'wpcy-connect' ) . '#wpcy-ui-prefs',
+				'btn'        => __( '管理', 'wp-china-yes' ),
 			),
 		);
 
-		$active_mods   = array();
-		$inactive_mods = array();
-		foreach ( $modules as $mod ) {
-			if ( ! empty( $mod['active'] ) ) {
-				$active_mods[] = $mod;
-			} else {
-				$inactive_mods[] = $mod;
-			}
+		/**
+		 * Filters the built-in feature module cards rendered on the WPCY Features screen (`wpcy-features`).
+		 *
+		 * @since 4.1.0
+		 *
+		 * @param list<array<string, mixed>> $modules  Ordered list of built-in feature module descriptors.
+		 * @param array<string, mixed>       $settings Current WPCY settings snapshot.
+		 */
+		$filtered_modules = function_exists( 'apply_filters' )
+			? apply_filters( 'wpcy_feature_modules', $modules, $settings )
+			: $modules;
+		if ( is_array( $filtered_modules ) ) {
+			$modules = array_values( array_filter( $filtered_modules, 'is_array' ) );
 		}
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="features">';
@@ -178,72 +210,87 @@ final class FeaturesView {
 			);
 		}
 
-		if ( ! empty( $active_mods ) ) {
+		if ( ! empty( $modules ) ) {
 			$grid_items = array();
-			foreach ( $active_mods as $mod ) {
-				$ctl_html      = ! empty( $mod['toggle'] )
-					? KitUi::switch_control( (string) $mod['toggle'], true, $locked, array( 'data-wpcy-instant' => '1' ), false )
+			foreach ( $modules as $mod ) {
+				$mod_id        = isset( $mod['id'] ) && is_string( $mod['id'] ) ? $mod['id'] : '';
+				$mod_title     = isset( $mod['title'] ) && is_string( $mod['title'] ) ? $mod['title'] : '';
+				$mod_desc      = isset( $mod['desc'] ) && is_string( $mod['desc'] ) ? $mod['desc'] : '';
+				$mod_icon      = isset( $mod['icon'] ) && is_string( $mod['icon'] ) ? $mod['icon'] : 'settings';
+				$mod_url       = isset( $mod['url'] ) && is_string( $mod['url'] ) ? $mod['url'] : '';
+				$mod_metric    = isset( $mod['metric'] ) && is_string( $mod['metric'] ) ? $mod['metric'] : '';
+				$mod_pill      = isset( $mod['pill'] ) && is_string( $mod['pill'] ) ? $mod['pill'] : __( '已开启', 'wp-china-yes' );
+				$mod_pill_st   = isset( $mod['pill_state'] ) && is_string( $mod['pill_state'] )
+					? $mod['pill_state']
+					: ( ! empty( $mod['active'] ) ? 'ok' : 'mute' );
+				$mod_btn       = isset( $mod['btn'] ) && is_string( $mod['btn'] ) && '' !== $mod['btn']
+					? $mod['btn']
+					: __( '配置', 'wp-china-yes' );
+				$ctl_html      = ! empty( $mod['toggle'] ) && is_string( $mod['toggle'] )
+					? KitUi::switch_control( $mod['toggle'], ! empty( $mod['active'] ), $locked, array( 'data-wpcy-instant' => '1' ), false )
 					: \Wenpai_Admin_UI::pill_html(
 						array(
-							'text'  => $mod['pill'],
-							'state' => 'ok',
+							'text'  => $mod_pill,
+							'state' => $mod_pill_st,
 						)
 					);
-				$mod_brand_svg = ! empty( $mod['brand'] )
-					? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--card' )
+				$mod_brand_svg = ! empty( $mod['brand'] ) && is_string( $mod['brand'] )
+					? BrandIcons::ui_svg( $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--card' )
 					: '';
 				$grid_items[]  = array(
-					'title'          => $mod['title'],
-					'desc'           => $mod['desc'],
-					'icon'           => $mod['icon'],
+					'title'          => $mod_title,
+					'desc'           => $mod_desc,
+					'icon'           => $mod_icon,
 					'icon_html'      => $mod_brand_svg,
 					'tone'           => '',
 					'control_html'   => $ctl_html,
-					'status'         => $mod['metric'],
-					'action_label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
-					'action_url'     => $mod['url'],
+					'status'         => $mod_metric,
+					'action_label'   => $mod_btn,
+					'action_url'     => $mod_url,
 					'action_variant' => 'ghost',
-					'attrs'          => array( 'data-wpcy-core-card' => $mod['id'] ),
+					'attrs'          => array( 'data-wpcy-core-card' => $mod_id ),
 				);
 			}
 			\Wenpai_Admin_UI::module_grid( array( 'items' => $grid_items ) );
 		}
 
-		if ( ! empty( $inactive_mods ) ) {
-			\Wenpai_Admin_UI::card_open(
-				array(
-					'title' => __( '更多内置功能', 'wp-china-yes' ),
-					'tile'  => false,
-				)
-			);
-			foreach ( $inactive_mods as $mod ) {
-				$is_gated      = 'whitelabel' === $mod['id'] && ! $wl['entitled'];
-				$mod_brand_svg = ! empty( $mod['brand'] )
-					? BrandIcons::ui_svg( (string) $mod['brand'], 'wpcy-brand-svg wpcy-brand-svg--row' )
-					: '';
-				\Wenpai_Admin_UI::row(
+		// Dedicated commercial agency delivery card below the symmetric built-in feature grid.
+		$oem_entitled = ! empty( $wl['entitled'] );
+		$oem_active   = ! empty( $wl['enabled'] );
+		$oem_pill     = ! $oem_entitled
+			? __( '需授权', 'wp-china-yes' )
+			: ( ! empty( $wl['locked'] ) ? __( '常量锁定', 'wp-china-yes' ) : ( $oem_active ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ) ) );
+		$oem_desc     = $oem_active && '' !== $wl['brand_name']
+			? sprintf( /* translators: %s: brand name */ __( '当前品牌：%s · 全站文派组件已同步自有品牌、图标风格与支持入口。', 'wp-china-yes' ), $wl['brand_name'] )
+			: __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' );
+		\Wenpai_Admin_UI::card_open(
+			array(
+				'title' => __( '商业白标与机构交付', 'wp-china-yes' ),
+				'tile'  => false,
+				'attrs' => array( 'data-wpcy-oem-card' => '1' ),
+			)
+		);
+		\Wenpai_Admin_UI::row(
+			array(
+				'icon'         => 'sparkle',
+				'state'        => $oem_active ? 'ok' : '',
+				'title'        => __( '建站机构 OEM', 'wp-china-yes' ),
+				'desc'         => $oem_desc,
+				'pill'         => array(
+					'text'  => $oem_pill,
+					'state' => $oem_active ? 'ok' : 'mute',
+				),
+				'control_html' => \Wenpai_Admin_UI::button_html(
 					array(
-						'icon'         => $mod['icon'],
-						'icon_html'    => $mod_brand_svg,
-						'title'        => $mod['title'],
-						'desc'         => $mod['desc'],
-						'pill'         => array(
-							'text'  => $mod['pill'],
-							'state' => 'mute',
-						),
-						'control_html' => \Wenpai_Admin_UI::button_html(
-							array(
-								'label'   => ! empty( $mod['btn'] ) ? (string) $mod['btn'] : __( '配置', 'wp-china-yes' ),
-								'href'    => $mod['url'],
-								'variant' => $is_gated ? 'secondary' : 'ghost',
-								'size'    => 'sm',
-							)
-						),
+						'label'   => ! $oem_entitled ? __( '查看白标项', 'wp-china-yes' ) : __( '配置', 'wp-china-yes' ),
+						'href'    => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) ),
+						'variant' => ! $oem_entitled ? 'secondary' : 'ghost',
+						'size'    => 'sm',
 					)
-				);
-			}
-			\Wenpai_Admin_UI::card_close();
-		}
+				),
+			)
+		);
+		\Wenpai_Admin_UI::card_close();
 		echo '</div>';
 	}
 
