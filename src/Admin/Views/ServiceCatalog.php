@@ -337,8 +337,8 @@ final class ServiceCatalog {
 					continue;
 				}
 				$canonical_labels = array(
-					'wpslug'     => __( '文派素格（WPSlug）', 'wp-china-yes' ),
-					'wpcomments' => __( '文派品注（WPComments）', 'wp-china-yes' ),
+					'wpslug'     => __( '文派素格', 'wp-china-yes' ),
+					'wpcomments' => __( '文派品注', 'wp-china-yes' ),
 				);
 				if ( isset( $slug_to_id[ $slug ] ) ) {
 					$cid = $slug_to_id[ $slug ];

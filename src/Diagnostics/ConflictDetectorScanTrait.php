@@ -35,9 +35,9 @@ trait ConflictDetectorScanTrait {
 			return $map;
 		}
 		$canonical_names = array(
-			'wpslug'         => '文派素格（WPSlug）',
-			'wpcomments'     => '文派品注（WPComments）',
-			'wenpai-ambient' => '文派小朵氛围（WenPai Ambient）',
+			'wpslug'         => '文派素格',
+			'wpcomments'     => '文派品注',
+			'wenpai-ambient' => '文派小朵氛围',
 		);
 		$ssot            = \Wenpai_Admin_UI::affiliated_plugins_catalog();
 		foreach ( $ssot as $slug => $entry ) {
@@ -229,7 +229,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpavatar',
 				'file'        => 'wpavatar/wpavatar.php',
 				'icon'        => 'user',
-				'name'        => '文派头像（WPAvatar）',
+				'name'        => '文派头像',
 				'short_desc'  => '开启本地上传头像、中文首字矢量头像生成与头像本地缓存',
 				'recommended' => ! $is_cross,
 			),
@@ -237,7 +237,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpslug',
 				'file'        => 'wpslug/wpslug.php',
 				'icon'        => 'equalizer',
-				'name'        => '文派素格（WPSlug）',
+				'name'        => '文派素格',
 				'short_desc'  => '中文文章标题、分类与上传媒体文件名自动生成干净拼音或英文别名',
 				'recommended' => true,
 			),
@@ -245,7 +245,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpbridge',
 				'file'        => 'wpbridge/wpbridge.php',
 				'icon'        => 'cloud',
-				'name'        => '文派云桥（WPBridge）',
+				'name'        => '文派云桥',
 				'short_desc'  => '在后台直接浏览、安装文派生态独立插件目录并同步国内更新通道',
 				'recommended' => ! $is_cross,
 			),
@@ -253,7 +253,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpsss',
 				'file'        => 'wpsss/wpsss.php',
 				'icon'        => 'server',
-				'name'        => '文派智储（WPSSS）',
+				'name'        => '文派智储',
 				'short_desc'  => '将媒体库图片与附件自动同步至阿里云 OSS、腾讯云 COS、OBS 或 S3 存储桶',
 				'recommended' => false,
 			),
@@ -261,7 +261,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpmind',
 				'file'        => 'wpmind/wpmind.php',
 				'icon'        => 'wpmind',
-				'name'        => '文派心思（WPMind）',
+				'name'        => '文派心思',
 				'short_desc'  => '统一管理多模型 AI 接口路由、故障自动切换与生成式搜索优化（GEO）',
 				'recommended' => false,
 			),

@@ -181,8 +181,15 @@ final class InstallTab {
 		if ( '' === $slug || ! isset( $catalog[ $slug ] ) ) {
 			return $links;
 		}
-		$first = isset( $links[0] ) ? (string) $links[0] : '';
-		if ( '' === trim( $first ) || false !== strpos( $first, 'button-disabled' ) ) {
+		$download_link = isset( $plugin['download_link'] ) && is_string( $plugin['download_link'] )
+			? trim( $plugin['download_link'] )
+			: '';
+		if ( '' !== $download_link ) {
+			return $links;
+		}
+		$first               = isset( $links[0] ) ? (string) $links[0] : '';
+		$is_disabled_install = false !== strpos( $first, 'install-now' ) && false !== strpos( $first, 'button-disabled' );
+		if ( '' === trim( $first ) || $is_disabled_install ) {
 			$url      = (string) ( $catalog[ $slug ]['homepage'] ?? 'https://wpcy.com' );
 			$links[0] = '<a class="button" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">'
 				. '获取插件<span aria-hidden="true"> ↗</span>'

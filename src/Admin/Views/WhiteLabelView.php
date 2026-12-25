@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\AgencyMode;
+use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Schema;
 
@@ -30,14 +31,15 @@ final class WhiteLabelView {
 	 * @param bool                 $locked   Whether subsite settings are locked.
 	 */
 	public static function render( array $settings, bool $locked ): void {
-		$back_url  = KitUi::page_url( 'wpcy-features' );
-		$profile   = (string) ( $settings['profile'] ?? 'domestic' );
-		$conn      = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
-		$mirror    = KitUi::conn_mirror( $conn );
-		$avatar    = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
-		$heartbeat = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
-		$feeds     = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
-		$scope     = KitUi::conn_scope( $settings, $conn );
+		$is_minimal = UiMode::is_minimal( $settings );
+		$back_url   = KitUi::page_url( $is_minimal ? 'wpcy-connect' : 'wpcy-features' );
+		$profile    = (string) ( $settings['profile'] ?? 'domestic' );
+		$conn       = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
+		$mirror     = KitUi::conn_mirror( $conn );
+		$avatar     = (string) ( $conn['avatar'] ?? 'cravatar_cn' );
+		$heartbeat  = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
+		$feeds      = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
+		$scope      = KitUi::conn_scope( $settings, $conn );
 		WhiteLabel::maybe_refresh_license_cache();
 		$wl        = WhiteLabel::resolve( $settings );
 		$entitled  = ! empty( $wl['entitled'] );
@@ -59,7 +61,7 @@ final class WhiteLabelView {
 			array(
 				'title'      => __( '建站机构 OEM', 'wp-china-yes' ),
 				'back_url'   => $back_url,
-				'back_label' => __( '返回功能列表', 'wp-china-yes' ),
+				'back_label' => $is_minimal ? __( '返回设置', 'wp-china-yes' ) : __( '返回功能列表', 'wp-china-yes' ),
 				'lede'       => $entitled ? __( '将全站文派系列插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ) : '',
 				'aside_html' => $aside_html,
 			)
