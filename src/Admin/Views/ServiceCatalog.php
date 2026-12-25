@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+use WenPai\ChinaYes\Admin\SuiteMenuHelper;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -52,9 +54,10 @@ final class ServiceCatalog {
 	/**
 	 * Service catalog metadata and companion standalone plugin definitions.
 	 *
+	 * @param bool $whitelabel Whether active white-label mode should neutralize WenPai brand strings.
 	 * @return array<string, array<string, string>>
 	 */
-	public static function catalog(): array {
+	public static function catalog( bool $whitelabel = false ): array {
 		$adm_script = 'admin';
 		$adm_entry  = $adm_script . '.php?page=';
 		$opt_entry  = 'options-general.php?page=';
@@ -420,11 +423,80 @@ final class ServiceCatalog {
 		if ( function_exists( 'apply_filters' ) ) {
 			$filtered = apply_filters( 'wpcy_service_catalog', $catalog );
 			if ( is_array( $filtered ) ) {
-				return $filtered;
+				$catalog = $filtered;
 			}
 		}
 
+		return $whitelabel ? self::neutralize_catalog_for_whitelabel( $catalog ) : $catalog;
+	}
+
+	/**
+	 * Neutralize WenPai / adminCDN / Cravatar brand wording inside service catalog entries under white-label mode.
+	 *
+	 * @param array<string, array<string, string>> $catalog Raw service catalog.
+	 * @return array<string, array<string, string>>
+	 */
+	private static function neutralize_catalog_for_whitelabel( array $catalog ): array {
+		$builtin_titles = array(
+			'cravatar' => __( '公共头像加速', 'wp-china-yes' ),
+		);
+		foreach ( $catalog as $id => $spec ) {
+			if ( isset( $builtin_titles[ $id ] ) ) {
+				$spec['title'] = $builtin_titles[ $id ];
+			} elseif ( isset( $spec['title'] ) ) {
+				$spec['title'] = self::neutralize_text( $spec['title'] );
+			}
+			$slug = $spec['plugin_slug'] ?? $id;
+			$func = SuiteMenuHelper::menu_label_for_slug( $slug, 'functional' );
+			if ( '' !== $func ) {
+				$spec['plugin_name'] = $func . __( '模块', 'wp-china-yes' );
+			} elseif ( isset( $spec['plugin_name'] ) ) {
+				$spec['plugin_name'] = self::neutralize_text( $spec['plugin_name'] );
+			}
+			foreach ( array( 'short_desc', 'desc', 'plugin_pitch', 'takeover_desc' ) as $field ) {
+				if ( isset( $spec[ $field ] ) ) {
+					$spec[ $field ] = self::neutralize_text( $spec[ $field ] );
+				}
+			}
+			$catalog[ $id ] = $spec;
+		}
 		return $catalog;
+	}
+
+	/**
+	 * Strip WenPai/mirror brand tokens from a catalog description string while preserving functionality wording.
+	 *
+	 * @param string $text Raw string.
+	 */
+	private static function neutralize_text( string $text ): string {
+		$clean = (string) preg_replace( '/\s*·\s*(?:WenPai\.org|adminCDN|Cravatar[^·]*|WP[A-Za-z0-9]+)$/u', '', $text );
+		$clean = (string) preg_replace( '/（WP[A-Za-z0-9]+）|\(WP[A-Za-z0-9]+\)/u', '', $clean );
+		$map   = array(
+			'萌芽静态加速'         => '核心静态加速模块',
+			'萌芽加速（adminCDN）' => '国内静态分发节点',
+			'WenPai.org'     => '国内加速镜像',
+			'adminCDN'       => '公共静态加速',
+			'Cravatar'       => '公共头像加速',
+			'文派生态'           => '配套扩展',
+			'文派小蜜蜂控制台'       => '远程运维控制台',
+			'文派云桥'           => '更新通道模块',
+			'文派头像'           => '头像管理模块',
+			'文派品注'           => '评论审核模块',
+			'文派心思'           => '智能助手模块',
+			'文派智储'           => '对象存储模块',
+			'文派备案'           => '备案公示模块',
+			'文派字库'           => '中文字库模块',
+			'文派素格'           => '别名转换模块',
+			'文派译词'           => '简繁转换模块',
+			'文派文档'           => '文档目录模块',
+			'文派小蜜蜂'          => '运维连接模块',
+			'文派验证'           => '人机验证模块',
+			'文派日历'           => '中文日历模块',
+			'文派地图'           => '中文地图模块',
+			'墨图图库'           => '图库素材模块',
+			'文派'             => '配套',
+		);
+		return trim( strtr( $clean, $map ) );
 	}
 
 	/**

@@ -62,7 +62,7 @@ final class WhiteLabelView {
 				'title'      => __( '建站机构 OEM', 'wp-china-yes' ),
 				'back_url'   => $back_url,
 				'back_label' => $is_minimal ? __( '返回设置', 'wp-china-yes' ) : __( '返回功能列表', 'wp-china-yes' ),
-				'lede'       => $entitled ? __( '将全站文派系列插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ) : '',
+				'lede'       => $entitled ? ( $wl['enabled'] ? __( '将全站配套扩展插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ) : __( '将全站文派系列插件统一替换为自有品牌名称与支持入口。', 'wp-china-yes' ) ) : '',
 				'aside_html' => $aside_html,
 			)
 		);
@@ -198,13 +198,15 @@ final class WhiteLabelView {
 				'icon'         => 'sparkle',
 				'state'        => $wl['enabled'] ? 'ok' : '',
 				'title'        => __( '启用全套白标模式', 'wp-china-yes' ),
-				'desc'         => __( '向全站文派插件同步下方品牌设置，留空项保留默认，不影响更新通道。', 'wp-china-yes' ),
+				'desc'         => $wl['enabled']
+					? __( '向全站配套插件同步下方品牌设置，留空项保留默认，不影响更新通道。', 'wp-china-yes' )
+					: __( '向全站文派插件同步下方品牌设置，留空项保留默认，不影响更新通道。', 'wp-china-yes' ),
 				'control_html' => KitUi::switch_control( 'wl_enabled', $wl['enabled'], $wl_locked, array( 'data-wpcy-wl-toggle' => '1' ) ),
 			)
 		);
 		echo '<div class="wenpai-stack--xs" data-wpcy-wl-fields="1"' . ( ( $wl['enabled'] || ! $entitled ) ? '' : ' hidden' ) . '>';
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside field_row_* helpers.
-		echo KitUi::field_row_input( 'wl_brand_name', 'text', __( '品牌名称', 'wp-china-yes' ), __( '替换顶栏品牌名、左侧菜单名与插件列表署名；留空时左侧菜单默认显示「文派」。', 'wp-china-yes' ), $wl['brand_name'], __( '例如：某某数字建站', 'wp-china-yes' ), 64, $wl_locked );
+		echo KitUi::field_row_input( 'wl_brand_name', 'text', __( '品牌名称', 'wp-china-yes' ), $wl['enabled'] ? __( '替换顶栏品牌名、左侧菜单名与插件列表署名。', 'wp-china-yes' ) : __( '替换顶栏品牌名、左侧菜单名与插件列表署名；留空时左侧菜单默认显示「文派」。', 'wp-china-yes' ), $wl['brand_name'], __( '例如：某某数字建站', 'wp-china-yes' ), 64, $wl_locked );
 		echo KitUi::field_row_select(
 			'wl_icon_style',
 			__( '品牌图标风格', 'wp-china-yes' ),
@@ -218,11 +220,11 @@ final class WhiteLabelView {
 		);
 		echo KitUi::field_row_input( 'wl_author_name', 'text', __( '全局插件作者名称', 'wp-china-yes' ), __( '留空沿用品牌名称，仅改列表显示，不影响更新。', 'wp-china-yes' ), $wl['author_name'], __( '例如：某某数字科技', 'wp-china-yes' ), 64, $wl_locked );
 		echo KitUi::field_row_input( 'wl_author_uri', 'url', __( '全局插件作者链接', 'wp-china-yes' ), __( '留空沿用产品文档地址。', 'wp-china-yes' ), $wl['author_uri'], 'https://agency.example.com', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_help_url', 'url', __( '帮助中心地址', 'wp-china-yes' ), '', $wl['help_url'], 'https://docs.wenpai.org/help', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_feedback_url', 'url', __( '工单与反馈地址', 'wp-china-yes' ), '', $wl['feedback_url'], 'https://docs.wenpai.org/support', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_docs_url', 'url', __( '产品文档地址', 'wp-china-yes' ), '', $wl['docs_url'], 'https://docs.wenpai.org/docs', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_news_feed_url', 'url', __( '自定义新闻源地址', 'wp-china-yes' ), __( '概览页 HTTPS 公告列表接口地址，留空保持默认源。', 'wp-china-yes' ), $wl['news_feed_url'], 'https://wenpai.org/wp-json/agency/v1/news', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_logo_url', 'url', __( '自定义图标地址', 'wp-china-yes' ), __( '建议使用 44×44 正方形透明背景 PNG 或 SVG。', 'wp-china-yes' ), $wl['logo_url'], 'https://wenpai.org/logo.svg', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_help_url', 'url', __( '帮助中心地址', 'wp-china-yes' ), '', $wl['help_url'], 'https://agency.example.com/help', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_feedback_url', 'url', __( '工单与反馈地址', 'wp-china-yes' ), '', $wl['feedback_url'], 'https://agency.example.com/support', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_docs_url', 'url', __( '产品文档地址', 'wp-china-yes' ), '', $wl['docs_url'], 'https://agency.example.com/docs', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_news_feed_url', 'url', __( '自定义新闻源地址', 'wp-china-yes' ), __( '概览页 HTTPS 公告列表接口地址，留空保持默认源。', 'wp-china-yes' ), $wl['news_feed_url'], 'https://agency.example.com/wp-json/agency/v1/news', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_logo_url', 'url', __( '自定义图标地址', 'wp-china-yes' ), __( '建议使用 44×44 正方形透明背景 PNG 或 SVG。', 'wp-china-yes' ), $wl['logo_url'], 'https://agency.example.com/logo.svg', 300, $wl_locked );
 		echo KitUi::field_row_checkbox( 'wl_hide_logo', __( '隐藏顶栏品牌图标', 'wp-china-yes' ), __( '仅显示纯文字品牌名称', 'wp-china-yes' ), $wl['hide_logo'], $wl_locked );
 		echo KitUi::field_row_checkbox( 'wl_hide_links', __( '隐藏未安装扩展与默认外链', 'wp-china-yes' ), __( '隐藏「服务」页未安装插件推荐及未自定义地址的默认链接', 'wp-china-yes' ), $wl['hide_links'], $wl_locked );
 		echo KitUi::field_row_checkbox( 'wl_promo_hidden', __( '在概览页隐藏左侧推荐卡片', 'wp-china-yes' ), __( '概览页默认不提供关闭按钮；勾选后隐藏左下推荐位，不勾选时可作为你的代理商品牌服务推荐位。', 'wp-china-yes' ), $wl['promo_hidden'], $wl_locked );
@@ -231,7 +233,7 @@ final class WhiteLabelView {
 		echo KitUi::field_row_input( 'wl_promo_title', 'text', __( '概览推荐位标题', 'wp-china-yes' ), __( '面向客户展示你的主机续费、年度护航或定制开发信息；留空按品牌名自动生成。', 'wp-china-yes' ), $wl['promo_title'], __( '例如：云服务器续费与年度安全护航专享', 'wp-china-yes' ), 80, $wl_locked );
 		echo KitUi::field_row_input( 'wl_promo_desc', 'text', __( '概览推荐位说明', 'wp-china-yes' ), '', $wl['promo_desc'], __( '例如：含每日异地备份、SSL 续签与专属工程师支持。', 'wp-china-yes' ), 200, $wl_locked );
 		echo KitUi::field_row_input( 'wl_promo_cta_label', 'text', __( '推荐位按钮文字', 'wp-china-yes' ), '', $wl['promo_cta_label'], __( '例如：联系专属顾问 ↗', 'wp-china-yes' ), 32, $wl_locked );
-		echo KitUi::field_row_input( 'wl_promo_cta_url', 'url', __( '推荐位跳转地址', 'wp-china-yes' ), __( '留空时默认复用上方的工单或帮助中心地址。', 'wp-china-yes' ), $wl['promo_cta_url'], 'https://wpcy.com/go/oem', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_promo_cta_url', 'url', __( '推荐位跳转地址', 'wp-china-yes' ), __( '留空时默认复用上方的工单或帮助中心地址。', 'wp-china-yes' ), $wl['promo_cta_url'], 'https://agency.example.com/services', 300, $wl_locked );
 		echo '</div>';
 		echo KitUi::field_row_checkbox( 'wl_studio_mode', __( '启用工作室交付卡（工作空间替换）', 'wp-china-yes' ), __( '将「服务」与「诊断」页中的托管工作空间卡片替换为自有工作室入口，并隐藏官方商业云服务推荐。', 'wp-china-yes' ), $wl['studio_mode'], $wl_locked );
 		echo '<div class="wenpai-stack--xs" data-wpcy-wl-studio-fields="1"' . ( $wl['studio_mode'] ? '' : ' hidden' ) . '>';

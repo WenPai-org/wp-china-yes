@@ -119,10 +119,11 @@
 		const pub = byTarget['cdnjs.admincdn.com'] || byTarget['jsd.admincdn.com'];
 		const ava = byTarget['cravatar.com'] || byTarget['cn.cravatar.com'] || targets.find(function (t) { return t && /cravatar/i.test(t.target); });
 		if (tilesEl) {
+			const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
 			const defs = [
-				{ key: 'wporg', item: wporg, okSub: '国内镜像', chOk: '文派开源国内源已接管' },
-				{ key: 'cravatar', item: ava, okSub: '中国线路', chOk: '初认头像中国节点已启用' },
-				{ key: 'admincdn', item: pub, okSub: '前后台加速', chOk: '萌芽加速前后台已启用' }
+				{ key: 'wporg', item: wporg, okSub: '国内镜像', chOk: isWl ? '国内加速镜像源已接管' : '文派开源国内源已接管' },
+				{ key: 'cravatar', item: ava, okSub: '中国线路', chOk: isWl ? '公共头像中国节点已启用' : '初认头像中国节点已启用' },
+				{ key: 'admincdn', item: pub, okSub: '前后台加速', chOk: isWl ? '静态资源前后台已加速' : '萌芽加速前后台已启用' }
 			];
 			defs.forEach(function (d) {
 				if (!d.item) return;

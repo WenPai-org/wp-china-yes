@@ -401,7 +401,7 @@ trait SchemaSectionsTrait {
 						'agency_key'      => array(
 							'type'      => 'string',
 							'maxLength' => 64,
-							'pattern'   => '^[A-Za-z0-9_-]{0,64}$',
+							'pattern'   => '^$|^[A-Za-z0-9_-]{16,64}$',
 							'default'   => '',
 						),
 					),

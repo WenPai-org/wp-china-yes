@@ -259,7 +259,7 @@
 					.then(function () {
 						if (form) form.dispatchEvent(new Event('wenpai:saved', { bubbles: true }));
 						showToast('已保存', 'ok');
-						if (input.name === 'admin_group_suite_menus') {
+						if (input.name === 'admin_group_suite_menus' || input.name === 'wl_agency_mode') {
 							setTimeout(function () { window.location.reload(); }, 350);
 						}
 					})

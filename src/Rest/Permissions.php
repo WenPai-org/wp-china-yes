@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Rest;
 
+use WenPai\ChinaYes\Admin\AgencyMode;
+use WenPai\ChinaYes\Config\Repository;
 use WP_Error;
 use WP_REST_Request;
 
@@ -36,6 +38,9 @@ final class Permissions {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return RestError::forbidden();
 		}
+		if ( function_exists( 'get_option' ) && AgencyMode::should_hide_menu( ( new Repository() )->all() ) ) {
+			return self::agency_locked_error();
+		}
 
 		return true;
 	}
@@ -56,8 +61,22 @@ final class Permissions {
 		if ( ! self::nonce_ok( $request ) ) {
 			return RestError::forbidden();
 		}
+		if ( function_exists( 'get_option' ) && AgencyMode::should_hide_menu( ( new Repository() )->all() ) ) {
+			return self::agency_locked_error();
+		}
 
 		return true;
+	}
+
+	/**
+	 * Build the standard 403 WP_Error returned when Agency Mode hides plugin management.
+	 */
+	private static function agency_locked_error(): WP_Error {
+		return new WP_Error(
+			'wpcy_agency_locked',
+			__( '当前站点已启用代理隐身模式，请先通过专属入口解锁后再访问。', 'wp-china-yes' ),
+			array( 'status' => 403 )
+		);
 	}
 
 	/**

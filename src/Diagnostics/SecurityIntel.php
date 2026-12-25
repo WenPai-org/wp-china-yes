@@ -16,6 +16,9 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Diagnostics;
 
+use WenPai\ChinaYes\Admin\WhiteLabel;
+use WenPai\ChinaYes\Config\Repository;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -132,7 +135,9 @@ final class SecurityIntel {
 					'value' => 'PHP ' . PHP_VERSION,
 					'pill'  => $php_ok ? __( '基线正常', 'wp-china-yes' ) : __( '建议升级', 'wp-china-yes' ),
 					'state' => $php_ok ? 'ok' : 'warn',
-					'tip'   => __( '点击右上角「运行安全自检」，从文派数聚 /eol/v1/ 核对最新官方支持周期与安全公告。', 'wp-china-yes' ),
+					'tip'   => self::is_whitelabel()
+						? __( '点击右上角「运行安全自检」，从公共安全数据索引核对最新官方支持周期与安全公告。', 'wp-china-yes' )
+						: __( '点击右上角「运行安全自检」，从文派数聚 /eol/v1/ 核对最新官方支持周期与安全公告。', 'wp-china-yes' ),
 				),
 				array(
 					'id'    => 'wp_eol',
@@ -150,7 +155,9 @@ final class SecurityIntel {
 					'value' => __( '尚未校验', 'wp-china-yes' ),
 					'pill'  => __( '待检测', 'wp-china-yes' ),
 					'state' => 'mute',
-					'tip'   => __( '通过文派数聚 /wp-integrity/v1/ 双哈希校验树在本地核验核心文件是否被篡改。', 'wp-china-yes' ),
+					'tip'   => self::is_whitelabel()
+						? __( '通过公开双哈希校验树在本地核验核心文件是否被篡改。', 'wp-china-yes' )
+						: __( '通过文派数聚 /wp-integrity/v1/ 双哈希校验树在本地核验核心文件是否被篡改。', 'wp-china-yes' ),
 				),
 				array(
 					'id'    => 'pkg_vuln',
@@ -271,27 +278,43 @@ final class SecurityIntel {
 		} elseif ( version_compare( $cycle, $rec_cycle, '<' ) ) {
 			$state = 'warn';
 			$pill  = __( '建议升级', 'wp-china-yes' );
-			$tip   = sprintf(
-				/* translators: 1: current version, 2: recommended cycle */
-				__( '当前版本 %1$s 仍在支持期内，建议择机升级至文派推荐版本 %2$s 以获得更优性能与安全补丁。', 'wp-china-yes' ),
-				$prefix . $current_version,
-				$rec_cycle
-			);
+			$tip   = self::is_whitelabel()
+				? sprintf(
+					/* translators: 1: current version, 2: recommended cycle */
+					__( '当前版本 %1$s 仍在支持期内，建议择机升级至推荐版本 %2$s 以获得更优性能与安全补丁。', 'wp-china-yes' ),
+					$prefix . $current_version,
+					$rec_cycle
+				)
+				: sprintf(
+					/* translators: 1: current version, 2: recommended cycle */
+					__( '当前版本 %1$s 仍在支持期内，建议择机升级至文派推荐版本 %2$s 以获得更优性能与安全补丁。', 'wp-china-yes' ),
+					$prefix . $current_version,
+					$rec_cycle
+				);
 		} else {
 			$state = 'ok';
 			$pill  = __( '安全支持中', 'wp-china-yes' );
-			$tip   = $online
-				? sprintf(
-					/* translators: 1: recommended cycle, 2: CISA KEV tracked count */
-					__( '符合文派安全支持基线（推荐 %1$s+）；文派数聚已收录该生态 %2$d 条 CISA KEV 历史在野利用记录。', 'wp-china-yes' ),
-					$rec_cycle,
-					$kev_count
-				)
-				: sprintf(
+			if ( $online ) {
+				$tip = self::is_whitelabel()
+					? sprintf(
+						/* translators: 1: recommended cycle, 2: CISA KEV tracked count */
+						__( '符合安全支持基线（推荐 %1$s+）；已收录该生态 %2$d 条 CISA KEV 历史在野利用记录。', 'wp-china-yes' ),
+						$rec_cycle,
+						$kev_count
+					)
+					: sprintf(
+						/* translators: 1: recommended cycle, 2: CISA KEV tracked count */
+						__( '符合文派安全支持基线（推荐 %1$s+）；文派数聚已收录该生态 %2$d 条 CISA KEV 历史在野利用记录。', 'wp-china-yes' ),
+						$rec_cycle,
+						$kev_count
+					);
+			} else {
+				$tip = sprintf(
 					/* translators: %s: recommended cycle */
 					__( '当前离线按内置基线评估（推荐 %s+），网络恢复后可再次检测获取最新安全公告。', 'wp-china-yes' ),
 					$rec_cycle
 				);
+			}
 		}
 
 		return array(
@@ -323,7 +346,9 @@ final class SecurityIntel {
 					'value' => __( '离线暂不可用', 'wp-china-yes' ),
 					'pill'  => __( '连接失败', 'wp-china-yes' ),
 					'state' => 'mute',
-					'tip'   => __( '未能从文派数聚拉取校验树索引，请检查服务器出站连通性后重试。', 'wp-china-yes' ),
+					'tip'   => self::is_whitelabel()
+						? __( '未能拉取公开校验树索引，请检查服务器出站连通性后重试。', 'wp-china-yes' )
+						: __( '未能从文派数聚拉取校验树索引，请检查服务器出站连通性后重试。', 'wp-china-yes' ),
 				),
 				'findings' => $findings,
 			);
@@ -467,7 +492,9 @@ final class SecurityIntel {
 					'value' => sprintf( /* translators: %d: discovered package count */ __( '本地发现 %d 个依赖（离线）', 'wp-china-yes' ), count( $packages ) ),
 					'pill'  => __( '连接失败', 'wp-china-yes' ),
 					'state' => 'mute',
-					'tip'   => __( '未能拉取文派数聚 /pkg-vuln/v1/ 数据索引，请检查出站连接后重试。', 'wp-china-yes' ),
+					'tip'   => self::is_whitelabel()
+						? __( '未能拉取公开漏洞数据索引，请检查出站连接后重试。', 'wp-china-yes' )
+						: __( '未能拉取文派数聚 /pkg-vuln/v1/ 数据索引，请检查出站连接后重试。', 'wp-china-yes' ),
 				),
 				'findings' => $findings,
 			);
@@ -678,5 +705,14 @@ final class SecurityIntel {
 			}
 		}
 		return '';
+	}
+
+	/**
+	 * Whether active white-label mode should neutralize WenPai brand mentions in audit descriptions.
+	 */
+	private static function is_whitelabel(): bool {
+		$settings = function_exists( 'get_option' ) ? ( new Repository() )->all() : array();
+		$wl       = WhiteLabel::resolve( $settings );
+		return ! empty( $wl['enabled'] );
 	}
 }

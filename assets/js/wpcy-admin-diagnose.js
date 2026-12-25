@@ -516,14 +516,18 @@
 		if (svcScreen) {
 			api('/diagnostics').then(function (data) {
 				const targets = Array.isArray(data && data.targets) ? data.targets : [];
+				const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
+				const lblWporg = isWl ? '国内镜像' : 'WenPai.org';
+				const lblPub = isWl ? '公共静态库' : 'adminCDN';
+				const lblAva = isWl ? '公共头像' : 'Cravatar';
 				const map = {
-					'api.wenpai.net': ['wporg', 'WenPai.org'],
-					'cdnjs.admincdn.com': ['admincdn', 'adminCDN'],
-					'cravatar.com': ['cravatar', 'Cravatar'],
-					'cn.cravatar.com': ['cravatar', 'Cravatar'],
-					wporg_mirror: ['wporg', 'WenPai.org'],
-					public_assets: ['admincdn', 'adminCDN'],
-					cravatar: ['cravatar', 'Cravatar']
+					'api.wenpai.net': ['wporg', lblWporg],
+					'cdnjs.admincdn.com': ['admincdn', lblPub],
+					'cravatar.com': ['cravatar', lblAva],
+					'cn.cravatar.com': ['cravatar', lblAva],
+					wporg_mirror: ['wporg', lblWporg],
+					public_assets: ['admincdn', lblPub],
+					cravatar: ['cravatar', lblAva]
 				};
 				targets.forEach(function (t) {
 					const m = t && map[t.target];
@@ -549,15 +553,16 @@
 
 				let patch = {};
 				let nextMetric = '';
+				const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
 				if (id === 'wporg') {
 					patch = { connectivity: { wordpress_org: on ? 'auto' : 'off' } };
-					nextMetric = on ? 'WenPai.org 镜像 · 异常自动回退' : '直连 WordPress.org 官方源';
+					nextMetric = on ? (isWl ? '国内加速镜像 · 异常自动回退' : 'WenPai.org 镜像 · 异常自动回退') : '直连 WordPress.org 官方源';
 				} else if (id === 'admincdn') {
 					patch = { connectivity: { public_assets: { scope: on ? 'both' : 'off' } } };
 					nextMetric = on ? '后台与前台同时加速' : '未开启';
 				} else if (id === 'cravatar') {
 					patch = { connectivity: { avatar: on ? 'cravatar_cn' : 'off' } };
-					nextMetric = on ? 'Cravatar 中国线路' : '未开启（原始 Gravatar）';
+					nextMetric = on ? (isWl ? '国内加速线路' : 'Cravatar 中国线路') : '未开启（原始 Gravatar）';
 				} else if (id === 'noise') {
 					patch = { connectivity: { heartbeat: on ? 'on' : 'off', dashboard_feeds: on ? 'block' : 'allow' } };
 					nextMetric = on ? '心跳降频与外部源屏蔽已生效' : '保持 WordPress 默认行为';

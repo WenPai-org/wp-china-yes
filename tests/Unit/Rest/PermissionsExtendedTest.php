@@ -11,7 +11,10 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Tests\Unit\Rest;
 
 use PHPUnit\Framework\TestCase;
+use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Admin\RecoveryPage;
+use WenPai\ChinaYes\Config\Defaults;
+use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Diagnostics\Checker;
@@ -333,5 +336,63 @@ class PermissionsExtendedTest extends TestCase {
 		$out            = $module->attach_request_id( $response, null, $request );
 
 		$this->assertArrayHasKey( RestError::HEADER, $out->get_headers() );
+	}
+
+	/**
+	 * Agency Mode blocks REST read/write with 403 (`wpcy_agency_locked`) until unlocked,
+	 * and PUT /settings rejects 1-15 char `agency_key` values with HTTP 400.
+	 */
+	public function test_agency_mode_blocks_rest_read_write_and_rejects_short_agency_key() {
+		RestStore::$caps['manage_options']  = true;
+		RestStore::$nonces['nonce-wp_rest'] = true;
+		$controller                         = $this->settings_controller();
+
+		// 1) Short 1-15 char agency_key is rejected with 400 (never silently saved).
+		$bad_req       = new WP_REST_Request();
+		$bad_req->json = array(
+			'admin' => array(
+				'whitelabel' => array(
+					'agency_key' => 'short123',
+				),
+			),
+		);
+		$bad_res       = $controller->update_item( $bad_req );
+		$this->assertInstanceOf( WP_Error::class, $bad_res );
+		$this->assertSame( 400, $bad_res->get_error_data()['status'] );
+
+		// 2) Active Agency Mode without a session blocks manage_options_read and manage_options_write with 403.
+		set_transient(
+			EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				array(
+					'service' => 'oem',
+					'status'  => 'active',
+				),
+			),
+			3600
+		);
+		$settings                                       = Defaults::settings();
+		$settings['admin']['whitelabel']['enabled']     = true;
+		$settings['admin']['whitelabel']['agency_mode'] = true;
+		$settings['admin']['whitelabel']['agency_key']  = 'AbCdEfGhIjKlMnOpQrSt';
+		( new Repository() )->save_option( Schema::SETTINGS, $settings );
+
+		$req                        = new WP_REST_Request();
+		$req->headers['x-wp-nonce'] = 'nonce-wp_rest';
+
+		$read_perm = Permissions::manage_options_read( $req );
+		$this->assertInstanceOf( WP_Error::class, $read_perm );
+		$this->assertSame( 'wpcy_agency_locked', $read_perm->get_error_code() );
+		$this->assertSame( 403, $read_perm->get_error_data()['status'] );
+
+		$write_perm = Permissions::manage_options_write( $req );
+		$this->assertInstanceOf( WP_Error::class, $write_perm );
+		$this->assertSame( 'wpcy_agency_locked', $write_perm->get_error_code() );
+		$this->assertSame( 403, $write_perm->get_error_data()['status'] );
+
+		// 3) Granting a valid agency session restores REST access.
+		$this->assertTrue( AgencyMode::grant_session( 'AbCdEfGhIjKlMnOpQrSt', 1 ) );
+		$this->assertTrue( Permissions::manage_options_read( $req ) );
+		$this->assertTrue( Permissions::manage_options_write( $req ) );
 	}
 }

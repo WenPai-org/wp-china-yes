@@ -90,7 +90,7 @@ final class WorkspaceBridge {
 					&& '' === $status_page_url
 					&& '' === $ticket_url,
 			);
-		} elseif ( ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ) ) {
+		} elseif ( ! empty( $wl['enabled'] ) ) {
 			$default = array(
 				'slug'            => 'whitelabel',
 				'name'            => '',

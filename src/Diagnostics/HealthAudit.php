@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Diagnostics;
 
+use WenPai\ChinaYes\Admin\WhiteLabel;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -53,6 +55,8 @@ final class HealthAudit {
 		$recovery = ! empty( $settings['recovery_mode'] );
 		$conn     = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
 		$is_xb    = 'crossborder' === $profile;
+		$wl       = WhiteLabel::resolve( $settings );
+		$wl_on    = ! empty( $wl['enabled'] );
 
 		$wporg = (string) ( $conn['wordpress_org'] ?? 'auto' );
 		$scope = 'off';
@@ -91,7 +95,7 @@ final class HealthAudit {
 				'pill'    => __( '已优化', 'wp-china-yes' ),
 				'detail'  => $is_xb && 'off' === $wporg
 					? __( '跨境站策略保持直连官方源。', 'wp-china-yes' )
-					: __( '已启用 WenPai.org 国内更新镜像，异常自动回退。', 'wp-china-yes' ),
+					: ( $wl_on ? __( '已启用国内更新镜像，异常自动回退。', 'wp-china-yes' ) : __( '已启用 WenPai.org 国内更新镜像，异常自动回退。', 'wp-china-yes' ) ),
 				'fixable' => false,
 				'weight'  => 20,
 			);
@@ -131,7 +135,7 @@ final class HealthAudit {
 				'pill'    => __( '已优化', 'wp-china-yes' ),
 				'detail'  => $is_xb && 'off' === $scope
 					? __( '跨境站策略按访客源站直出静态资源。', 'wp-china-yes' )
-					: __( 'Google 字体与公共前端库已切至 adminCDN 国内加速。', 'wp-china-yes' ),
+					: ( $wl_on ? __( 'Google 字体与公共前端库已切至国内加速节点。', 'wp-china-yes' ) : __( 'Google 字体与公共前端库已切至 adminCDN 国内加速。', 'wp-china-yes' ) ),
 				'fixable' => false,
 				'weight'  => 20,
 			);
@@ -150,22 +154,25 @@ final class HealthAudit {
 		}
 
 		// 3. Cravatar / WPAvatar acceleration (15 pts).
+		$avatar_label = $wl_on ? __( '公共头像加速', 'wp-china-yes' ) : __( 'Cravatar 头像加速', 'wp-china-yes' );
 		if ( $wpavatar ) {
 			$score  += 15;
 			$items[] = array(
 				'id'      => 'avatar',
-				'label'   => __( 'Cravatar 头像加速', 'wp-china-yes' ),
+				'label'   => $avatar_label,
 				'icon'    => 'user',
 				'status'  => 'ok',
 				'pill'    => __( '已接管', 'wp-china-yes' ),
-				'detail'  => __( '已由文派头像（WPAvatar）协同提供本地缓存与加速。', 'wp-china-yes' ),
+				'detail'  => $wl_on
+					? __( '已由独立头像插件协同提供本地缓存与加速。', 'wp-china-yes' )
+					: __( '已由文派头像（WPAvatar）协同提供本地缓存与加速。', 'wp-china-yes' ),
 				'fixable' => false,
 				'weight'  => 15,
 			);
 		} elseif ( $recovery ) {
 			$items[] = array(
 				'id'      => 'avatar',
-				'label'   => __( 'Cravatar 头像加速', 'wp-china-yes' ),
+				'label'   => $avatar_label,
 				'icon'    => 'user',
 				'status'  => 'warn',
 				'pill'    => __( '已暂停', 'wp-china-yes' ),
@@ -177,13 +184,13 @@ final class HealthAudit {
 			$score  += 15;
 			$items[] = array(
 				'id'      => 'avatar',
-				'label'   => __( 'Cravatar 头像加速', 'wp-china-yes' ),
+				'label'   => $avatar_label,
 				'icon'    => 'user',
 				'status'  => 'ok',
 				'pill'    => __( '已优化', 'wp-china-yes' ),
 				'detail'  => 'cravatar_global' === $avatar
-					? __( '已启用 Cravatar 国际线路，兼顾全球访客加载速度。', 'wp-china-yes' )
-					: __( '已切换至 Cravatar 中国大陆节点，避免 Gravatar 超时。', 'wp-china-yes' ),
+					? ( $wl_on ? __( '已启用公共头像国际加速线路，兼顾全球访客加载速度。', 'wp-china-yes' ) : __( '已启用 Cravatar 国际线路，兼顾全球访客加载速度。', 'wp-china-yes' ) )
+					: ( $wl_on ? __( '已切换至公共头像中国大陆节点，避免 Gravatar 超时。', 'wp-china-yes' ) : __( '已切换至 Cravatar 中国大陆节点，避免 Gravatar 超时。', 'wp-china-yes' ) ),
 				'fixable' => false,
 				'weight'  => 15,
 			);
@@ -191,7 +198,7 @@ final class HealthAudit {
 			++$fix_count;
 			$items[] = array(
 				'id'      => 'avatar',
-				'label'   => __( 'Cravatar 头像加速', 'wp-china-yes' ),
+				'label'   => $avatar_label,
 				'icon'    => 'user',
 				'status'  => 'warn',
 				'pill'    => __( '待优化', 'wp-china-yes' ),

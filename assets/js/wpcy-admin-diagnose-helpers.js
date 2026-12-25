@@ -202,9 +202,10 @@
 				const bar = document.createElement('div');
 				bar.className = 'wpcy-chips';
 
+				const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
 				const info = document.createElement('span');
 				info.textContent = fromShuju && shujuCnt > 0
-					? ('文派数聚已同步（' + shujuCnt + ' 套公开规则索引）· 点击单条添加：')
+					? ((isWl ? '推荐规则已同步（' : '文派数聚已同步（') + shujuCnt + ' 套公开规则索引）· 点击单条添加：')
 					: '推荐慢源与追踪清单 · 点击单条添加：';
 				bar.appendChild(info);
 

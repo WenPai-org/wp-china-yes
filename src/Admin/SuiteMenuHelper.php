@@ -461,7 +461,7 @@ final class SuiteMenuHelper {
 			return is_string( $parent_slug ) ? $parent_slug : '';
 		}
 		$settings = $repository->all();
-		if ( empty( $settings['admin']['group_suite_menus'] ) ) {
+		if ( empty( $settings['admin']['group_suite_menus'] ) || AgencyMode::should_hide_menu( $settings ) ) {
 			return is_string( $parent_slug ) ? $parent_slug : '';
 		}
 		if ( in_array( $clean, self::STANDALONE_HUBS, true ) ) {
@@ -491,7 +491,7 @@ final class SuiteMenuHelper {
 			return;
 		}
 		$settings = $repository->all();
-		if ( empty( $settings['admin']['group_suite_menus'] ) ) {
+		if ( empty( $settings['admin']['group_suite_menus'] ) || AgencyMode::should_hide_menu( $settings ) ) {
 			return;
 		}
 		if ( ! isset( $GLOBALS['submenu'][ AdminModule::SLUG ] ) || ! is_array( $GLOBALS['submenu'][ AdminModule::SLUG ] ) ) {
@@ -643,9 +643,9 @@ final class SuiteMenuHelper {
 			}
 		}
 
-		$wl      = WhiteLabel::resolve( $settings );
-		$mode    = self::resolve_naming_mode( $settings );
-		$grouped = ! empty( $settings['admin']['group_suite_menus'] );
+		$wl             = WhiteLabel::resolve( $settings );
+		$effective_mode = $wl['enabled'] ? 'functional' : self::resolve_naming_mode( $settings );
+		$grouped        = ! empty( $settings['admin']['group_suite_menus'] );
 
 		foreach ( array( AdminModule::SLUG, 'bisheng', 'wpmind' ) as $hub_slug ) {
 			if ( ! isset( $GLOBALS['submenu'][ $hub_slug ] ) || ! is_array( $GLOBALS['submenu'][ $hub_slug ] ) ) {
@@ -655,7 +655,7 @@ final class SuiteMenuHelper {
 				if ( ! is_array( $entry ) || ! isset( $entry[0], $entry[2] ) || ! is_string( $entry[0] ) ) {
 					continue;
 				}
-				$mapped = ! $wl['enabled'] ? self::menu_label_for_slug( (string) $entry[2], $mode ) : '';
+				$mapped = self::menu_label_for_slug( (string) $entry[2], $effective_mode );
 				if ( '' !== $mapped ) {
 					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode under WenPai hubs.
 					$GLOBALS['submenu'][ $hub_slug ][ $idx ][0] = $mapped;
@@ -669,16 +669,12 @@ final class SuiteMenuHelper {
 			}
 		}
 
-		if ( $wl['enabled'] ) {
-			return;
-		}
-
 		if ( isset( $GLOBALS['submenu']['options-general.php'] ) && is_array( $GLOBALS['submenu']['options-general.php'] ) ) {
 			foreach ( $GLOBALS['submenu']['options-general.php'] as $idx => $entry ) {
 				if ( ! is_array( $entry ) || ! isset( $entry[2] ) ) {
 					continue;
 				}
-				$mapped = self::menu_label_for_slug( (string) $entry[2], $mode );
+				$mapped = self::menu_label_for_slug( (string) $entry[2], $effective_mode );
 				if ( '' !== $mapped ) {
 					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode to Settings submenus.
 					$GLOBALS['submenu']['options-general.php'][ $idx ][0] = $mapped;
@@ -692,10 +688,14 @@ final class SuiteMenuHelper {
 					continue;
 				}
 				$top_slug = (string) $entry[2];
-				if ( $grouped && AdminModule::SLUG === $top_slug ) {
+				if ( AdminModule::SLUG === $top_slug && ( $grouped || $wl['enabled'] ) ) {
+					if ( $wl['enabled'] ) {
+						// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- preserves configured white-label hub menu label.
+						$GLOBALS['menu'][ $idx ][0] = WhiteLabel::menu_name( $settings );
+					}
 					continue;
 				}
-				$mapped = self::menu_label_for_slug( $top_slug, $mode );
+				$mapped = self::menu_label_for_slug( $top_slug, $effective_mode );
 				if ( '' !== $mapped ) {
 					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- applies suite brand/functional naming mode to top-level WenPai menus.
 					$GLOBALS['menu'][ $idx ][0] = $mapped;

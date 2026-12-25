@@ -98,7 +98,7 @@ final class SettingsView {
 		\Wenpai_Admin_Shell::page_head( __( '设置', 'wp-china-yes' ), $lede, $aside );
 
 		echo '<div class="wenpai-stack" data-wpcy-screen="settings">';
-		MultisiteUi::render_scope_banner( $network );
+		MultisiteUi::render_scope_banner( $network, $settings );
 		if ( ! $network ) {
 			AgentViewHelpers::render_minimal_mode_bar( $settings );
 			AgentViewHelpers::render_agent_lock_banner( $settings );
@@ -370,7 +370,7 @@ final class SettingsView {
 				__( 'WordPress.org 下载源', 'wp-china-yes' ),
 				'',
 				array(
-					'auto' => __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
+					'auto' => $wl_active ? __( '国内自建加速镜像（异常自动回退）', 'wp-china-yes' ) : __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
 					'off'  => __( '直连 WordPress.org 官方源', 'wp-china-yes' ),
 				),
 				$mirror,
@@ -397,11 +397,11 @@ final class SettingsView {
 		$adv_html    .= $tag_locked(
 			KitUi::field_row_select(
 				'avatar_source',
-				__( 'Cravatar 头像线路', 'wp-china-yes' ),
+				$wl_active ? __( '公共头像加速线路', 'wp-china-yes' ) : __( 'Cravatar 头像线路', 'wp-china-yes' ),
 				'',
 				array(
-					'cravatar_cn'     => __( 'Cravatar 中国线路', 'wp-china-yes' ),
-					'cravatar_global' => __( 'Cravatar 国际线路', 'wp-china-yes' ),
+					'cravatar_cn'     => $wl_active ? __( '国内加速线路', 'wp-china-yes' ) : __( 'Cravatar 中国线路', 'wp-china-yes' ),
+					'cravatar_global' => $wl_active ? __( '国际加速线路', 'wp-china-yes' ) : __( 'Cravatar 国际线路', 'wp-china-yes' ),
 					'off'             => __( '未开启（使用原始 Gravatar）', 'wp-china-yes' ),
 				),
 				$avatar,
@@ -539,8 +539,12 @@ final class SettingsView {
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'equalizer',
-					'title'        => sprintf( /* translators: %s: left sidebar parent menu name */ __( '将文派系列插件收纳到「%s」菜单下', 'wp-china-yes' ), $suite_lbl ),
-					'tip'          => __( '开启后按三核规则整理左侧菜单并自动清理原位置残留：基础与运维插件收纳至「文派」，字体与图库收纳至「笔笙」，小蜜蜂等 AI 协同收纳至「心思」（未安装笔笙或心思时自动归入「文派」）。', 'wp-china-yes' ),
+					'title'        => $wl_active
+						? sprintf( /* translators: %s: left sidebar parent menu name */ __( '将配套插件收纳到「%s」菜单下', 'wp-china-yes' ), $suite_lbl )
+						: sprintf( /* translators: %s: left sidebar parent menu name */ __( '将文派系列插件收纳到「%s」菜单下', 'wp-china-yes' ), $suite_lbl ),
+					'tip'          => $wl_active
+						? sprintf( /* translators: %s: left sidebar parent menu name */ __( '开启后将已启用的配套扩展插件整理收纳到左侧「%s」主菜单下，并自动清理原位置重复入口。', 'wp-china-yes' ), $suite_lbl )
+						: __( '开启后按三核规则整理左侧菜单并自动清理原位置残留：基础与运维插件收纳至「文派」，字体与图库收纳至「笔笙」，小蜜蜂等 AI 协同收纳至「心思」（未安装笔笙或心思时自动归入「文派」）。', 'wp-china-yes' ),
 					'control_html' => KitUi::toggle_control( 'admin_group_suite_menus', $group_menus, $locked ),
 				)
 			);
@@ -550,7 +554,9 @@ final class SettingsView {
 					array(
 						'icon'         => 'layout',
 						'title'        => __( '插件菜单名称风格', 'wp-china-yes' ),
-						'tip'          => __( '切换全站文派插件的菜单显示名称：品牌名称显示文派系列短名（如叶子、素格、心思、智储），功能名称直观标注用途（如加速、别名、智能、存储）。开启全套白标时以自定义品牌名为准。', 'wp-china-yes' ),
+						'tip'          => $wl_active
+							? __( '切换配套扩展插件的侧栏子菜单名称风格；启用全套白标时子菜单自动使用简洁功能名称。', 'wp-china-yes' )
+							: __( '切换全站文派插件的菜单显示名称：品牌名称显示文派系列短名（如叶子、素格、心思、智储），功能名称直观标注用途（如加速、别名、智能、存储）。开启全套白标时以自定义品牌名为准。', 'wp-china-yes' ),
 						'control_html' => \Wenpai_Admin_UI::seg_radio_html(
 							array(
 								'name'     => 'admin_menu_naming_mode',

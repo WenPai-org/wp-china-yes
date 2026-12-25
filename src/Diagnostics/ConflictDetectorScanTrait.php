@@ -137,12 +137,13 @@ trait ConflictDetectorScanTrait {
 	 * Scan active plugins for WenPai companion synergies and third-party conflicts.
 	 *
 	 * @param list<string>|null $active_files Optional explicit list of active plugin basenames (for testing).
+	 * @param bool              $whitelabel   Whether active white-label mode should neutralize WenPai names.
 	 * @return array{
 	 *     conflicts: list<array{id: string, slug: string, file: string, name: string, level: string, reason: string}>,
 	 *     synergies: list<array{slug: string, file: string, name: string, admin: string, url: string, synergy: string}>
 	 * }
 	 */
-	public static function scan( ?array $active_files = null ): array {
+	public static function scan( ?array $active_files = null, bool $whitelabel = false ): array {
 		$slug_map   = self::active_plugin_slugs( $active_files );
 		$synergies  = array();
 		$companions = self::companions();
@@ -207,6 +208,37 @@ trait ConflictDetectorScanTrait {
 			}
 		}
 
+		if ( $whitelabel ) {
+			$brand_map = array(
+				'文派叶子'     => '本加速插件',
+				'文派云桥'     => '更新通道模块',
+				'文派头像'     => '头像管理模块',
+				'文派品注'     => '评论审核模块',
+				'文派心思'     => '智能助手模块',
+				'文派智储'     => '对象存储模块',
+				'文派备案'     => '备案公示模块',
+				'文派字库'     => '中文字库模块',
+				'文派素格'     => '别名转换模块',
+				'文派译词'     => '简繁转换模块',
+				'文派文档'     => '文档目录模块',
+				'文派小蜜蜂'    => '运维连接模块',
+				'文派验证'     => '人机验证模块',
+				'文派日历'     => '中文日历模块',
+				'文派地图'     => '中文地图模块',
+				'文派多站点仪表盘' => '多站点仪表盘模块',
+				'文派'       => '配套',
+				'adminCDN' => '公共静态加速',
+				'Cravatar' => '公共头像加速',
+			);
+			foreach ( $synergies as $i => $syn ) {
+				$synergies[ $i ]['name']    = strtr( $syn['name'], $brand_map );
+				$synergies[ $i ]['synergy'] = strtr( $syn['synergy'], $brand_map );
+			}
+			foreach ( $conflicts as $i => $conf ) {
+				$conflicts[ $i ]['reason'] = strtr( $conf['reason'], $brand_map );
+			}
+		}
+
 		return array(
 			'conflicts' => $conflicts,
 			'synergies' => $synergies,
@@ -219,17 +251,18 @@ trait ConflictDetectorScanTrait {
 	 * Every starter item listed here has a verified public release package on WenPai Bridge / WordPress.org
 	 * so toggling it on in Wizard Step 3 installs and activates cleanly in one click.
 	 *
-	 * @param string $profile Current site profile (`domestic`, `crossborder`, `mixed`).
+	 * @param string $profile    Current site profile (`domestic`, `crossborder`, `mixed`).
+	 * @param bool   $whitelabel Whether active white-label mode should neutralize WenPai names.
 	 * @return list<array{slug: string, file: string, icon: string, name: string, short_desc: string, recommended: bool}>
 	 */
-	public static function wizard_starter_items( string $profile = 'domestic' ): array {
+	public static function wizard_starter_items( string $profile = 'domestic', bool $whitelabel = false ): array {
 		$is_cross = 'crossborder' === $profile;
 		return array(
 			array(
 				'slug'        => 'wpavatar',
 				'file'        => 'wpavatar/wpavatar.php',
 				'icon'        => 'user',
-				'name'        => '文派头像',
+				'name'        => $whitelabel ? '头像管理' : '文派头像',
 				'short_desc'  => '开启本地上传头像、中文首字矢量头像生成与头像本地缓存',
 				'recommended' => ! $is_cross,
 			),
@@ -237,7 +270,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpslug',
 				'file'        => 'wpslug/wpslug.php',
 				'icon'        => 'equalizer',
-				'name'        => '文派素格',
+				'name'        => $whitelabel ? '别名转换' : '文派素格',
 				'short_desc'  => '中文文章标题、分类与上传媒体文件名自动生成干净拼音或英文别名',
 				'recommended' => true,
 			),
@@ -245,15 +278,17 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpbridge',
 				'file'        => 'wpbridge/wpbridge.php',
 				'icon'        => 'cloud',
-				'name'        => '文派云桥',
-				'short_desc'  => '在后台直接浏览、安装文派生态独立插件目录并同步国内更新通道',
+				'name'        => $whitelabel ? '更新通道' : '文派云桥',
+				'short_desc'  => $whitelabel
+					? '在后台直接浏览、安装配套独立插件目录并同步国内更新通道'
+					: '在后台直接浏览、安装文派生态独立插件目录并同步国内更新通道',
 				'recommended' => ! $is_cross,
 			),
 			array(
 				'slug'        => 'wpsss',
 				'file'        => 'wpsss/wpsss.php',
 				'icon'        => 'server',
-				'name'        => '文派智储',
+				'name'        => $whitelabel ? '对象存储' : '文派智储',
 				'short_desc'  => '将媒体库图片与附件自动同步至阿里云 OSS、腾讯云 COS、OBS 或 S3 存储桶',
 				'recommended' => false,
 			),
@@ -261,7 +296,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpmind',
 				'file'        => 'wpmind/wpmind.php',
 				'icon'        => 'wpmind',
-				'name'        => '文派心思',
+				'name'        => $whitelabel ? '智能助手' : '文派心思',
 				'short_desc'  => '统一管理多模型 AI 接口路由、故障自动切换与生成式搜索优化（GEO）',
 				'recommended' => false,
 			),
@@ -269,7 +304,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wp-chinese-converter',
 				'file'        => 'wp-chinese-converter/wp-chinese-converter.php',
 				'icon'        => 'map',
-				'name'        => '文派译词（WPCC）',
+				'name'        => $whitelabel ? '简繁转换' : '文派译词',
 				'short_desc'  => '面向港澳台与海外华语访客提供多地区简繁词汇转换与搜索引擎语言标记',
 				'recommended' => $is_cross,
 			),

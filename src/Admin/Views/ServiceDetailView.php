@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\ManifestStatusCard;
+use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -32,6 +33,9 @@ final class ServiceDetailView {
 	 * @param array<string, string> $report   Optional live status report from `wpcy_service_status`.
 	 */
 	public static function render( string $id, array $spec, array $settings, bool $locked, array $report = array() ): void {
+		$wl           = WhiteLabel::resolve( $settings );
+		$wl_on        = ! empty( $wl['enabled'] );
+		$hide_links   = $wl_on && ! empty( $wl['hide_links'] );
 		$back_url     = KitUi::page_url( 'wpcy-services' );
 		$plugin_state = ServiceCatalog::detect_companion_plugin( $spec['plugin_file'], $spec['plugin_slug'] );
 		$conn         = isset( $settings['connectivity'] ) && is_array( $settings['connectivity'] ) ? $settings['connectivity'] : array();
@@ -115,7 +119,7 @@ final class ServiceDetailView {
 					__( 'WordPress.org 下载源', 'wp-china-yes' ),
 					__( '控制核心、插件、主题与中文翻译包的下载方式；国内镜像不可达时自动切换至官方源。', 'wp-china-yes' ),
 					array(
-						'auto' => __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
+						'auto' => $wl_on ? __( '国内自建加速镜像（异常自动回退）', 'wp-china-yes' ) : __( '国内 WenPai.org 自建加速镜像（异常自动回退）', 'wp-china-yes' ),
 						'off'  => __( '直连 WordPress.org 官方源', 'wp-china-yes' ),
 					),
 					$mirror,
@@ -126,7 +130,9 @@ final class ServiceDetailView {
 						'icon'  => 'map',
 						'state' => 'off' === $mirror ? '' : 'ok',
 						'title' => __( '中文语言包下载与翻译更新', 'wp-china-yes' ),
-						'desc'  => __( '安装或升级核心、插件与主题时，自动从文派国内镜像同步简体中文语言包。', 'wp-china-yes' ),
+						'desc'  => $wl_on
+							? __( '安装或升级核心、插件与主题时，自动从国内加速镜像同步简体中文语言包。', 'wp-china-yes' )
+							: __( '安装或升级核心、插件与主题时，自动从文派国内镜像同步简体中文语言包。', 'wp-china-yes' ),
 						'pill'  => array(
 							'text'  => 'off' === $mirror ? __( '直连官方源', 'wp-china-yes' ) : __( '已开启', 'wp-china-yes' ),
 							'state' => 'off' === $mirror ? 'mute' : 'ok',
@@ -148,11 +154,11 @@ final class ServiceDetailView {
 			} elseif ( 'cravatar' === $id ) {
 				echo KitUi::field_row_select(
 					'avatar_source',
-					__( 'Cravatar 头像加速线路', 'wp-china-yes' ),
+					$wl_on ? __( '公共头像加速线路', 'wp-china-yes' ) : __( 'Cravatar 头像加速线路', 'wp-china-yes' ),
 					__( '按访客分布选择中国线路或国际线路，关闭后恢复请求原始 Gravatar。', 'wp-china-yes' ),
 					array(
-						'cravatar_cn'     => __( 'Cravatar 中国线路', 'wp-china-yes' ),
-						'cravatar_global' => __( 'Cravatar 国际线路', 'wp-china-yes' ),
+						'cravatar_cn'     => $wl_on ? __( '国内加速线路', 'wp-china-yes' ) : __( 'Cravatar 中国线路', 'wp-china-yes' ),
+						'cravatar_global' => $wl_on ? __( '国际加速线路', 'wp-china-yes' ) : __( 'Cravatar 国际线路', 'wp-china-yes' ),
 						'off'             => __( '未开启（使用原始 Gravatar）', 'wp-china-yes' ),
 					),
 					$avatar,
@@ -186,7 +192,7 @@ final class ServiceDetailView {
 		}
 
 		if ( 'admincdn' === $id ) {
-			ManifestStatusCard::render();
+			ManifestStatusCard::render( null, null, $settings );
 		}
 
 		$plugin_url = ! empty( $spec['plugin_url'] ) ? $spec['plugin_url'] : 'https://wpcy.com/';
@@ -272,15 +278,17 @@ final class ServiceDetailView {
 			);
 		} elseif ( $can_install && $can_act && ConflictDetector::is_companion_installable( $spec['plugin_slug'] ) ) {
 			$actions_html = '<div class="wenpai-row wenpai-row--tight">'
-				. \Wenpai_Admin_UI::button_html(
-					array(
-						'label'   => __( '查看插件页', 'wp-china-yes' ),
-						'href'    => $plugin_url,
-						'variant' => 'ghost',
-						'size'    => 'sm',
-						'target'  => '_blank',
+				. ( ! $hide_links
+					? \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '查看插件页', 'wp-china-yes' ),
+							'href'    => $plugin_url,
+							'variant' => 'ghost',
+							'size'    => 'sm',
+							'target'  => '_blank',
+						)
 					)
-				)
+					: '' )
 				. \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '一键安装并启用', 'wp-china-yes' ),
@@ -323,15 +331,17 @@ final class ServiceDetailView {
 						)
 					)
 					: '' )
-				. \Wenpai_Admin_UI::button_html(
-					array(
-						'label'   => __( '官网获取', 'wp-china-yes' ),
-						'href'    => $plugin_url,
-						'variant' => 'secondary',
-						'size'    => 'sm',
-						'target'  => '_blank',
+				. ( ! $hide_links
+					? \Wenpai_Admin_UI::button_html(
+						array(
+							'label'   => __( '官网获取', 'wp-china-yes' ),
+							'href'    => $plugin_url,
+							'variant' => 'secondary',
+							'size'    => 'sm',
+							'target'  => '_blank',
+						)
 					)
-				)
+					: '' )
 				. '</div>';
 			\Wenpai_Admin_UI::row(
 				array(

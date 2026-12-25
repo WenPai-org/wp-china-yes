@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Diagnostics;
 
+use WenPai\ChinaYes\Admin\WhiteLabel;
+use WenPai\ChinaYes\Config\Repository;
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -97,8 +100,9 @@ final class SiteHealth {
 			'debug' => $scan,
 		);
 
+		$settings              = function_exists( 'get_option' ) ? ( new Repository() )->all() : array();
 		$info[ self::SECTION ] = array(
-			'label'       => __( '文派叶子', 'wp-china-yes' ),
+			'label'       => WhiteLabel::brand_name( $settings ),
 			'description' => __( '连接检查：目标、结果、延迟、最近检查时间。', 'wp-china-yes' ),
 			'fields'      => $fields,
 		);

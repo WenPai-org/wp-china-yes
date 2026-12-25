@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WenPai\ChinaYes\Admin\Views;
 
+use WenPai\ChinaYes\Admin\AgencyMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 
@@ -106,7 +107,7 @@ final class OverviewSuggestions {
 				'id'        => 'sug.passport',
 				'tag'       => __( '待绑定', 'wp-china-yes' ),
 				'tone'      => 'accent',
-				'title'     => __( '尚未关联文派通行证', 'wp-china-yes' ),
+				'title'     => $wl['enabled'] ? __( '尚未关联云端服务账号', 'wp-china-yes' ) : __( '尚未关联文派通行证', 'wp-china-yes' ),
 				'fix_kind'  => 'bind',
 				'fix_label' => __( '绑定本站', 'wp-china-yes' ),
 			);
@@ -250,26 +251,30 @@ final class OverviewSuggestions {
 			}
 		}
 
+		$widget_actions = AgencyMode::should_hide_menu( $settings )
+			? array()
+			: array(
+				array(
+					'label'   => __( '插件概览', 'wp-china-yes' ),
+					'href'    => $overview_url,
+					'variant' => 'ghost',
+					'size'    => 'sm',
+				),
+				array(
+					'label'   => __( '订阅设置', 'wp-china-yes' ),
+					'href'    => $news_set_url,
+					'variant' => 'ghost',
+					'size'    => 'sm',
+				),
+			);
+
 		echo '<div class="wenpai-app">';
 		\Wenpai_Admin_UI::tag_feed( array( 'items' => $feed_rows ) );
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'start'   => true,
 				'meta'    => $wl['enabled'] ? __( '高速动态小工具', 'wp-china-yes' ) : __( '已替换默认慢速海外新闻源', 'wp-china-yes' ),
-				'actions' => array(
-					array(
-						'label'   => __( '插件概览', 'wp-china-yes' ),
-						'href'    => $overview_url,
-						'variant' => 'ghost',
-						'size'    => 'sm',
-					),
-					array(
-						'label'   => __( '订阅设置', 'wp-china-yes' ),
-						'href'    => $news_set_url,
-						'variant' => 'ghost',
-						'size'    => 'sm',
-					),
-				),
+				'actions' => $widget_actions,
 			)
 		);
 		echo '</div>';

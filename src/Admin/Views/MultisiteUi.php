@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Admin\Views;
 
 use WenPai\ChinaYes\Admin\AdminModule;
+use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\MultisiteStore;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,19 +42,22 @@ final class MultisiteUi {
 	 *
 	 * No-op on single-site installs so single-site layout stays uncluttered.
 	 *
-	 * @param bool $network Whether rendering Network Admin.
+	 * @param bool                 $network  Whether rendering Network Admin.
+	 * @param array<string, mixed> $settings Optional settings snapshot for white-label neutralization.
 	 * @return void
 	 */
-	public static function render_scope_banner( bool $network ): void {
+	public static function render_scope_banner( bool $network, array $settings = array() ): void {
 		if ( ! self::is_active( $network ) || ! class_exists( '\Wenpai_Admin_UI', false ) ) {
 			return;
 		}
+		$wl    = WhiteLabel::resolve( $settings );
+		$wl_on = ! empty( $wl['enabled'] );
 
 		if ( $network ) {
 			\Wenpai_Admin_UI::multisite_scope_banner(
 				array(
 					'scope' => 'network',
-					'title' => __( '文派多站点 · 全网默认策略', 'wp-china-yes' ),
+					'title' => $wl_on ? __( '多站点 · 全网默认策略', 'wp-china-yes' ) : __( '文派多站点 · 全网默认策略', 'wp-china-yes' ),
 					'desc'  => __( '此处配置作为全网子站默认值；勾选「锁定全网」的加速项将禁止子站修改。', 'wp-china-yes' ),
 				)
 			);
@@ -64,7 +68,7 @@ final class MultisiteUi {
 		\Wenpai_Admin_UI::multisite_scope_banner(
 			array(
 				'scope'           => 'site',
-				'title'           => __( '文派多站点 · 当前子站配置', 'wp-china-yes' ),
+				'title'           => $wl_on ? __( '多站点 · 当前子站配置', 'wp-china-yes' ) : __( '文派多站点 · 当前子站配置', 'wp-china-yes' ),
 				'locked_count'    => $summary['locked'],
 				'inherited_count' => $summary['inherited'],
 				'network_url'     => KitUi::page_url( AdminModule::NETWORK_SLUG, true ),
@@ -135,10 +139,13 @@ final class MultisiteUi {
 
 		$allow_override = ! array_key_exists( 'allow_site_override', $settings ) || ! empty( $settings['allow_site_override'] );
 		$hide_menu      = MultisiteStore::is_subsite_menu_hidden();
+		$wl             = WhiteLabel::resolve( $settings );
+		$wl_on          = ! empty( $wl['enabled'] );
+		$brand          = WhiteLabel::brand_name( $settings );
 
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title' => __( '文派多站点策略', 'wp-china-yes' ),
+				'title' => $wl_on ? __( '多站点策略', 'wp-china-yes' ) : __( '文派多站点策略', 'wp-china-yes' ),
 				'tile'  => false,
 			)
 		);
@@ -158,7 +165,9 @@ final class MultisiteUi {
 				'name'    => '_wenpai_hide_subsite_menu',
 				'id'      => 'wpcy-hide-subsite-menu',
 				'checked' => $hide_menu,
-				'title'   => __( '对子站管理员隐藏文派叶子菜单', 'wp-china-yes' ),
+				'title'   => $wl_on
+					? sprintf( /* translators: %s: plugin brand name */ __( '对子站管理员隐藏%s菜单', 'wp-china-yes' ), $brand )
+					: __( '对子站管理员隐藏文派叶子菜单', 'wp-china-yes' ),
 				'desc'    => '',
 				'tip'     => __( '开启后子站管理员在子站后台将看不到本插件菜单；拥有网络管理权限的超级管理员仍可见。', 'wp-china-yes' ),
 			)

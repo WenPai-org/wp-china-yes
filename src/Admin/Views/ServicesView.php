@@ -33,16 +33,19 @@ final class ServicesView {
 	 * @param bool                 $locked   Whether subsite settings are locked.
 	 */
 	public static function render( array $settings, bool $locked = false ): void {
-		$locked  = $locked || UiMode::is_soft_locked( $settings );
-		$raw_app = isset( $_GET['app'] ) ? (string) wp_unslash( $_GET['app'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by regex below.
-		$app_id  = (string) preg_replace( '/[^a-zA-Z0-9_.-]/', '', $raw_app );
-		if ( '' !== $app_id ) {
+		$locked        = $locked || UiMode::is_soft_locked( $settings );
+		$wl            = WhiteLabel::resolve( $settings );
+		$wl_on         = ! empty( $wl['enabled'] );
+		$hide_unlinked = $wl_on && ! empty( $wl['hide_links'] );
+		$raw_app       = isset( $_GET['app'] ) ? (string) wp_unslash( $_GET['app'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by regex below.
+		$app_id        = (string) preg_replace( '/[^a-zA-Z0-9_.-]/', '', $raw_app );
+		if ( '' !== $app_id && ! $hide_unlinked ) {
 			AppsView::render_host( $app_id, KitUi::page_url( 'wpcy-services', false, array( 'section' => 'apps' ) ) );
 			return;
 		}
 
 		$service = isset( $_GET['service'] ) ? sanitize_key( wp_unslash( (string) $_GET['service'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only detail routing.
-		$catalog = ServiceCatalog::catalog();
+		$catalog = ServiceCatalog::catalog( $wl_on );
 		$reports = ServiceCatalog::status_reports( $settings );
 		if ( '' !== $service && isset( $catalog[ $service ] ) ) {
 			ServiceDetailView::render( $service, $catalog[ $service ], $settings, $locked, $reports[ $service ] ?? array() );
@@ -71,12 +74,14 @@ final class ServicesView {
 			'off'      => __( '未开启', 'wp-china-yes' ),
 		);
 		$avatar_labels   = array(
-			'cravatar_cn'     => __( 'Cravatar 中国线路', 'wp-china-yes' ),
-			'cravatar_global' => __( 'Cravatar 国际线路', 'wp-china-yes' ),
+			'cravatar_cn'     => $wl_on ? __( '国内加速线路', 'wp-china-yes' ) : __( 'Cravatar 中国线路', 'wp-china-yes' ),
+			'cravatar_global' => $wl_on ? __( '国际加速线路', 'wp-china-yes' ) : __( 'Cravatar 国际线路', 'wp-china-yes' ),
 			'off'             => __( '未开启（原始 Gravatar）', 'wp-china-yes' ),
 		);
 		$builtin_metrics = array(
-			'wporg'    => 'off' === $mirror ? __( '直连 WordPress.org 官方源', 'wp-china-yes' ) : __( 'WenPai.org 镜像 · 异常自动回退', 'wp-china-yes' ),
+			'wporg'    => 'off' === $mirror
+				? __( '直连 WordPress.org 官方源', 'wp-china-yes' )
+				: ( $wl_on ? __( '国内加速镜像 · 异常自动回退', 'wp-china-yes' ) : __( 'WenPai.org 镜像 · 异常自动回退', 'wp-china-yes' ) ),
 			'admincdn' => $scope_labels[ $scope ] ?? $scope_labels['both'],
 			'cravatar' => $avatar_labels[ $avatar ] ?? $avatar_labels['cravatar_cn'],
 			'noise'    => ( $heartbeat || $feeds ) ? __( '心跳降频或外部源屏蔽已生效', 'wp-china-yes' ) : __( '保持 WordPress 默认行为', 'wp-china-yes' ),
@@ -95,8 +100,7 @@ final class ServicesView {
 			$plugin_states[ $id ] = ServiceCatalog::detect_companion_plugin( $spec['plugin_file'], $spec['plugin_slug'] );
 		}
 
-		$wl            = WhiteLabel::resolve( $settings );
-		$hide_unlinked = $wl['enabled'] && $wl['hide_links'];
+		// $wl and $hide_unlinked resolved above before AppsView/ServiceDetailView routing.
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only section routing.
 		$section = isset( $_GET['section'] ) ? sanitize_key( wp_unslash( (string) $_GET['section'] ) ) : 'ecosystem';
@@ -104,16 +108,19 @@ final class ServicesView {
 			$section = 'ecosystem';
 		}
 
-		\Wenpai_Admin_Shell::page_head(
-			__( '服务', 'wp-china-yes' ),
-			'',
-			\Wenpai_Admin_UI::button_html(
+		$head_action = $hide_unlinked
+			? ''
+			: \Wenpai_Admin_UI::button_html(
 				array(
 					'label'   => __( '绑定本站', 'wp-china-yes' ),
 					'variant' => 'primary',
 					'attrs'   => array( 'data-wpcy-action' => 'bind' ),
 				)
-			)
+			);
+		\Wenpai_Admin_Shell::page_head(
+			__( '服务', 'wp-china-yes' ),
+			'',
+			$head_action
 		);
 
 		if ( ! $hide_unlinked ) {
@@ -124,7 +131,7 @@ final class ServicesView {
 					'items'   => array(
 						array(
 							'id'    => 'ecosystem',
-							'label' => __( '文派开源', 'wp-china-yes' ),
+							'label' => $wl_on ? __( '配套组件', 'wp-china-yes' ) : __( '文派开源', 'wp-china-yes' ),
 							'href'  => KitUi::page_url( 'wpcy-services', false, array( 'section' => 'ecosystem' ) ),
 						),
 						array(
