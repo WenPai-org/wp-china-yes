@@ -257,6 +257,7 @@
 				syncAdvSummary();
 				api(settingsEndpoint(isNetwork), { method: 'PUT', body: patch })
 					.then(function () {
+						if (form) form.dispatchEvent(new Event('wenpai:saved', { bubbles: true }));
 						showToast('已保存', 'ok');
 						if (input.name === 'admin_group_suite_menus') {
 							setTimeout(function () { window.location.reload(); }, 350);
