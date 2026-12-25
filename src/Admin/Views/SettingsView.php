@@ -585,7 +585,7 @@ final class SettingsView {
 				);
 			}
 			$wl_url = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
-			if ( ! $is_minimal || ! empty( $wl['enabled'] ) ) {
+			if ( $is_minimal ) {
 				$oem_entitled = ! empty( $wl['entitled'] );
 				$oem_pill_txt = ! $oem_entitled
 					? __( '需授权', 'wp-china-yes' )
