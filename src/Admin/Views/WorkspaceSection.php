@@ -318,6 +318,7 @@ final class WorkspaceSection {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'         => 'sparkle',
+				'icon_html'    => BrandIcons::ui_svg( 'xunlu', 'wpcy-brand-svg wpcy-brand-svg--row' ),
 				'title'        => __( 'AI 搜索可见度（GEO）', 'wp-china-yes' ),
 				'tip'          => $geo_tip,
 				'pill'         => array(
