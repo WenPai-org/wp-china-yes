@@ -226,7 +226,10 @@ final class UpdaterClient {
 		$response = $this->http_client->post_json(
 			$base_url . '/update-check',
 			array( 'plugins' => array( $this->plugin_file => array( 'Version' => $this->version ) ) ),
-			array( 'timeout' => $this->timeout )
+			array(
+				'timeout'            => $this->timeout,
+				'allow_render_phase' => true,
+			)
 		);
 		if ( is_wp_error( $response ) || ! is_array( $response ) ) {
 			$this->write_negative_cache();
@@ -300,7 +303,13 @@ final class UpdaterClient {
 		if ( null === $remote && ! $this->has_negative_cache() ) {
 			$base_url = $this->resolve_api_url();
 			if ( '' !== $base_url ) {
-				$resp = $this->http_client->get_json( $base_url . '/plugins/' . rawurlencode( $this->slug ) . '/info', array( 'timeout' => $this->timeout ) );
+				$resp = $this->http_client->get_json(
+					$base_url . '/plugins/' . rawurlencode( $this->slug ) . '/info',
+					array(
+						'timeout'            => $this->timeout,
+						'allow_render_phase' => true,
+					)
+				);
 				if ( ! is_wp_error( $resp ) && is_array( $resp ) && empty( $resp['error'] ) && ! empty( $resp['name'] ) ) {
 					$remote = $resp;
 					if ( function_exists( 'set_site_transient' ) ) {
