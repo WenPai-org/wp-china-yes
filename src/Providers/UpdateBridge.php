@@ -129,7 +129,7 @@ final class UpdateBridge implements Module {
 		}
 		$store       = new Store();
 		$license_key = $store->license_key( $id );
-		if ( '' === $license_key ) {
+		if ( ! is_string( $license_key ) || '' === $license_key ) {
 			return $creds;
 		}
 		$item = $store->item( $id );
@@ -139,7 +139,7 @@ final class UpdateBridge implements Module {
 			'api_url'      => $preset['api_url'],
 			'email_masked' => (string) ( $item['email_masked'] ?? '' ),
 			'license_key'  => $license_key,
-			'instance'     => $store->peek_instance( $id ),
+			'instance'     => $store->read_instance( $id ),
 		);
 	}
 
@@ -160,7 +160,7 @@ final class UpdateBridge implements Module {
 				return $override;
 			}
 		}
-		$bridge_active = defined( 'WPBRIDGE_VERSION' ) || class_exists( 'WPBridge\\Plugin', false );
+		$bridge_active = defined( 'WPBRIDGE_VERSION' ) || class_exists( 'WPBridge\\Core\\Plugin', false );
 		if ( ! $bridge_active || ! function_exists( 'get_option' ) ) {
 			return false;
 		}

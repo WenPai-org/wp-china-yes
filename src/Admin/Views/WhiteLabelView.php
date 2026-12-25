@@ -89,10 +89,14 @@ final class WhiteLabelView {
 			$bind_bt    = ! $is_bound
 				? \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '绑定本站同步授权', 'wp-china-yes' ),
-						'type'    => 'button',
-						'variant' => 'secondary',
-						'attrs'   => array( 'data-wpcy-action' => 'bind' ),
+						'label'    => __( '绑定本站同步授权', 'wp-china-yes' ),
+						'type'     => 'button',
+						'variant'  => 'secondary',
+						'disabled' => $locked,
+						'attrs'    => array(
+							'data-wpcy-action'    => 'bind',
+							'data-wpcy-bind-mode' => 'oem-sync',
+						),
 					)
 				)
 				: '';

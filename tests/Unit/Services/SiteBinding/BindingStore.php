@@ -41,7 +41,7 @@ final class BindingStore {
 	 *
 	 * @var string
 	 */
-	public static $site_url = 'https://example.test';
+	public static $site_url = 'https://site.wenpai.org';
 
 	/**
 	 * Concatenated logger sink (level + message + json context).
@@ -66,7 +66,7 @@ final class BindingStore {
 		self::$api       = '';
 		self::$requests  = array();
 		self::$responses = array();
-		self::$site_url  = 'https://example.test';
+		self::$site_url  = 'https://site.wenpai.org';
 		self::$log_sink  = '';
 		self::$cron      = array();
 	}

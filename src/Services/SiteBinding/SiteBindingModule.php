@@ -13,6 +13,7 @@ namespace WenPai\ChinaYes\Services\SiteBinding;
 use WenPai\ChinaYes\Admin\AdminModule;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Core\Environment;
+use WenPai\ChinaYes\Core\InstallRegistration;
 use WenPai\ChinaYes\Core\Logger;
 use WenPai\ChinaYes\Core\Module;
 use WenPai\ChinaYes\Services\Catalog\CatalogModule;
@@ -291,15 +292,16 @@ final class SiteBindingModule implements Module {
 	 *
 	 * @since 4.0.0
 	 *
-	 * @return array{status: string, site_hash: string|null, bound_at: string|null}
+	 * @return array{status: string, site_hash: string|null, bound_at: string|null, last_error: array{code: string, message: string}|null}
 	 */
 	public function snapshot(): array {
 		$binding = $this->binding();
 
 		return array(
-			'status'    => $binding['status'],
-			'site_hash' => $binding['site_hash'],
-			'bound_at'  => $binding['bound_at'],
+			'status'     => $binding['status'],
+			'site_hash'  => $binding['site_hash'],
+			'bound_at'   => $binding['bound_at'],
+			'last_error' => $this->format_last_error( $binding ),
 		);
 	}
 
@@ -308,16 +310,30 @@ final class SiteBindingModule implements Module {
 	 *
 	 * @since 4.0.0
 	 *
-	 * @return array{status: string, challenge_id?: string, expires_at?: string, site_hash?: string|null, bound_at?: string|null}|WP_Error
+	 * @return array{status: string, challenge_id?: string, expires_at?: string, site_hash?: string|null, bound_at?: string|null, last_error?: array{code: string, message: string}|null}|WP_Error
 	 */
 	public function start() {
 		if ( ! ChallengeClient::outbound_allowed() ) {
 			return ChallengeClient::unavailable();
 		}
 
+		$site_url    = $this->site_url();
+		$site_host   = self::extract_host( $site_url );
+		$allow_local = ChallengeClient::is_test_environment()
+			|| ( function_exists( 'apply_filters' ) && (bool) apply_filters( 'wpcy_binding_allow_local_host', false, $site_url ) );
+		if ( ! $allow_local && InstallRegistration::is_local_or_private_host( $site_host ) ) {
+			return new WP_Error(
+				'wpcy_binding_local_site',
+				__( '本地或内网站点无法接受公网回调验证，请在公网可访问域名下绑定文派通行证。', 'wp-china-yes' ),
+				array(
+					'status' => 400,
+				)
+			);
+		}
+
 		$identity = $this->repository->get_identity();
 		$body     = array(
-			'site_url'       => $this->site_url(),
+			'site_url'       => $site_url,
 			'site_uuid'      => (string) $identity['site_uuid'],
 			'plugin_version' => defined( 'CHINA_YES_VERSION' ) ? (string) CHINA_YES_VERSION : '',
 		);
@@ -335,6 +351,10 @@ final class SiteBindingModule implements Module {
 			return $confirmed;
 		}
 
+		if ( is_wp_error( $confirmed ) ) {
+			$this->record_last_error( $confirmed );
+		}
+
 		$this->bump_attempts( $result['challenge_id'] );
 		$this->schedule_confirm_retry();
 
@@ -342,6 +362,7 @@ final class SiteBindingModule implements Module {
 			'status'       => 'pending',
 			'challenge_id' => $result['challenge_id'],
 			'expires_at'   => $result['expires_at'],
+			'last_error'   => $this->format_last_error( $this->binding() ),
 		);
 	}
 

@@ -279,10 +279,10 @@ final class OnlineToolLinks {
 	 */
 	public static function security_tool_url( string $item_id ): string {
 		$map = array(
-			'php_eol'      => 'https://data.wenpai.net/examples/eol',
-			'wp_eol'       => 'https://data.wenpai.net/examples/eol',
-			'wp_integrity' => 'https://data.wenpai.net/examples/wp-integrity',
-			'pkg_vuln'     => 'https://data.wenpai.net/examples/pkg-vuln',
+			'php_eol'      => 'https://data.wenpai.net/examples/eol.html',
+			'wp_eol'       => 'https://data.wenpai.net/examples/eol.html',
+			'wp_integrity' => 'https://data.wenpai.net/examples/wp-integrity.html',
+			'pkg_vuln'     => 'https://data.wenpai.net/examples/pkg-vuln.html',
 		);
 		if ( ! isset( $map[ $item_id ] ) ) {
 			return '';

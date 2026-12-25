@@ -66,7 +66,7 @@ class LicensesWalletViewTest extends TestCase {
 						'scoped_promo' => 5000,
 					),
 					'status'                => 'healthy',
-					'topup_url'             => ServiceProvisioningModule::DEFAULT_TOPUP_URL . '&pack=20000',
+					'topup_url'             => ServiceProvisioningModule::DEFAULT_TOPUP_URL . '?pack=20000',
 				),
 			),
 			false

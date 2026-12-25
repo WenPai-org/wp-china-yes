@@ -233,19 +233,19 @@ class OnlineToolLinksTest extends TestCase {
 	 */
 	public function test_security_tool_url_and_audit_footer_tools(): void {
 		$this->assertSame(
-			'https://data.wenpai.net/examples/eol?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=php_eol',
+			'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=php_eol',
 			OnlineToolLinks::security_tool_url( 'php_eol' )
 		);
 		$this->assertSame(
-			'https://data.wenpai.net/examples/eol?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_eol',
+			'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_eol',
 			OnlineToolLinks::security_tool_url( 'wp_eol' )
 		);
 		$this->assertSame(
-			'https://data.wenpai.net/examples/wp-integrity?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_integrity',
+			'https://data.wenpai.net/examples/wp-integrity.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_integrity',
 			OnlineToolLinks::security_tool_url( 'wp_integrity' )
 		);
 		$this->assertSame(
-			'https://data.wenpai.net/examples/pkg-vuln?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=pkg_vuln',
+			'https://data.wenpai.net/examples/pkg-vuln.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=pkg_vuln',
 			OnlineToolLinks::security_tool_url( 'pkg_vuln' )
 		);
 		$this->assertSame( '', OnlineToolLinks::security_tool_url( 'unknown_check' ) );

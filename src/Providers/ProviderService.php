@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Site-level provider operations. Binding gate: status must be bound to connect.
+ * Site-level provider operations. Commercial providers connect independently of site binding.
  */
 final class ProviderService {
 
@@ -119,13 +119,6 @@ final class ProviderService {
 		$preset = Presets::get( $id );
 		if ( null === $preset ) {
 			return $this->unknown();
-		}
-		if ( 'bound' !== $this->binding_status() ) {
-			return RestError::make(
-				'wpcy_provider_binding_required',
-				__( '暂时无法连接供应商，请先绑定本站。', 'wp-china-yes' ),
-				403
-			);
 		}
 		if ( 'coming_soon' === $preset['status'] ) {
 			return RestError::make(

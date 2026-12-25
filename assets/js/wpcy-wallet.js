@@ -46,18 +46,18 @@
 		const available = wallet.available_for_service != null ? wallet.available_for_service : wallet.balance;
 		const pill = card.querySelector('[data-wpcy-wallet-row] .pill');
 		if (pill) {
-			pill.textContent = formatPoints(available) + ' 积分';
+			pill.textContent = wallet.configured ? (formatPoints(available) + ' 积分') : '待同步';
 			let tone = 'ok';
-			if (wallet.status === 'critical' || wallet.status === 'low') {
+			if (!wallet.configured) {
+				tone = 'mute';
+			} else if (wallet.status === 'critical' || wallet.status === 'low') {
 				tone = 'warn';
 			} else if (wallet.status === 'insufficient') {
 				tone = 'bad';
-			} else if (!wallet.configured) {
-				tone = 'mute';
 			}
 			pill.className = 'pill ' + tone;
 		}
-		const desc = card.querySelector('[data-wpcy-wallet-row] .wenpai-row__desc');
+		const desc = card.querySelector('[data-wpcy-wallet-row] .d, [data-wpcy-wallet-row] .wenpai-row__desc');
 		if (desc) {
 			desc.textContent = buildBreakdownText(wallet);
 		}
@@ -83,6 +83,27 @@
 			return;
 		}
 
+		let cachedCodeKey = '';
+		let cachedIdemKey = '';
+
+		function normalizeCodeKey(raw) {
+			return String(raw || '').toUpperCase().replace(/[\s\-_\u2013\u2014]+/g, '');
+		}
+
+		function createIdempotencyKey() {
+			if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+				return 'redeem_' + window.crypto.randomUUID();
+			}
+			return 'redeem_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+		}
+
+		input.addEventListener('input', function () {
+			if (normalizeCodeKey(input.value) !== cachedCodeKey) {
+				cachedCodeKey = '';
+				cachedIdemKey = '';
+			}
+		});
+
 		form.addEventListener('submit', function (ev) {
 			ev.preventDefault();
 			const rawCode = String(input.value || '').trim();
@@ -92,6 +113,12 @@
 				}
 				input.focus();
 				return;
+			}
+
+			const codeKey = normalizeCodeKey(rawCode);
+			if (!cachedIdemKey || codeKey !== cachedCodeKey) {
+				cachedCodeKey = codeKey;
+				cachedIdemKey = createIdempotencyKey();
 			}
 
 			btn.disabled = true;
@@ -104,10 +131,13 @@
 				method: 'POST',
 				body: {
 					code: rawCode,
-					source_service: 'wp-china-yes'
+					source_service: 'wp-china-yes',
+					idempotency_key: cachedIdemKey
 				}
 			})
 				.then(function (data) {
+					cachedCodeKey = '';
+					cachedIdemKey = '';
 					input.value = '';
 					if (data && data.wallet_status) {
 						updateWalletUi(card, data.wallet_status);

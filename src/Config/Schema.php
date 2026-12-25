@@ -217,25 +217,33 @@ final class Schema {
 					'additionalProperties' => false,
 					'required'             => array( 'status' ),
 					'properties'           => array(
-						'status'       => array(
+						'status'             => array(
 							'type'    => 'string',
 							'enum'    => array( 'unbound', 'pending', 'bound', 'revoked', 'failed' ),
 							'default' => 'unbound',
 						),
-						'site_hash'    => array(
+						'site_hash'          => array(
 							'type'    => array( 'string', 'null' ),
 							'default' => null,
 						),
-						'credential'   => array(
+						'credential'         => array(
 							'type'    => array( 'string', 'null' ),
 							'default' => null,
 						),
-						'bound_at'     => array(
+						'bound_at'           => array(
 							'type'    => array( 'string', 'null' ),
 							'format'  => 'date-time',
 							'default' => null,
 						),
-						'challenge_id' => array(
+						'challenge_id'       => array(
+							'type'    => array( 'string', 'null' ),
+							'default' => null,
+						),
+						'last_error_code'    => array(
+							'type'    => array( 'string', 'null' ),
+							'default' => null,
+						),
+						'last_error_message' => array(
 							'type'    => array( 'string', 'null' ),
 							'default' => null,
 						),

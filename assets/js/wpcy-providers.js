@@ -7,7 +7,6 @@
 	const cfg = window.wpcyAdmin || {};
 	const restRoot = String(cfg.restRoot || '').replace(/\/+$/, '');
 	const nonce = String(cfg.nonce || '');
-	const UNBOUND_HINT = '请先点击本页右上角「绑定本站」关联站点通行证，再连接商业更新源。';
 
 	function feedback(level, text) {
 		if (!text) return;
@@ -142,7 +141,6 @@
 		const panelNodes = Array.prototype.slice.call(card.querySelectorAll('[data-wpcy-prov-panel]'));
 		if (!panelNodes.length) return;
 
-		let bindingStatus = 'unbound';
 		const controllers = {};
 
 		function initSingleProvider(panelEl) {
@@ -181,6 +179,7 @@
 				}
 				const current = item || lastItem;
 				const conn = (current && current.connection) ? String(current.connection) : 'disconnected';
+				const bridgeManaged = !!(current && current.bridge_managed);
 				const summary = buildSummary(current);
 
 				if (pillEl) {
@@ -190,6 +189,9 @@
 					} else if (conn === 'invalid') {
 						pillEl.className = 'pill warn';
 						pillEl.textContent = '密钥失效';
+					} else if (bridgeManaged) {
+						pillEl.className = 'pill ok';
+						pillEl.textContent = '云桥已接管';
 					} else {
 						pillEl.className = 'pill mute';
 						pillEl.textContent = '未连接';
@@ -197,7 +199,7 @@
 				}
 
 				if (tileEl) {
-					tileEl.classList.toggle('ok', conn === 'connected');
+					tileEl.classList.toggle('ok', conn === 'connected' || (conn === 'disconnected' && bridgeManaged));
 					tileEl.classList.toggle('warn', conn === 'invalid');
 				}
 
@@ -212,20 +214,19 @@
 					productsSlot.innerHTML = '';
 				}
 
-				const connectDisabled = isLocked || bindingStatus !== 'bound';
 				if (connectBtn) {
-					connectBtn.disabled = connectDisabled;
+					connectBtn.disabled = isLocked;
 				}
 
 				if (statusEl) {
-					if (bindingStatus !== 'bound') {
-						statusEl.textContent = summary ? (summary + ' · ' + UNBOUND_HINT) : UNBOUND_HINT;
-					} else if (conn === 'connected') {
+					if (conn === 'connected') {
 						statusEl.textContent = summary || ('已连接' + providerName + '更新源。');
 					} else if (conn === 'invalid') {
 						statusEl.textContent = summary
 							? (summary + ' · 授权密钥已失效，请重新验证或检测连接。')
 							: '授权密钥验证未通过，请核对购买邮箱与授权密钥后重试。';
+					} else if (bridgeManaged) {
+						statusEl.textContent = '已由文派云桥接管该更新源；如需在本站单独保存凭据，可直接填写验证。';
 					} else {
 						statusEl.textContent = '输入' + providerName + '购买邮箱与订单授权密钥，密钥加密保存于本站。';
 					}
@@ -242,8 +243,7 @@
 
 			if (connectBtn) {
 				connectBtn.addEventListener('click', function () {
-					if (isLocked || bindingStatus !== 'bound') {
-						feedback('warn', UNBOUND_HINT);
+					if (isLocked) {
 						return;
 					}
 					const email = emailInput ? emailInput.value.trim() : '';
@@ -267,7 +267,7 @@
 					}).catch(function (err) {
 						feedback('bad', err.message || ('暂时无法连接' + providerName + '，请稍后重试。'));
 					}).finally(function () {
-						setBusy(connectBtn, false, isLocked || bindingStatus !== 'bound');
+						setBusy(connectBtn, false, isLocked);
 					});
 				});
 			}
@@ -338,7 +338,6 @@
 
 		function refreshProviders() {
 			api('/providers').then(function (data) {
-				bindingStatus = (data && typeof data.binding_status === 'string') ? data.binding_status : 'unbound';
 				const list = Array.isArray(data && data.providers) ? data.providers : [];
 				const byId = {};
 				list.forEach(function (p) {
@@ -352,13 +351,7 @@
 			}).catch(function () {});
 		}
 
-		window.addEventListener('wpcy:binding-changed', function (ev) {
-			if (ev && ev.detail && typeof ev.detail.status === 'string') {
-				bindingStatus = ev.detail.status;
-				Object.keys(controllers).forEach(function (id) {
-					controllers[id].apply(null);
-				});
-			}
+		window.addEventListener('wpcy:binding-changed', function () {
 			refreshProviders();
 		});
 

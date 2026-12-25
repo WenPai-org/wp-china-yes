@@ -115,15 +115,31 @@ final class WalletController {
 			? $params['source_service']
 			: 'wp-china-yes';
 
-		$nonce  = $request->get_header( 'X-WP-Nonce' );
+		$idempotency_key = '';
+		if ( isset( $params['idempotency_key'] ) && is_string( $params['idempotency_key'] ) ) {
+			$idempotency_key = trim( $params['idempotency_key'] );
+		}
+		if ( '' === $idempotency_key ) {
+			$header_idem = $request->get_header( 'Idempotency-Key' );
+			if ( is_string( $header_idem ) ) {
+				$idempotency_key = trim( $header_idem );
+			}
+		}
+
+		$nonce   = $request->get_header( 'X-WP-Nonce' );
+		$context = array(
+			'method'       => 'POST',
+			'nonce'        => is_string( $nonce ) ? $nonce : '',
+			'nonce_action' => 'wp_rest',
+		);
+		if ( '' !== $idempotency_key ) {
+			$context['idempotency_key'] = $idempotency_key;
+		}
+
 		$result = $this->provisioning->redeem_card(
 			$code,
 			$source_service,
-			array(
-				'method'       => 'POST',
-				'nonce'        => is_string( $nonce ) ? $nonce : '',
-				'nonce_action' => 'wp_rest',
-			)
+			$context
 		);
 		if ( is_wp_error( $result ) ) {
 			$data   = $result->get_error_data();

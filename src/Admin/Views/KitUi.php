@@ -113,17 +113,53 @@ final class KitUi {
 	}
 
 	/**
+	 * Read site-binding status and optional sanitized error message from `wpcy_site_identity`.
+	 *
+	 * @return array{status: string, last_error_message: string}
+	 */
+	public static function binding_state(): array {
+		if ( ! function_exists( 'get_option' ) ) {
+			return array(
+				'status'             => 'unbound',
+				'last_error_message' => '',
+			);
+		}
+		$identity = get_option( 'wpcy_site_identity', array() );
+		$binding  = is_array( $identity ) && isset( $identity['binding'] ) && is_array( $identity['binding'] )
+			? $identity['binding']
+			: array();
+		$status   = isset( $binding['status'] ) && is_string( $binding['status'] ) && '' !== $binding['status']
+			? $binding['status']
+			: 'unbound';
+		$err_msg  = isset( $binding['last_error_message'] ) && is_string( $binding['last_error_message'] )
+			? trim( $binding['last_error_message'] )
+			: '';
+
+		return array(
+			'status'             => $status,
+			'last_error_message' => $err_msg,
+		);
+	}
+
+	/**
+	 * Confirmation dialog attributes for destructive site-unbind buttons (`data-wenpai-confirm`).
+	 *
+	 * @return array<string, string>
+	 */
+	public static function unbind_confirm_attrs(): array {
+		return array(
+			'data-wenpai-confirm'        => __( '解除绑定后将清除本站已下发的服务令牌与钱包缓存，并断开与文派通行证的关联。确定继续？', 'wp-china-yes' ),
+			'data-wenpai-confirm-title'  => __( '解除站点绑定', 'wp-china-yes' ),
+			'data-wenpai-confirm-ok'     => __( '解除绑定', 'wp-china-yes' ),
+			'data-wenpai-confirm-danger' => '1',
+		);
+	}
+
+	/**
 	 * Whether this site is currently bound to a WenPai Cloud Passport (`wpcy_site_identity`).
 	 */
 	public static function is_site_bound(): bool {
-		if ( ! function_exists( 'get_option' ) ) {
-			return false;
-		}
-		$identity = get_option( 'wpcy_site_identity', array() );
-		return is_array( $identity )
-			&& isset( $identity['binding'] )
-			&& is_array( $identity['binding'] )
-			&& 'bound' === (string) ( $identity['binding']['status'] ?? '' );
+		return 'bound' === self::binding_state()['status'];
 	}
 
 	/**

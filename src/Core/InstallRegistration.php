@@ -10,7 +10,8 @@
  *   sent to `license.wenpai.net`, keeping production conversion analytics clean.
  * - Lifecycle delta sync: detects dev->prod launch, domain migration/clone, free->commercial
  *   tier conversion, and plugin upgrades via `sync_hash`; unchanged sites emit zero requests.
- * - Strictly zero user PII (no admin email, user names, post content, or secrets).
+ * - Zero plaintext user PII (no plaintext admin email, user names, post content, or secrets);
+ *   sends irreversible keyed `admin_email_hash` only when Eco Experience Program is enabled.
  *
  * @package WenPai\ChinaYes\Core
  * @since   4.0.0
@@ -23,6 +24,7 @@ namespace WenPai\ChinaYes\Core;
 use WenPai\ChinaYes\Admin\WhiteLabel;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Services\SiteBinding\ChallengeClient;
+use WenPai\ChinaYes\Services\SiteBinding\ProvisioningClient;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -422,6 +424,7 @@ final class InstallRegistration {
 				'timeout'     => 3,
 				'redirection' => 0,
 				'blocking'    => true,
+				'sslverify'   => true,
 				'headers'     => array_merge(
 					array(
 						'Content-Type' => 'application/json; charset=utf-8',
@@ -503,7 +506,8 @@ final class InstallRegistration {
 	 * @return string
 	 */
 	public static function endpoint_url(): string {
-		$url = self::DEFAULT_ENDPOINT;
+		$api_root = ProvisioningClient::api_root();
+		$url      = '' !== $api_root ? $api_root . '/sites/install' : self::DEFAULT_ENDPOINT;
 		if ( function_exists( 'apply_filters' ) ) {
 			$filtered = apply_filters( 'wpcy_install_register_url', $url );
 			if ( is_string( $filtered ) ) {

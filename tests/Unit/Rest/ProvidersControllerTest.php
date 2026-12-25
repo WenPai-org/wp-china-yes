@@ -79,20 +79,53 @@ class ProvidersControllerTest extends TestCase {
 	}
 
 	/**
-	 * Unbound connect is 403 with frozen message.
+	 * Unbound connect succeeds without requiring WenPai Passport binding.
 	 */
-	public function test_connect_unbound_message() {
-		$controller      = new ProvidersController( $this->service( 'unbound' ) );
+	public function test_connect_unbound_succeeds() {
+		BindingStore::$responses = array(
+			array(
+				'code' => 200,
+				'body' => '{"success":true,"data":{"product_list":[]}}',
+			),
+		);
+		$controller              = new ProvidersController( $this->service( 'unbound' ) );
+		$request                 = new WP_REST_Request();
+		$request->params         = array( 'id' => 'weixiaoduo-mall' );
+		$request->json           = array(
+			'email'       => 'alice@example.com',
+			'license_key' => 'WXD-KEY',
+		);
+		$response                = $controller->connect( $request );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'connected', $response->get_data()['connection'] );
+		$this->assertArrayHasKey( 'bridge_managed', $response->get_data() );
+		$this->secret_free( $response->get_data(), 'alice@example.com' );
+	}
+
+	/**
+	 * Multisite allow_site_override=false blocks provider write endpoints for subsite admins.
+	 */
+	public function test_multisite_network_lock_blocks_provider_writes() {
+		OptionStore::$multisite                                = true;
+		RestStore::$caps['manage_network_options']             = false;
+		OptionStore::$site_options[ Schema::NETWORK_SETTINGS ] = array(
+			'schema_version'      => 2,
+			'allow_site_override' => false,
+		);
+		$controller      = new ProvidersController( $this->service( 'bound' ), new Repository() );
 		$request         = new WP_REST_Request();
 		$request->params = array( 'id' => 'weixiaoduo-mall' );
 		$request->json   = array(
 			'email'       => 'alice@example.com',
 			'license_key' => 'key',
 		);
-		$result          = $controller->connect( $request );
-		$this->assertInstanceOf( WP_Error::class, $result );
-		$this->assertSame( 'wpcy_provider_binding_required', $result->get_error_code() );
-		$this->assertSame( '暂时无法连接供应商，请先绑定本站。', $result->get_error_message() );
+
+		foreach ( array( 'connect', 'test_item', 'delete_item' ) as $method ) {
+			$res = $controller->$method( $request );
+			$this->assertInstanceOf( WP_Error::class, $res, $method . ' should be blocked' );
+			$this->assertSame( 'wpcy_network_locked', $res->get_error_code() );
+			$this->assertSame( 403, $res->get_error_data()['status'] );
+		}
 	}
 
 	/**

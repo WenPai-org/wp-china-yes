@@ -108,13 +108,22 @@ final class ServicesView {
 			$section = 'ecosystem';
 		}
 
+		$is_bound   = KitUi::is_site_bound();
+		$bind_attrs = array(
+			'data-wpcy-action' => 'bind',
+			'data-wpcy-bound'  => $is_bound ? '1' : '0',
+		);
+		if ( $is_bound ) {
+			$bind_attrs = array_merge( $bind_attrs, KitUi::unbind_confirm_attrs() );
+		}
 		$head_action = $hide_unlinked
 			? ''
 			: \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => __( '绑定本站', 'wp-china-yes' ),
-					'variant' => 'primary',
-					'attrs'   => array( 'data-wpcy-action' => 'bind' ),
+					'label'    => $is_bound ? __( '解除绑定', 'wp-china-yes' ) : __( '绑定本站', 'wp-china-yes' ),
+					'variant'  => $is_bound ? 'secondary' : 'primary',
+					'disabled' => $locked,
+					'attrs'    => $bind_attrs,
 				)
 			);
 		\Wenpai_Admin_Shell::page_head(

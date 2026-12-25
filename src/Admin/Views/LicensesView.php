@@ -33,12 +33,15 @@ final class LicensesView {
 	 * @param bool                 $locked   Whether subsite settings are network-locked.
 	 */
 	public static function render( array $settings, bool $locked = false ): void {
-		$locked     = $locked || UiMode::is_soft_locked( $settings );
-		$wl         = WhiteLabel::resolve( $settings );
-		$is_bound   = KitUi::is_site_bound();
-		$wl_const   = defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' );
-		$wl_on      = ! empty( $wl['enabled'] );
-		$hide_links = ( $wl_on && ! empty( $wl['hide_links'] ) )
+		$locked        = $locked || UiMode::is_soft_locked( $settings );
+		$wl            = WhiteLabel::resolve( $settings );
+		$binding_state = KitUi::binding_state();
+		$bind_status   = $binding_state['status'];
+		$bind_error    = $binding_state['last_error_message'];
+		$is_bound      = 'bound' === $bind_status;
+		$wl_const      = defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' );
+		$wl_on         = ! empty( $wl['enabled'] );
+		$hide_links    = ( $wl_on && ! empty( $wl['hide_links'] ) )
 			|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) );
 		if ( $wl_on && $hide_links ) {
 			\Wenpai_Admin_Shell::page_head(
@@ -62,21 +65,26 @@ final class LicensesView {
 			echo '</div>';
 			return;
 		}
-		$suppress_bind_ui   = ! $is_bound && ( $wl_const || $hide_links );
-		$scan               = ConflictDetector::scan();
-		$comp_count         = count( $scan['synergies'] );
-		$wl_url             = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
-		$svc_url            = KitUi::page_url( 'wpcy-services' );
+		$suppress_bind_ui = ! $is_bound && ( $wl_const || $hide_links );
+		$scan             = ConflictDetector::scan();
+		$comp_count       = count( $scan['synergies'] );
+		$wl_url           = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
+		$svc_url          = KitUi::page_url( 'wpcy-services' );
+		$bind_attrs       = array(
+			'data-wpcy-action' => 'bind',
+			'data-wpcy-bound'  => $is_bound ? '1' : '0',
+		);
+		if ( $is_bound ) {
+			$bind_attrs = array_merge( $bind_attrs, KitUi::unbind_confirm_attrs() );
+		}
 		$head_action_button = $suppress_bind_ui
 			? ''
 			: \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => $is_bound ? __( '解除绑定', 'wp-china-yes' ) : __( '绑定本站', 'wp-china-yes' ),
-					'variant' => $is_bound ? 'secondary' : 'primary',
-					'attrs'   => array(
-						'data-wpcy-action' => 'bind',
-						'data-wpcy-bound'  => $is_bound ? '1' : '0',
-					),
+					'label'    => $is_bound ? __( '解除绑定', 'wp-china-yes' ) : __( '绑定本站', 'wp-china-yes' ),
+					'variant'  => $is_bound ? 'secondary' : 'primary',
+					'disabled' => $locked,
+					'attrs'    => $bind_attrs,
 				)
 			);
 
@@ -97,16 +105,33 @@ final class LicensesView {
 			)
 		);
 		if ( ! $suppress_bind_ui ) {
+			$passport_desc = $wl_on
+				? __( '绑定一次即可同步全站额度与授权状态，已装配套组件自动复用。', 'wp-china-yes' )
+				: __( '绑定一次即可同步全站额度与授权状态，已装文派组件自动复用。', 'wp-china-yes' );
+			if ( $is_bound ) {
+				$passport_pill_text  = __( '已绑定', 'wp-china-yes' );
+				$passport_pill_state = 'ok';
+			} elseif ( 'pending' === $bind_status ) {
+				$passport_pill_text  = __( '验证中…', 'wp-china-yes' );
+				$passport_pill_state = 'warn';
+			} elseif ( 'failed' === $bind_status ) {
+				$passport_pill_text  = __( '绑定失败', 'wp-china-yes' );
+				$passport_pill_state = 'bad';
+				if ( '' !== $bind_error ) {
+					$passport_desc = $bind_error;
+				}
+			} else {
+				$passport_pill_text  = __( '未绑定', 'wp-china-yes' );
+				$passport_pill_state = 'mute';
+			}
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => 'user',
 					'title'        => $wl_on ? __( '云端服务账号', 'wp-china-yes' ) : __( '文派通行证', 'wp-china-yes' ),
-					'desc'         => $wl_on
-						? __( '绑定一次即可同步全站额度与授权状态，已装配套组件自动复用。', 'wp-china-yes' )
-						: __( '绑定一次即可同步全站额度与授权状态，已装文派组件自动复用。', 'wp-china-yes' ),
+					'desc'         => $passport_desc,
 					'pill'         => array(
-						'text'  => $is_bound ? __( '已绑定', 'wp-china-yes' ) : __( '未绑定', 'wp-china-yes' ),
-						'state' => $is_bound ? 'ok' : 'mute',
+						'text'  => $passport_pill_text,
+						'state' => $passport_pill_state,
 					),
 					'control_html' => ! $hide_links && ! $wl_const
 						? \Wenpai_Admin_UI::button_html(
@@ -119,6 +144,7 @@ final class LicensesView {
 							)
 						)
 						: '',
+					'attrs'        => array( 'data-wpcy-passport-row' => '1' ),
 				)
 			);
 		}

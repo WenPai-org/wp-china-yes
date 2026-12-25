@@ -134,13 +134,15 @@ final class Store {
 		}
 		$plain = $this->box( $id )->open( $stored );
 		if ( ! is_string( $plain ) || '' === $plain ) {
-			$this->put_item(
-				$id,
-				array(
-					'connection'      => 'disconnected',
-					'last_checked_at' => gmdate( 'Y-m-d\TH:i:s\Z' ),
-				)
-			);
+			if ( function_exists( 'wp_salt' ) ) {
+				$this->put_item(
+					$id,
+					array(
+						'connection'      => 'disconnected',
+						'last_checked_at' => gmdate( 'Y-m-d\TH:i:s\Z' ),
+					)
+				);
+			}
 			return null;
 		}
 

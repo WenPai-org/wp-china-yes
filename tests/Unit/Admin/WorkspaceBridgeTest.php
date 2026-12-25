@@ -190,4 +190,90 @@ class WorkspaceBridgeTest extends TestCase {
 		$this->assertStringContainsString( '已接入托管', $diagnose_html );
 		$this->assertStringContainsString( '进入工作空间', $diagnose_html );
 	}
+
+	/**
+	 * Degraded WPBee status renders 需重连 + 重新连接 on both Services and Diagnose views.
+	 */
+	public function test_workspace_degraded_state_renders_reconnect_in_services_and_diagnose(): void {
+		add_filter(
+			'wenpai_workspace_status',
+			static function () {
+				return array(
+					'connected'     => false,
+					'source'        => 'wpbee',
+					'state'         => 'degraded',
+					'state_label'   => '需重连',
+					'summary'       => '凭证已过期，请重新授权连接。',
+					'workspace_url' => 'https://account.weixiaoduo.com/sites',
+					'manage_url'    => 'http://localhost:8910/wp-admin/admin.php?page=wpbee',
+				);
+			},
+			10
+		);
+
+		$settings = Defaults::settings();
+
+		ob_start();
+		WorkspaceSection::render_services_card( $settings );
+		$services_html = (string) ob_get_clean();
+		$this->assertStringContainsString( '需重连', $services_html );
+		$this->assertStringContainsString( '重新连接', $services_html );
+		$this->assertStringNotContainsString( '免费 2 站', $services_html );
+
+		ob_start();
+		WorkspaceSection::render_diagnose_row( $settings );
+		$diagnose_html = (string) ob_get_clean();
+		$this->assertStringContainsString( '需重连', $diagnose_html );
+		$this->assertStringContainsString( '重新连接', $diagnose_html );
+		$this->assertStringNotContainsString( '站外可选', $diagnose_html );
+	}
+
+	/**
+	 * WhiteLabel Studio Mode with blank workspace_url never falls back to WPBee's Weixiaoduo URL.
+	 */
+	public function test_whitelabel_studio_mode_blank_workspace_url_never_falls_back_to_weixiaoduo(): void {
+		set_transient(
+			EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				array(
+					'service' => 'oem',
+					'status'  => 'granted',
+				),
+			),
+			3600
+		);
+		add_filter(
+			'wenpai_workspace_status',
+			static function () {
+				return array(
+					'connected'     => true,
+					'source'        => 'wpbee',
+					'state'         => 'healthy',
+					'state_label'   => '已接入托管',
+					'summary'       => '已连接',
+					'workspace_url' => 'https://account.weixiaoduo.com/sites',
+					'manage_url'    => '',
+				);
+			},
+			10
+		);
+
+		$settings                                       = Defaults::settings();
+		$settings['admin']['whitelabel']['enabled']     = true;
+		$settings['admin']['whitelabel']['brand_name']  = '星云数字';
+		$settings['admin']['whitelabel']['studio_mode'] = true;
+		$settings['admin']['whitelabel']['workspace_url']   = '';
+		$settings['admin']['whitelabel']['status_page_url'] = 'https://status.nebula.example.com';
+
+		ob_start();
+		WorkspaceSection::render_services_card( $settings );
+		$services_html = (string) ob_get_clean();
+		$this->assertStringContainsString( 'https://status.nebula.example.com', $services_html );
+		$this->assertStringNotContainsString( 'account.weixiaoduo.com', $services_html );
+
+		ob_start();
+		WorkspaceSection::render_diagnose_row( $settings );
+		$diagnose_html = (string) ob_get_clean();
+		$this->assertStringNotContainsString( 'account.weixiaoduo.com', $diagnose_html );
+	}
 }

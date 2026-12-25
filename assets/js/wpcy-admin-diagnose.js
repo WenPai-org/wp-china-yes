@@ -78,61 +78,190 @@
 			});
 		});
 
-		document.querySelectorAll('[data-wpcy-action="bind"]').forEach(function (el) {
+		const bindButtons = Array.prototype.slice.call(document.querySelectorAll('[data-wpcy-action="bind"]'));
+		if (bindButtons.length) {
+			const UNBIND_CONFIRM_TEXT = '解除绑定后将清除本站已下发的服务令牌与钱包缓存，并断开与文派通行证的关联。确定继续？';
+			let bindPollTimer = null;
+
+			function clearBindPoll() {
+				if (bindPollTimer) {
+					window.clearTimeout(bindPollTimer);
+					bindPollTimer = null;
+				}
+			}
+
+			function setUnbindConfirmAttrs(btn, bound) {
+				if (bound && btn.getAttribute('data-wpcy-bind-mode') !== 'oem-sync') {
+					btn.setAttribute('data-wenpai-confirm', UNBIND_CONFIRM_TEXT);
+					btn.setAttribute('data-wenpai-confirm-title', '解除站点绑定');
+					btn.setAttribute('data-wenpai-confirm-ok', '解除绑定');
+					btn.setAttribute('data-wenpai-confirm-danger', '1');
+				} else {
+					btn.removeAttribute('data-wenpai-confirm');
+					btn.removeAttribute('data-wenpai-confirm-title');
+					btn.removeAttribute('data-wenpai-confirm-ok');
+					btn.removeAttribute('data-wenpai-confirm-danger');
+				}
+			}
+
+			function applyBindingSnapshot(snap, fromTransition) {
+				const status = snap && (snap.status || snap.state) ? String(snap.status || snap.state) : 'unbound';
+				const isBound = status === 'bound';
+				const errMsg = snap && snap.last_error && snap.last_error.message ? String(snap.last_error.message) : '';
+
+				bindButtons.forEach(function (btn) {
+					if (!btn.dataset.wpcyBindLabel) {
+						btn.dataset.wpcyBindLabel = btn.dataset.wpcyBound === '1' ? '绑定本站' : String(btn.textContent || '绑定本站').trim();
+					}
+					const oemSync = btn.getAttribute('data-wpcy-bind-mode') === 'oem-sync';
+					if (isBound) {
+						btn.dataset.wpcyBound = '1';
+						if (oemSync) {
+							btn.hidden = true;
+						} else {
+							btn.textContent = '解除绑定';
+							btn.classList.remove('btn-primary');
+							btn.classList.add('btn-secondary');
+						}
+						setUnbindConfirmAttrs(btn, true);
+					} else {
+						btn.dataset.wpcyBound = '0';
+						btn.hidden = false;
+						btn.textContent = btn.dataset.wpcyBindLabel || '绑定本站';
+						if (!oemSync) {
+							btn.classList.remove('btn-secondary');
+							btn.classList.add('btn-primary');
+						}
+						setUnbindConfirmAttrs(btn, false);
+					}
+				});
+
+				const passportPill = document.querySelector('[data-wpcy-licenses-passport] .pill');
+				if (passportPill) {
+					if (isBound) {
+						passportPill.className = 'pill ok';
+						passportPill.textContent = '已绑定';
+					} else if (status === 'pending') {
+						passportPill.className = 'pill warn';
+						passportPill.textContent = '验证中…';
+					} else if (status === 'failed') {
+						passportPill.className = 'pill bad';
+						passportPill.textContent = '绑定失败';
+					} else {
+						passportPill.className = 'pill mute';
+						passportPill.textContent = '未绑定';
+					}
+				}
+
+				const passportDesc = document.querySelector('[data-wpcy-passport-row] .d');
+				if (passportDesc) {
+					if (!passportDesc.dataset.wpcyDefaultDesc && status !== 'failed') {
+						passportDesc.dataset.wpcyDefaultDesc = passportDesc.textContent || '';
+					}
+					if (status === 'failed' && errMsg) {
+						passportDesc.textContent = errMsg;
+					} else if (passportDesc.dataset.wpcyDefaultDesc) {
+						passportDesc.textContent = passportDesc.dataset.wpcyDefaultDesc;
+					}
+				}
+
+				if (isBound) {
+					const passportSug = document.querySelector('[data-wpcy-sug-row="sug.passport"]');
+					if (passportSug) {
+						passportSug.hidden = true;
+					}
+				}
+
+				if (fromTransition && isBound) {
+					const isLicenses = !!document.querySelector('[data-wpcy-screen="licenses"]');
+					const hasWallet = !!document.querySelector('[data-wpcy-wallet-card="1"]');
+					const isOem = !!document.querySelector('[data-wpcy-screen="feature-whitelabel"]');
+					if ((isLicenses && !hasWallet) || isOem) {
+						window.setTimeout(function () { window.location.reload(); }, 300);
+					}
+				}
+			}
+
+			function pollBindingStatus(attempt) {
+				clearBindPoll();
+				if (attempt > 5) {
+					notify('warn', '公网回调验证仍在进行中，系统将在后台继续确认，请稍后刷新查看。');
+					return;
+				}
+				bindPollTimer = window.setTimeout(function () {
+					api('/binding')
+						.then(function (snap) {
+							const st = snap && snap.status ? String(snap.status) : 'unbound';
+							if (st === 'bound') {
+								applyBindingSnapshot(snap, true);
+								notify('ok', '站点通行证绑定成功。');
+								window.dispatchEvent(new CustomEvent('wpcy:binding-changed', { detail: { status: 'bound' } }));
+								return;
+							}
+							if (st === 'failed') {
+								applyBindingSnapshot(snap, true);
+								const errMsg = snap && snap.last_error && snap.last_error.message ? String(snap.last_error.message) : '站点绑定回调验证失败，请确认站点公网可达后重试。';
+								notify('bad', errMsg);
+								window.dispatchEvent(new CustomEvent('wpcy:binding-changed', { detail: { status: 'failed' } }));
+								return;
+							}
+							applyBindingSnapshot(snap, false);
+							pollBindingStatus(attempt + 1);
+						})
+						.catch(function () {
+							pollBindingStatus(attempt + 1);
+						});
+				}, 5000);
+			}
+
 			api('/binding').then(function (snap) {
-				if (snap && (snap.status === 'bound' || snap.state === 'bound')) {
-					el.textContent = '解除绑定';
-					el.classList.remove('btn-primary');
-					el.classList.add('btn-secondary');
-					el.dataset.wpcyBound = '1';
+				if (snap) {
+					applyBindingSnapshot(snap, false);
 				}
 			}).catch(function () {});
 
-			el.addEventListener('click', function () {
-				el.classList.add('is-busy');
-				if (el.dataset.wpcyBound === '1') {
-					api('/binding', { method: 'DELETE' })
-						.then(function () {
-							el.dataset.wpcyBound = '0';
-							el.textContent = '绑定本站';
-							el.classList.remove('btn-secondary');
-							el.classList.add('btn-primary');
-							const passportPill = document.querySelector('[data-wpcy-licenses-passport] .pill');
-							if (passportPill) {
-								passportPill.className = 'pill mute';
-								passportPill.textContent = '未绑定';
+			bindButtons.forEach(function (el) {
+				el.addEventListener('click', function () {
+					if (el.disabled) {
+						return;
+					}
+					if (el.dataset.wpcyBound === '1' && el.hasAttribute('data-wenpai-confirm') && !el.hasAttribute('data-wenpai-confirm-bypass')) {
+						return;
+					}
+					clearBindPoll();
+					el.classList.add('is-busy');
+					if (el.dataset.wpcyBound === '1') {
+						api('/binding', { method: 'DELETE' })
+							.then(function (snap) {
+								applyBindingSnapshot(snap || { status: 'revoked' }, true);
+								notify('ok', '已解除当前站点绑定。');
+								window.dispatchEvent(new CustomEvent('wpcy:binding-changed', { detail: { status: 'revoked' } }));
+							})
+							.catch(function (err) { notify('bad', err.message); })
+							.finally(function () { el.classList.remove('is-busy'); });
+						return;
+					}
+					api('/binding/start', { method: 'POST' })
+						.then(function (data) {
+							if (data && data.status === 'bound') {
+								applyBindingSnapshot(data, true);
+								notify('ok', '站点通行证绑定成功。');
+								window.dispatchEvent(new CustomEvent('wpcy:binding-changed', { detail: { status: 'bound' } }));
+							} else if (data && data.status === 'pending') {
+								applyBindingSnapshot(data, false);
+								const detail = data.last_error && data.last_error.message ? ('（' + data.last_error.message + '）') : '';
+								notify('warn', '已发起绑定请求，正在等待公网回调验证…' + detail);
+								pollBindingStatus(1);
+							} else {
+								applyBindingSnapshot(data || { status: 'failed' }, true);
+								notify('bad', (data && data.last_error && data.last_error.message) || '暂时无法完成站点绑定，请稍后重试。');
 							}
-							notify('ok', '已解除当前站点绑定。');
-							window.dispatchEvent(new CustomEvent('wpcy:binding-changed', { detail: { status: 'revoked' } }));
 						})
 						.catch(function (err) { notify('bad', err.message); })
 						.finally(function () { el.classList.remove('is-busy'); });
-					return;
-				}
-				api('/binding/start', { method: 'POST' })
-					.then(function (data) {
-						if (data && data.authorize_url) {
-							window.location.href = data.authorize_url;
-						} else if (data && data.status === 'bound') {
-							el.dataset.wpcyBound = '1';
-							el.textContent = '解除绑定';
-							el.classList.remove('btn-primary');
-							el.classList.add('btn-secondary');
-							const passportPill = document.querySelector('[data-wpcy-licenses-passport] .pill');
-							if (passportPill) {
-								passportPill.className = 'pill ok';
-								passportPill.textContent = '已绑定';
-							}
-							notify('ok', '站点通行证绑定成功。');
-							window.dispatchEvent(new CustomEvent('wpcy:binding-changed', { detail: { status: 'bound' } }));
-						} else {
-							notify('ok', '已发起站点绑定请求。');
-						}
-					})
-					.catch(function (err) { notify('bad', err.message); })
-					.finally(function () { el.classList.remove('is-busy'); });
+				});
 			});
-		});
+		}
 
 		document.querySelectorAll('[data-wpcy-catalog-filter]').forEach(function (box) {
 			const chips = box.querySelectorAll('[data-wpcy-cat]');

@@ -24,7 +24,7 @@ final class ServiceProvisioningSanitizer {
 	 *
 	 * @since 4.1.0
 	 */
-	public const DEFAULT_TOPUP_URL = 'https://wenpai.net/checkout/credits?source=wp-china-yes';
+	public const DEFAULT_TOPUP_URL = 'https://wenpai.net/my-account/';
 
 	/**
 	 * Declared official WenPai ecosystem service slugs allowed to request or read scoped tokens.

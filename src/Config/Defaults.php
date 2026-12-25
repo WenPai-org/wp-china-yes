@@ -163,11 +163,13 @@ final class Defaults {
 			'schema_version' => Schema::IDENTITY_VERSION,
 			'site_uuid'      => '',
 			'binding'        => array(
-				'status'       => 'unbound',
-				'site_hash'    => null,
-				'credential'   => null,
-				'bound_at'     => null,
-				'challenge_id' => null,
+				'status'             => 'unbound',
+				'site_hash'          => null,
+				'credential'         => null,
+				'bound_at'           => null,
+				'challenge_id'       => null,
+				'last_error_code'    => null,
+				'last_error_message' => null,
 			),
 		);
 	}
