@@ -15,6 +15,7 @@ prototypes/
 packages/
 node_modules/
 AGENTS.md
+DESIGN.md
 SECURITY.md
 composer.json
 composer.lock

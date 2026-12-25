@@ -72,6 +72,7 @@ run_package() {
       --exclude 'docs/' \
       --exclude 'prototypes/' \
       --exclude 'AGENTS.md' \
+      --exclude 'DESIGN.md' \
       --exclude 'SECURITY.md' \
       --exclude 'wenpai-plugin.json' \
       --exclude 'vendor/' \
