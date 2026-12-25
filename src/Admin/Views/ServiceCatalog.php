@@ -224,6 +224,7 @@ final class ServiceCatalog {
 				'category'      => 'chinese',
 				'title'         => __( '中文简繁转换', 'wp-china-yes' ),
 				'icon'          => 'map',
+				'brand_icon'    => 'wpcc',
 				'short_desc'    => __( '大陆、港澳台及海外华人多地区简繁词汇转换 · WPCC', 'wp-china-yes' ),
 				'desc'          => __( '面向跨地区华语访客提供准确的中文简繁转换、地域词汇适配与搜索引擎多地区标记。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派译词（WPCC）', 'wp-china-yes' ),

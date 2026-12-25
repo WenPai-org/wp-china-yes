@@ -61,6 +61,9 @@ final class BrandIcons {
 		'feibisi',
 		'weixiaoduo',
 		'motucloud',
+		'xunlu',
+		'wpcc',
+		'feicode',
 	);
 
 	/**
@@ -91,6 +94,9 @@ final class BrandIcons {
 		'cravatar',
 		'modiqi',
 		'weixiaoduo',
+		'xunlu',
+		'wpcc',
+		'feicode',
 	);
 
 	/**
@@ -131,6 +137,12 @@ final class BrandIcons {
 		'motucloud'              => 'motucloud',
 		'motuicons'              => 'motucloud',
 		'wpphoto'                => 'motucloud',
+		'xunlu'                  => 'xunlu',
+		'sharecms'               => 'xunlu',
+		'xunlu-geo'              => 'xunlu',
+		'wpcc'                   => 'wpcc',
+		'wp-chinese-converter'   => 'wpcc',
+		'feicode'                => 'feicode',
 	);
 
 	/**

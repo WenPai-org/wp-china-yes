@@ -74,8 +74,16 @@ class BrandIconsTest extends TestCase {
 		$this->assertSame( 'yudi', BrandIcons::resolve( 'yudi' ) );
 		$this->assertSame( 'wpbee', BrandIcons::resolve( 'wpbee' ) );
 		$this->assertSame( 'modiqi', BrandIcons::resolve( 'modiqi-seo' ) );
+		$this->assertSame( 'xunlu', BrandIcons::resolve( 'xunlu' ) );
+		$this->assertSame( 'xunlu', BrandIcons::resolve( 'sharecms' ) );
+		$this->assertSame( 'xunlu', BrandIcons::resolve( 'xunlu-geo' ) );
+		$this->assertSame( 'wpcc', BrandIcons::resolve( 'wpcc' ) );
+		$this->assertSame( 'wpcc', BrandIcons::resolve( 'wp-chinese-converter' ) );
+		$this->assertSame( 'feicode', BrandIcons::resolve( 'feicode' ) );
 		$this->assertSame( '', BrandIcons::resolve( 'wpcaptcha' ) );
 		$this->assertSame( '', BrandIcons::resolve( 'wpslug' ) );
+		$this->assertSame( '', BrandIcons::resolve( 'wpdate' ) );
+		$this->assertSame( '', BrandIcons::resolve( 'wpicp' ) );
 	}
 
 	/**
@@ -215,6 +223,10 @@ class BrandIconsTest extends TestCase {
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpcy' ) );
 		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'wpbridge' ) );
 		$this->assertSame( 'mark', BrandIcons::preferred_variant( 'wpmind' ) );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'xunlu' ) );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'wpcc' ) );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'wp-chinese-converter' ) );
+		$this->assertSame( 'rounded', BrandIcons::preferred_variant( 'feicode' ) );
 
 		$catalog = ServiceCatalog::catalog();
 		$this->assertSame( 'cravatar', $catalog['cravatar']['brand_icon'] ?? '' );
@@ -225,6 +237,7 @@ class BrandIconsTest extends TestCase {
 		$this->assertSame( 'wpmind', $catalog['ai']['brand_icon'] ?? '' );
 		$this->assertSame( 'windfonts', $catalog['windfonts']['brand_icon'] ?? '' );
 		$this->assertSame( 'bisheng', $catalog['bisheng']['brand_icon'] ?? '' );
+		$this->assertSame( 'wpcc', $catalog['converter']['brand_icon'] ?? '' );
 
 		$overview = $this->render_page( 'wpcy' );
 		$this->assertStringContainsString( 'wpcy-brand-svg--topbar', $overview );
@@ -233,6 +246,8 @@ class BrandIconsTest extends TestCase {
 		$services = $this->render_page( 'wpcy-services' );
 		$this->assertStringContainsString( 'wpcy-brand-svg--card', $services );
 		$this->assertStringContainsString( 'wpcy-brand-svg--row', $services );
+		$this->assertStringContainsString( '#B32D2E', $services, 'Services workspace GEO row should render Xunlu rounded brand SVG.' );
+		$this->assertStringContainsString( '#4E9AF8', $services, 'Services catalog converter row should render WPCC rounded brand SVG.' );
 
 		$detail = $this->render_page( 'wpcy-services', array(), array( 'service' => 'cravatar' ) );
 		$this->assertStringContainsString( 'wpcy-brand-svg--row', $detail );
@@ -287,6 +302,10 @@ class BrandIconsTest extends TestCase {
 		$this->assertSame(
 			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wpbridge-rounded.svg',
 			BrandIcons::install_tab_icon_url( 'wpbridge' )
+		);
+		$this->assertSame(
+			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wpcc-rounded.svg',
+			BrandIcons::install_tab_icon_url( 'wp-chinese-converter' )
 		);
 		$this->assertSame(
 			'https://example.test/wp-content/plugins/wp-china-yes/assets/icons/brand/wenpai-rounded.svg',
