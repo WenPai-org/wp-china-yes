@@ -518,7 +518,9 @@ final class SettingsView {
 
 		if ( $network ) {
 			MultisiteUi::render_network_policy_card( $settings );
+			echo '</form>';
 		} else {
+			echo '</form>';
 			$is_minimal = UiMode::is_minimal( $settings );
 			$suite_lbl  = ( $wl['enabled'] && '' !== $wl['brand_name'] )
 				? $wl['brand_name']
@@ -659,11 +661,11 @@ final class SettingsView {
 		if ( ! $locked ) {
 			\Wenpai_Admin_UI::savebar(
 				array(
+					'form'         => 'wpcy-settings-form',
 					'submit_label' => __( '保存设置', 'wp-china-yes' ),
 				)
 			);
 		}
-		echo '</form>';
 		echo '</div>';
 	}
 }
