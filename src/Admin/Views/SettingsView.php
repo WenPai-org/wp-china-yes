@@ -529,7 +529,10 @@ final class SettingsView {
 				array(
 					'title' => __( '后台界面与菜单', 'wp-china-yes' ),
 					'tile'  => false,
-					'attrs' => array( 'data-wpcy-ui-prefs-card' => '1' ),
+					'attrs' => array(
+						'id'                      => 'wpcy-ui-prefs',
+						'data-wpcy-ui-prefs-card' => '1',
+					),
 				)
 			);
 			AgentViewHelpers::render_mode_selector_row( $settings, $locked );
