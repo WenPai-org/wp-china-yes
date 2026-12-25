@@ -70,7 +70,11 @@
 			opts.headers['Content-Type'] = 'application/json';
 			opts.body = JSON.stringify(opts.body);
 		}
-		const res = await fetch(restRoot + '/wpcy/v1' + path, opts);
+		let fullPath = '/wpcy/v1' + path;
+		if (restRoot.indexOf('?') !== -1 && fullPath.indexOf('?') !== -1) {
+			fullPath = fullPath.replace('?', '&');
+		}
+		const res = await fetch(restRoot + fullPath, opts);
 		const data = await res.json().catch(function () { return {}; });
 		if (!res.ok) {
 			const msg = (data && data.message) ? data.message : '暂时无法完成请求，请稍后重试。';
@@ -182,7 +186,13 @@
 		boot: function () {
 			consumeFlashToast();
 			initializers.forEach(function (fn) {
-				fn();
+				try {
+					fn();
+				} catch (err) {
+					if (typeof console !== 'undefined' && console.error) {
+						console.error('[wpcy]', err);
+					}
+				}
 			});
 		}
 	};

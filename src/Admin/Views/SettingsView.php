@@ -340,16 +340,17 @@ final class SettingsView {
 			'connectivity.captcha'
 		);
 
+		$auto_hint    = '<p class="hint wpcy-auto-recommend-hint" data-wpcy-auto-recommend-hint="1"' . ( $auto_recommend ? '' : ' hidden' ) . '>'
+			. esc_html__( '已按站点场景自动托管，关闭后可手工调整。', 'wp-china-yes' )
+			. '</p>';
 		$adv_html     = KitUi::field_row_checkbox(
 			'auto_recommend',
 			__( '使用推荐设置', 'wp-china-yes' ),
 			__( '按站点场景自动选择线路与参数。', 'wp-china-yes' ),
 			$auto_recommend,
-			$locked
+			$locked,
+			$auto_hint
 		);
-		$adv_html    .= '<p class="section-desc wpcy-auto-recommend-hint" data-wpcy-auto-recommend-hint="1"' . ( $auto_recommend ? '' : ' hidden' ) . '>'
-			. esc_html__( '已按站点场景自动托管，关闭后可手工调整。', 'wp-china-yes' )
-			. '</p>';
 		$adv_html    .= '<div data-wpcy-adv-manual="1"' . ( $auto_recommend ? ' class="wpcy-adv-manual--locked"' : '' ) . '>';
 		$lock_wporg   = MultisiteUi::is_field_disabled( 'connectivity.wordpress_org', $locked, $network );
 		$lock_scope   = MultisiteUi::is_field_disabled( 'connectivity.public_assets.scope', $locked, $network );

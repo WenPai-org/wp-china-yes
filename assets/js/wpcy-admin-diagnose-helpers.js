@@ -367,7 +367,15 @@
 				} else {
 					updateStatusListRow(layersEl, 2, '待云端签名规则下发', 'mute', '暂无规则');
 				}
-			}).catch(function () {});
+			}).catch(function () {
+				const rows = layersEl.querySelectorAll('.wenpai-status-list__row');
+				rows.forEach(function (row, idx) {
+					const dd = row.querySelector('dd');
+					if (dd && String(dd.textContent || '').indexOf('正在读取') !== -1) {
+						updateStatusListRow(layersEl, idx, '暂未获取规则快照', 'mute', '请刷新重试');
+					}
+				});
+			});
 		}
 
 		const logEl = document.querySelector('[data-wpcy-outbound-log]');

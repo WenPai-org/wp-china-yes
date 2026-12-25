@@ -458,21 +458,26 @@ final class KitUi {
 	/**
 	 * Two-column checkbox field row (`.field`).
 	 *
-	 * @param string $name     Input name.
-	 * @param string $label    Field label.
-	 * @param string $desc     Checkbox label text.
-	 * @param bool   $checked  Whether checked.
-	 * @param bool   $disabled Whether disabled.
+	 * @param string $name      Input name.
+	 * @param string $label     Field label.
+	 * @param string $desc      Checkbox label text.
+	 * @param bool   $checked   Whether checked.
+	 * @param bool   $disabled  Whether disabled.
+	 * @param string $hint_html Optional pre-escaped hint HTML rendered inside `.field-ctl` beneath the checkbox.
 	 * @return string
 	 */
-	public static function field_row_checkbox( string $name, string $label, string $desc, bool $checked, bool $disabled ): string {
+	public static function field_row_checkbox( string $name, string $label, string $desc, bool $checked, bool $disabled, string $hint_html = '' ): string {
 		$id  = 'wpcy-f-' . $name;
 		$dis = $disabled ? ' disabled' : '';
 		$chk = $checked ? ' checked' : '';
 		$cls = 'wenpai-field field wenpai-field--row' . ( $disabled ? ' is-disabled' : '' );
 		$h   = '<div class="' . $cls . '">';
 		$h  .= '<div class="field-label"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></div>';
-		$h  .= '<div class="field-ctl"><label class="opt"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . $chk . $dis . '><span>' . esc_html( $desc ) . '</span></label></div></div>';
+		$h  .= '<div class="field-ctl"><label class="opt"><input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" value="1"' . $chk . $dis . '><span>' . esc_html( $desc ) . '</span></label>';
+		if ( '' !== $hint_html ) {
+			$h .= $hint_html;
+		}
+		$h .= '</div></div>';
 		return $h;
 	}
 
