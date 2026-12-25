@@ -123,7 +123,7 @@ final class ProvidersView {
 			)
 		);
 
-		echo '<div class="wenpai-stack--xs" data-wpcy-prov-panel="' . esc_attr( $id ) . '" data-wpcy-prov-name="' . esc_attr( $title ) . '" hidden>';
+		echo '<div class="wenpai-stack--xs wpcy-prov-panel" data-wpcy-prov-panel="' . esc_attr( $id ) . '" data-wpcy-prov-name="' . esc_attr( $title ) . '" hidden>';
 		echo '<p class="meta" data-wpcy-prov-status="' . esc_attr( $id ) . '"></p>';
 
 		echo '<div class="wenpai-stack--xs" data-wpcy-prov-form="' . esc_attr( $id ) . '">';

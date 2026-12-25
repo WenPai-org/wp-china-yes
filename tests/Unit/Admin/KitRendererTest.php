@@ -194,7 +194,19 @@ class KitRendererTest extends TestCase {
 			$html = $this->render_page( 'wpcy-features', array(), array( 'module' => $mod ) );
 			$this->assertNotEmpty( $html );
 			$this->assertStringNotContainsString( 'style="', $html );
+			if ( 'outbound' === $mod ) {
+				$this->assertStringContainsString( '核心业务域名', $html );
+				$this->assertStringContainsString( '始终放行', $html );
+				$this->assertStringNotContainsString( '正在读取…', $html );
+				$this->assertStringNotContainsString( '正在读取近期记录…', $html );
+			}
 		}
+
+		$settings_html = $this->render_page( 'wpcy-connect' );
+		$this->assertMatchesRegularExpression(
+			'/<div class="field-ctl"><label class="opt"><input type="checkbox" id="wpcy-f-auto_recommend"[^>]*><span>[^<]*<\/span><\/label><p class="hint wpcy-auto-recommend-hint" data-wpcy-auto-recommend-hint="1"/',
+			$settings_html
+		);
 
 		// Unentitled white-label view shows locked gate card and disabled inputs.
 		$gated = $this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );

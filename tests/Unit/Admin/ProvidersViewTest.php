@@ -106,7 +106,7 @@ class ProvidersViewTest extends TestCase {
 		foreach ( array( 'weixiaoduo-mall', 'wenpai-marketplace' ) as $provider_id ) {
 			$this->assertStringContainsString( 'data-wpcy-prov-actions="' . $provider_id . '"', $html );
 			$this->assertStringContainsString( 'data-wpcy-prov-toggle="' . $provider_id . '"', $html );
-			$this->assertStringContainsString( 'data-wpcy-prov-panel="' . $provider_id . '"', $html );
+			$this->assertStringContainsString( 'class="wenpai-stack--xs wpcy-prov-panel" data-wpcy-prov-panel="' . $provider_id . '"', $html );
 			$this->assertStringContainsString( 'data-wpcy-prov-status="' . $provider_id . '"', $html );
 			$this->assertStringContainsString( 'data-wpcy-prov-form="' . $provider_id . '"', $html );
 			$this->assertStringContainsString( 'data-wpcy-prov-email="' . $provider_id . '"', $html );

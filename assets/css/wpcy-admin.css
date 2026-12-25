@@ -38,8 +38,14 @@
 }
 
 .wpcy-inline-bar select {
-	flex: 0 0 110px;
-	width: 110px;
+	flex: 0 0 auto;
+	min-width: 124px;
+	width: auto;
+}
+
+.wpcy-inline-bar select[data-wpcy-bl-match] {
+	flex: 0 0 auto;
+	min-width: 124px;
 }
 
 .wpcy-host-list {
@@ -159,7 +165,44 @@
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .wenpai-fold--bare:has(> summary > .wenpai-row-ico) > .wenpai-fold__body {
-	padding-inline-start: calc(var(--wenpai-size-logo-xs) + var(--wenpai-space-3));
+	padding-inline-start: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-status-list + .simple-row {
+	border-top: 1px solid var(--wenpai-line-soft);
+	padding-top: var(--wenpai-space-4);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-prov-panel {
+	border-top: 1px solid var(--wenpai-line-soft);
+	padding: var(--wenpai-space-4) 0 var(--wenpai-space-5);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-prov-panel[hidden] {
+	display: none;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-prov-panel > .meta:empty {
+	display: none;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-prov-panel .wenpai-field--row:first-of-type {
+	border-top: 0;
+	padding-top: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .card:not(.wenpai-card--equal) > .card-foot > .btn-ghost:last-child,
+.wenpai-app[data-wenpai-product="wpcy"] .simple-row .wenpai-row--tight > .btn-ghost:last-child,
+.wenpai-app[data-wenpai-product="wpcy"] .card-head .wenpai-row--tight > .btn-ghost:last-child {
+	margin-inline-end: calc(var(--wenpai-space-3) * -1);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .card:not(.wenpai-card--equal) > .card-foot > .btn-ghost:not(.btn-sm):last-child {
+	margin-inline-end: calc(var(--wenpai-space-4) * -1);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-tag-feed__side > .btn-ghost:last-child {
+	margin-inline-end: calc(var(--wenpai-space-1-5) * -1);
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .simple-row--bare > .wenpai-row-ico > .wpcy-brand-svg--row {
@@ -189,7 +232,11 @@
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-auto-recommend-hint {
-	margin: var(--wenpai-space-2) 0 var(--wenpai-space-3);
+	margin: 0;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-auto-recommend-hint[hidden] {
+	display: none;
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-scope-badge[hidden] {
@@ -227,11 +274,13 @@
 /* WordPress 7.2 forms.css sets margin: 0 1px, min-height: 40px and line-height: 2.714 on
    .wp-core-ui select; Chromium pins <select> text to top when line-height: normal < height,
    and kit .is-disabled shorthand background wipes the chevron on disabled selects. */
-body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl :is(input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"], select) {
+body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl :is(input[type="text"], input[type="url"], input[type="number"], input[type="email"], input[type="password"], select),
+body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .wpcy-inline-bar :is(input[type="text"], input[type="url"], select) {
 	margin: 0;
 }
 
-body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select {
+body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select,
+body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .wpcy-inline-bar select {
 	height: var(--wenpai-size-control);
 	min-height: var(--wenpai-size-control);
 	max-height: var(--wenpai-size-control);
@@ -241,7 +290,8 @@ body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select {
 }
 
 body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .wenpai-field.is-disabled .field-ctl select:disabled,
-body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select:disabled {
+body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .field-ctl select:disabled,
+body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .wpcy-inline-bar select:disabled {
 	background-color: var(--wenpai-mute-soft);
 	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237c818a'%3E%3Cpath d='M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z'/%3E%3C/svg%3E");
 	background-repeat: no-repeat;
