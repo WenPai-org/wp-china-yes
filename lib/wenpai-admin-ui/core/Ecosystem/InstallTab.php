@@ -378,6 +378,7 @@ final class InstallTab {
 		$obj->short_description = (string) ( $item['desc'] ?? '' );
 		$obj->download_link     = PackageInstaller::is_allowed_package_url( $download_url ) ? $download_url : '';
 		$obj->icons             = $icons;
+		$obj->banners           = PackageInstaller::sanitize_banners( $remote['banners'] ?? array() );
 		$obj->sections          = array(
 			'description' => '<p>' . $esc_desc . '</p>',
 		);

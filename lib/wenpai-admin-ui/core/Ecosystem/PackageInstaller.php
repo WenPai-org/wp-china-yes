@@ -25,7 +25,7 @@ final class PackageInstaller {
 	const BRIDGE_CATALOG_URL = 'https://updates.wenpai.net/api/v1/catalog';
 	const BRIDGE_API_PREFIX  = 'https://updates.wenpai.net/api/v1/plugins/';
 	const CATALOG_TRANSIENT  = 'wenpai_wpb_catalog_v1';
-	const HTTP_USER_AGENT    = 'WenPai-Plugin-Core/0.4.4';
+	const HTTP_USER_AGENT    = 'WenPai-Plugin-Core/0.4.5';
 
 	/**
 	 * Allowed HTTPS hosts for one-click package downloads.
@@ -407,6 +407,30 @@ final class PackageInstaller {
 	}
 
 	/**
+	 * Sanitizes remote plugin banners, preserving only valid HTTPS `low` and `high` URLs.
+	 *
+	 * @param mixed $raw Raw banners value from remote bridge payload.
+	 * @return array<string, string>
+	 */
+	public static function sanitize_banners( $raw ): array {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$banners = array();
+		foreach ( array( 'low', 'high' ) as $k ) {
+			if ( empty( $raw[ $k ] ) || ! is_string( $raw[ $k ] ) ) {
+				continue;
+			}
+			$url   = trim( $raw[ $k ] );
+			$parts = function_exists( 'wp_parse_url' ) ? wp_parse_url( $url ) : parse_url( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Offline unit test fallback.
+			if ( is_array( $parts ) && 'https' === strtolower( (string) ( $parts['scheme'] ?? '' ) ) && ! empty( $parts['host'] ) ) {
+				$banners[ $k ] = $url;
+			}
+		}
+		return $banners;
+	}
+
+	/**
 	 * Extracts only the fields needed for native WordPress plugin cards.
 	 *
 	 * @param array<string, mixed> $decoded Decoded remote bridge payload.
@@ -436,6 +460,7 @@ final class PackageInstaller {
 			'author'         => isset( $decoded['author'] ) ? (string) $decoded['author'] : '',
 			'author_profile' => $author_profile,
 			'icons'          => $icons,
+			'banners'        => self::sanitize_banners( $decoded['banners'] ?? array() ),
 		);
 	}
 }

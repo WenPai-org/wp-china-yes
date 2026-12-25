@@ -242,9 +242,10 @@ final class CommercialUpdaterClient {
 		$response = $http->request(
 			$url,
 			array(
-				'method'  => 'GET',
-				'timeout' => $this->timeout,
-				'headers' => array(
+				'method'             => 'GET',
+				'timeout'            => $this->timeout,
+				'allow_render_phase' => true,
+				'headers'            => array(
 					'Accept'        => 'application/json',
 					'Authorization' => 'Bearer ' . $token,
 				),

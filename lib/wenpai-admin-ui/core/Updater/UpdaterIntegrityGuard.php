@@ -203,7 +203,7 @@ final class UpdaterIntegrityGuard {
 		}
 
 		if ( false === $reply ) {
-			$downloaded = $this->http_client->download( $package, 300 );
+			$downloaded = $this->http_client->download( $package, 300, array( 'allow_render_phase' => true ) );
 			if ( is_wp_error( $downloaded ) ) {
 				return $downloaded;
 			}

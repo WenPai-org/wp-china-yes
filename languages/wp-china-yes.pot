@@ -3,25 +3,25 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: 文派叶子 4.0.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-china-yes\n"
+"Report-Msgid-Bugs-To: https://meta.cyberforums.com/c/wenpai/2\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-22T05:25:58+00:00\n"
+"POT-Creation-Date: 2026-12-25T20:17:33+08:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-china-yes\n"
 
 #. Plugin Name of the plugin
 #: wp-china-yes.php
-#: src/Admin/AdminModule.php:241
-#: src/Admin/Views/KitUi.php:195
-#: src/Admin/Views/KitUi.php:196
-#: src/Admin/WhiteLabel.php:367
+#: src/Admin/AdminModule.php:299
+#: src/Admin/Views/KitUi.php:258
+#: src/Admin/Views/KitUi.php:259
+#: src/Admin/WhiteLabel.php:513
 #: src/Core/Abilities.php:77
-#: src/Diagnostics/SiteHealth.php:101
+#: src/Core/SuiteTelemetry.php:243
 msgid "文派叶子"
 msgstr ""
 
@@ -38,78 +38,86 @@ msgstr ""
 
 #. Author of the plugin
 #: wp-china-yes.php
-#: src/Admin/Views/ServicesView.php:125
+#: src/Admin/Views/ServicesView.php:143
 msgid "文派开源"
 msgstr ""
 
 #. translators: %s: WenPai Leaf website link
-#: src/Admin/AdminModule.php:240
+#: src/Admin/AdminModule.php:298
 #, php-format
 msgid "感谢使用 WordPress · 本站加速由 %s 提供支持"
 msgstr ""
 
-#: src/Admin/AdminModule.php:304
-#: src/Admin/Views/KitUi.php:154
-#: src/Admin/Views/OverviewView.php:121
+#: src/Admin/AdminModule.php:362
+#: src/Admin/Views/KitUi.php:196
+#: src/Admin/Views/KitUi.php:217
+#: src/Admin/Views/OverviewView.php:126
 msgid "概览"
 msgstr ""
 
-#: src/Admin/AdminModule.php:319
-#: src/Admin/AdminModule.php:418
-#: src/Admin/Views/KitUi.php:145
-#: src/Admin/Views/KitUi.php:160
-#: src/Admin/Views/ServicesView.php:217
-#: src/Admin/Views/SettingsView.php:70
+#: src/Admin/AdminModule.php:377
+#: src/Admin/AdminModule.php:510
+#: src/Admin/Views/KitUi.php:187
+#: src/Admin/Views/KitUi.php:202
+#: src/Admin/Views/KitUi.php:223
+#: src/Admin/Views/ServicesView.php:232
+#: src/Admin/Views/SettingsView.php:98
 msgid "设置"
 msgstr ""
 
-#: src/Admin/AdminModule.php:324
-#: src/Admin/Views/FeaturesView.php:71
-#: src/Admin/Views/KitUi.php:166
+#: src/Admin/AdminModule.php:382
+#: src/Admin/Views/FeaturesView.php:75
+#: src/Admin/Views/KitUi.php:229
 msgid "功能"
 msgstr ""
 
-#: src/Admin/AdminModule.php:329
-#: src/Admin/Views/KitUi.php:172
-#: src/Admin/Views/ServicesView.php:106
+#: src/Admin/AdminModule.php:387
+#: src/Admin/Views/KitUi.php:235
+#: src/Admin/Views/ServicesView.php:130
 msgid "服务"
 msgstr ""
 
-#: src/Admin/AdminModule.php:334
-#: src/Admin/Views/KitUi.php:180
-#: src/Admin/Views/LicensesView.php:59
+#: src/Admin/AdminModule.php:392
+#: src/Admin/Views/KitUi.php:243
+#: src/Admin/Views/LicensesView.php:92
 msgid "通行证"
 msgstr ""
 
-#: src/Admin/AdminModule.php:339
-#: src/Admin/Views/DiagnoseView.php:270
-#: src/Admin/Views/KitUi.php:187
+#: src/Admin/AdminModule.php:397
+#: src/Admin/Views/DiagnoseView.php:82
+#: src/Admin/Views/KitUi.php:208
+#: src/Admin/Views/KitUi.php:250
 msgid "诊断"
 msgstr ""
 
-#: src/Admin/AdminModule.php:344
+#: src/Admin/AdminModule.php:402
 msgid "首次设置"
 msgstr ""
 
-#: src/Admin/AdminModuleWidgetsTrait.php:58
-#: src/Admin/AdminModuleWidgetsTrait.php:65
+#: src/Admin/AdminModuleWidgetsTrait.php:59
+#: src/Admin/AdminModuleWidgetsTrait.php:66
 msgid "暂时无法打开该页面，请确认你有管理权限。"
 msgstr ""
 
+#: src/Admin/AdminModuleWidgetsTrait.php:70
+msgid "该页面受访问策略保护，请通过管理员专属入口访问。"
+msgstr ""
+
 #. translators: %s: agency brand name
-#: src/Admin/AdminModuleWidgetsTrait.php:177
+#: src/Admin/AdminModuleWidgetsTrait.php:182
 #, php-format
 msgid "%s 动态与公告"
 msgstr ""
 
 #. translators: %s: agency brand name
-#: src/Admin/AdminModuleWidgetsTrait.php:177
+#: src/Admin/AdminModuleWidgetsTrait.php:182
+#: src/Admin/Views/OverviewView.php:316
 msgid "站点"
 msgstr ""
 
 #. translators: %s: agency brand name
-#: src/Admin/AdminModuleWidgetsTrait.php:178
-#: src/Admin/Views/OverviewView.php:317
+#: src/Admin/AdminModuleWidgetsTrait.php:183
+#: src/Admin/Views/OverviewView.php:318
 msgid "文派茶馆动态"
 msgstr ""
 
@@ -119,7 +127,7 @@ msgid "轻便小工具"
 msgstr ""
 
 #: src/Admin/AppsView.php:42
-#: src/Admin/Views/ServiceDetailView.php:62
+#: src/Admin/Views/ServiceDetailView.php:66
 msgid "返回服务列表"
 msgstr ""
 
@@ -139,7 +147,7 @@ msgstr ""
 msgid "绑定站点后自动同步文派云端签名的轻便运维与内容小工具，并在概览页快捷应用区点亮入口。"
 msgstr ""
 
-#: src/Admin/KitRenderer.php:43
+#: src/Admin/KitRenderer.php:45
 msgid "文派后台组件库尚未加载，请检查 lib/wenpai-admin-ui 目录是否完整。"
 msgstr ""
 
@@ -162,108 +170,134 @@ msgstr ""
 msgid "我们正在进行短暂升级与配置调整，预计很快恢复访问，请稍后刷新页面。"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:51
+#: src/Admin/ManifestStatusCard.php:52
 msgid "当前调度来源"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:56
+#: src/Admin/ManifestStatusCard.php:57
 msgid "最近同步版本"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:57
+#: src/Admin/ManifestStatusCard.php:58
 msgid "尚未同步（使用内置默认映射）"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:61
+#: src/Admin/ManifestStatusCard.php:62
 msgid "缓存更新时间"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:66
+#: src/Admin/ManifestStatusCard.php:67
 msgid "安全校验密钥"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:71
+#: src/Admin/ManifestStatusCard.php:72
 msgid "紧急回源状态"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:72
+#: src/Admin/ManifestStatusCard.php:73
+#: src/Admin/ManifestStatusCard.php:124
 msgid "已暂停加速（直连官方源）"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:72
+#: src/Admin/ManifestStatusCard.php:73
+#: src/Admin/ManifestStatusCard.php:124
 msgid "正常加速调度"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:79
+#: src/Admin/ManifestStatusCard.php:80
 msgid "最近切换或校验原因"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:118
-msgid "镜像调度与安全清单"
-msgstr ""
-
-#: src/Admin/ManifestStatusCard.php:133
+#: src/Admin/ManifestStatusCard.php:138
 msgid "同步安全清单"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:134
+#: src/Admin/ManifestStatusCard.php:139
 msgid "优先从主渠道获取并校验数字签名，异常时自动切换备用源或保留 7 天内本地缓存。"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:137
+#: src/Admin/ManifestStatusCard.php:142
 msgid "刷新清单"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:148
+#: src/Admin/ManifestStatusCard.php:153
 msgid "浏览器连通性监测"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:149
+#: src/Admin/ManifestStatusCard.php:155
+msgid "帮助判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。"
+msgstr ""
+
+#: src/Admin/ManifestStatusCard.php:156
 msgid "帮助文派判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:176
+#: src/Admin/ManifestStatusCard.php:165
+msgid "镜像调度与安全清单"
+msgstr ""
+
+#: src/Admin/ManifestStatusCard.php:172
+msgid "已暂停加速"
+msgstr ""
+
+#: src/Admin/ManifestStatusCard.php:214
 msgid "内置默认映射"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:179
+#: src/Admin/ManifestStatusCard.php:217
+msgid "主调度渠道"
+msgstr ""
+
+#: src/Admin/ManifestStatusCard.php:217
 msgid "主渠道（updates.wenpai.net）"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:182
+#: src/Admin/ManifestStatusCard.php:220
+msgid "备用调度渠道"
+msgstr ""
+
+#: src/Admin/ManifestStatusCard.php:220
 msgid "备用渠道（status.admincdn.com）"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:185
+#: src/Admin/ManifestStatusCard.php:223
+msgid "容灾备用渠道 A"
+msgstr ""
+
+#: src/Admin/ManifestStatusCard.php:223
 msgid "容灾备用渠道（status.wenpai.com.cn）"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:188
+#: src/Admin/ManifestStatusCard.php:226
+msgid "容灾备用渠道 B"
+msgstr ""
+
+#: src/Admin/ManifestStatusCard.php:226
 msgid "容灾备用渠道（status.feibisi.com.cn）"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:190
+#: src/Admin/ManifestStatusCard.php:228
 msgid "本地最近有效缓存"
 msgstr ""
 
 #. translators: %d: hours elapsed since cache storage
-#: src/Admin/ManifestStatusCard.php:225
+#: src/Admin/ManifestStatusCard.php:263
 #, php-format
 msgid "已超过 7 天安全期（%d 小时前），已回退默认映射"
 msgstr ""
 
-#: src/Admin/ManifestStatusCard.php:230
+#: src/Admin/ManifestStatusCard.php:268
 msgid "刚刚更新"
 msgstr ""
 
 #. translators: %d: minutes elapsed
-#: src/Admin/ManifestStatusCard.php:235
+#: src/Admin/ManifestStatusCard.php:273
 #, php-format
 msgid "%d 分钟前"
 msgstr ""
 
 #. translators: %d: hours elapsed
-#: src/Admin/ManifestStatusCard.php:241
+#: src/Admin/ManifestStatusCard.php:279
 #, php-format
 msgid "%d 小时前"
 msgstr ""
@@ -300,12 +334,30 @@ msgstr ""
 msgid "当前页面没有需要收纳的插件提示。"
 msgstr ""
 
+#. translators: %s: active ad-heavy plugin name
+#: src/Admin/NoticeControl/PromoRules.php:194
+#, php-format
+msgid "检测到站点启用了 %s 含高频推广条的第三方插件，建议开启「后台去广告」，纯 CSS 隐藏商业横幅，不影响系统更新与安全告警。"
+msgstr ""
+
+#. translators: 1: comma-separated plugin names, 2: active plugin count
+#: src/Admin/NoticeControl/PromoRules.php:200
+#, php-format
+msgid "检测到站点启用了 %1$s 等 %2$d 款含高频推广条的第三方插件，建议开启「后台去广告」，纯 CSS 隐藏商业横幅，不影响系统更新与安全告警。"
+msgstr ""
+
+#. translators: 1: active plugin count, 2: matched rule count
+#: src/Admin/NoticeControl/PromoRules.php:217
+#, php-format
+msgid "已为当前站点匹配 %1$d 款第三方插件的 %2$d 条广告屏蔽规则（核心更新与安全告警始终保留）"
+msgstr ""
+
 #: src/Admin/ProbeSnapshot.php:48
 msgid "浏览器直测"
 msgstr ""
 
 #: src/Admin/ProbeSnapshot.php:58
-#: src/Admin/Views/OverviewWidgets.php:131
+#: src/Admin/Views/OverviewWidgets.php:146
 msgid "超时"
 msgstr ""
 
@@ -323,7 +375,7 @@ msgid "Cravatar 头像节点"
 msgstr ""
 
 #: src/Admin/ProbeSnapshot.php:102
-#: src/Admin/Views/DiagnoseView.php:522
+#: src/Admin/Views/DiagnoseView.php:583
 msgid "adminCDN 公共前端库"
 msgstr ""
 
@@ -341,10 +393,10 @@ msgstr ""
 
 #: src/Admin/ProbeSnapshot.php:122
 #: src/Admin/ProbeSnapshot.php:146
-#: src/Admin/Views/DiagnoseView.php:511
-#: src/Admin/Views/DiagnoseView.php:515
-#: src/Admin/Views/DiagnoseView.php:519
-#: src/Admin/Views/DiagnoseView.php:523
+#: src/Admin/Views/DiagnoseView.php:572
+#: src/Admin/Views/DiagnoseView.php:576
+#: src/Admin/Views/DiagnoseView.php:580
+#: src/Admin/Views/DiagnoseView.php:584
 msgid "等待检测"
 msgstr ""
 
@@ -483,687 +535,978 @@ msgid "退出恢复模式"
 msgstr ""
 
 #: src/Admin/RecoveryPage.php:198
+#: src/Admin/Views/LicensesView.php:52
 msgid "返回概览"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:59
-msgid "WP.org 直连"
+#: src/Admin/UiMode.php:276
+msgid "重置界面模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:59
-#: src/Admin/Views/OverviewView.php:261
-#: src/Admin/Views/ServiceCatalog.php:66
-msgid "WP.org 镜像"
+#: src/Admin/UiMode.php:314
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:53
+msgid "极简模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:60
-msgid "adminCDN 未开启"
+#: src/Admin/UiMode.php:316
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:54
+#: src/Admin/Views/FeaturesView.php:161
+msgid "Agent 模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:61
-msgid "Cravatar 未开启"
+#: src/Admin/UiMode.php:318
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:52
+msgid "标准模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:67
-msgid "当前版本"
+#: src/Admin/Views/AgentViewHelpers.php:98
+msgid "切换回标准模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:75
-#: src/Admin/Views/SettingsView.php:87
-msgid "站点场景"
+#: src/Admin/Views/AgentViewHelpers.php:110
+msgid "极简模式已启用"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:79
-msgid "核心通道"
+#: src/Admin/Views/AgentViewHelpers.php:112
+msgid "当前由 wp-config.php 常量 WPCY_UI_MODE 锁定为极简模式，仅保留概览、设置与诊断页面。"
 msgstr ""
 
-#. translators: 1: WPCY version, 2: PHP version, 3: companion WenPai plugin count
-#: src/Admin/Views/DiagnoseView.php:115
+#: src/Admin/Views/AgentViewHelpers.php:113
+msgid "当前仅保留概览、设置与诊断三项常用页面，随时可一键切回标准模式。"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpers.php:136
+msgid "Agent 模式已由常量硬锁定"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpers.php:137
+msgid "站点在 wp-config.php 中启用了 WPCY_AGENT_LOCK 常量，人工配置表单保持只读锁定，请通过受控代理或移除该常量后调整。"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpers.php:147
+msgid "临时解锁 30 分钟"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpers.php:156
+#: src/Admin/Views/AgentViewHelpers.php:188
+msgid "退出 Agent 模式"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpers.php:167
+msgid "Agent 托管模式生效中，人工配置已软锁定"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpers.php:168
+msgid "当前由 AI 代理按受控能力执行站点配置，避免人工误改覆盖；如需临时手调，可解锁 30 分钟。"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpers.php:179
+msgid "立即恢复锁定"
+msgstr ""
+
+#. translators: %d: remaining unlock minutes
+#: src/Admin/Views/AgentViewHelpers.php:201
 #, php-format
-msgid "WPCY %1$s · PHP %2$s · 含 %3$d 款文派插件"
+msgid "Agent 模式临时人工解锁生效中（剩余约 %d 分钟）"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:123
-msgid "帮助与支持"
+#: src/Admin/Views/AgentViewHelpers.php:204
+msgid "解锁窗口到期后将自动恢复软锁定状态，所有手动修改均即时生效。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:127
-#: src/Admin/Views/OverviewView.php:139
-msgid "打开诊断"
+#: src/Admin/Views/AgentViewHelpers.php:231
+msgid "Agent 托管状态台"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:141
-msgid "基础设置"
+#. translators: %d: registered abilities count
+#: src/Admin/Views/AgentViewHelpers.php:237
+#, php-format
+msgid "已开放 %d 项能力"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:142
-msgid "站点场景与核心加速通道配置"
+#: src/Admin/Views/AgentViewHelpers.php:254
+msgid "文派心思（WPMind）· 站内 AI 协同底座"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:147
-msgid "诊断与体检"
+#: src/Admin/Views/AgentViewHelpers.php:255
+msgid "负责站内对话式配置、内容与 SEO 协同执行。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:148
-msgid "国内化评分与双向连通性测速"
+#: src/Admin/Views/AgentViewHelpers.php:262
+msgid "文派小蜜蜂（WPBee）· 站外 MCP 桥梁"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:153
-#: src/Admin/Views/KitUi.php:249
-msgid "使用文档"
+#: src/Admin/Views/AgentViewHelpers.php:263
+msgid "直连文派蜂巢并调度跨站集中巡检与技能编排。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:154
-msgid "查阅配置说明与常见问题解答"
+#: src/Admin/Views/AgentViewHelpers.php:273
+msgid "WordPress 标准化能力接口"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:162
-msgid "站点场景与自动回退"
+#: src/Admin/Views/AgentViewHelpers.php:274
+msgid "已向兼容 WordPress 7.0+ Abilities 的客户端开放只读画像、建议方案与受控变更接口，离线环境下只读诊断保持可用。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:164
-msgid "如何按服务器与访客位置选择场景，以及镜像异常时的保护机制。"
+#. translators: %d: registered abilities count
+#: src/Admin/Views/AgentViewHelpers.php:278
+#, php-format
+msgid "%d 项就绪"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:168
-msgid "国内站、跨境站与混合站该如何选择？"
+#: src/Admin/Views/AgentViewHelpers.php:290
+msgid "高风险变更待审批队列"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:169
-msgid "服务器和主要访客都在中国大陆时选「国内站」，前后台均走国内高速节点；面向海外买家的外贸或出海站点选「跨境站」，前台保持原始海外连接以确保支付与物流顺畅，仅加速国内运营团队使用的后台；国内外访客兼顾的站点选「混合站」，可按需在高级线路里分别设定。"
+#: src/Admin/Views/AgentViewHelpers.php:291
+msgid "当前没有等待人工确认的高风险变更计划。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:172
-msgid "国内镜像临时波动时会阻碍插件或系统更新吗？"
+#: src/Admin/Views/AgentViewHelpers.php:293
+msgid "暂无待审"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:173
-msgid "不会。文派叶子内置连通性健康巡检，一旦检测到镜像响应超时或异常，会自动将下载请求回退至 WordPress.org 官方源，并在概览页运行记录中留存说明。"
+#: src/Admin/Views/AgentViewHelpers.php:301
+msgid "高风险变更计划"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:178
-msgid "「功能」与「服务」的分工"
+#: src/Admin/Views/AgentViewHelpers.php:306
+msgid "批准执行"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:180
-msgid "文派叶子内置能力与文派生态独立插件如何协同工作。"
+#: src/Admin/Views/AgentViewHelpers.php:315
+msgid "拒绝"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:184
-msgid "「功能」与「服务」两个页面有什么区别？"
+#. translators: 1: plan id, 2: expiry timestamp
+#: src/Admin/Views/AgentViewHelpers.php:331
+#, php-format
+msgid "计划编号：%1$s · 截止确认时间：%2$s（5 分钟内有效）"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:185
-msgid "「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派别名、文派头像、文派字库等独立插件联动。"
+#: src/Admin/Views/AgentViewHelpers.php:336
+msgid "待人工确认"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:188
-msgid "安装独立插件后会与文派叶子的基础加速冲突吗？"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:43
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:49
+msgid "界面运行模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:189
-msgid "不会。文派叶子提供底层网络通道与连通性检测，启用对应独立插件后，「服务」页会自动将其置顶显示为「已接管」，由独立插件接手细粒度业务配置。"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:44
+msgid "标准模式显示完整 6 个页面；极简模式仅保留概览、设置与诊断；Agent 模式开启托管状态台并对人工配置启用软锁定。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:194
-msgid "全套白标与交付锁定"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:74
+msgid "Agent 快照回滚与审计导出"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:196
-msgid "如何为客户站点统一替换品牌名称并锁定后台配置。"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:83
+msgid "导出 Agent 审计日志"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:200
-msgid "全套白标会修改插件源码或影响后续升级吗？"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:84
+msgid "导出最近最多 100 条 Agent 建议、变更、审批与回滚记录，自动排除所有密钥与敏感凭据，可用于排错或客户交付凭证。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:201
-msgid "不会。全套白标通过统一的显示接口替换全站文派系列插件的品牌名、帮助链接、文档链接与插件列表署名，插件目录名与在线更新通道保持完好；交付客户站时还可在 wp-config.php 中定义 WPCY_WHITELABEL 常量固定配置。"
+#. translators: %d: audit log count
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:88
+#, php-format
+msgid "共 %d 条记录"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:208
-msgid "技术支持与问题反馈"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:96
+msgid "导出 Markdown"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:214
-msgid "环境与支持信息"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:105
+msgid "导出 JSON"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:218
-msgid "提交支持工单时可复制附带，不含站点密钥。"
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:120
+msgid "变更前配置快照（最多保留 5 次）"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:254
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:121
+msgid "每次通过 Agent 变更配置前都会自动留存一份完整快照，便于一键回滚。"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:123
+msgid "暂无快照"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:132
+msgid "配置变更前快照"
+msgstr ""
+
+#. translators: 1: snapshot id, 2: timestamp
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:140
+#, php-format
+msgid "快照编号：%1$s · 创建时间：%2$s"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:146
+msgid "恢复此快照"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:188
+#: src/Admin/Views/ServiceDetailView.php:84
+#: src/Admin/Views/ServicesView.php:237
+#: src/Admin/Views/ServicesView.php:587
+#: src/Admin/Views/ServicesViewRowsTrait.php:190
+#: src/Admin/Views/SettingsView.php:191
+msgid "打开设置"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:195
+#: src/Admin/Views/DiagnoseView.php:531
+#: src/Admin/Views/FeaturesView.php:162
+msgid "已就绪"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:201
+msgid "一键启用"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:201
+#: src/Admin/Views/ServicesViewRowsTrait.php:227
+msgid "一键安装"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:213
+#: src/Admin/Views/WizardView.php:216
+msgid "已安装待启用"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:213
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:227
+#: src/Admin/Views/ServiceDetailView.php:312
+#: src/Admin/Views/ServiceDetailView.php:353
+#: src/Admin/Views/ServicesView.php:608
+#: src/Admin/Views/ServicesViewRowsTrait.php:174
+msgid "未安装"
+msgstr ""
+
+#: src/Admin/Views/AgentViewHelpersToolsTrait.php:219
+msgid "获取插件 ↗"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:66
 msgid "开始检测"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:262
+#: src/Admin/Views/DiagnoseView.php:74
 msgid "运行安全自检"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:277
+#: src/Admin/Views/DiagnoseView.php:89
 msgid "诊断分区"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:282
+#: src/Admin/Views/DiagnoseView.php:94
 msgid "体检与修复"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:287
+#: src/Admin/Views/DiagnoseView.php:99
 msgid "连通性测速"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:292
+#: src/Admin/Views/DiagnoseView.php:104
 #: src/Admin/Views/OverviewWidgetsToolsTrait.php:35
 msgid "安全自检"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:298
+#: src/Admin/Views/DiagnoseView.php:110
 msgid "组件与冲突"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:304
-#: src/Admin/Views/OverviewView.php:392
+#: src/Admin/Views/DiagnoseView.php:116
+#: src/Admin/Views/OverviewView.php:415
 #: src/Admin/Views/OverviewWidgetsToolsTrait.php:59
 msgid "常用工具"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:324
-#: src/Diagnostics/SiteHealth.php:90
+#: src/Admin/Views/DiagnoseView.php:140
+#: src/Diagnostics/SiteHealth.php:93
 msgid "组件互联与冲突检测"
 msgstr ""
 
 #. translators: %d: numeric score out of 100
-#: src/Admin/Views/DiagnoseView.php:351
+#: src/Admin/Views/DiagnoseView.php:169
 #, php-format
 msgid "%d 分"
 msgstr ""
 
 #. translators: %d: fixable count
-#: src/Admin/Views/DiagnoseView.php:367
+#: src/Admin/Views/DiagnoseView.php:185
 #, php-format
 msgid "一键修复（%d 项）"
 msgstr ""
 
 #. translators: %d: fixable count
-#: src/Admin/Views/DiagnoseView.php:368
+#: src/Admin/Views/DiagnoseView.php:186
 msgid "已全部优化"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:381
+#: src/Admin/Views/DiagnoseView.php:199
 msgid "国内化体检与一键修复"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:395
+#: src/Admin/Views/DiagnoseView.php:213
+msgid "接口测试"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:223
+msgid "资源体检"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:233
+msgid "头像体检"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:246
 msgid "查看冲突"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:431
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:100
+#: src/Admin/Views/DiagnoseView.php:256
+#: src/Admin/Views/DiagnoseView.php:268
+msgid "速度体检"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:279
+msgid "节点测试"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:317
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:102
+#: src/Diagnostics/OnlineToolLinks.php:306
 msgid "外链体检"
 msgstr ""
 
+#: src/Admin/Views/DiagnoseView.php:335
+msgid "发信检测"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:366
+#: src/Admin/Views/FeaturesView.php:205
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:138
+msgid "一键开启去广告"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:376
+#: src/Admin/Views/DiagnoseView.php:390
+msgid "第三方插件后台去广告"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:379
+msgid "建议开启"
+msgstr ""
+
+#. translators: %d: matched promo rule count
+#: src/Admin/Views/DiagnoseView.php:395
+#, php-format
+msgid "已匹配 %d 条"
+msgstr ""
+
 #. translators: %d: count of auto-fixable items
-#: src/Admin/Views/DiagnoseView.php:446
+#: src/Admin/Views/DiagnoseView.php:410
 #, php-format
 msgid "发现 %d 项可自动优化的国内化配置，一键修复不影响第三方插件。"
 msgstr ""
 
 #. translators: %d: count of auto-fixable items
-#: src/Admin/Views/DiagnoseView.php:447
+#: src/Admin/Views/DiagnoseView.php:411
 msgid "国内化核心配置已就绪，修复动作始终可逆。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:451
+#: src/Admin/Views/DiagnoseView.php:415
 msgid "重新体检"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:463
+#: src/Admin/Views/DiagnoseView.php:427
 msgid "安全恢复模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:471
+#: src/Admin/Views/DiagnoseView.php:435
 msgid "恢复正常加速"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:471
+#: src/Admin/Views/DiagnoseView.php:435
 msgid "临时暂停全部加速规则"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:472
+#: src/Admin/Views/DiagnoseView.php:436
 msgid "当前处于安全恢复模式，所有加速规则已暂停。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:474
+#: src/Admin/Views/DiagnoseView.php:438
 msgid "退出恢复模式并重新应用已保存的镜像与加速设置。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:475
+#: src/Admin/Views/DiagnoseView.php:439
 msgid "切回 WordPress 默认直连以排查冲突，原有配置完整保留。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:478
+#: src/Admin/Views/DiagnoseView.php:442
 msgid "恢复正常运行"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:478
+#: src/Admin/Views/DiagnoseView.php:442
 msgid "进入恢复模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:485
+#: src/Admin/Views/DiagnoseView.php:449
 msgid "确认暂停全部镜像与静态资源加速并切回默认直连吗？原有设置不会丢失。"
 msgstr ""
 
+#: src/Admin/Views/DiagnoseView.php:473
+msgid "HTTPS 与安全响应头"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:474
+msgid "核查站点 HTTPS 加密状态，并可在线检测 HSTS、CSP 与 X-Frame-Options 等 HTTP 安全响应头。"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:476
+msgid "已启用 HTTPS"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:476
+msgid "建议启用 HTTPS"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:482
+msgid "安全头体检"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:499
+msgid "搜索引擎收录与 Sitemap"
+msgstr ""
+
 #: src/Admin/Views/DiagnoseView.php:500
+msgid "检测 WordPress「对搜索引擎的可见性」开关状态，并可核验 wp-sitemap.xml 站点地图索引。"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:502
+msgid "允许收录"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:502
+msgid "已禁止索引"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:508
+msgid "收录体检"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:526
+msgid "AI 爬虫与 llms.txt 可见度"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:528
+msgid "核查站点根目录 llms.txt 配置状态，用于向主流 AI 检索爬虫声明可抓取内容结构。"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:529
+msgid "核查站点根目录 llms.txt 或文派心思（WPMind）配置状态，并可检测主流 AI 爬虫抓取可见度。"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:531
+msgid "未配置"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:537
+msgid "AI 爬虫检测"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:561
 msgid "服务器出站连通性"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:510
+#: src/Admin/Views/DiagnoseView.php:571
 msgid "WP.org 国内镜像接口"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:514
+#: src/Admin/Views/DiagnoseView.php:575
 msgid "安装包国内下载源"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:518
+#: src/Admin/Views/DiagnoseView.php:579
+msgid "公共头像加速服务"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:579
 msgid "Cravatar 头像服务"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:532
+#: src/Admin/Views/DiagnoseView.php:583
+msgid "公共前端库加速节点"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:593
 msgid "当前浏览器连通性"
 msgstr ""
 
 #. translators: %s: timestamp
-#: src/Admin/Views/DiagnoseView.php:559
+#: src/Admin/Views/DiagnoseView.php:620
 #, php-format
 msgid "上次自检：%s"
 msgstr ""
 
 #. translators: %s: timestamp
-#: src/Admin/Views/DiagnoseView.php:560
+#: src/Admin/Views/DiagnoseView.php:621
 msgid "尚未执行在线核验"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:567
-#: src/Admin/Views/ServicesView.php:369
+#: src/Admin/Views/DiagnoseView.php:628
+#: src/Admin/Views/ServicesView.php:398
 msgid "运行时与安全自检"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:610
+#: src/Admin/Views/DiagnoseView.php:669
+msgid "在线核验"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:684
 msgid "全部校验在本地完成，仅拉取公开哈希数据文件，无需上传站点清单。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:611
+#: src/Admin/Views/DiagnoseView.php:685
 msgid "由文派数聚提供本地离线核验，无需上传站点清单。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:614
+#: src/Admin/Views/DiagnoseView.php:688
 msgid "重新自检"
 msgstr ""
 
 #. translators: %d: security finding count
-#: src/Admin/Views/DiagnoseView.php:630
+#: src/Admin/Views/DiagnoseView.php:704
 #, php-format
 msgid "待核查安全明细（%d 项）"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:648
+#: src/Admin/Views/DiagnoseView.php:722
 msgid "核心文件差异"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:648
+#: src/Admin/Views/DiagnoseView.php:722
 msgid "依赖漏洞告警"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:673
+#: src/Admin/Views/DiagnoseView.php:751
 msgid "开启后，未登录的前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。确定现在开启？"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:674
+#: src/Admin/Views/DiagnoseView.php:752
 msgid "开启前台维护模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:675
-#: src/Admin/Views/DiagnoseView.php:754
+#: src/Admin/Views/DiagnoseView.php:753
+#: src/Admin/Views/DiagnoseView.php:834
 msgid "开启维护"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:681
+#: src/Admin/Views/DiagnoseView.php:759
 msgid "缓存与站点维护"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:690
+#: src/Admin/Views/DiagnoseView.php:768
 msgid "刷新更新与目录缓存"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:691
+#: src/Admin/Views/DiagnoseView.php:770
+msgid "清除 WordPress 更新检查缓存与扩展目录缓存，并重新探测核心加速节点。"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:771
 msgid "清除 WordPress 更新检查缓存、文派目录缓存并重新探测核心加速节点。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:694
+#: src/Admin/Views/DiagnoseView.php:774
 msgid "立即刷新"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:708
+#: src/Admin/Views/DiagnoseView.php:788
 msgid "清理过期瞬态缓存"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:709
+#: src/Admin/Views/DiagnoseView.php:789
 msgid "删除数据库中已过期的 transient 缓存条目，并刷新当前对象缓存。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:712
+#: src/Admin/Views/DiagnoseView.php:792
 msgid "清理瞬态"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:726
+#: src/Admin/Views/DiagnoseView.php:806
 msgid "重置镜像回退锁定"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:727
+#: src/Admin/Views/DiagnoseView.php:807
 msgid "立即解除因网络临时波动触发的镜像回退锁定，并重新检测镜像连通性。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:730
+#: src/Admin/Views/DiagnoseView.php:810
 msgid "重置并重测"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:745
+#: src/Admin/Views/DiagnoseView.php:825
 msgid "前台维护模式"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:746
+#: src/Admin/Views/DiagnoseView.php:826
 msgid "开启后未登录前台访客将看到 HTTP 503 维护提示；管理员登录、后台、REST API 与计划任务不受影响。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:748
+#: src/Admin/Views/DiagnoseView.php:828
+#: src/Admin/Views/FeaturesView.php:146
 msgid "维护中"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:748
-#: src/Admin/Views/FeaturesView.php:81
-#: src/Admin/Views/FeaturesView.php:92
-#: src/Admin/Views/FeaturesView.php:104
-#: src/Admin/Views/FeaturesView.php:117
-#: src/Admin/Views/FeaturesView.php:131
-#: src/Admin/Views/KitUi.php:319
-#: src/Admin/Views/ServiceDetailView.php:143
-#: src/Admin/Views/ServiceDetailView.php:170
-#: src/Admin/Views/ServicesView.php:69
-#: src/Admin/Views/ServicesView.php:193
-#: src/Admin/Views/SettingsView.php:221
-#: src/Admin/Views/SettingsView.php:245
+#: src/Admin/Views/DiagnoseView.php:828
+#: src/Admin/Views/FeaturesView.php:90
+#: src/Admin/Views/FeaturesView.php:102
+#: src/Admin/Views/FeaturesView.php:133
+#: src/Admin/Views/FeaturesView.php:146
+#: src/Admin/Views/FeaturesView.php:264
+#: src/Admin/Views/KitUi.php:385
+#: src/Admin/Views/OutboundView.php:193
+#: src/Admin/Views/ServiceDetailView.php:149
+#: src/Admin/Views/ServiceDetailView.php:176
+#: src/Admin/Views/ServicesView.php:74
+#: src/Admin/Views/ServicesView.php:208
+#: src/Admin/Views/SettingsView.php:391
+#: src/Admin/Views/SettingsView.php:421
+#: src/Admin/Views/SettingsView.php:604
 msgid "未开启"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:754
+#: src/Admin/Views/DiagnoseView.php:834
 msgid "关闭维护"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:770
+#: src/Admin/Views/DiagnoseView.php:850
 msgid "环境快照与诊断导出"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:778
+#: src/Admin/Views/DiagnoseView.php:858
 msgid "脱敏环境快照"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:779
+#: src/Admin/Views/DiagnoseView.php:859
 msgid "生成 WordPress、PHP、已启用插件数与核心节点探测的脱敏文本，自动排除站点密钥与敏感配置。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:782
+#: src/Admin/Views/DiagnoseView.php:862
 msgid "复制快照"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:795
+#: src/Admin/Views/DiagnoseView.php:875
+msgid "全站配套插件诊断汇总"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:875
 msgid "全站文派插件诊断汇总"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:796
+#: src/Admin/Views/DiagnoseView.php:877
+msgid "在帮助与支持页查看所有已安装配套扩展插件的版本与状态汇总。"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:878
 msgid "在帮助与支持页查看所有已安装文派系列插件的版本与状态汇总。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:799
+#: src/Admin/Views/DiagnoseView.php:881
 msgid "查看汇总"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:827
+#: src/Admin/Views/DiagnoseView.php:895
+msgid "站外开放诊断工具"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:911
+#: src/Admin/Views/ServicesView.php:412
+#: src/Admin/Views/ServicesView.php:424
+#: src/Admin/Views/ServicesView.php:435
+#: src/Admin/Views/ServicesView.php:447
+msgid "免费公开"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:950
 msgid "未检测到同类改写或失效镜像冲突"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:828
+#: src/Admin/Views/DiagnoseView.php:952
+msgid "当前站点未同时启用重复的镜像、字体或头像替换插件；与配套扩展组件自动协同让渡。"
+msgstr ""
+
+#: src/Admin/Views/DiagnoseView.php:953
 msgid "当前站点未同时启用重复的镜像、字体或头像替换插件；与文派系列组件自动协同让渡。"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:830
+#: src/Admin/Views/DiagnoseView.php:955
 msgid "环境正常"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:848
+#: src/Admin/Views/DiagnoseView.php:973
 msgid "失效节点冲突"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:848
+#: src/Admin/Views/DiagnoseView.php:973
 msgid "同类重复改写"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:853
+#: src/Admin/Views/DiagnoseView.php:978
 msgid "管理插件"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:876
+#: src/Admin/Views/DiagnoseView.php:1003
 msgid "协同接管"
 msgstr ""
 
-#: src/Admin/Views/DiagnoseView.php:881
+#: src/Admin/Views/DiagnoseView.php:1008
 msgid "组件设置"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:78
+#: src/Admin/Views/FeaturesView.php:87
 #: src/Admin/Views/FeaturesViewDetailsTrait.php:32
 msgid "前后台语言分离"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:79
+#: src/Admin/Views/FeaturesView.php:88
 msgid "前台保持访客语言，管理后台跟随当前管理员语言。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:81
-#: src/Admin/Views/FeaturesView.php:92
-#: src/Admin/Views/FeaturesView.php:104
-#: src/Admin/Views/FeaturesView.php:117
-#: src/Admin/Views/FeaturesView.php:131
-#: src/Admin/Views/KitUi.php:319
-#: src/Admin/Views/ServiceDetailView.php:131
-#: src/Admin/Views/ServiceDetailView.php:143
-#: src/Admin/Views/ServicesView.php:193
+#: src/Admin/Views/FeaturesView.php:90
+#: src/Admin/Views/FeaturesView.php:102
+#: src/Admin/Views/FeaturesView.php:120
+#: src/Admin/Views/FeaturesView.php:133
+#: src/Admin/Views/FeaturesView.php:224
+#: src/Admin/Views/FeaturesView.php:264
+#: src/Admin/Views/FeaturesView.php:352
+#: src/Admin/Views/KitUi.php:385
+#: src/Admin/Views/OutboundView.php:193
+#: src/Admin/Views/ServiceDetailView.php:137
+#: src/Admin/Views/ServiceDetailView.php:149
+#: src/Admin/Views/ServicesView.php:208
+#: src/Admin/Views/SettingsView.php:604
 msgid "已开启"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:82
+#: src/Admin/Views/FeaturesView.php:92
 msgid "跟随管理员语言"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:82
+#: src/Admin/Views/FeaturesView.php:92
 msgid "前后台同一语言"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:89
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:107
+#: src/Admin/Views/FeaturesView.php:99
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:117
 msgid "后台减噪与通知治理"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:90
+#: src/Admin/Views/FeaturesView.php:100
 msgid "收纳非关键通知、隐藏营销横幅并减少后台慢请求。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:94
+#: src/Admin/Views/FeaturesView.php:107
 msgid "通知收纳已生效"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:95
+#: src/Admin/Views/FeaturesView.php:108
 msgid "按需开启减噪"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:101
-#: src/Admin/Views/FeaturesView.php:262
+#: src/Admin/Views/FeaturesView.php:115
+#: src/Admin/Views/FeaturesView.php:325
 msgid "资讯与公告源"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:102
+#: src/Admin/Views/FeaturesView.php:117
+msgid "在概览与仪表盘展示站点维护通知与自定义公告源。"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:118
 msgid "订阅中文社区动态与维护通知，白标可换自有源。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:106
+#: src/Admin/Views/FeaturesView.php:123
 msgid "白标自定义公告源"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:107
+#: src/Admin/Views/FeaturesView.php:124
+msgid "支持接入自有公告源"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:124
 msgid "默认源来自 WPTEA"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:114
-#: src/Admin/Views/OutboundView.php:32
+#: src/Admin/Views/FeaturesView.php:130
+#: src/Admin/Views/OutboundView.php:36
 msgid "外链治理"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:115
+#: src/Admin/Views/FeaturesView.php:131
 msgid "按域名阻断慢请求，支持实时检测外部网址连接策略。"
 msgstr ""
 
 #. translators: %d: host count
-#: src/Admin/Views/FeaturesView.php:119
+#: src/Admin/Views/FeaturesView.php:136
 #, php-format
 msgid "已设 %d 个拦截域名"
 msgstr ""
 
 #. translators: %d: host count
-#: src/Admin/Views/FeaturesView.php:120
+#: src/Admin/Views/FeaturesView.php:137
 msgid "核心白名单生效中"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:126
-#: src/Admin/Views/WhiteLabelView.php:59
-msgid "全套白标"
+#: src/Admin/Views/FeaturesView.php:143
+msgid "站点维护模式"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:127
-msgid "一次设置即可将全站文派插件统一替换为自有品牌与支持入口。"
+#: src/Admin/Views/FeaturesView.php:144
+msgid "开启前台 HTTP 503 维护公告页，管理员与后台登录始终保持可用。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:130
-#: src/Admin/Views/FeaturesView.php:300
-msgid "需授权"
+#: src/Admin/Views/FeaturesView.php:149
+msgid "前台维护中（管理员可访问）"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:131
-msgid "常量锁定"
+#: src/Admin/Views/FeaturesView.php:150
+msgid "前台正常访问"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:133
-msgid "商业交付 · 需授权"
+#: src/Admin/Views/FeaturesView.php:152
+#: src/Admin/Views/FeaturesView.php:171
+#: src/Admin/Views/ServicesView.php:232
+msgid "管理"
 msgstr ""
 
-#. translators: %s: brand name
-#: src/Admin/Views/FeaturesView.php:135
+#: src/Admin/Views/FeaturesView.php:157
+msgid "AI 协同与 Agent 模式"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:158
+msgid "开放 WordPress Abilities 接口，支持 Agent 软锁定、变更审计日志与快照回滚。"
+msgstr ""
+
+#. translators: 1: abilities count, 2: current mode label
+#: src/Admin/Views/FeaturesView.php:166
 #, php-format
-msgid "当前品牌：%s"
+msgid "已注册 %1$d 项能力 · 当前：%2$s"
 msgstr ""
 
-#. translators: %s: brand name
-#: src/Admin/Views/FeaturesView.php:135
-msgid "全套白标已生效"
+#: src/Admin/Views/FeaturesView.php:198
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:131
+msgid "检测到含高频推广条的第三方插件"
 msgstr ""
 
-#. translators: %s: brand name
-#: src/Admin/Views/FeaturesView.php:136
-msgid "已获授权，开启即生效"
-msgstr ""
-
-#: src/Admin/Views/FeaturesView.php:138
-msgid "了解与开通"
-msgstr ""
-
-#: src/Admin/Views/FeaturesView.php:138
-#: src/Admin/Views/FeaturesView.php:172
-#: src/Admin/Views/FeaturesView.php:222
-#: src/Admin/Views/LicensesView.php:108
-#: src/Admin/Views/OverviewView.php:339
+#: src/Admin/Views/FeaturesView.php:230
+#: src/Admin/Views/FeaturesView.php:287
+#: src/Admin/Views/LicensesView.php:164
+#: src/Admin/Views/OverviewView.php:358
+#: src/Admin/Views/SettingsView.php:618
 msgid "配置"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:185
-msgid "更多内置功能"
-msgstr ""
-
-#: src/Admin/Views/FeaturesView.php:192
-#: src/Admin/Views/FeaturesView.php:198
-msgid "插件菜单名称风格"
-msgstr ""
-
-#: src/Admin/Views/FeaturesView.php:193
-msgid "切换全站文派插件的菜单显示名称：品牌名称显示文派系列短名（如叶子、素格、心思、智储），功能名称直观标注用途（如加速、别名、智能、存储）。开启全套白标时以自定义品牌名为准。"
-msgstr ""
-
-#: src/Admin/Views/FeaturesView.php:201
-#: src/Admin/Views/WhiteLabelView.php:155
-msgid "品牌名称"
-msgstr ""
-
-#: src/Admin/Views/FeaturesView.php:202
-msgid "功能名称"
-msgstr ""
-
-#: src/Admin/Views/FeaturesView.php:252
-#: src/Admin/Views/FeaturesView.php:385
-msgid "保存新闻源"
+#: src/Admin/Views/FeaturesView.php:263
+#: src/Admin/Views/FeaturesView.php:372
+#: src/Admin/Views/SettingsView.php:603
+msgid "需授权"
 msgstr ""
 
 #: src/Admin/Views/FeaturesView.php:264
+#: src/Admin/Views/SettingsView.php:604
+msgid "常量锁定"
+msgstr ""
+
+#. translators: %s: brand name
+#: src/Admin/Views/FeaturesView.php:266
+#, php-format
+msgid "当前品牌：%s · 全站配套组件已同步自有品牌、图标风格与支持入口。"
+msgstr ""
+
+#. translators: %s: brand name
+#: src/Admin/Views/FeaturesView.php:267
+#: src/Admin/Views/SettingsView.php:611
+msgid "统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:270
+msgid "商业白标与机构交付"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:279
+#: src/Admin/Views/SettingsView.php:610
+#: src/Admin/Views/WhiteLabelView.php:62
+msgid "建站机构 OEM"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:287
+#: src/Admin/Views/SettingsView.php:618
+msgid "查看白标项"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:315
+#: src/Admin/Views/FeaturesView.php:464
+msgid "保存新闻源"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:327
 #: src/Admin/Views/FeaturesViewDetailsTrait.php:34
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:109
-#: src/Admin/Views/OutboundView.php:34
-#: src/Admin/Views/WhiteLabelView.php:61
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:119
+#: src/Admin/Views/OutboundView.php:38
+#: src/Admin/Views/WhiteLabelView.php:64
 msgid "返回功能列表"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:272
+#: src/Admin/Views/FeaturesView.php:335
+msgid "站内公告与维护通知"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:335
 msgid "文派茶馆与官方通知"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:280
+#: src/Admin/Views/FeaturesView.php:347
 msgid "启用资讯与公告推送"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:281
+#: src/Admin/Views/FeaturesView.php:349
+msgid "每日自动同步一次公告动态，默认显示 5 条，超出可下拉滑动查看。"
+msgstr ""
+
+#: src/Admin/Views/FeaturesView.php:350
 msgid "每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:290
-#: src/Admin/Views/FeaturesView.php:365
+#: src/Admin/Views/FeaturesView.php:362
+#: src/Admin/Views/FeaturesView.php:444
 msgid "自有品牌新闻源"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:297
+#: src/Admin/Views/FeaturesView.php:369
 msgid "自定义公告推送接口"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:298
+#: src/Admin/Views/FeaturesView.php:370
 msgid "开通白标授权后，可将默认资讯源替换为团队自有的客户公告地址。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:305
-msgid "查看全套白标授权"
+#: src/Admin/Views/FeaturesView.php:377
+msgid "查看建站机构 OEM"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:373
-#: src/Admin/Views/WhiteLabelView.php:159
+#: src/Admin/Views/FeaturesView.php:452
+#: src/Admin/Views/WhiteLabelView.php:230
 msgid "自定义新闻源地址"
 msgstr ""
 
-#: src/Admin/Views/FeaturesView.php:374
+#: src/Admin/Views/FeaturesView.php:453
 msgid "需返回包含标题、链接与摘要的 HTTPS 公告列表；留空保持默认源。"
 msgstr ""
 
@@ -1191,1006 +1534,1602 @@ msgstr ""
 msgid "设置个人资料语言"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:97
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:175
-#: src/Admin/Views/SettingsView.php:62
-#: src/Admin/Views/SettingsView.php:295
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:107
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:255
+#: src/Admin/Views/SettingsView.php:90
+#: src/Admin/Views/SettingsView.php:675
 msgid "保存设置"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:110
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:120
 msgid "收纳插件通知横幅，减少拖慢后台的轮询与外部请求。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:124
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:156
 msgid "通知收纳与请求减负"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:131
-msgid "已检测到新版 WordPress 原生通知中心，文派叶子自动退让不重复收纳。"
+#. translators: %s: active brand name
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:163
+#, php-format
+msgid "已检测到新版 WordPress 原生通知中心，%s自动退让不重复收纳。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:132
+#. translators: %s: active brand name
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:164
 msgid "将第三方插件的非关键提示收纳到顶部工具栏「通知」抽屉，保留系统更新、错误与安全告警，并自动兼容新版 WordPress 通知中心。"
 msgstr ""
 
 #. translators: %d: count of curated built-in promo rules
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:135
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:167
 #, php-format
 msgid "使用内置精选规则（当前 %d 条）隐藏主流插件常驻升级广告条与评分横幅，零远程拉取、零额外请求。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:142
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:174
 msgid "后台通知集中收纳"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:150
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:182
 msgid "隐藏第三方营销横幅"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:158
-#: src/Admin/Views/SettingsView.php:250
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:191
+#: src/Admin/Views/SettingsView.php:443
 msgid "降低后台心跳频率"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:159
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:192
 msgid "停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒。"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:166
-#: src/Admin/Views/SettingsView.php:251
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:199
+#: src/Admin/Views/SettingsView.php:447
 msgid "屏蔽仪表盘外部资讯"
 msgstr ""
 
-#: src/Admin/Views/FeaturesViewDetailsTrait.php:167
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:200
 msgid "跳过后台首页对海外官方新闻与活动接口的同步请求。"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:239
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:223
+msgid "单插件去广告豁免名单"
+msgstr ""
+
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:238
+msgid "已豁免"
+msgstr ""
+
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:238
+msgid "已屏蔽"
+msgstr ""
+
+#: src/Admin/Views/FeaturesViewDetailsTrait.php:244
+msgid "开启豁免后，保留该插件自身的后台升级与授权激活横幅，不影响其他插件的去广告规则。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:39
+#: src/Admin/Views/KitUi.php:283
+#: src/Admin/Views/WizardView.php:39
+#: src/Admin/WhiteLabel.php:200
+msgid "站点加速"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:67
+#: src/Core/SuiteTelemetry.php:274
+msgid "WP.org 直连"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:67
+#: src/Admin/Views/OverviewView.php:272
+#: src/Admin/Views/ServiceCatalog.php:69
+#: src/Core/SuiteTelemetry.php:274
+msgid "WP.org 镜像"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:68
+msgid "公共静态库未开启"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:68
+#: src/Core/SuiteTelemetry.php:275
+msgid "adminCDN 未开启"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:68
+#: src/Admin/Views/OverviewView.php:274
+msgid "公共静态库"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:69
+msgid "公共头像未开启"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:69
+#: src/Core/SuiteTelemetry.php:276
+msgid "Cravatar 未开启"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:69
+#: src/Admin/Views/OverviewView.php:273
+msgid "公共头像"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:75
+msgid "当前版本"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:83
+#: src/Admin/Views/SettingsView.php:141
+msgid "站点场景"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:87
+msgid "核心通道"
+msgstr ""
+
+#. translators: 1: brand name, 2: version, 3: PHP version, 4: companion plugin count
+#: src/Admin/Views/HelpView.php:125
+#, php-format
+msgid "%1$s %2$s · PHP %3$s · 含 %4$d 款配套插件"
+msgstr ""
+
+#. translators: 1: WPCY version, 2: PHP version, 3: companion WenPai plugin count
+#: src/Admin/Views/HelpView.php:133
+#, php-format
+msgid "WPCY %1$s · PHP %2$s · 含 %3$d 款文派插件"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:141
+msgid "帮助与支持"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:145
+#: src/Admin/Views/OverviewView.php:150
+msgid "打开诊断"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:160
+msgid "基础设置"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:161
+msgid "站点场景与核心加速通道配置"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:166
+msgid "诊断与体检"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:167
+msgid "国内化评分与双向连通性测速"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:172
+#: src/Admin/Views/KitUi.php:315
+msgid "使用文档"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:173
+msgid "查阅配置说明与常见问题解答"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:181
+msgid "站点场景与自动回退"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:183
+msgid "如何按服务器与访客位置选择场景，以及镜像异常时的保护机制。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:187
+msgid "国内站、跨境站与混合站该如何选择？"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:188
+msgid "服务器和主要访客都在中国大陆时选「国内站」，前后台均走国内高速节点；面向海外买家的外贸或出海站点选「跨境站」，前台保持原始海外连接以确保支付与物流顺畅，仅加速国内运营团队使用的后台；国内外访客兼顾的站点选「混合站」，可按需在高级线路里分别设定。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:191
+msgid "国内镜像临时波动时会阻碍插件或系统更新吗？"
+msgstr ""
+
+#. translators: %s: active plugin brand name
+#: src/Admin/Views/HelpView.php:194
+#, php-format
+msgid "不会。%s内置连通性健康巡检，一旦检测到镜像响应超时或异常，会自动将下载请求回退至 WordPress.org 官方源，并在概览页运行记录中留存说明。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:201
+msgid "「功能」与「服务」的分工"
+msgstr ""
+
+#. translators: %s: active plugin brand name
+#: src/Admin/Views/HelpView.php:204
+#, php-format
+msgid "%s内置能力与配套独立插件如何协同工作。"
+msgstr ""
+
+#. translators: %s: active plugin brand name
+#: src/Admin/Views/HelpView.php:205
+msgid "文派叶子内置能力与文派生态独立插件如何协同工作。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:209
+msgid "「功能」与「服务」两个页面有什么区别？"
+msgstr ""
+
+#. translators: %s: active plugin brand name
+#: src/Admin/Views/HelpView.php:211
+#, php-format
+msgid "「功能」汇聚%s自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与品牌配置）；「服务」负责管理云端加速通道，并与对象存储、智能助手、别名转换、头像管理、中文字库等配套扩展插件联动。"
+msgstr ""
+
+#. translators: %s: active plugin brand name
+#: src/Admin/Views/HelpView.php:212
+msgid "「功能」汇聚文派叶子自身携带的本地治理模块（前后台语言分离、后台减噪、资讯与公告源、外链治理与全套白标）；「服务」负责管理云端加速通道，并与文派智储、文派心思、文派素格、文派头像、文派字库等独立插件联动。"
+msgstr ""
+
+#. translators: %s: active plugin brand name
+#: src/Admin/Views/HelpView.php:215
+#, php-format
+msgid "安装独立插件后会与%s的基础加速冲突吗？"
+msgstr ""
+
+#. translators: %s: active plugin brand name
+#: src/Admin/Views/HelpView.php:216
+#, php-format
+msgid "不会。%s提供底层网络通道与连通性检测，启用对应独立插件后，「服务」页会自动将其置顶显示为「已接管」，由独立插件接手细粒度业务配置。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:221
+msgid "品牌定制与交付锁定"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:223
+msgid "如何为客户站点统一替换品牌名称并锁定后台配置。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:227
+msgid "品牌白标会修改插件源码或影响后续升级吗？"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:229
+msgid "不会。品牌白标通过统一的显示接口替换全站配套插件的品牌名、帮助链接、文档链接与插件列表署名，插件目录名与在线更新通道保持完好，并支持通过 wp-config.php 常量锁定交付配置。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:230
+msgid "不会。全套白标通过统一的显示接口替换全站文派系列插件的品牌名、帮助链接、文档链接与插件列表署名，插件目录名与在线更新通道保持完好；交付客户站时还可在 wp-config.php 中定义 WPCY_WHITELABEL 常量固定配置。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:237
+msgid "技术支持↗"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:269
+msgid "云端体验权益"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:271
+msgid "高速优选档（智能节点与体验额度）"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:272
+msgid "基础档（仅本地功能与基础镜像）"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:290
+msgid "复制环境信息"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:300
+msgid "环境与支持信息"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:313
+msgid "已启用，文派生态持续为此站点服务，关闭后免费云权益将降级。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:314
+msgid "已关闭，部分免费云权益已降级为基础档（商业授权不受影响）。"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:318
+#: src/Admin/Views/WhiteLabelView.php:367
+msgid "用户协议 ↗"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:336
+msgid "生态体验计划"
+msgstr ""
+
+#: src/Admin/Views/HelpView.php:345
+msgid "提交支持工单时可复制附带，不含站点密钥。"
+msgstr ""
+
+#: src/Admin/Views/KitUi.php:151
+msgid "解除绑定后将清除本站已下发的服务令牌与钱包缓存，并断开与文派通行证的关联。确定继续？"
+msgstr ""
+
+#: src/Admin/Views/KitUi.php:152
+msgid "解除站点绑定"
+msgstr ""
+
+#: src/Admin/Views/KitUi.php:153
+#: src/Admin/Views/LicensesView.php:84
+#: src/Admin/Views/ServicesView.php:123
+msgid "解除绑定"
+msgstr ""
+
+#: src/Admin/Views/KitUi.php:305
 msgid "帮助"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:244
+#: src/Admin/Views/KitUi.php:310
 msgid "反馈"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:264
-#: src/Admin/Views/KitUi.php:286
+#: src/Admin/Views/KitUi.php:330
+#: src/Admin/Views/KitUi.php:352
 #: src/Rest/SettingsController.php:147
 msgid "国内站"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:265
-msgid "服务器与访客均在大陆，前后台全量启用国内加速。"
+#: src/Admin/Views/KitUi.php:331
+msgid "服务器与访客均在大陆，前后台启用国内加速。"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:268
-#: src/Admin/Views/KitUi.php:287
+#: src/Admin/Views/KitUi.php:334
+#: src/Admin/Views/KitUi.php:353
 msgid "跨境站"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:269
-msgid "海外访客保持直连保障支付顺畅，仅加速国内运营后台。"
+#: src/Admin/Views/KitUi.php:335
+msgid "海外访客直连保障支付顺畅，仅加速运营后台。"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:272
-#: src/Admin/Views/KitUi.php:289
+#: src/Admin/Views/KitUi.php:338
+#: src/Admin/Views/KitUi.php:355
 #: src/Rest/SettingsController.php:150
 msgid "混合站"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:273
-msgid "兼顾海内外访客，默认加速更新与后台，可按需细分线路。"
+#: src/Admin/Views/KitUi.php:339
+msgid "兼顾海内外访客，加速选项可按需细分线路。"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:288
+#: src/Admin/Views/KitUi.php:354
 msgid "跨境入境站"
 msgstr ""
 
-#: src/Admin/Views/KitUi.php:424
-#: src/Admin/Views/OverviewView.php:188
+#: src/Admin/Views/KitUi.php:496
 #: src/Admin/Views/OverviewView.php:199
+#: src/Admin/Views/OverviewView.php:210
 msgid "近 7 日加速趋势"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:49
-msgid "解除绑定"
+#: src/Admin/Views/LicensesView.php:48
+msgid "授权与账号"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:49
-#: src/Admin/Views/OverviewSuggestions.php:111
-#: src/Admin/Views/OverviewSuggestions.php:132
-#: src/Admin/Views/ServicesView.php:110
+#: src/Admin/Views/LicensesView.php:62
+msgid "当前站点已启用白标精简模式，通行证管理入口已隐藏。"
+msgstr ""
+
+#: src/Admin/Views/LicensesView.php:84
+#: src/Admin/Views/OverviewSuggestions.php:112
+#: src/Admin/Views/OverviewSuggestions.php:133
+#: src/Admin/Views/ServicesView.php:123
 msgid "绑定本站"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:68
+#: src/Admin/Views/LicensesView.php:102
 msgid "站点通行证与服务权益"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:77
-msgid "文派通行证"
+#: src/Admin/Views/LicensesView.php:109
+msgid "绑定一次即可同步全站额度与授权状态，已装配套组件自动复用。"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:78
+#: src/Admin/Views/LicensesView.php:110
 msgid "绑定一次即可同步全站额度与授权状态，已装文派组件自动复用。"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:80
+#: src/Admin/Views/LicensesView.php:112
 msgid "已绑定"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:80
+#: src/Admin/Views/LicensesView.php:115
+msgid "验证中…"
+msgstr ""
+
+#: src/Admin/Views/LicensesView.php:118
+msgid "绑定失败"
+msgstr ""
+
+#: src/Admin/Views/LicensesView.php:124
 msgid "未绑定"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:86
+#: src/Admin/Views/LicensesView.php:130
+msgid "云端服务账号"
+msgstr ""
+
+#: src/Admin/Views/LicensesView.php:130
+msgid "文派通行证"
+msgstr ""
+
+#: src/Admin/Views/LicensesView.php:139
 msgid "控制台"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:100
+#: src/Admin/Views/LicensesView.php:154
 msgid "全套品牌白标"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:101
+#: src/Admin/Views/LicensesView.php:156
+msgid "满足商业和个性品牌需求，一次授权覆盖全站配套组件品牌与推荐位。"
+msgstr ""
+
+#: src/Admin/Views/LicensesView.php:157
 msgid "满足商业和个性品牌需求，一次授权覆盖全站文派组件品牌与推荐位。"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:103
+#: src/Admin/Views/LicensesView.php:159
 msgid "已授权"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:103
+#: src/Admin/Views/LicensesView.php:159
 msgid "未开通"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:119
+#: src/Admin/Views/LicensesView.php:175
 msgid "组件联动"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:120
+#: src/Admin/Views/LicensesView.php:177
+msgid "向已启用的配套扩展插件共享站点身份与云端额度。"
+msgstr ""
+
+#: src/Admin/Views/LicensesView.php:178
 msgid "向文派心思、文派智储、文派头像等已启用插件共享站点身份与云额度。"
 msgstr ""
 
 #. translators: %d: active WenPai companion plugin count
-#: src/Admin/Views/LicensesView.php:123
+#: src/Admin/Views/LicensesView.php:181
 #, php-format
 msgid "%d 款已联动"
 msgstr ""
 
 #. translators: %d: active WenPai companion plugin count
-#: src/Admin/Views/LicensesView.php:124
+#: src/Admin/Views/LicensesView.php:182
 msgid "暂未启用伴生插件"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:129
+#: src/Admin/Views/LicensesView.php:187
 msgid "查看组件"
 msgstr ""
 
 #. translators: %s: formatted scoped promo points
-#: src/Admin/Views/LicensesView.php:177
+#: src/Admin/Views/LicensesView.php:235
 #, php-format
 msgid "定向体验 %s"
 msgstr ""
 
 #. translators: %s: formatted gift points
-#: src/Admin/Views/LicensesView.php:181
+#: src/Admin/Views/LicensesView.php:239
 #, php-format
 msgid "通用赠送 %s"
 msgstr ""
 
 #. translators: %s: formatted cash points
-#: src/Admin/Views/LicensesView.php:185
+#: src/Admin/Views/LicensesView.php:243
 #, php-format
 msgid "通用实付 %s"
 msgstr ""
 
 #. translators: 1: formatted total available points, 2: bucket breakdown joined by plus
-#: src/Admin/Views/LicensesView.php:190
+#: src/Admin/Views/LicensesView.php:248
 #, php-format
 msgid "可用总积分：%1$s（含%2$s）"
 msgstr ""
 
 #. translators: %s: formatted total available points
-#: src/Admin/Views/LicensesView.php:196
+#: src/Admin/Views/LicensesView.php:254
 #, php-format
 msgid "可用总积分：%s"
 msgstr ""
 
 #. translators: %s: formatted total available points
-#: src/Admin/Views/LicensesView.php:201
+#: src/Admin/Views/LicensesView.php:259
 #, php-format
 msgid "%s 积分"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:211
+#: src/Admin/Views/LicensesView.php:269
 msgid "暂未同步余额，可核销充值卡或在控制台查看。"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:212
+#: src/Admin/Views/LicensesView.php:270
 msgid "待同步"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:220
+#: src/Admin/Views/LicensesView.php:278
 msgid "通行证余额与充值卡核销"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:229
+#: src/Admin/Views/LicensesView.php:287
 msgid "可用总积分"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:237
+#: src/Admin/Views/LicensesView.php:295
 msgid "快捷充值"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:250
+#: src/Admin/Views/LicensesView.php:308
 msgid "确认核销"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:260
+#: src/Admin/Views/LicensesView.php:318
 msgid "充值卡密"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:271
+#: src/Admin/Views/LicensesView.php:329
 msgid "核销充值卡"
 msgstr ""
 
-#: src/Admin/Views/LicensesView.php:272
+#: src/Admin/Views/LicensesView.php:330
 msgid "支持 WP-CASH、WP-GIFT 与 WP-PROMO 卡密，核销后自动并入共享积分。"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:35
+#: src/Admin/Views/MultisiteUi.php:60
+msgid "多站点 · 全网默认策略"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:60
+msgid "文派多站点 · 全网默认策略"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:61
+msgid "此处配置作为全网子站默认值；勾选「锁定全网」的加速项将禁止子站修改。"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:71
+msgid "多站点 · 当前子站配置"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:71
+msgid "文派多站点 · 当前子站配置"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:75
+msgid "前往网络设置"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:103
+msgid "锁定全网"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:148
+msgid "多站点策略"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:148
+msgid "文派多站点策略"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:156
+msgid "允许子站覆盖未锁定项"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:157
+msgid "关闭后所有子站统一继承网络配置，子站后台转为只读；开启后子站仅可调整未勾选「锁定全网」的配置项。"
+msgstr ""
+
+#. translators: %s: plugin brand name
+#: src/Admin/Views/MultisiteUi.php:169
+#, php-format
+msgid "对子站管理员隐藏%s菜单"
+msgstr ""
+
+#. translators: %s: plugin brand name
+#: src/Admin/Views/MultisiteUi.php:170
+msgid "对子站管理员隐藏文派叶子菜单"
+msgstr ""
+
+#: src/Admin/Views/MultisiteUi.php:172
+msgid "开启后子站管理员在子站后台将看不到本插件菜单；拥有网络管理权限的超级管理员仍可见。"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:39
 msgid "按域名屏蔽慢请求，并实时检测外部网址连接策略。"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:44
+#: src/Admin/Views/OutboundView.php:48
 msgid "拉取推荐清单"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:55
+#: src/Admin/Views/OutboundView.php:59
 msgid "自定义外链拦截表"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:64
+#: src/Admin/Views/OutboundView.php:68
 msgid "启用自定义外链拦截表"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:65
+#: src/Admin/Views/OutboundView.php:69
 msgid "阻断命中列表的外部慢速请求（最多 20 条）；系统必要更新与核心服务域名不受此影响。"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:70
+#: src/Admin/Views/OutboundView.php:74
 msgid "输入域名，例如 stats.wp.com"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:72
+#: src/Admin/Views/OutboundView.php:76
 msgid "精确匹配"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:73
+#: src/Admin/Views/OutboundView.php:77
 msgid "含子域名"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:75
+#: src/Admin/Views/OutboundView.php:79
 msgid "备注说明（可选）"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:78
+#: src/Admin/Views/OutboundView.php:82
 msgid "添加域名"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:89
+#: src/Admin/Views/OutboundView.php:93
 msgid "常见慢源快填："
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:90
+#: src/Admin/Views/OutboundView.php:94
 msgid "WP.com 统计连接"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:91
+#: src/Admin/Views/OutboundView.php:95
 msgid "WP.com 像素连接"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:92
+#: src/Admin/Views/OutboundView.php:96
 msgid "Jetpack 远程连接"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:102
+#: src/Admin/Views/OutboundView.php:106
 msgid "出站网址策略检测"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:108
+#: src/Admin/Views/OutboundView.php:112
 msgid "待检测网址"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:111
+#: src/Admin/Views/OutboundView.php:115
 msgid "检测策略"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:120
+#: src/Admin/Views/OutboundView.php:124
 msgid "示例网址："
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:131
+#: src/Admin/Views/OutboundView.php:135
 msgid "保护规则"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:141
-msgid "核心业务保护白名单"
-msgstr ""
-
-#: src/Admin/Views/OutboundView.php:142
-#: src/Admin/Views/OutboundView.php:146
-#: src/Admin/Views/OutboundView.php:150
-msgid "正在读取…"
-msgstr ""
-
-#: src/Admin/Views/OutboundView.php:145
-msgid "内置连接治理规则"
-msgstr ""
-
-#: src/Admin/Views/OutboundView.php:149
-msgid "已知后台慢源过滤"
-msgstr ""
-
-#: src/Admin/Views/OutboundView.php:160
+#: src/Admin/Views/OutboundView.php:151
 msgid "近期外部连接记录"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:161
+#: src/Admin/Views/OutboundView.php:152
 msgid "仅记录主机名与频次"
 msgstr ""
 
-#: src/Admin/Views/OutboundView.php:162
-msgid "正在读取近期记录…"
+#. translators: %d: ruleset version number
+#: src/Admin/Views/OutboundView.php:182
+#, php-format
+msgid "内置 v%d"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:66
+#. translators: %d: ruleset version number
+#: src/Admin/Views/OutboundView.php:183
+msgid "内置默认版"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:190
+#: src/Admin/Views/OutboundView.php:197
+msgid "已知后台慢源过滤"
+msgstr ""
+
+#. translators: %d: host count
+#: src/Admin/Views/OutboundView.php:191
+#, php-format
+msgid "%d 个常见慢源域名"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:198
+msgid "待云端签名规则下发"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:200
+msgid "暂无规则"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:206
+msgid "核心业务保护白名单"
+msgstr ""
+
+#. translators: %d: host count
+#: src/Admin/Views/OutboundView.php:207
+#, php-format
+msgid "%d 个核心业务域名"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:209
+msgid "始终放行"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:212
+msgid "内置连接治理规则"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:215
+msgid "已生效"
+msgstr ""
+
+#: src/Admin/Views/OutboundView.php:236
+msgid "近期没有触发记录的外部请求，产生外部连接时会自动汇总在此。"
+msgstr ""
+
+#. translators: %d: hit count
+#: src/Admin/Views/OutboundView.php:260
+#, php-format
+msgid "%d 次"
+msgstr ""
+
+#: src/Admin/Views/OverviewSuggestions.php:67
 msgid "冲突"
 msgstr ""
 
 #. translators: %s: conflicting plugin name
-#: src/Admin/Views/OverviewSuggestions.php:68
+#: src/Admin/Views/OverviewSuggestions.php:69
 #, php-format
 msgid "检测到「%s」同时启用，存在重复改写或失效节点冲突"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:70
+#: src/Admin/Views/OverviewSuggestions.php:71
 msgid "去排查"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:77
-#: src/Admin/Views/OverviewSuggestions.php:87
+#: src/Admin/Views/OverviewSuggestions.php:78
+#: src/Admin/Views/OverviewSuggestions.php:88
 msgid "待处理"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:79
+#: src/Admin/Views/OverviewSuggestions.php:80
 msgid "核心与插件国内更新镜像当前已关闭"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:81
-#: src/Admin/Views/OverviewSuggestions.php:91
-#: src/Admin/Views/OverviewSuggestions.php:101
-#: src/Admin/Views/OverviewSuggestions.php:142
+#: src/Admin/Views/OverviewSuggestions.php:82
+#: src/Admin/Views/OverviewSuggestions.php:92
+#: src/Admin/Views/OverviewSuggestions.php:102
+#: src/Admin/Views/OverviewSuggestions.php:143
 msgid "一键开启"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:89
+#: src/Admin/Views/OverviewSuggestions.php:90
 msgid "公共静态库与慢外链加速当前未启用"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:97
-#: src/Admin/Views/OverviewSuggestions.php:175
+#: src/Admin/Views/OverviewSuggestions.php:98
+#: src/Admin/Views/OverviewSuggestions.php:176
 msgid "建议"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:99
+#: src/Admin/Views/OverviewSuggestions.php:100
 msgid "WordPress 仪表盘默认慢速海外新闻源尚未替换"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:107
+#: src/Admin/Views/OverviewSuggestions.php:108
 msgid "待绑定"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:109
+#: src/Admin/Views/OverviewSuggestions.php:110
+msgid "尚未关联云端服务账号"
+msgstr ""
+
+#: src/Admin/Views/OverviewSuggestions.php:110
 msgid "尚未关联文派通行证"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:155
+#: src/Admin/Views/OverviewSuggestions.php:156
 msgid "去处理"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:165
+#: src/Admin/Views/OverviewSuggestions.php:166
 msgid "关闭"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:206
+#: src/Admin/Views/OverviewSuggestions.php:207
 msgid "版本"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:208
-#: src/Admin/Views/OverviewSuggestions.php:234
+#: src/Admin/Views/OverviewSuggestions.php:209
+#: src/Admin/Views/OverviewSuggestions.php:235
 msgid "公告"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:210
-#: src/Admin/Views/OverviewView.php:356
+#: src/Admin/Views/OverviewSuggestions.php:211
+#: src/Admin/Views/OverviewView.php:375
 msgid "茶馆"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:211
+#: src/Admin/Views/OverviewSuggestions.php:212
 msgid "官方"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:211
+#: src/Admin/Views/OverviewSuggestions.php:212
+#: src/Admin/Views/OverviewView.php:375
 msgid "动态"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:235
+#: src/Admin/Views/OverviewSuggestions.php:236
 msgid "当前没有新的站点维护通知"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:236
+#: src/Admin/Views/OverviewSuggestions.php:237
 msgid "后台已自动屏蔽慢速海外默认事件源"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:240
+#: src/Admin/Views/OverviewSuggestions.php:241
 msgid "社区"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:242
+#: src/Admin/Views/OverviewSuggestions.php:243
 msgid "文派茶馆 · WordPress 中文生态动态与版本维护公告"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:247
+#: src/Admin/Views/OverviewSuggestions.php:248
 msgid "状态"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:248
+#: src/Admin/Views/OverviewSuggestions.php:249
 msgid "已替换默认慢速英文活动源，定期在后台静默同步最新中文动态"
 msgstr ""
 
 #: src/Admin/Views/OverviewSuggestions.php:258
-msgid "高速动态小工具"
-msgstr ""
-
-#: src/Admin/Views/OverviewSuggestions.php:258
-msgid "已替换默认慢速海外新闻源"
-msgstr ""
-
-#: src/Admin/Views/OverviewSuggestions.php:261
 msgid "插件概览"
 msgstr ""
 
-#: src/Admin/Views/OverviewSuggestions.php:267
+#: src/Admin/Views/OverviewSuggestions.php:264
 msgid "订阅设置"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:75
+#: src/Admin/Views/OverviewSuggestions.php:276
+msgid "高速动态小工具"
+msgstr ""
+
+#: src/Admin/Views/OverviewSuggestions.php:276
+msgid "已替换默认慢速海外新闻源"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:80
 msgid "等待测速 · 自动回退"
 msgstr ""
 
 #. translators: %s: formatted check time
-#: src/Admin/Views/OverviewView.php:79
+#: src/Admin/Views/OverviewView.php:84
 #, php-format
 msgid "%s 更新 · 自动回退"
 msgstr ""
 
 #. translators: %s: site profile label
-#: src/Admin/Views/OverviewView.php:84
+#: src/Admin/Views/OverviewView.php:89
 #, php-format
 msgid "当前场景：%s · 安全恢复模式生效中"
 msgstr ""
 
 #. translators: 1: site profile label, 2: fallback channel count
-#: src/Admin/Views/OverviewView.php:86
+#: src/Admin/Views/OverviewView.php:91
 #, php-format
 msgid "当前场景：%1$s · %2$d 项通道自动回退"
 msgstr ""
 
 #. translators: 1: site profile label, 2: active core channel count
-#: src/Admin/Views/OverviewView.php:88
+#: src/Admin/Views/OverviewView.php:93
 #, php-format
 msgid "当前场景：%1$s · %2$d 项核心通道正常"
 msgstr ""
 
 #. translators: %s: site profile label
-#: src/Admin/Views/OverviewView.php:90
+#: src/Admin/Views/OverviewView.php:95
 #, php-format
 msgid "当前场景：%s · 当前使用默认直连"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:96
+#: src/Admin/Views/OverviewView.php:101
 msgid "调整设置"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:103
+#: src/Admin/Views/OverviewView.php:108
 msgid "立即测速"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:115
+#: src/Admin/Views/OverviewView.php:120
 msgid "通道详情"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:116
+#: src/Admin/Views/OverviewView.php:121
 msgid "收起通道"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:135
+#: src/Admin/Views/OverviewView.php:146
 msgid "恢复模式生效中，镜像与静态加速已暂停"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:136
+#: src/Admin/Views/OverviewView.php:147
 msgid "当前使用 WordPress 默认直连；排查完成后可在诊断页恢复。"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:155
+#: src/Admin/Views/OverviewView.php:166
 msgid "7 日加速请求"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:157
-#: src/Admin/Views/OverviewView.php:167
-#: src/Admin/Views/OverviewView.php:172
+#: src/Admin/Views/OverviewView.php:168
+#: src/Admin/Views/OverviewView.php:178
+#: src/Admin/Views/OverviewView.php:183
 msgid "次"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:160
+#: src/Admin/Views/OverviewView.php:171
 msgid "节点平均延迟"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:165
+#: src/Admin/Views/OverviewView.php:176
 msgid "头像加速次数"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:170
+#: src/Admin/Views/OverviewView.php:181
 msgid "已拦截慢外链"
 msgstr ""
 
 #. translators: %d: fallback channel count
-#: src/Admin/Views/OverviewView.php:177
+#: src/Admin/Views/OverviewView.php:188
 #, php-format
 msgid "%d 项通道发生自动回退，系统正定期自动复检"
 msgstr ""
 
 #. translators: %d: fallback channel count
-#: src/Admin/Views/OverviewView.php:178
+#: src/Admin/Views/OverviewView.php:189
 msgid "展开查看"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:191
+#: src/Admin/Views/OverviewView.php:202
 msgid "累计 0 次请求"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:206
+#: src/Admin/Views/OverviewView.php:217
 msgid "等待首批加速请求 · 产生访问后按日汇总"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:207
+#: src/Admin/Views/OverviewView.php:218
 msgid "按日汇总"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:213
-msgid "已关联文派通行证 · 额度自动同步"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:214
-msgid "扩展插件额度随站点绑定同步"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:218
-msgid "节点测速与服务额度切换"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:222
-msgid "测速"
+#: src/Admin/Views/OverviewView.php:224
+msgid "已关联云端账号 · 额度自动同步"
 msgstr ""
 
 #: src/Admin/Views/OverviewView.php:224
-#: src/Admin/Views/OverviewView.php:243
+msgid "已关联文派通行证 · 额度自动同步"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:225
+msgid "扩展插件额度随站点绑定同步"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:229
+msgid "节点测速与服务额度切换"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:233
+msgid "测速"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:235
+#: src/Admin/Views/OverviewView.php:254
 msgid "核心节点测速"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:226
-#: src/Admin/Views/OverviewView.php:288
+#: src/Admin/Views/OverviewView.php:237
+#: src/Admin/Views/OverviewView.php:299
 msgid "完整诊断"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:231
+#: src/Admin/Views/OverviewView.php:242
 msgid "额度"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:232
+#: src/Admin/Views/OverviewView.php:243
 msgid "服务用量额度"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:234
-#: src/Admin/Views/OverviewWidgets.php:198
+#: src/Admin/Views/OverviewView.php:245
+#: src/Admin/Views/OverviewWidgets.php:215
 msgid "服务目录"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:261
-#: src/Admin/Views/OverviewView.php:262
+#: src/Admin/Views/OverviewView.php:272
+#: src/Admin/Views/OverviewView.php:273
 msgid "免费"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:261
-#: src/Admin/Views/SettingsView.php:253
+#: src/Admin/Views/OverviewView.php:272
+#: src/Admin/Views/SettingsView.php:460
 msgid "国内镜像"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:262
-#: src/Admin/Views/ServiceCatalog.php:96
+#: src/Admin/Views/OverviewView.php:273
+#: src/Admin/Views/ServiceCatalog.php:101
 msgid "Cravatar 头像"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:262
+#: src/Admin/Views/OverviewView.php:273
 msgid "中国线路"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:263
+#: src/Admin/Views/OverviewView.php:274
 msgid "前后台加速"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:302
-msgid "管理订阅"
+#: src/Admin/Views/OverviewView.php:311
+msgid "公告动态"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:306
-msgid "运行记录与社区动态切换"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:310
-msgid "运行记录"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:312
-#: src/Admin/Views/OverviewView.php:326
-msgid "近期运行记录"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:316
+#: src/Admin/Views/OverviewView.php:311
 msgid "茶馆动态"
 msgstr ""
 
+#. translators: %s: white-label brand name
+#: src/Admin/Views/OverviewView.php:315
+#, php-format
+msgid "%s 动态"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:321
+msgid "管理订阅"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:325
+msgid "运行记录与公告动态切换"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:329
+msgid "运行记录"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:331
+#: src/Admin/Views/OverviewView.php:345
+msgid "近期运行记录"
+msgstr ""
+
 #. translators: %s: profile label
-#: src/Admin/Views/OverviewView.php:340
+#: src/Admin/Views/OverviewView.php:359
 #, php-format
 msgid "已按「%s」场景启用加速策略"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:358
+#: src/Admin/Views/OverviewView.php:377
+msgid "正在同步最新公告动态…"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:377
 msgid "正在同步文派茶馆动态…"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:392
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:141
+#: src/Admin/Views/OverviewView.php:415
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:146
 msgid "全部应用"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:400
-msgid "快捷入口"
+#: src/Admin/Views/OverviewView.php:422
+#: src/Admin/Views/ServicesView.php:143
+msgid "配套组件"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:404
-msgid "快捷应用与文派组件切换"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:408
-#: src/Admin/Views/OverviewView.php:410
-#: src/Admin/Views/OverviewView.php:430
-msgid "快捷应用"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:411
-#: src/Admin/Views/OverviewView.php:475
-msgid "文派数聚与轻便应用 · 维护工具已收纳至诊断页"
-msgstr ""
-
-#: src/Admin/Views/OverviewView.php:415
-#: src/Admin/Views/OverviewView.php:416
+#: src/Admin/Views/OverviewView.php:422
 msgid "文派组件"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:417
+#: src/Admin/Views/OverviewView.php:424
+msgid "快捷工具与扩展应用 · 维护工具已收纳至诊断页"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:425
+msgid "文派数聚与轻便应用 · 维护工具已收纳至诊断页"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:427
+msgid "快捷入口"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:431
+msgid "快捷应用与配套组件切换"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:431
+msgid "快捷应用与文派组件切换"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:435
+#: src/Admin/Views/OverviewView.php:437
+#: src/Admin/Views/OverviewView.php:457
+msgid "快捷应用"
+msgstr ""
+
+#: src/Admin/Views/OverviewView.php:444
 msgid "已安装直达组件设置 · 未安装点击提示安装"
 msgstr ""
 
-#: src/Admin/Views/OverviewView.php:474
+#: src/Admin/Views/OverviewView.php:501
 msgid "站点诊断与维护快捷入口"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:50
-msgid "文派开源国内源已接管"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:52
-msgid "萌芽加速前后台已启用"
-msgstr ""
-
 #: src/Admin/Views/OverviewWidgets.php:53
-msgid "萌芽加速仅后台已启用"
+msgid "国内自建加速源已接管"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:54
-msgid "萌芽加速仅前台已启用"
+#: src/Admin/Views/OverviewWidgets.php:56
+msgid "静态资源前后台已加速"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:57
+msgid "静态资源仅后台已加速"
 msgstr ""
 
 #: src/Admin/Views/OverviewWidgets.php:58
-msgid "初认头像国际节点已启用"
+msgid "静态资源仅前台已加速"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:59
-msgid "初认头像中国节点已启用"
+#: src/Admin/Views/OverviewWidgets.php:61
+msgid "萌芽加速前后台已启用"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:62
+msgid "萌芽加速仅后台已启用"
 msgstr ""
 
 #: src/Admin/Views/OverviewWidgets.php:63
-msgid "译笺翻译前后台语言已分离 · 已减噪"
+msgid "萌芽加速仅前台已启用"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:65
-msgid "译笺翻译前后台语言已分离"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:67
-msgid "后台通知与心跳已减噪"
+#: src/Admin/Views/OverviewWidgets.php:68
+msgid "公共头像国际节点已启用"
 msgstr ""
 
 #: src/Admin/Views/OverviewWidgets.php:69
-msgid "默认设置"
+msgid "公共头像中国节点已启用"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:74
-#: src/Diagnostics/HealthAudit.php:75
-#: src/Diagnostics/HealthAudit.php:87
-#: src/Diagnostics/HealthAudit.php:101
-msgid "WP.org 更新镜像"
+#: src/Admin/Views/OverviewWidgets.php:72
+msgid "初认头像国际节点已启用"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:75
+#: src/Admin/Views/OverviewWidgets.php:73
+msgid "初认头像中国节点已启用"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:78
+msgid "前后台语言已分离 · 已减噪"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:78
+msgid "译笺前后台语言已分离 · 已减噪"
+msgstr ""
+
 #: src/Admin/Views/OverviewWidgets.php:80
-#: src/Admin/Views/ServiceDetailView.php:131
-#: src/Admin/Views/SettingsView.php:253
-msgid "直连官方源"
+msgid "前后台语言已分离"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:75
-#: src/Admin/Views/OverviewWidgets.php:85
-#: src/Admin/Views/OverviewWidgets.php:97
-msgid "探测波动 · 已自动回退"
+#: src/Admin/Views/OverviewWidgets.php:80
+msgid "译笺前后台语言已分离"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:82
+msgid "后台通知与心跳已减噪"
 msgstr ""
 
 #: src/Admin/Views/OverviewWidgets.php:84
+msgid "默认设置"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:89
+#: src/Diagnostics/HealthAudit.php:80
+#: src/Diagnostics/HealthAudit.php:92
+#: src/Diagnostics/HealthAudit.php:106
+msgid "WP.org 更新镜像"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:90
+#: src/Admin/Views/OverviewWidgets.php:95
+#: src/Admin/Views/ServiceDetailView.php:137
+#: src/Admin/Views/SettingsView.php:460
+msgid "直连官方源"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:90
+#: src/Admin/Views/OverviewWidgets.php:100
+#: src/Admin/Views/OverviewWidgets.php:112
+msgid "探测波动 · 已自动回退"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:99
 msgid "公共静态资源"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:85
-#: src/Admin/Views/OverviewWidgets.php:90
+#: src/Admin/Views/OverviewWidgets.php:100
+#: src/Admin/Views/OverviewWidgets.php:105
 #: src/Admin/Views/ServicesViewRowsTrait.php:168
 msgid "未启用"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:94
+#: src/Admin/Views/OverviewWidgets.php:109
 msgid "系统内置头像"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:96
-msgid "文派头像协同接管"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:97
-#: src/Admin/Views/OverviewWidgets.php:107
-msgid "原始 Gravatar"
+#: src/Admin/Views/OverviewWidgets.php:111
+msgid "独立头像插件已接管"
 msgstr ""
 
 #: src/Admin/Views/OverviewWidgets.php:111
+msgid "初认头像加速源已接管"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:112
+#: src/Admin/Views/OverviewWidgets.php:122
+msgid "原始 Gravatar"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:126
 msgid "后台减噪与语言"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:133
+#: src/Admin/Views/OverviewWidgets.php:148
 msgid "已自动回退"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:176
+#: src/Admin/Views/OverviewWidgets.php:193
+msgid "公共静态资源加速"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:193
 msgid "adminCDN 静态资源加速"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:177
-msgid "基础免费额度生效中"
+#: src/Admin/Views/OverviewWidgets.php:194
+#: src/Admin/Views/OverviewWidgets.php:258
+msgid "免费额度生效中"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:179
+#: src/Admin/Views/OverviewWidgets.php:196
 msgid "超额自动切慢速通道或按需补充"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:180
+#: src/Admin/Views/OverviewWidgets.php:197
 msgid "查看说明"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:185
-msgid "文风中文字体分片服务"
+#: src/Admin/Views/OverviewWidgets.php:202
+msgid "网页字体分片服务"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:186
-msgid "按扩展插件同步"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:188
-msgid "启用文风字体后在此汇总消耗"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:189
-msgid "浏览目录"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:194
-msgid "文派心思 AI 接口服务"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:195
-msgid "按调用额度计量"
-msgstr ""
-
-#: src/Admin/Views/OverviewWidgets.php:197
-msgid "支持自有密钥或站点绑定额度"
+#: src/Admin/Views/OverviewWidgets.php:202
+#: src/Admin/Views/OverviewWidgets.php:254
+msgid "Windfonts 字体分片服务"
 msgstr ""
 
 #: src/Admin/Views/OverviewWidgets.php:203
+msgid "按扩展插件同步"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:205
+msgid "启用字体扩展后在此汇总消耗"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:205
+msgid "启用文风字体后在此汇总消耗"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:206
+msgid "浏览目录"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:211
+msgid "AI 接口服务"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:211
+#: src/Admin/Views/OverviewWidgets.php:255
+msgid "文派心思 AI 接口服务"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:212
+msgid "按调用额度计量"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:214
+msgid "支持自有密钥或站点绑定额度"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:220
+msgid "媒体与对象存储同步"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:220
 msgid "墨图图库与智储同步"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:204
+#: src/Admin/Views/OverviewWidgets.php:221
 msgid "当前不限额"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:208
+#: src/Admin/Views/OverviewWidgets.php:225
+msgid "公共头像与更新镜像"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:225
 msgid "Cravatar 头像与 WP.org 镜像"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:209
+#: src/Admin/Views/OverviewWidgets.php:226
 msgid "永久免费"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:289
+#: src/Admin/Views/OverviewWidgets.php:320
 msgid "站点运维团队"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:293
+#: src/Admin/Views/OverviewWidgets.php:324
 msgid "联系运维支持 ↗"
 msgstr ""
 
 #. translators: %s: agency brand name
-#: src/Admin/Views/OverviewWidgets.php:296
+#: src/Admin/Views/OverviewWidgets.php:327
 #, php-format
 msgid "%s · 专属服务"
 msgstr ""
 
 #. translators: %s: agency brand name
-#: src/Admin/Views/OverviewWidgets.php:297
+#: src/Admin/Views/OverviewWidgets.php:328
 msgid "技术支持与维护"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:298
+#: src/Admin/Views/OverviewWidgets.php:329
 msgid "专属服务"
 msgstr ""
 
 #. translators: %s: agency brand name
-#: src/Admin/Views/OverviewWidgets.php:301
+#: src/Admin/Views/OverviewWidgets.php:332
 #, php-format
 msgid "本站加速与日常维护由 %s 提供支持"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:304
+#: src/Admin/Views/OverviewWidgets.php:335
 msgid "日常核心更新、国内镜像加速与连通巡检均已配置就绪，如需续费、定制或运维协助可直接联系我们。"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:315
+#: src/Admin/Views/OverviewWidgets.php:346
 msgid "工作时间响应"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:315
+#: src/Admin/Views/OverviewWidgets.php:346
 msgid "专属支持"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:330
-#: src/Admin/Views/OverviewWidgets.php:340
-#: src/Admin/Views/OverviewWidgets.php:348
+#: src/Admin/Views/OverviewWidgets.php:368
+#: src/Admin/Views/OverviewWidgets.php:378
+#: src/Admin/Views/OverviewWidgets.php:386
 msgid "精选推荐"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:351
+#: src/Admin/Views/OverviewWidgets.php:389
 msgid "商业授权"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:352
+#: src/Admin/Views/OverviewWidgets.php:390
 msgid "建站代理商方案"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:353
+#: src/Admin/Views/OverviewWidgets.php:391
 msgid "面向客户交付站点？启用全套品牌白标"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:354
+#: src/Admin/Views/OverviewWidgets.php:392
 msgid "替换为你的团队名称与工单入口；本推荐位可改为你的主机续费或运维服务入口，也可在白标设置中关闭。"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:355
+#: src/Admin/Views/OverviewWidgets.php:393
 msgid "自有品牌交付"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:355
+#: src/Admin/Views/OverviewWidgets.php:393
 msgid "代理商自用推荐位"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:356
+#: src/Admin/Views/OverviewWidgets.php:394
 msgid "官方推荐 · 白标可自用"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:357
+#: src/Admin/Views/OverviewWidgets.php:395
 msgid "了解白标方案 →"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:361
+#: src/Admin/Views/OverviewWidgets.php:399
 msgid "生态加速"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:362
+#: src/Admin/Views/OverviewWidgets.php:400
 msgid "前端体验升级"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:363
+#: src/Admin/Views/OverviewWidgets.php:401
 msgid "文风商用中文字体 · 边缘动态分片加速"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:364
+#: src/Admin/Views/OverviewWidgets.php:402
 msgid "精选免版权顾虑中文网页字库，国内多线按需切片，首屏不阻塞。"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:365
+#: src/Admin/Views/OverviewWidgets.php:403
 msgid "免费商用字库"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:365
+#: src/Admin/Views/OverviewWidgets.php:403
 msgid "边缘动态分片"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:366
+#: src/Admin/Views/OverviewWidgets.php:404
 msgid "广告 · 云端可配"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:367
+#: src/Admin/Views/OverviewWidgets.php:405
 msgid "浏览生态目录 →"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:371
+#: src/Admin/Views/OverviewWidgets.php:409
 msgid "站点通行证"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:372
+#: src/Admin/Views/OverviewWidgets.php:410
 msgid "免费跨站协同"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:373
+#: src/Admin/Views/OverviewWidgets.php:411
 msgid "关联文派通行证，免费同步多插件初始额度"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:374
+#: src/Admin/Views/OverviewWidgets.php:412
 msgid "一站式同步静态资源加速、中文字体与 AI 扩展额度，并开启节点异常回退通知。"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:375
+#: src/Admin/Views/OverviewWidgets.php:413
 msgid "免费绑定"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:375
+#: src/Admin/Views/OverviewWidgets.php:413
 msgid "跨站额度同步"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:376
+#: src/Admin/Views/OverviewWidgets.php:414
 msgid "官方服务 · 免费开通"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgets.php:377
+#: src/Admin/Views/OverviewWidgets.php:415
 msgid "绑定站点"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:436
+#: src/Admin/Views/OverviewWidgets.php:440
+msgid "多站点配套"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:441
+#: src/Admin/Views/OverviewWidgets.php:463
+msgid "文派多站点"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:442
+msgid "升级现代化多站点统一仪表盘"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:443
+msgid "安装文派多站点仪表盘（WPMultisite Dashboard），在网络后台集中查看站点状态、批量管理插件与主题。"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:444
+msgid "网络总览"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:444
+msgid "批量管理"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:445
+msgid "多站点网络配套"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:446
+msgid "了解多站点仪表盘 ↗"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:458
+#: src/Admin/Views/OverviewWidgets.php:462
+msgid "多站管理"
+msgstr ""
+
+#. translators: %d: detected site count
+#: src/Admin/Views/OverviewWidgets.php:466
+#, php-format
+msgid "检测到名下已有 %d 个独立站点"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:469
+msgid "可通过文派多站点合并管理，或搭配文派小蜜蜂实现跨站集中巡检与批量维护。"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:470
+msgid "合并管理"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:470
+msgid "跨站运维"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:471
+msgid "多站运维建议"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:472
+msgid "了解文派多站点 ↗"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:484
+#: src/Admin/Views/OverviewWidgets.php:488
+msgid "站群方案"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:489
+msgid "薇晓朵站群"
+msgstr ""
+
+#. translators: %d: detected site count
+#: src/Admin/Views/OverviewWidgets.php:492
+#, php-format
+msgid "检测到名下已有 %d 个站点，可升级站群托管"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:495
+msgid "了解薇晓朵站群方案与建站机构 OEM 白标，面向多站托管与批量交付。"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:496
+msgid "站群托管"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:496
+msgid "OEM 白标"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:497
+msgid "站群托管建议"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:498
+msgid "了解薇晓朵站群 ↗"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgets.php:526
+msgid "不再提示"
 msgstr ""
 
 #: src/Admin/Views/OverviewWidgetsToolsTrait.php:37
@@ -2225,910 +3164,1003 @@ msgstr ""
 msgid "刷新缓存、清理瞬态、前台维护模式与脱敏环境快照"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:102
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:105
 msgid "adminCDN 外部慢资源与阻断排查工具"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:107
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:110
 msgid "数聚 API"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:109
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:113
 msgid "文派数聚开源静态镜像与 WordPress 开放数据接口"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:114
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:118
 msgid "中文沙箱"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:116
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:120
 msgid "浏览器内一键体验 WordPress 中文在线沙箱"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:121
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:125
 msgid "矢量图标"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:123
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:128
 msgid "墨图爱可免费开源矢量图标检索与 SVG 复制"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:144
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:149
+msgid "查看全部站点扩展应用与工具"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:149
 msgid "查看全部文派数聚轻便应用与云端小工具"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:170
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:177
+msgid "头像管理"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:177
 #: src/Admin/Views/ServicesViewRowsTrait.php:27
-#: src/Admin/Views/SettingsView.php:158
 msgid "文派头像"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:175
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:182
+msgid "中文字库"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:182
 msgid "文派字库"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:180
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:187
+#: src/Admin/Views/ServiceCatalog.php:148
+msgid "对象存储"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:187
 #: src/Admin/Views/ServicesViewRowsTrait.php:31
 msgid "文派智储"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:185
-#: src/Admin/Views/ServicesViewRowsTrait.php:28
-#: src/Admin/WhiteLabel.php:85
-#: src/Admin/WhiteLabel.php:136
-msgid "文派别名"
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:192
+msgid "别名转换"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:190
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:192
+#: src/Admin/Views/ServiceCatalog.php:344
+#: src/Admin/Views/ServicesViewRowsTrait.php:28
+#: src/Admin/WhiteLabel.php:102
+#: src/Admin/WhiteLabel.php:186
+msgid "文派素格"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:197
+msgid "智能助手"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:197
 #: src/Admin/Views/ServicesViewRowsTrait.php:32
 msgid "文派心思"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:195
-#: src/Admin/Views/SettingsView.php:156
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:202
+msgid "更新通道"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:202
 msgid "文派云桥"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:200
-#: src/Admin/Views/ServicesViewRowsTrait.php:29
-msgid "文派评论"
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:207
+msgid "评论审核"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:205
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:207
+#: src/Admin/Views/ServiceCatalog.php:345
+#: src/Admin/Views/ServicesViewRowsTrait.php:29
+msgid "文派品注"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:212
+msgid "简繁转换"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:212
 #: src/Admin/Views/ServicesViewRowsTrait.php:30
 msgid "文派译词"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:210
-#: src/Admin/Views/SettingsView.php:159
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:217
+msgid "图库素材"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:217
 msgid "墨图图库"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:215
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:222
+msgid "备案公示"
+msgstr ""
+
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:222
 msgid "文派备案"
 msgstr ""
 
 #. translators: %s: companion plugin full name
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:238
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:248
 #, php-format
 msgid "%s · 已启用，点击进入设置"
 msgstr ""
 
 #. translators: %s: companion plugin full name
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:250
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:261
 #, php-format
 msgid "%s · 已安装未启用，点击一键启用"
 msgstr ""
 
 #. translators: %s: companion plugin full name
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:256
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:267
 #, php-format
 msgid "启用%s"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:258
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:269
 #: src/Admin/Views/ServicesViewRowsTrait.php:206
 msgid "启用"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:259
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:291
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:310
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:270
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:304
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:324
 msgid "取消"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:261
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:293
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:312
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:272
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:306
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:326
 msgid "组件主页"
 msgstr ""
 
 #. translators: %s: companion plugin full name
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:271
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:283
 #, php-format
 msgid "%s · 已安装未启用"
 msgstr ""
 
 #. translators: %s: companion plugin full name
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:282
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:295
 #, php-format
 msgid "%s · 未安装，点击一键安装并启用"
 msgstr ""
 
 #. translators: %s: companion plugin full name
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:288
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:301
 #, php-format
 msgid "安装%s"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:290
-#: src/Admin/Views/ServiceDetailView.php:282
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:303
+#: src/Admin/Views/ServiceDetailView.php:294
 msgid "一键安装并启用"
 msgstr ""
 
 #. translators: %s: companion plugin full name
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:303
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:317
 #, php-format
 msgid "%s · 查看组件详情与获取方式"
 msgstr ""
 
-#: src/Admin/Views/OverviewWidgetsToolsTrait.php:309
+#: src/Admin/Views/OverviewWidgetsToolsTrait.php:323
 #: src/Admin/Views/ServicesViewRowsTrait.php:241
 msgid "查看详情"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:68
+#: src/Admin/Views/ServiceCatalog.php:72
 msgid "核心、主题、插件与中文语言包镜像 · WenPai.org"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:69
+#: src/Admin/Views/ServiceCatalog.php:73
 msgid "为 WordPress 核心、插件、主题更新与中文翻译包提供国内高速镜像及自动故障回退。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:70
+#: src/Admin/Views/ServiceCatalog.php:74
 msgid "文派云桥（WPBridge）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:75
+#: src/Admin/Views/ServiceCatalog.php:79
 msgid "在后台直接浏览与安装文派生态插件与主题目录，并管理商业版更新通道。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:76
+#: src/Admin/Views/ServiceCatalog.php:80
 msgid "生态目录浏览与自定义更新通道已由文派云桥（WPBridge）协同管理。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:81
+#: src/Admin/Views/ServiceCatalog.php:85
 msgid "公共前端库"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:83
+#: src/Admin/Views/ServiceCatalog.php:88
 msgid "Google Fonts、CDNJS、jsDelivr 与核心静态加速 · adminCDN"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:84
+#: src/Admin/Views/ServiceCatalog.php:89
 msgid "由萌芽加速（adminCDN）提供常用开源前端库与静态资源的国内分发加速。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:85
+#: src/Admin/Views/ServiceCatalog.php:90
 msgid "萌芽静态加速（WPStatic）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:90
+#: src/Admin/Views/ServiceCatalog.php:95
 msgid "按版本精细托管 WordPress 核心静态资源，并自定义公共库白名单规则。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:91
+#: src/Admin/Views/ServiceCatalog.php:96
 msgid "核心静态资源托管与公共库白名单策略已由萌芽静态加速（WPStatic）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:98
+#: src/Admin/Views/ServiceCatalog.php:104
 msgid "Gravatar 国内替代与全球双线分发 · Cravatar 默认头像"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:99
+#: src/Admin/Views/ServiceCatalog.php:105
 msgid "由 Cravatar 提供国内外双线头像加速，消除头像破图与跨海等待。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:100
+#: src/Admin/Views/ServiceCatalog.php:106
 msgid "文派头像（WPAvatar）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:105
+#: src/Admin/Views/ServiceCatalog.php:111
 msgid "开启用户本地上传头像、中文首字头像生成、默认矢量头像与本地缓存管理。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:106
+#: src/Admin/Views/ServiceCatalog.php:112
 msgid "本地头像上传、首字头像生成与缓存策略已由文派头像（WPAvatar）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:111
+#: src/Admin/Views/ServiceCatalog.php:117
 msgid "评论治理"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:113
+#: src/Admin/Views/ServiceCatalog.php:119
 msgid "评论审核工作流、常用回复模板与垃圾评论拦截 · WPComments"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:114
+#: src/Admin/Views/ServiceCatalog.php:120
 msgid "为站点评论区提供高效的审核流转、快捷回复模板与垃圾信息过滤。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:115
-msgid "文派评论（WPComments）"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:120
-msgid "提供常用回复短语、评论者身份标识与自动化垃圾评论拦截能力。"
-msgstr ""
-
 #: src/Admin/Views/ServiceCatalog.php:121
-msgid "评论审核与常用回复工作流已由文派评论（WPComments）接管。"
+msgid "文派品注（WPComments）"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:126
+msgid "提供常用回复短语、评论者身份标识与自动化垃圾评论拦截能力。"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:127
+msgid "评论审核与常用回复工作流已由文派品注（WPComments）接管。"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:132
 msgid "AI 智能与 GEO"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:128
+#: src/Admin/Views/ServiceCatalog.php:135
 msgid "多模型 AI 网关路由、写作辅助与生成式搜索优化 · WPMind"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:129
+#: src/Admin/Views/ServiceCatalog.php:136
 msgid "统一接入国内外主流大模型接口，提供故障自动切换与生成式引擎优化（GEO）。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:130
+#: src/Admin/Views/ServiceCatalog.php:137
 msgid "文派心思（WPMind）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:135
+#: src/Admin/Views/ServiceCatalog.php:142
 msgid "统一管理 DeepSeek、通义千问、OpenAI 等多服务商路由，内置 llms.txt 生成与内容辅助。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:136
+#: src/Admin/Views/ServiceCatalog.php:143
 msgid "多模型 AI 网关与 GEO 生成式搜索优化已由文派心思（WPMind）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:141
-msgid "对象存储"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:143
+#: src/Admin/Views/ServiceCatalog.php:150
 msgid "媒体库附件自动同步至存储桶与自定义 CDN · WPSSS"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:144
+#: src/Admin/Views/ServiceCatalog.php:151
 msgid "将本站上传的图片与媒体文件自动同步至阿里云 OSS、腾讯云 COS、华为云 OBS 或 S3 兼容存储桶。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:145
+#: src/Admin/Views/ServiceCatalog.php:152
 msgid "文派智储（WPSSS）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:150
+#: src/Admin/Views/ServiceCatalog.php:157
 msgid "连接主流云厂商存储桶与自定义加速域名，支持历史媒体补传与连接自检。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:151
+#: src/Admin/Views/ServiceCatalog.php:158
 msgid "媒体文件同步至存储桶与自定义加速域名已由文派智储（WPSSS）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:156
+#: src/Admin/Views/ServiceCatalog.php:163
 msgid "政策合规"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:158
+#: src/Admin/Views/ServiceCatalog.php:165
 msgid "工信部 ICP 备案号与公安联网备案规范展示 · WPICP"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:159
+#: src/Admin/Views/ServiceCatalog.php:166
 msgid "在中国大陆运营站点页脚规范展示 ICP 备案号、公安网安备案号与经营许可信息。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:160
+#: src/Admin/Views/ServiceCatalog.php:167
 msgid "文派备案（WPICP）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:165
+#: src/Admin/Views/ServiceCatalog.php:172
 msgid "在站点页脚规范输出工信部 ICP 备案、公安联网备案标识及增值电信许可证信息。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:166
+#: src/Admin/Views/ServiceCatalog.php:173
 msgid "前台页脚备案标识与合规公示已由文派备案（WPICP）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:171
+#: src/Admin/Views/ServiceCatalog.php:178
 msgid "中文字体"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:173
-msgid "云端 WOFF2 中文动态子集字体库与古腾堡集成 · Windfonts"
+#: src/Admin/Views/ServiceCatalog.php:181
+msgid "Google Fonts 加速与云端 WOFF2 中文动态子集字体库 · Windfonts"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:174
-msgid "通过文风字体（Windfonts）按需加载轻量中文子集切片，兼顾中文排版品质与首屏速度。"
+#: src/Admin/Views/ServiceCatalog.php:182
+msgid "通过文风字体（Windfonts）自动加速主题与插件中的 Google Fonts 链接，并按需加载轻量中文 WOFF2 动态子集切片。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:175
+#: src/Admin/Views/ServiceCatalog.php:183
 msgid "文派字库（WPFonts）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:180
-msgid "检索免费商用中文字体，接入区块编辑器字体库并按标题、正文精细指定字族。"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:181
-msgid "中文字库选择、区块字体库与样式绑定已由文派字库（WPFonts）接管。"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:186
-msgid "图标与图库"
-msgstr ""
-
 #: src/Admin/Views/ServiceCatalog.php:188
-msgid "墨图爱可矢量图标与免版权高清图片库 · WPPhoto"
+msgid "自动替换主题与插件中的 Google Fonts 链接为国内加速节点，并提供免费商用中文字体库与古腾堡集成。"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:189
+msgid "Google Fonts 国内镜像加速、中文字库与古腾堡字体库已由文派字库（WPFonts）接管。"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:194
+msgid "图标与图库"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:197
+msgid "墨图爱可矢量图标与免版权高清图片库 · WPPhoto"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:198
 msgid "集成墨图云集（MotuCloud）开源矢量图标与免版权图库，由墨图图库插件统一承载。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:190
+#: src/Admin/Views/ServiceCatalog.php:199
 msgid "墨图图库（WPPhoto）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:195
+#: src/Admin/Views/ServiceCatalog.php:204
 msgid "在区块编辑器与媒体库内直接检索、插入墨图爱可 SVG 图标与免版权高清配图。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:196
+#: src/Admin/Views/ServiceCatalog.php:205
 msgid "编辑器矢量图标选择与免版权图片检索已由墨图图库（WPPhoto）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:201
+#: src/Admin/Views/ServiceCatalog.php:210
 msgid "中文体验优化"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:203
+#: src/Admin/Views/ServiceCatalog.php:212
 msgid "中文标题自动转拼音或英文固定链接别名 · WPSlug"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:204
+#: src/Admin/Views/ServiceCatalog.php:213
 msgid "自动将文章、分类法与上传媒体的中文名称转换为干净的拼音或英文别名。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:205
-msgid "文派别名（WPSlug）"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:210
-msgid "支持本地拼音、多语种翻译与音译别名生成，内置历史文章批量转换与自定义词表。"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:211
-msgid "中文标题转别名与上传文件名规范化已由文派别名（WPSlug）接管。"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:216
-msgid "中文简繁转换"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:218
-msgid "大陆、港澳台及海外华人多地区简繁词汇转换 · WPCC"
+#: src/Admin/Views/ServiceCatalog.php:214
+msgid "文派素格（WPSlug）"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:219
-msgid "面向跨地区华语访客提供准确的中文简繁转换、地域词汇适配与搜索引擎多地区标记。"
+msgid "支持本地拼音、多语种翻译与音译别名生成，内置历史文章批量转换与自定义词表。"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:220
-msgid "文派译词（WPCC）"
+msgid "中文标题转别名与上传文件名规范化已由文派素格（WPSlug）接管。"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:225
-msgid "基于专业词汇表支持 6 种中文地区变体实时转换、访客语言自动识别与 hreflang 标记。"
+msgid "中文简繁转换"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:226
-msgid "前台多地区中文简繁转换与词汇适配已由文派译词（WPCC）接管。"
+#: src/Admin/Views/ServiceCatalog.php:228
+msgid "大陆、港澳台及海外华人多地区简繁词汇转换 · WPCC"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:231
-msgid "可视化页面编辑"
+#: src/Admin/Views/ServiceCatalog.php:229
+msgid "面向跨地区华语访客提供准确的中文简繁转换、地域词汇适配与搜索引擎多地区标记。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:233
-msgid "AI 原生可视化 HTML 页面编辑与整页模板库 · Bisheng"
-msgstr ""
-
-#: src/Admin/Views/ServiceCatalog.php:234
-msgid "提供前台实景编辑、站点品牌样式同步、便携页面包与外部智能体协同接口。"
+#: src/Admin/Views/ServiceCatalog.php:230
+msgid "文派译词（WPCC）"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:235
-msgid "笔笙编辑器（Bisheng）"
+msgid "基于专业词汇表支持 6 种中文地区变体实时转换、访客语言自动识别与 hreflang 标记。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:240
-msgid "在前台直接编辑 HTML 页面与区段、套用整页模板，并与文派心思、文派字库协同。"
+#: src/Admin/Views/ServiceCatalog.php:236
+msgid "前台多地区中文简繁转换与词汇适配已由文派译词（WPCC）接管。"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:241
-msgid "前台实景 HTML 页面编辑与站点品牌样式已由笔笙编辑器（Bisheng）接管。"
+msgid "可视化页面编辑"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:244
+msgid "AI 原生可视化 HTML 页面编辑与整页模板库 · Bisheng"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:245
+msgid "提供前台实景编辑、站点品牌样式同步、便携页面包与外部智能体协同接口。"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:246
+msgid "笔笙编辑器（Bisheng）"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:251
+msgid "在前台直接编辑 HTML 页面与区段、套用整页模板，并与文派心思、文派字库协同。"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:252
+msgid "前台实景 HTML 页面编辑与站点品牌样式已由笔笙编辑器（Bisheng）接管。"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:257
 msgid "知识库与文档"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:248
+#: src/Admin/Views/ServiceCatalog.php:259
 msgid "站点知识库、帮助中心与多级文档目录 · WPDocs"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:249
+#: src/Admin/Views/ServiceCatalog.php:260
 msgid "为产品官网和团队站点构建结构化文档中心、全文检索与版本导航。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:250
+#: src/Admin/Views/ServiceCatalog.php:261
 msgid "文派文档（WPDocs）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:255
+#: src/Admin/Views/ServiceCatalog.php:266
 msgid "内置多级文档目录、目录大纲与 Markdown 导入，开箱搭建中文帮助中心。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:256
+#: src/Admin/Views/ServiceCatalog.php:267
 msgid "站点帮助中心与知识库文档目录已由文派文档（WPDocs）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:261
+#: src/Admin/Views/ServiceCatalog.php:272
 msgid "多站点托管运维"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:263
+#: src/Admin/Views/ServiceCatalog.php:275
 msgid "多站批量巡检、安全更新与远程运维连接器 · WPBee"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:264
+#: src/Admin/Views/ServiceCatalog.php:276
 msgid "连接文派小蜜蜂控制台，集中查看多站点健康状态、安全巡检与批量维护任务。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:265
+#: src/Admin/Views/ServiceCatalog.php:277
 msgid "文派小蜜蜂（WPBee）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:270
+#: src/Admin/Views/ServiceCatalog.php:282
 msgid "面向代理商与多站站长，集中纳管插件更新、运行状态与告警通知。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:271
+#: src/Admin/Views/ServiceCatalog.php:283
 msgid "多站点集中托管与远程运维通道已由文派小蜜蜂（WPBee）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:276
+#: src/Admin/Views/ServiceCatalog.php:288
 msgid "人机验证防护"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:278
+#: src/Admin/Views/ServiceCatalog.php:290
 msgid "登录、评论与表单多源人机验证聚合盾 · WPCaptcha"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:279
+#: src/Admin/Views/ServiceCatalog.php:291
 msgid "支持国内外主流无感验证与本地图形验证码，拦截暴力破解与垃圾提交。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:280
+#: src/Admin/Views/ServiceCatalog.php:292
 msgid "文派验证（WPCaptcha）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:285
+#: src/Admin/Views/ServiceCatalog.php:297
 msgid "统一接入 Turnstile、极验、腾讯云与本地验证码，按场景保护登录、注册和表单。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:286
+#: src/Admin/Views/ServiceCatalog.php:298
 msgid "站点登录与表单人机验证防护已由文派验证（WPCaptcha）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:291
+#: src/Admin/Views/ServiceCatalog.php:303
 msgid "中文农历与节气"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:293
+#: src/Admin/Views/ServiceCatalog.php:305
 msgid "农历日期、二十四节气与中文传统节日展示 · WPDate"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:294
+#: src/Admin/Views/ServiceCatalog.php:306
 msgid "为中文站点提供准确的农历换算、传统节气日历与本土化日期格式。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:295
+#: src/Admin/Views/ServiceCatalog.php:307
 msgid "文派日历（WPDate）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:300
+#: src/Admin/Views/ServiceCatalog.php:312
 msgid "提供古腾堡日历区块与简码，在文章、活动页或侧边栏展示中文农历与节气。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:301
+#: src/Admin/Views/ServiceCatalog.php:313
 msgid "中文农历、节气与日程显示已由文派日历（WPDate）接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:306
+#: src/Admin/Views/ServiceCatalog.php:318
 msgid "中文地图名片"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:308
+#: src/Admin/Views/ServiceCatalog.php:320
 msgid "高德、腾讯与百度地图轻量嵌入与门店标注 · WPMaps"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:309
+#: src/Admin/Views/ServiceCatalog.php:321
 msgid "替代海外 Google Maps，快速在联系页与门店页嵌入合规国内地图与导航入口。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:310
+#: src/Admin/Views/ServiceCatalog.php:322
 msgid "文派地图（WPMaps）"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:315
+#: src/Admin/Views/ServiceCatalog.php:327
 msgid "支持多点门店标记、自定义主题色与一键唤起高德或腾讯地图导航。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:316
+#: src/Admin/Views/ServiceCatalog.php:328
 msgid "国内地图嵌入与门店位置名片已由文派地图（WPMaps）接管。"
 msgstr ""
 
 #. translators: %s: companion plugin display name
-#: src/Admin/Views/ServiceCatalog.php:361
+#: src/Admin/Views/ServiceCatalog.php:381
 #, php-format
 msgid "已由%s协同接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceCatalog.php:395
+#: src/Admin/Views/ServiceCatalog.php:418
 msgid "已由对应文派独立插件协同接管。"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:50
-#: src/Admin/Views/ServiceDetailView.php:181
+#: src/Admin/Views/ServiceCatalog.php:442
+#: src/Admin/Views/SettingsView.php:300
+#: src/Diagnostics/HealthAudit.php:157
+msgid "公共头像加速"
+msgstr ""
+
+#: src/Admin/Views/ServiceCatalog.php:453
+msgid "模块"
+msgstr ""
+
+#: src/Admin/Views/ServiceDetailView.php:54
+#: src/Admin/Views/ServiceDetailView.php:187
 msgid "保存此项设置"
 msgstr ""
 
 #. translators: %s: companion plugin name
-#: src/Admin/Views/ServiceDetailView.php:77
+#: src/Admin/Views/ServiceDetailView.php:81
 #, php-format
 msgid "当前能力已由%s协同接管，下方基础线路配置仅在停用该独立插件后回退生效。"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:80
-#: src/Admin/Views/ServicesView.php:222
-#: src/Admin/Views/ServicesViewRowsTrait.php:190
-#: src/Admin/Views/SettingsView.php:127
-msgid "打开设置"
-msgstr ""
-
-#: src/Admin/Views/ServiceDetailView.php:106
+#: src/Admin/Views/ServiceDetailView.php:110
 msgid "通道参数"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:115
-#: src/Admin/Views/SettingsView.php:204
+#: src/Admin/Views/ServiceDetailView.php:119
+#: src/Admin/Views/SettingsView.php:371
 msgid "WordPress.org 下载源"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:116
+#: src/Admin/Views/ServiceDetailView.php:120
 msgid "控制核心、插件、主题与中文翻译包的下载方式；国内镜像不可达时自动切换至官方源。"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:118
-#: src/Admin/Views/SettingsView.php:207
+#: src/Admin/Views/ServiceDetailView.php:122
+#: src/Admin/Views/SettingsView.php:374
+msgid "国内自建加速镜像（异常自动回退）"
+msgstr ""
+
+#: src/Admin/Views/ServiceDetailView.php:122
+#: src/Admin/Views/SettingsView.php:374
 msgid "国内 WenPai.org 自建加速镜像（异常自动回退）"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:119
-#: src/Admin/Views/ServicesView.php:77
-#: src/Admin/Views/SettingsView.php:208
+#: src/Admin/Views/ServiceDetailView.php:123
+#: src/Admin/Views/ServicesView.php:83
+#: src/Admin/Views/SettingsView.php:375
 msgid "直连 WordPress.org 官方源"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:128
+#: src/Admin/Views/ServiceDetailView.php:132
 msgid "中文语言包下载与翻译更新"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:129
+#: src/Admin/Views/ServiceDetailView.php:134
+msgid "安装或升级核心、插件与主题时，自动从国内加速镜像同步简体中文语言包。"
+msgstr ""
+
+#: src/Admin/Views/ServiceDetailView.php:135
 msgid "安装或升级核心、插件与主题时，自动从文派国内镜像同步简体中文语言包。"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:140
+#: src/Admin/Views/ServiceDetailView.php:146
 msgid "后台插件与主题商店预览图加速"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:141
+#: src/Admin/Views/ServiceDetailView.php:147
 msgid "后台在线浏览插件图标、横幅与主题截图时自动走国内静态镜像。"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:151
+#: src/Admin/Views/ServiceDetailView.php:157
+#: src/Admin/Views/SettingsView.php:401
+msgid "公共头像加速线路"
+msgstr ""
+
+#: src/Admin/Views/ServiceDetailView.php:157
 msgid "Cravatar 头像加速线路"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:152
+#: src/Admin/Views/ServiceDetailView.php:158
 msgid "按访客分布选择中国线路或国际线路，关闭后恢复请求原始 Gravatar。"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:154
-#: src/Admin/Views/ServicesView.php:72
-#: src/Admin/Views/SettingsView.php:231
+#: src/Admin/Views/ServiceDetailView.php:160
+#: src/Admin/Views/ServicesView.php:77
+#: src/Admin/Views/SettingsView.php:404
+msgid "国内加速线路"
+msgstr ""
+
+#: src/Admin/Views/ServiceDetailView.php:160
+#: src/Admin/Views/ServicesView.php:77
+#: src/Admin/Views/SettingsView.php:404
 msgid "Cravatar 中国线路"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:155
-#: src/Admin/Views/ServicesView.php:73
-#: src/Admin/Views/SettingsView.php:232
+#: src/Admin/Views/ServiceDetailView.php:161
+#: src/Admin/Views/ServicesView.php:78
+#: src/Admin/Views/SettingsView.php:405
+msgid "国际加速线路"
+msgstr ""
+
+#: src/Admin/Views/ServiceDetailView.php:161
+#: src/Admin/Views/ServicesView.php:78
+#: src/Admin/Views/SettingsView.php:405
 msgid "Cravatar 国际线路"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:156
-#: src/Admin/Views/SettingsView.php:233
+#: src/Admin/Views/ServiceDetailView.php:162
+#: src/Admin/Views/SettingsView.php:406
 msgid "未开启（使用原始 Gravatar）"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:164
-#: src/Admin/Views/SettingsView.php:215
+#: src/Admin/Views/ServiceDetailView.php:170
+#: src/Admin/Views/SettingsView.php:385
 msgid "公共前端库生效范围"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:165
+#: src/Admin/Views/ServiceDetailView.php:171
 msgid "加速 Google Fonts、Google AJAX、CDNJS、jsDelivr 与 Emoji 静态文件。"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:167
+#: src/Admin/Views/ServiceDetailView.php:173
 msgid "后台与前台同时加速（国内站推荐）"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:168
+#: src/Admin/Views/ServiceDetailView.php:174
 msgid "仅后台加速（跨境站推荐）"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:169
-#: src/Admin/Views/ServicesView.php:68
-#: src/Admin/Views/SettingsView.php:220
+#: src/Admin/Views/ServiceDetailView.php:175
+#: src/Admin/Views/ServicesView.php:73
+#: src/Admin/Views/SettingsView.php:390
 msgid "仅前台加速"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:195
+#: src/Admin/Views/ServiceDetailView.php:201
 msgid "进阶能力与独立插件协同"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:195
+#: src/Admin/Views/ServiceDetailView.php:201
 msgid "独立插件协同"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:211
+#: src/Admin/Views/ServiceDetailView.php:219
 msgid "打开插件设置"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:220
+#: src/Admin/Views/ServiceDetailView.php:229
 msgid "已安装并接管"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:238
+#: src/Admin/Views/ServiceDetailView.php:247
 msgid "启用插件"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:250
+#: src/Admin/Views/ServiceDetailView.php:259
 msgid "插件列表"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:263
+#: src/Admin/Views/ServiceDetailView.php:273
 msgid "已安装未启用"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:273
+#: src/Admin/Views/ServiceDetailView.php:284
 msgid "查看插件页"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:299
-#: src/Admin/Views/ServiceDetailView.php:337
-#: src/Admin/Views/ServicesViewRowsTrait.php:174
-msgid "未安装"
-msgstr ""
-
-#: src/Admin/Views/ServiceDetailView.php:314
+#: src/Admin/Views/ServiceDetailView.php:327
 msgid "上传安装包"
 msgstr ""
 
-#: src/Admin/Views/ServiceDetailView.php:323
+#: src/Admin/Views/ServiceDetailView.php:337
 msgid "官网获取"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:66
-#: src/Admin/Views/SettingsView.php:218
-#: src/Admin/Views/SettingsView.php:243
+#: src/Admin/Views/ServicesView.php:71
+#: src/Admin/Views/SettingsView.php:388
+#: src/Admin/Views/SettingsView.php:419
 msgid "后台与前台同时加速"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:67
-#: src/Admin/Views/SettingsView.php:219
-#: src/Admin/Views/SettingsView.php:244
+#: src/Admin/Views/ServicesView.php:72
+#: src/Admin/Views/SettingsView.php:389
+#: src/Admin/Views/SettingsView.php:420
 msgid "仅后台加速"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:74
+#: src/Admin/Views/ServicesView.php:79
 msgid "未开启（原始 Gravatar）"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:77
+#: src/Admin/Views/ServicesView.php:84
+msgid "国内加速镜像 · 异常自动回退"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:84
 msgid "WenPai.org 镜像 · 异常自动回退"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:80
+#: src/Admin/Views/ServicesView.php:87
 msgid "心跳降频或外部源屏蔽已生效"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:80
+#: src/Admin/Views/ServicesView.php:87
 msgid "保持 WordPress 默认行为"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:120
+#: src/Admin/Views/ServicesView.php:138
 msgid "服务分区"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:130
+#: src/Admin/Views/ServicesView.php:148
 msgid "生态伙伴"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:135
+#: src/Admin/Views/ServicesView.php:153
 msgid "场景装机包"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:140
+#: src/Admin/Views/ServicesView.php:158
 msgid "轻便应用"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:154
-msgid "生态伙伴插件"
-msgstr ""
-
-#: src/Admin/Views/ServicesView.php:190
+#: src/Admin/Views/ServicesView.php:205
 #: src/Admin/Views/ServicesViewRowsTrait.php:162
-#: src/Diagnostics/HealthAudit.php:159
+#: src/Diagnostics/HealthAudit.php:165
 msgid "已接管"
 msgstr ""
 
 #. translators: %s: companion plugin short name
-#: src/Admin/Views/ServicesView.php:200
-#: src/Admin/Views/SettingsView.php:122
+#: src/Admin/Views/ServicesView.php:215
+#: src/Admin/Views/SettingsView.php:183
 #, php-format
 msgid "已由%s接管"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:201
+#: src/Admin/Views/ServicesView.php:216
 msgid "已由独立插件接管"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:217
-msgid "管理"
-msgstr ""
-
-#: src/Admin/Views/ServicesView.php:280
+#: src/Admin/Views/ServicesView.php:309
 msgid "已安装待启用的生态插件"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:281
+#: src/Admin/Views/ServicesView.php:310
 msgid "文派生态目录"
 msgstr ""
 
 #. translators: %s: site scene label
-#: src/Admin/Views/ServicesView.php:284
+#: src/Admin/Views/ServicesView.php:313
 #, php-format
 msgid "适合「%s」场景"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:294
+#: src/Admin/Views/ServicesView.php:323
 msgid "全部"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:295
+#: src/Admin/Views/ServicesView.php:324
 msgid "AI 与出海"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:296
+#: src/Admin/Views/ServicesView.php:325
 msgid "媒体与设计"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:297
+#: src/Admin/Views/ServicesView.php:326
 msgid "中文体验"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:298
+#: src/Admin/Views/ServicesView.php:327
 msgid "合规与运维"
 msgstr ""
 
 #. translators: %d: count of hidden extensions
-#: src/Admin/Views/ServicesView.php:334
+#: src/Admin/Views/ServicesView.php:363
 #, php-format
 msgid "浏览更多文派生态插件（%d 款）"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:360
+#: src/Admin/Views/ServicesView.php:389
 msgid "文派数聚轻便应用"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:370
+#: src/Admin/Views/ServicesView.php:399
 msgid "基于文派数聚静态安全规则，在本地离线核验 PHP 生命周期、WordPress 核心文件完整性与常见依赖漏洞，无需上传站点清单。"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:371
+#: src/Admin/Views/ServicesView.php:400
 msgid "本地离线"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:373
+#: src/Admin/Views/ServicesView.php:402
 msgid "立即自检"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:380
+#: src/Admin/Views/ServicesView.php:410
 msgid "adminCDN 外链体检"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:381
+#: src/Admin/Views/ServicesView.php:411
 msgid "检测任意网页中的海外慢资源、失联脚本与字体外链，并给出国内镜像替代建议。"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:382
-#: src/Admin/Views/ServicesView.php:393
-#: src/Admin/Views/ServicesView.php:404
-#: src/Admin/Views/ServicesView.php:415
-msgid "免费公开"
-msgstr ""
-
-#: src/Admin/Views/ServicesView.php:384
+#: src/Admin/Views/ServicesView.php:414
 msgid "打开工具"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:391
+#: src/Admin/Views/ServicesView.php:422
 msgid "文派数聚开放数据"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:392
+#: src/Admin/Views/ServicesView.php:423
 msgid "提供 WordPress 版本、中文语言包、PHP 生命周期与安全摘要等公开静态数据接口。"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:395
+#: src/Admin/Views/ServicesView.php:426
 msgid "访问数聚"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:402
+#: src/Admin/Views/ServicesView.php:433
 msgid "WordPress 中文在线沙箱"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:403
+#: src/Admin/Views/ServicesView.php:434
 msgid "在浏览器内一键启动隔离的 WordPress 测试站点，用于零风险试用主题与插件。"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:406
+#: src/Admin/Views/ServicesView.php:437
 msgid "打开沙箱"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:413
+#: src/Admin/Views/ServicesView.php:445
 msgid "墨图爱可矢量图标库"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:414
+#: src/Admin/Views/ServicesView.php:446
 msgid "免费检索开源 SVG 矢量图标，支持一键复制代码或按品牌配色导出。"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:417
+#: src/Admin/Views/ServicesView.php:449
 msgid "浏览图标"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:454
+#: src/Admin/Views/ServicesView.php:490
 msgid "云端轻便工具箱"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:458
+#: src/Admin/Views/ServicesView.php:494
 msgid "打开通行证"
 msgstr ""
 
-#: src/Admin/Views/ServicesView.php:475
+#: src/Admin/Views/ServicesView.php:511
 msgid "商业扩展授权与更新源已独立至顶栏「通行证」页管理"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:534
+msgid "菲邮 SMTP（feiMail）"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:535
+msgid "稳定事务邮件与 SMTP 通道配置，解决注册、找回密码与订单邮件丢信。"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:543
+msgid "赛博论坛（Cyberforums）"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:544
+msgid "高级连接器让 WordPress 与 Discourse 社区同步、话题嵌入与身份桥接。"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:561
+msgid "生态伙伴插件"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:570
+msgid "当前站点未安装生态伙伴插件。"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:582
+#: src/Admin/Views/WizardView.php:203
+msgid "已启用"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:595
+msgid "已安装"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:600
+msgid "前往启用"
+msgstr ""
+
+#: src/Admin/Views/ServicesView.php:615
+msgid "了解 ↗"
 msgstr ""
 
 #: src/Admin/Views/ServicesViewRowsTrait.php:48
@@ -3186,588 +4218,1121 @@ msgstr ""
 msgid "详情"
 msgstr ""
 
-#: src/Admin/Views/ServicesViewRowsTrait.php:227
-msgid "一键安装"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:44
+#: src/Admin/Views/SettingsView.php:70
 msgid "当前站点继承网络设置，仅支持查看。"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:46
+#: src/Admin/Views/SettingsView.php:72
+msgid "当前处于 Agent 托管软锁定状态，如需手动调整请先点击下方临时解锁。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:74
 msgid "设置子站默认加速策略与覆盖权限。"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:47
+#: src/Admin/Views/SettingsView.php:75
 msgid "常用开关即时生效；切换场景或高级参数后点击右上角保存。"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:54
+#: src/Admin/Views/SettingsView.php:82
 msgid "配置向导"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:77
+#: src/Admin/Views/SettingsView.php:110
 msgid "当前加速策略由网络管理员统一配置；如需单独调整，请在网络后台开启「允许子站覆盖」。"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:106
+#: src/Admin/Views/SettingsView.php:157
+msgid "已按所选场景联动预览，点击右上角「保存设置」生效。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:164
 msgid "应用当前场景推荐"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:138
+#: src/Admin/Views/SettingsView.php:181
+msgid "已加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:202
 msgid "核心加速"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:157
-msgid "萌芽静态加速"
+#: src/Admin/Views/SettingsView.php:218
+msgid "仅后台"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:163
-msgid "WordPress.org 镜像与中文语言包"
+#: src/Admin/Views/SettingsView.php:245
+msgid "云桥"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:165
-msgid "生态插件目录与更新通道已由文派云桥接管；下方折叠高级区仅保留停用独立插件后的回退配置。"
+#: src/Admin/Views/SettingsView.php:246
+msgid "萌芽"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:166
-msgid "加速核心、插件、主题更新与简体中文语言包，异常自动回退官方源。"
+#: src/Admin/Views/SettingsView.php:247
+msgid "文风"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:173
-msgid "公共前端库加速（adminCDN）"
+#: src/Admin/Views/SettingsView.php:248
+msgid "初认"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:175
-msgid "静态库托管与白名单规则已由萌芽静态加速接管；下方折叠高级区仅作停用后的回退配置。"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:176
-msgid "加速 Google Fonts、CDNJS、jsDelivr 与 Emoji 静态资源。"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:183
-msgid "Cravatar 公共头像加速"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:185
-msgid "头像源切换、首字头像与本地缓存已由文派头像接管；下方折叠高级区仅作停用后的回退配置。"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:186
-msgid "替代 Gravatar，提升评论区与后台头像加载速度。"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:193
-msgid "图标与免版权图库镜像"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:195
-msgid "矢量图标与免版权配图检索已由墨图图库接管；下方折叠高级区仅作停用后的回退配置。"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:196
-msgid "加速编辑器矢量图标与免版权图库检索接口。"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:216
-msgid "跨境站建议选「仅后台」，避免改写海外访客前台资源。"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:228
-msgid "Cravatar 头像线路"
-msgstr ""
-
-#: src/Admin/Views/SettingsView.php:240
-msgid "图标与图库镜像范围"
+#: src/Admin/Views/SettingsView.php:249
+msgid "墨图"
 msgstr ""
 
 #: src/Admin/Views/SettingsView.php:250
+msgid "无言"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:254
+msgid "WordPress.org 镜像与中文语言包"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:254
+msgid "WenPai.org 镜像与中文语言包"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:257
+msgid "生态插件目录与更新通道已由独立插件接管；下方折叠高级区仅保留停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:258
+msgid "生态插件目录与更新通道已由云桥接管；下方折叠高级区仅保留停用独立插件后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:259
+msgid "加速核心、插件、主题更新与简体中文语言包，异常自动回退官方源。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:268
+msgid "公共前端库加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:268
+msgid "adminCDN 公共前端库加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:271
+msgid "静态库托管与白名单规则已由独立插件接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:272
+msgid "静态库托管与白名单规则已由萌芽接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:273
+msgid "加速 CDNJS、jsDelivr、Google Ajax 与 Emoji 公共静态资源。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:283
+msgid "公共字体加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:283
+msgid "Windfonts 字体加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:286
+msgid "网页字体托管与按需子集加载已由独立插件接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:287
+msgid "Google fonts 加速、网页字体托管与按需子集加载已由文风云接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:289
+msgid "加速 Google Fonts 网页字体加载，异常自动回退官方源。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:290
+msgid "由 adminCDN 提供底层节点加速 Google Fonts 网页字体，服务文风字体生态。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:300
+msgid "Cravatar 公共头像加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:303
+msgid "头像源切换、首字头像与本地缓存已由独立插件接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:304
+msgid "头像源切换、首字头像与本地缓存已由初认接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:305
+msgid "替代 Gravatar，提升评论区与后台头像加载速度。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:314
+msgid "图标与免版权图库"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:314
+msgid "MotuCloud 图标与免版权图库"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:317
+msgid "矢量图标与免版权配图检索已由独立插件接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:318
+msgid "矢量图标与免版权配图检索已由墨图接管；下方折叠高级区仅作停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:319
+msgid "加速编辑器矢量图标与免版权图库检索接口。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:329
+msgid "人机验证加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:329
+msgid "WordYeah 人机验证加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:332
+msgid "登录与表单人机验证已由独立插件接管；下方折叠高级区仅保留停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:333
+msgid "登录与表单人机验证已由无言核验接管；下方折叠高级区仅保留停用后的回退配置。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:335
+msgid "将主题与表单插件中的 reCAPTCHA 切换为官方 recaptcha.net 直连通道，保障前后端验证顺畅。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:336
+msgid "将主题与表单插件中的 Google reCAPTCHA 切换为官方 recaptcha.net 直连通道（不做第三方反代）；推荐搭配文派验证（无言核验）实现海内外双引擎兜底。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:344
+msgid "已按站点场景自动托管，关闭后可手工调整。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:348
+msgid "使用推荐设置"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:349
+msgid "按站点场景自动选择线路与参数。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:386
+msgid "跨境站建议选「仅后台」，避免改写海外访客前台资源。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:401
+msgid "Cravatar 头像线路"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:416
+msgid "图标与图库镜像范围"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:431
+msgid "人机验证线路"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:434
+msgid "官方 recaptcha.net 直连通道"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:435
+msgid "未开启（保持原地址）"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:443
 msgid "停用仪表盘轮询，编辑器自动保存间隔调整为 60 秒"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:251
+#: src/Admin/Views/SettingsView.php:447
 msgid "跳过后台首页对海外官方活动与英文新闻源的连接"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:254
+#: src/Admin/Views/SettingsView.php:453
 msgid "前端库未开启"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:254
+#: src/Admin/Views/SettingsView.php:455
+msgid "前端库仅后台"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:457
+msgid "前端库仅前台"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:458
 msgid "前端库已开启"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:255
+#: src/Admin/Views/SettingsView.php:459
+msgid "自动推荐"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:462
 msgid "心跳已降频"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:255
+#: src/Admin/Views/SettingsView.php:462
 msgid "默认心跳频率"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:262
+#: src/Admin/Views/SettingsView.php:469
 msgid "高级线路与后台参数"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:275
-#: src/Admin/WhiteLabel.php:383
-#: src/Admin/WhiteLabel.php:393
+#: src/Admin/Views/SettingsView.php:488
+msgid "WooCommerce 专项优化"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:496
+msgid "支付网关与结账页零干扰保护"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:497
+msgid "自动放行 Stripe、PayPal、Apple Pay、Google Pay、Adyen、Klarna、Square、Razorpay、Braintree 与 3DS 验证脚本，并跳过购物车、结账页及 wc-api/wc-ajax 回调接口的前端改写。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:504
+msgid "IP 地理位置检测加速"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:505
+msgid "优先读取 CDN 边缘国家响应头实现零延迟定位，并启用 24 小时哈希缓存；国内与混合场景同时补充国内可达的定位接口，避免海外查询超时。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:512
+msgid "跳过 WooCommerce 后台海外营销与推送"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:513
+msgid "关闭后台扩展市场推荐与远程收件箱推送请求以减少卡顿，不影响订单、支付、退款、物流与税率等核心交易功能。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:528
+#: src/Admin/WhiteLabel.php:529
+#: src/Admin/WhiteLabel.php:540
 msgid "文派"
 msgstr ""
 
-#: src/Admin/Views/SettingsView.php:278
-msgid "后台菜单整理"
+#: src/Admin/Views/SettingsView.php:531
+msgid "后台界面与菜单"
 msgstr ""
 
 #. translators: %s: left sidebar parent menu name
-#: src/Admin/Views/SettingsView.php:285
+#: src/Admin/Views/SettingsView.php:544
+#, php-format
+msgid "将配套插件收纳到「%s」菜单下"
+msgstr ""
+
+#. translators: %s: left sidebar parent menu name
+#: src/Admin/Views/SettingsView.php:545
 #, php-format
 msgid "将文派系列插件收纳到「%s」菜单下"
 msgstr ""
 
 #. translators: %s: left sidebar parent menu name
-#: src/Admin/Views/SettingsView.php:286
+#: src/Admin/Views/SettingsView.php:547
+#, php-format
+msgid "开启后将已启用的配套扩展插件整理收纳到左侧「%s」主菜单下，并自动清理原位置重复入口。"
+msgstr ""
+
+#. translators: %s: left sidebar parent menu name
+#: src/Admin/Views/SettingsView.php:548
 msgid "开启后按三核规则整理左侧菜单并自动清理原位置残留：基础与运维插件收纳至「文派」，字体与图库收纳至「笔笙」，小蜜蜂等 AI 协同收纳至「心思」（未安装笔笙或心思时自动归入「文派」）。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:49
-#: src/Admin/Views/WhiteLabelView.php:196
+#: src/Admin/Views/SettingsView.php:557
+#: src/Admin/Views/SettingsView.php:565
+msgid "插件菜单名称风格"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:559
+msgid "切换配套扩展插件的侧栏子菜单名称风格；启用全套白标时子菜单自动使用简洁功能名称。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:560
+msgid "切换全站文派插件的菜单显示名称：品牌名称显示文派系列短名（如叶子、素格、心思、智储），功能名称直观标注用途（如加速、别名、智能、存储）。开启全套白标时以自定义品牌名为准。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:568
+#: src/Admin/Views/WhiteLabelView.php:213
+msgid "品牌名称"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:569
+msgid "功能名称"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:581
+#: src/Admin/Views/SettingsView.php:587
+#: src/Admin/Views/WhiteLabelView.php:216
+msgid "品牌图标风格"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:582
+msgid "开启建站机构 OEM 后可切换为极简字体图标。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:590
+msgid "品牌图标"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:591
+msgid "字体图标"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:633
+msgid "配置密钥"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:642
+#: src/Admin/Views/WhiteLabelView.php:249
+msgid "代理商模式"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:643
+msgid "隐藏侧栏菜单，仅限专属地址访问。"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:648
+msgid "已隐藏菜单"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:658
+#: src/Admin/Views/WhiteLabelView.php:258
+msgid "复制入口"
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:663
+msgid "专属入口："
+msgstr ""
+
+#: src/Admin/Views/SettingsView.php:666
+msgid "应急解锁常量：define('WPCY_AGENCY_UNLOCK', true);"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:52
+#: src/Admin/Views/WhiteLabelView.php:290
 msgid "保存白标设置"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:62
+#: src/Admin/Views/WhiteLabelView.php:64
+msgid "返回设置"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:65
+msgid "将全站配套扩展插件统一替换为自有品牌名称与支持入口。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:65
 msgid "将全站文派系列插件统一替换为自有品牌名称与支持入口。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:82
-msgid "绑定本站同步授权"
-msgstr ""
-
-#: src/Admin/Views/WhiteLabelView.php:92
+#: src/Admin/Views/WhiteLabelView.php:83
 msgid "开通授权"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:101
+#: src/Admin/Views/WhiteLabelView.php:92
+msgid "绑定本站同步授权"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:106
+msgid "品牌名、作者署名与字体图标"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:110
+msgid "自有帮助、工单与客户公告源"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:114
+msgid "专属密钥入口与自有推荐位"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:118
+msgid "72 小时离线缓存与常量锁定"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:126
 msgid "商业白标授权"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:108
-msgid "当前站点尚未关联白标授权"
-msgstr ""
-
-#: src/Admin/Views/WhiteLabelView.php:109
-msgid "面向建站服务商与企业交付，支持 72 小时离线缓存保护，统一替换全站文派组件品牌与推荐位。"
-msgstr ""
-
-#: src/Admin/Views/WhiteLabelView.php:111
+#: src/Admin/Views/WhiteLabelView.php:129
 msgid "未授权"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:122
+#: src/Admin/Views/WhiteLabelView.php:136
+msgid "用你的品牌，交付全站文派插件"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:137
+msgid "一次配置同步全站品牌名称、图标风格、文档入口与作者署名，不影响加速与更新。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:162
 msgid "当前白标参数已通过 wp-config.php 常量锁定，后台处于只读保护状态。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:140
-msgid "品牌署名与服务链接"
+#: src/Admin/Views/WhiteLabelView.php:181
+#: src/Admin/Views/WhiteLabelView.php:194
+msgid "品牌定制项"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:140
-msgid "白标定制项一览（开通授权后可编辑）"
+#: src/Admin/Views/WhiteLabelView.php:195
+msgid "开通授权后可编辑"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:148
+#: src/Admin/Views/WhiteLabelView.php:204
 msgid "启用全套白标模式"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:149
+#: src/Admin/Views/WhiteLabelView.php:206
+msgid "向全站配套插件同步下方品牌设置，留空项保留默认，不影响更新通道。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:207
 msgid "向全站文派插件同步下方品牌设置，留空项保留默认，不影响更新通道。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:155
+#: src/Admin/Views/WhiteLabelView.php:213
+msgid "替换顶栏品牌名、左侧菜单名与插件列表署名。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:213
 msgid "替换顶栏品牌名、左侧菜单名与插件列表署名；留空时左侧菜单默认显示「文派」。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:155
+#: src/Admin/Views/WhiteLabelView.php:213
 msgid "例如：某某数字建站"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:156
+#: src/Admin/Views/WhiteLabelView.php:217
+msgid "选择展示品牌图标或单色字体图标。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:219
+msgid "品牌图标（默认）"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:220
+msgid "字体图标（单色线框）"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:225
+msgid "全局插件作者名称"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:225
+msgid "留空沿用品牌名称，仅改列表显示，不影响更新。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:225
+msgid "例如：某某数字科技"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:226
+msgid "全局插件作者链接"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:226
+msgid "留空沿用产品文档地址。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:227
 msgid "帮助中心地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:157
+#: src/Admin/Views/WhiteLabelView.php:228
 msgid "工单与反馈地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:158
+#: src/Admin/Views/WhiteLabelView.php:229
 msgid "产品文档地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:159
+#: src/Admin/Views/WhiteLabelView.php:230
 msgid "概览页 HTTPS 公告列表接口地址，留空保持默认源。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:160
+#: src/Admin/Views/WhiteLabelView.php:231
 msgid "自定义图标地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:160
+#: src/Admin/Views/WhiteLabelView.php:231
 msgid "建议使用 44×44 正方形透明背景 PNG 或 SVG。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:161
+#: src/Admin/Views/WhiteLabelView.php:232
 msgid "隐藏顶栏品牌图标"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:161
+#: src/Admin/Views/WhiteLabelView.php:232
 msgid "仅显示纯文字品牌名称"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:162
+#: src/Admin/Views/WhiteLabelView.php:233
 msgid "隐藏未安装扩展与默认外链"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:162
+#: src/Admin/Views/WhiteLabelView.php:233
 msgid "隐藏「服务」页未安装插件推荐及未自定义地址的默认链接"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:163
+#: src/Admin/Views/WhiteLabelView.php:234
 msgid "在概览页隐藏左侧推荐卡片"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:163
+#: src/Admin/Views/WhiteLabelView.php:234
 msgid "概览页默认不提供关闭按钮；勾选后隐藏左下推荐位，不勾选时可作为你的代理商品牌服务推荐位。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:165
+#: src/Admin/Views/WhiteLabelView.php:236
 msgid "概览推荐位标签"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:165
+#: src/Admin/Views/WhiteLabelView.php:236
 msgid "留空默认显示「专属服务」。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:165
+#: src/Admin/Views/WhiteLabelView.php:236
 msgid "例如：年度运维"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:166
+#: src/Admin/Views/WhiteLabelView.php:237
 msgid "概览推荐位标题"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:166
+#: src/Admin/Views/WhiteLabelView.php:237
 msgid "面向客户展示你的主机续费、年度护航或定制开发信息；留空按品牌名自动生成。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:166
+#: src/Admin/Views/WhiteLabelView.php:237
 msgid "例如：云服务器续费与年度安全护航专享"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:167
+#: src/Admin/Views/WhiteLabelView.php:238
 msgid "概览推荐位说明"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:167
+#: src/Admin/Views/WhiteLabelView.php:238
 msgid "例如：含每日异地备份、SSL 续签与专属工程师支持。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:168
+#: src/Admin/Views/WhiteLabelView.php:239
 msgid "推荐位按钮文字"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:168
+#: src/Admin/Views/WhiteLabelView.php:239
 msgid "例如：联系专属顾问 ↗"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:169
+#: src/Admin/Views/WhiteLabelView.php:240
 msgid "推荐位跳转地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:169
+#: src/Admin/Views/WhiteLabelView.php:240
 msgid "留空时默认复用上方的工单或帮助中心地址。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:171
+#: src/Admin/Views/WhiteLabelView.php:242
 msgid "启用工作室交付卡（工作空间替换）"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:171
+#: src/Admin/Views/WhiteLabelView.php:242
 msgid "将「服务」与「诊断」页中的托管工作空间卡片替换为自有工作室入口，并隐藏官方商业云服务推荐。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:173
+#: src/Admin/Views/WhiteLabelView.php:244
 msgid "工作室工作空间名称"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:173
+#: src/Admin/Views/WhiteLabelView.php:244
 msgid "留空时按上方品牌名称自动组合。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:173
+#: src/Admin/Views/WhiteLabelView.php:244
 msgid "例如：星云建站托管工作空间"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:174
+#: src/Admin/Views/WhiteLabelView.php:245
 msgid "工作空间入口地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:174
+#: src/Admin/Views/WhiteLabelView.php:245
 msgid "指向你的客户工作空间或运维门户。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:175
+#: src/Admin/Views/WhiteLabelView.php:246
+#: src/Admin/Views/WhiteLabelView.php:405
 msgid "客户状态页地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:175
+#: src/Admin/Views/WhiteLabelView.php:246
 msgid "可选，展示站外监控状态页或维护公告。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:176
+#: src/Admin/Views/WhiteLabelView.php:247
+#: src/Admin/Views/WhiteLabelView.php:406
 msgid "专属工单入口地址"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:176
+#: src/Admin/Views/WhiteLabelView.php:247
 msgid "可选，留空时复用上方工单与反馈地址。"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:184
+#: src/Admin/Views/WhiteLabelView.php:249
+msgid "隐藏侧栏菜单，仅限专属地址访问（解锁 12 小时有效）。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:251
+msgid "专属访问密钥"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:251
+msgid "16–24 位字母、数字、连字符或下划线；留空保存时自动生成。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:251
+msgid "留空保存时自动生成 20 位密钥"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:254
+msgid "专属入口地址"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:263
+msgid "应急恢复：在 wp-config.php 添加 define('WPCY_AGENCY_UNLOCK', true); 即可立即恢复菜单。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:265
+msgid "应急恢复常量"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:265
+msgid "保存后自动生成专属入口地址；若遗忘密钥，在 wp-config.php 添加 define('WPCY_AGENCY_UNLOCK', true); 即可恢复访问。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:274
 msgid "部署锁定说明（wp-config.php）"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:185
+#: src/Admin/Views/WhiteLabelView.php:275
 msgid "交付客户站时可通过 PHP 常量固定白标参数，防止后台误改"
 msgstr ""
 
-#: src/Admin/Views/WhiteLabelView.php:186
-msgid "在 wp-config.php 中定义 WPCY_WHITELABEL 为 true 可锁定白标开关，并支持 WPCY_WHITELABEL_NAME、WPCY_WHITELABEL_NEWS_URL、WPCY_WHITELABEL_HIDE_PROMO、WPCY_WHITELABEL_STUDIO_MODE、WPCY_WHITELABEL_WORKSPACE_URL、WPCY_WHITELABEL_STATUS_URL 与 WPCY_WHITELABEL_TICKET_URL 等常量覆盖对应字段。"
+#: src/Admin/Views/WhiteLabelView.php:316
+msgid "自启用起生效"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:42
+#. translators: %s: installation date (YYYY-MM-DD)
+#: src/Admin/Views/WhiteLabelView.php:327
+#, php-format
+msgid "自 %s 安装起生效"
+msgstr ""
+
+#. translators: 1: site domain, 2: effective date text
+#: src/Admin/Views/WhiteLabelView.php:336
+#, php-format
+msgid "授予站点 %1$s：开源免费使用（%2$s）"
+msgstr ""
+
+#. translators: %s: effective date text
+#: src/Admin/Views/WhiteLabelView.php:342
+#, php-format
+msgid "当前站点授权：开源免费使用（%s）"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:348
+msgid "代码许可"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:349
+msgid "本插件及文派开源生态全部 WordPress 产品代码均 100% 开源无加密，依 GNU GPLv3+ 协议自由使用、修改与商用。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:352
+msgid "品牌商标"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:353
+msgid "开源许可仅涵盖代码本身；「文派®」「墨图®」「文风™」「笔笙®」「寻鹿®」「竹莺®」「译笺®」「无言™」「WPCY®」「Multisite®」「WPMultisite®」等注册商标、图形标识与默认署名权受法律保护，未经商业白标（OEM）授权不得移除或替换为第三方品牌。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:356
+msgid "云服务与分发"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:357
+msgid "文派叶子（WPCY.COM）免费云端加速与更新服务仅面向个人及企业终端站点提供，不适用于云厂商、主机托管机构及主机面板的批量预装分发；如需将本插件及生态组件封装至系统镜像或托管模板，须取得书面商业授权。"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:365
+msgid "开源许可与商标授权声明"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:366
+msgid "启用白标许可后本声明自动隐藏"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:367
+#: src/Admin/Views/WhiteLabelView.php:383
+msgid "（在新标签页打开）"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:380
+msgid "服务与权利主体："
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:382
+msgid "文派（广州）科技有限公司 · 汉中菲比斯网络技术有限公司 · 莫蒂奇数字技术（苏州）有限公司"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:396
+msgid "设为 true 锁定白标开关，后台转为只读"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:397
+msgid "自定义品牌名称（顶栏与菜单）"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:398
+msgid "品牌图标风格（brand 或 font）"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:399
+msgid "插件列表全局作者名称"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:400
+msgid "插件列表全局作者链接"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:401
+msgid "自定义概览公告源接口地址"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:402
+msgid "设为 true 隐藏概览左下推荐位"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:403
+msgid "设为 true 启用工作室交付卡模式"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:404
+msgid "工作室工作空间入口地址"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:407
+msgid "设为 true 隐藏侧栏菜单"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:408
+msgid "代理商隐身专属访问密钥"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:409
+msgid "设为 true 应急恢复侧栏菜单"
+msgstr ""
+
+#: src/Admin/Views/WhiteLabelView.php:412
+msgid "在 wp-config.php 中定义以下常量即可固定参数，避免客户在后台误改："
+msgstr ""
+
+#: src/Admin/Views/WizardView.php:46
 msgid "退出向导"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:50
 #: src/Admin/Views/WizardView.php:54
+#: src/Admin/Views/WizardView.php:58
 msgid "选择站点场景"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:51
 #: src/Admin/Views/WizardView.php:55
-#: src/Admin/Views/WizardView.php:142
+#: src/Admin/Views/WizardView.php:59
+#: src/Admin/Views/WizardView.php:147
 msgid "环境与冲突检测"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:56
-#: src/Admin/Views/WizardView.php:180
+#: src/Admin/Views/WizardView.php:60
+#: src/Admin/Views/WizardView.php:185
 msgid "装机组件推荐"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:71
-msgid "欢迎使用文派叶子"
+#. translators: %s: active brand name
+#: src/Admin/Views/WizardView.php:75
+#, php-format
+msgid "欢迎使用%s"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:72
+#. translators: %s: active brand name
+#: src/Admin/Views/WizardView.php:76
 msgid "选择站点部署场景，自动配置推荐加速策略。"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:79
+#: src/Admin/Views/WizardView.php:83
 msgid "推荐"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:80
+#: src/Admin/Views/WizardView.php:84
 msgid "国内全速"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:84
+#: src/Admin/Views/WizardView.php:88
 msgid "仅加速后台"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:88
+#: src/Admin/Views/WizardView.php:92
 msgid "按需分流"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:122
+#: src/Admin/Views/WizardView.php:127
 msgid "跳过向导"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:129
+#: src/Admin/Views/WizardView.php:134
 msgid "下一步：环境检测"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:143
+#: src/Admin/Views/WizardView.php:148
+msgid "核查同类改写插件与配套扩展组件的协同状态。"
+msgstr ""
+
+#: src/Admin/Views/WizardView.php:148
 msgid "核查同类改写插件与文派生态组件的协同状态。"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:152
-#: src/Admin/Views/WizardView.php:251
+#: src/Admin/Views/WizardView.php:157
+#: src/Admin/Views/WizardView.php:259
 msgid "上一步"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:161
+#: src/Admin/Views/WizardView.php:166
 msgid "应用方案并进入概览"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:166
+#: src/Admin/Views/WizardView.php:171
 msgid "下一步：装机推荐"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:181
-msgid "按需开启常用开源组件，启用后自动与文派叶子协同。"
+#. translators: %s: active brand name
+#: src/Admin/Views/WizardView.php:186
+#, php-format
+msgid "按需开启常用开源组件，启用后自动与%s协同。"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:196
-msgid "已启用"
-msgstr ""
-
-#: src/Admin/Views/WizardView.php:209
-msgid "已安装待启用"
-msgstr ""
-
-#: src/Admin/Views/WizardView.php:214
+#: src/Admin/Views/WizardView.php:221
 msgid "场景推荐"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:218
+#: src/Admin/Views/WizardView.php:225
 msgid "按需选装"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:259
+#: src/Admin/Views/WizardView.php:267
 msgid "仅保存加速配置"
 msgstr ""
 
-#: src/Admin/Views/WizardView.php:265
+#: src/Admin/Views/WizardView.php:273
 msgid "应用方案并配置组件"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:45
+#: src/Admin/Views/WorkspaceSection.php:46
 msgid "托管工作空间与服务支持"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:46
+#: src/Admin/Views/WorkspaceSection.php:47
 msgid "站点工作空间与增长服务"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:65
+#: src/Admin/Views/WorkspaceSection.php:66
 msgid "站点运行状态页"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:66
+#: src/Admin/Views/WorkspaceSection.php:67
 msgid "查看当前站点的站外可用性监控与计划维护公告。"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:69
+#: src/Admin/Views/WorkspaceSection.php:70
 msgid "查看状态页"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:84
+#: src/Admin/Views/WorkspaceSection.php:85
 msgid "维护支持与工单"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:85
+#: src/Admin/Views/WorkspaceSection.php:86
 msgid "向当前站点维护工作室提交维护需求或异常反馈。"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:88
+#: src/Admin/Views/WorkspaceSection.php:89
 msgid "提交工单"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:121
-msgid "站外可选"
-msgstr ""
-
-#: src/Admin/Views/WorkspaceSection.php:126
+#: src/Admin/Views/WorkspaceSection.php:130
+#: src/Admin/Views/WorkspaceSection.php:142
 msgid "本地体检仅覆盖当前 WordPress 实例；接入站外工作空间可获得宕机监测、状态页与维护留档。"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:128
-#: src/Admin/Views/WorkspaceSection.php:198
-msgid "进入工作空间"
+#: src/Admin/Views/WorkspaceSection.php:134
+#: src/Admin/Views/WorkspaceSection.php:203
+msgid "需重连"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:128
-msgid "了解工作空间"
+#: src/Admin/Views/WorkspaceSection.php:134
+#: src/Admin/Views/WorkspaceSection.php:203
+#: src/Services/Workspace/WorkspaceBridge.php:169
+msgid "待接入"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:144
-msgid "站外巡检与托管工作空间"
+#: src/Admin/Views/WorkspaceSection.php:138
+msgid "站外托管连接尚未就绪或需要重新验证，请前往连接设置完成配对。"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:176
-msgid "工作室托管"
+#: src/Admin/Views/WorkspaceSection.php:140
+msgid "站外可选"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:176
-msgid "免费 2 站"
+#: src/Admin/Views/WorkspaceSection.php:148
+#: src/Admin/Views/WorkspaceSection.php:216
+msgid "重新连接"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:185
-msgid "管理连接"
-msgstr ""
-
-#: src/Admin/Views/WorkspaceSection.php:185
+#: src/Admin/Views/WorkspaceSection.php:148
+#: src/Admin/Views/WorkspaceSection.php:216
 msgid "去连接"
 msgstr ""
 
+#: src/Admin/Views/WorkspaceSection.php:155
+#: src/Admin/Views/WorkspaceSection.php:232
+msgid "进入工作空间"
+msgstr ""
+
+#: src/Admin/Views/WorkspaceSection.php:155
+msgid "了解工作空间"
+msgstr ""
+
+#: src/Admin/Views/WorkspaceSection.php:172
+msgid "站外巡检与托管工作空间"
+msgstr ""
+
+#: src/Admin/Views/WorkspaceSection.php:207
+msgid "工作室托管"
+msgstr ""
+
+#: src/Admin/Views/WorkspaceSection.php:207
+msgid "免费 2 站"
+msgstr ""
+
+#: src/Admin/Views/WorkspaceSection.php:215
+msgid "管理连接"
+msgstr ""
+
 #. translators: %d: numeric technical SEO score
-#: src/Admin/Views/WorkspaceSection.php:233
+#: src/Admin/Views/WorkspaceSection.php:272
 #, php-format
 msgid "SEO %d 分"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:234
-#: src/Admin/Views/WorkspaceSection.php:265
+#: src/Admin/Views/WorkspaceSection.php:273
+#: src/Admin/Views/WorkspaceSection.php:309
 msgid "已接入"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:235
+#: src/Admin/Views/WorkspaceSection.php:274
 msgid "莫蒂奇提供"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:239
+#: src/Admin/Views/WorkspaceSection.php:278
 msgid "由莫蒂奇提供站外技术 SEO 巡检、主动收录推送与投放归因能力。"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:244
+#: src/Admin/Views/WorkspaceSection.php:288
 msgid "搜索优化与收录增长"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:253
+#: src/Admin/Views/WorkspaceSection.php:297
 msgid "查看报告"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:253
+#: src/Admin/Views/WorkspaceSection.php:297
+#: src/Admin/Views/WorkspaceSection.php:331
 msgid "了解服务"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:265
+#: src/Admin/Views/WorkspaceSection.php:309
 msgid "寻鹿提供"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:269
+#: src/Admin/Views/WorkspaceSection.php:313
 msgid "由寻鹿 GEO 提供生成式 AI 搜索引用监测与品牌实体优化服务。"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:274
+#: src/Admin/Views/WorkspaceSection.php:322
 msgid "AI 搜索可见度（GEO）"
 msgstr ""
 
-#: src/Admin/Views/WorkspaceSection.php:283
-msgid "了解寻鹿 GEO"
+#: src/Admin/WhiteLabel.php:100
+#: src/Admin/WhiteLabel.php:184
+msgid "文派别名"
 msgstr ""
 
-#: src/Admin/WhiteLabel.php:85
-#: src/Admin/WhiteLabel.php:136
-msgid "文派素格"
-msgstr ""
-
-#: src/Admin/WhiteLabel.php:387
+#: src/Admin/WhiteLabel.php:204
+#: src/Admin/WhiteLabel.php:533
 msgid "加速"
 msgstr ""
 
-#: src/Admin/WhiteLabel.php:388
+#: src/Admin/WhiteLabel.php:215
+msgid "站点模块"
+msgstr ""
+
+#: src/Admin/WhiteLabel.php:535
 msgid "叶子"
+msgstr ""
+
+#: src/Agent/AgentAbilities.php:101
+msgid "站点结构化画像"
+msgstr ""
+
+#: src/Agent/AgentAbilities.php:131
+msgid "生成加速与装配建议方案"
+msgstr ""
+
+#: src/Agent/AgentAbilities.php:167
+msgid "执行受保护的配置变更计划"
+msgstr ""
+
+#: src/Agent/AgentGovernance.php:95
+msgid "多站点环境下仅超级管理员可执行网络级配置变更、模式切换或插件安装。"
+msgstr ""
+
+#: src/Agent/AgentGovernance.php:231
+msgid "已触发 Agent 写操作小时频控熔断，请稍后再试或由人工核查后继续。"
+msgstr ""
+
+#: src/Agent/PlanApplier.php:108
+msgid "该计划包含高风险变更，已生成 5 分钟有效的待确认计划，请由站长在后台或命令行人工批准后执行。"
+msgstr ""
+
+#: src/Agent/PlanApplier.php:132
+msgid "待确认计划不存在或已过期（有效期 5 分钟）。"
+msgstr ""
+
+#: src/Agent/PlanApplier.php:168
+msgid "待确认计划不存在或已过期。"
+msgstr ""
+
+#: src/Agent/PlanApplier.php:203
+msgid "未找到指定的配置快照。"
+msgstr ""
+
+#: src/Agent/PlanApplier.php:241
+msgid "仅允许安装 updates.wenpai.net 官方签名白名单内的插件，已拒绝未知插件或外部压缩包地址。"
 msgstr ""
 
 #: src/Apps/DataStore.php:257
@@ -3801,6 +5366,96 @@ msgstr ""
 msgid "当前用户缺少 manage_options 权限。"
 msgstr ""
 
+#: src/Core/CloudCompliance.php:191
+msgid "检测到授权域名变更，请前往授权台换绑或增购席位"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:194
+msgid "当前站点核心文件完整，属于整站迁移或模板复制产生的域名变更。请前往文派授权台重新绑定当前域名或为新站点增加授权席位。"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:200
+msgid "前往授权台换绑域名或增购席位"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:207
+msgid "切回默认官方品牌署名继续使用免费云服务"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:219
+msgid "云端检测到当前站点在未持有有效商业白标（OEM）授权时偏离了官方署名或授权校验。当前处于 7 天宽限预警期，请运行完整性自检、恢复官方原版或补购 OEM 授权，以免到期后暂停免费云端加速与 API 服务。"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:226
+msgid "云端合规 7 天预警：请核查插件文件完整性或授权状态"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:241
+msgid "本站文派免费公共云端 API 服务已暂停"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:244
+msgid "当前站点在未持有商业白标（OEM）授权的情况下修改了品牌署名或白标授权校验。依据 GNU GPLv3+ 协议您可自由修改代码，但文派免费公共云端加速与 API 服务仅面向保留官方署名的免费站点或商业授权客户提供，本站免费云端 API 已暂停。恢复原版或补购授权后可自动恢复。"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:364
+msgid "当前运行在开发源码目录，未附带发布包完整性清单，核心检查正常通过。"
+msgstr ""
+
+#. translators: %d: verified file count
+#: src/Core/CloudCompliance.php:424
+#, php-format
+msgid "完整性校验通过，已核验 %d 个核心文件。"
+msgstr ""
+
+#. translators: 1: modified file count, 2: missing file count
+#: src/Core/CloudCompliance.php:429
+#, php-format
+msgid "检测到 %1$d 个核心文件与官方发布包存在差异，%2$d 个文件缺失。"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:447
+msgid "恢复官方原版插件以重新启用免费云服务"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:454
+msgid "订购建站机构 OEM 商业白标授权（合规换标并恢复全套云服务）"
+msgstr ""
+
+#: src/Core/CloudCompliance.php:461
+msgid "采购企业自托管方案，自行搭建私有更新源与各项云端 API 服务器"
+msgstr ""
+
+#: src/Core/SuiteTelemetry.php:308
+msgid "安全恢复模式生效中，加速改写已暂停"
+msgstr ""
+
+#: src/Core/SuiteTelemetry.php:311
+msgid "WordPress.org 镜像已关闭，当前直连官方源"
+msgstr ""
+
+#: src/Core/SuiteTelemetry.php:314
+msgid "文派开源国内镜像与基础加速通道运行正常"
+msgstr ""
+
+#: src/Core/SuiteTelemetry.php:320
+msgid "进入设置"
+msgstr ""
+
+#: src/Core/SuiteTelemetry.php:411
+msgid "您没有足够权限修改此设置。"
+msgstr ""
+
+#: src/Demo/DemoFixtures.php:68
+msgid "当前站点环境为 production，禁止直接写入演示数据；如确需执行，请显式传入 --allow-prod。"
+msgstr ""
+
+#. translators: %s: allowed demo states
+#: src/Demo/DemoFixtures.php:88
+#, php-format
+msgid "无效的演示状态，支持：%s"
+msgstr ""
+
 #: src/Diagnostics/CheckerProbeTrait.php:57
 msgid "国内镜像不可用，已回原始上游。"
 msgstr ""
@@ -3809,418 +5464,474 @@ msgstr ""
 msgid "目标不可达，请稍后重试或检查网络。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:78
-#: src/Diagnostics/HealthAudit.php:118
-#: src/Diagnostics/HealthAudit.php:170
+#: src/Diagnostics/HealthAudit.php:83
+#: src/Diagnostics/HealthAudit.php:123
+#: src/Diagnostics/HealthAudit.php:178
 msgid "已暂停"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:79
+#: src/Diagnostics/HealthAudit.php:84
 msgid "恢复模式生效中，更新加速已暂时暂停。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:90
-#: src/Diagnostics/HealthAudit.php:130
-#: src/Diagnostics/HealthAudit.php:182
-#: src/Diagnostics/HealthAudit.php:211
+#: src/Diagnostics/HealthAudit.php:95
+#: src/Diagnostics/HealthAudit.php:135
+#: src/Diagnostics/HealthAudit.php:190
+#: src/Diagnostics/HealthAudit.php:219
 msgid "已优化"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:92
+#: src/Diagnostics/HealthAudit.php:97
 msgid "跨境站策略保持直连官方源。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:93
+#: src/Diagnostics/HealthAudit.php:98
+msgid "已启用国内更新镜像，异常自动回退。"
+msgstr ""
+
+#: src/Diagnostics/HealthAudit.php:98
 msgid "已启用 WenPai.org 国内更新镜像，异常自动回退。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:104
-#: src/Diagnostics/HealthAudit.php:144
-#: src/Diagnostics/HealthAudit.php:196
-#: src/Diagnostics/HealthAudit.php:223
+#: src/Diagnostics/HealthAudit.php:109
+#: src/Diagnostics/HealthAudit.php:149
+#: src/Diagnostics/HealthAudit.php:204
+#: src/Diagnostics/HealthAudit.php:231
 msgid "待优化"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:105
+#: src/Diagnostics/HealthAudit.php:110
 msgid "当前直连官方源，国内后台检查更新与装插件容易超时。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:115
-#: src/Diagnostics/HealthAudit.php:127
-#: src/Diagnostics/HealthAudit.php:141
+#: src/Diagnostics/HealthAudit.php:120
+#: src/Diagnostics/HealthAudit.php:132
+#: src/Diagnostics/HealthAudit.php:146
 msgid "公共前端库与字体加速"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:119
+#: src/Diagnostics/HealthAudit.php:124
 msgid "恢复模式生效中，静态库改写已暂停。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:132
+#: src/Diagnostics/HealthAudit.php:137
 msgid "跨境站策略按访客源站直出静态资源。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:133
+#: src/Diagnostics/HealthAudit.php:138
+msgid "Google 字体与公共前端库已切至国内加速节点。"
+msgstr ""
+
+#: src/Diagnostics/HealthAudit.php:138
 msgid "Google 字体与公共前端库已切至 adminCDN 国内加速。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:145
+#: src/Diagnostics/HealthAudit.php:150
 msgid "未启用静态库替换，主题引用的海外字体与脚本会阻塞首屏。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:156
-#: src/Diagnostics/HealthAudit.php:167
-#: src/Diagnostics/HealthAudit.php:179
-#: src/Diagnostics/HealthAudit.php:193
+#: src/Diagnostics/HealthAudit.php:157
 msgid "Cravatar 头像加速"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:160
+#: src/Diagnostics/HealthAudit.php:167
+msgid "已由独立头像插件协同提供本地缓存与加速。"
+msgstr ""
+
+#: src/Diagnostics/HealthAudit.php:168
 msgid "已由文派头像（WPAvatar）协同提供本地缓存与加速。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:171
+#: src/Diagnostics/HealthAudit.php:179
 msgid "恢复模式生效中，头像线路已暂时回退默认源。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:184
+#: src/Diagnostics/HealthAudit.php:192
+msgid "已启用公共头像国际加速线路，兼顾全球访客加载速度。"
+msgstr ""
+
+#: src/Diagnostics/HealthAudit.php:192
 msgid "已启用 Cravatar 国际线路，兼顾全球访客加载速度。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:185
+#: src/Diagnostics/HealthAudit.php:193
+msgid "已切换至公共头像中国大陆节点，避免 Gravatar 超时。"
+msgstr ""
+
+#: src/Diagnostics/HealthAudit.php:193
 msgid "已切换至 Cravatar 中国大陆节点，避免 Gravatar 超时。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:197
+#: src/Diagnostics/HealthAudit.php:205
 msgid "仍使用原始 Gravatar，评论区与后台头像易加载失败。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:208
-#: src/Diagnostics/HealthAudit.php:220
+#: src/Diagnostics/HealthAudit.php:216
+#: src/Diagnostics/HealthAudit.php:228
 msgid "后台心跳与外部源减噪"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:212
+#: src/Diagnostics/HealthAudit.php:220
 msgid "已开启后台心跳降频或屏蔽慢速外部源，降低后台卡顿。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:224
+#: src/Diagnostics/HealthAudit.php:232
 msgid "建议开启心跳降频并屏蔽慢速海外仪表盘新闻源。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:235
-#: src/Diagnostics/HealthAudit.php:250
+#: src/Diagnostics/HealthAudit.php:243
+#: src/Diagnostics/HealthAudit.php:258
 msgid "冲突与失效节点插件"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:238
+#: src/Diagnostics/HealthAudit.php:246
 msgid "无冲突"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:239
+#: src/Diagnostics/HealthAudit.php:247
 msgid "未检测到 360 公共库等失效加速源或重复功能插件。"
 msgstr ""
 
 #. translators: %d: conflict plugin count
-#: src/Diagnostics/HealthAudit.php:253
+#: src/Diagnostics/HealthAudit.php:261
 #, php-format
 msgid "%d 项冲突"
 msgstr ""
 
 #. translators: %s: comma-separated conflicting plugin names
-#: src/Diagnostics/HealthAudit.php:256
+#: src/Diagnostics/HealthAudit.php:264
 #, php-format
 msgid "检测到 %s，建议前往插件页停用以避免重复改写或死链。"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:281
-#: src/Diagnostics/HealthAudit.php:293
-#: src/Diagnostics/HealthAudit.php:307
+#: src/Diagnostics/HealthAudit.php:289
+#: src/Diagnostics/HealthAudit.php:301
+#: src/Diagnostics/HealthAudit.php:315
 msgid "核心加速节点连通性"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:284
+#: src/Diagnostics/HealthAudit.php:292
 msgid "待测速"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:285
+#: src/Diagnostics/HealthAudit.php:293
 msgid "尚无近期节点测速缓存，点击上方「开始检测」可即时测量延迟。"
 msgstr ""
 
 #. translators: %d: average latency in ms
-#: src/Diagnostics/HealthAudit.php:297
+#: src/Diagnostics/HealthAudit.php:305
 #, php-format
 msgid "均值 %d ms"
 msgstr ""
 
 #. translators: %d: average latency in ms
-#: src/Diagnostics/HealthAudit.php:298
+#: src/Diagnostics/HealthAudit.php:306
 msgid "节点正常"
 msgstr ""
 
-#: src/Diagnostics/HealthAudit.php:299
+#: src/Diagnostics/HealthAudit.php:307
 msgid "全部核心加速节点可达，未触发异常回退。"
 msgstr ""
 
 #. translators: %d: fallback channel count
-#: src/Diagnostics/HealthAudit.php:310
+#: src/Diagnostics/HealthAudit.php:318
 #, php-format
 msgid "%d 项波动"
 msgstr ""
 
 #. translators: %d: fallback channel count
-#: src/Diagnostics/HealthAudit.php:311
+#: src/Diagnostics/HealthAudit.php:319
 msgid "部分节点近期存在波动，已由熔断机制自动回退，可点「开始检测」复测。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:130
-#: src/Diagnostics/SecurityIntel.php:182
+#: src/Diagnostics/OnlineToolLinks.php:311
+msgid "发信域名检测"
+msgstr ""
+
+#: src/Diagnostics/OnlineToolLinks.php:316
+msgid "头像状态页"
+msgstr ""
+
+#: src/Diagnostics/SecurityIntel.php:133
+#: src/Diagnostics/SecurityIntel.php:189
 msgid "PHP 运行时生命周期"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:133
+#: src/Diagnostics/SecurityIntel.php:136
 msgid "基线正常"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:133
-#: src/Diagnostics/SecurityIntel.php:273
+#: src/Diagnostics/SecurityIntel.php:136
+#: src/Diagnostics/SecurityIntel.php:280
 msgid "建议升级"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:135
+#: src/Diagnostics/SecurityIntel.php:139
+msgid "点击右上角「运行安全自检」，从公共安全数据索引核对最新官方支持周期与安全公告。"
+msgstr ""
+
+#: src/Diagnostics/SecurityIntel.php:140
 msgid "点击右上角「运行安全自检」，从文派数聚 /eol/v1/ 核对最新官方支持周期与安全公告。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:139
-#: src/Diagnostics/SecurityIntel.php:184
+#: src/Diagnostics/SecurityIntel.php:144
+#: src/Diagnostics/SecurityIntel.php:191
 msgid "WordPress 核心版本"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:141
-#: src/Diagnostics/SecurityIntel.php:254
+#: src/Diagnostics/SecurityIntel.php:146
+#: src/Diagnostics/SecurityIntel.php:261
 msgid "未知版本"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:142
-#: src/Diagnostics/SecurityIntel.php:151
-#: src/Diagnostics/SecurityIntel.php:160
+#: src/Diagnostics/SecurityIntel.php:147
+#: src/Diagnostics/SecurityIntel.php:156
+#: src/Diagnostics/SecurityIntel.php:167
 msgid "待检测"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:144
+#: src/Diagnostics/SecurityIntel.php:149
 msgid "点击「运行安全自检」核对 WordPress 官方支持周期与已知在野利用漏洞（CISA KEV）。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:148
-#: src/Diagnostics/SecurityIntel.php:321
-#: src/Diagnostics/SecurityIntel.php:338
-#: src/Diagnostics/SecurityIntel.php:357
-#: src/Diagnostics/SecurityIntel.php:411
-#: src/Diagnostics/SecurityIntel.php:425
+#: src/Diagnostics/SecurityIntel.php:153
+#: src/Diagnostics/SecurityIntel.php:344
+#: src/Diagnostics/SecurityIntel.php:363
+#: src/Diagnostics/SecurityIntel.php:382
+#: src/Diagnostics/SecurityIntel.php:436
+#: src/Diagnostics/SecurityIntel.php:450
 msgid "WordPress 核心文件完整性"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:150
+#: src/Diagnostics/SecurityIntel.php:155
 msgid "尚未校验"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:153
+#: src/Diagnostics/SecurityIntel.php:159
+msgid "通过公开双哈希校验树在本地核验核心文件是否被篡改。"
+msgstr ""
+
+#: src/Diagnostics/SecurityIntel.php:160
 msgid "通过文派数聚 /wp-integrity/v1/ 双哈希校验树在本地核验核心文件是否被篡改。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:157
-#: src/Diagnostics/SecurityIntel.php:449
-#: src/Diagnostics/SecurityIntel.php:465
-#: src/Diagnostics/SecurityIntel.php:526
-#: src/Diagnostics/SecurityIntel.php:540
+#: src/Diagnostics/SecurityIntel.php:164
+#: src/Diagnostics/SecurityIntel.php:474
+#: src/Diagnostics/SecurityIntel.php:490
+#: src/Diagnostics/SecurityIntel.php:553
+#: src/Diagnostics/SecurityIntel.php:567
 msgid "组件依赖供应链安全（OSV）"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:159
+#: src/Diagnostics/SecurityIntel.php:166
 msgid "尚未比对"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:162
+#: src/Diagnostics/SecurityIntel.php:169
 msgid "本地计算组件名的 2 位 SHA-256 哈希前缀并拉取对应公开数据文件比对，绝不上传站点插件列表。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:255
+#: src/Diagnostics/SecurityIntel.php:262
 msgid "无法识别"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:257
+#: src/Diagnostics/SecurityIntel.php:264
 msgid "未能读取当前版本号。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:263
+#: src/Diagnostics/SecurityIntel.php:270
 msgid "已停止支持"
 msgstr ""
 
 #. translators: 1: current cycle, 2: minimum supported cycle, 3: recommended cycle
-#: src/Diagnostics/SecurityIntel.php:266
+#: src/Diagnostics/SecurityIntel.php:273
 #, php-format
 msgid "当前版本 %1$s 低于安全支持底线 %2$s，请尽快升级至 %3$s 及以上版本。"
 msgstr ""
 
 #. translators: 1: current version, 2: recommended cycle
-#: src/Diagnostics/SecurityIntel.php:276
+#: src/Diagnostics/SecurityIntel.php:284
+#, php-format
+msgid "当前版本 %1$s 仍在支持期内，建议择机升级至推荐版本 %2$s 以获得更优性能与安全补丁。"
+msgstr ""
+
+#. translators: 1: current version, 2: recommended cycle
+#: src/Diagnostics/SecurityIntel.php:290
 #, php-format
 msgid "当前版本 %1$s 仍在支持期内，建议择机升级至文派推荐版本 %2$s 以获得更优性能与安全补丁。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:282
+#: src/Diagnostics/SecurityIntel.php:296
 msgid "安全支持中"
 msgstr ""
 
 #. translators: 1: recommended cycle, 2: CISA KEV tracked count
-#: src/Diagnostics/SecurityIntel.php:286
+#: src/Diagnostics/SecurityIntel.php:301
+#, php-format
+msgid "符合安全支持基线（推荐 %1$s+）；已收录该生态 %2$d 条 CISA KEV 历史在野利用记录。"
+msgstr ""
+
+#. translators: 1: recommended cycle, 2: CISA KEV tracked count
+#: src/Diagnostics/SecurityIntel.php:307
 #, php-format
 msgid "符合文派安全支持基线（推荐 %1$s+）；文派数聚已收录该生态 %2$d 条 CISA KEV 历史在野利用记录。"
 msgstr ""
 
 #. translators: %s: recommended cycle
-#: src/Diagnostics/SecurityIntel.php:292
+#: src/Diagnostics/SecurityIntel.php:314
 #, php-format
 msgid "当前离线按内置基线评估（推荐 %s+），网络恢复后可再次检测获取最新安全公告。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:323
+#: src/Diagnostics/SecurityIntel.php:346
 msgid "离线暂不可用"
 msgstr ""
 
 #. translators: %d: discovered package count
-#: src/Diagnostics/SecurityIntel.php:324
-#: src/Diagnostics/SecurityIntel.php:468
+#: src/Diagnostics/SecurityIntel.php:347
+#: src/Diagnostics/SecurityIntel.php:493
 msgid "连接失败"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:326
+#: src/Diagnostics/SecurityIntel.php:350
+msgid "未能拉取公开校验树索引，请检查服务器出站连通性后重试。"
+msgstr ""
+
+#: src/Diagnostics/SecurityIntel.php:351
 msgid "未能从文派数聚拉取校验树索引，请检查服务器出站连通性后重试。"
 msgstr ""
 
 #. translators: %s: WP version
-#: src/Diagnostics/SecurityIntel.php:340
+#: src/Diagnostics/SecurityIntel.php:365
 #, php-format
-msgid "WP %s 暂未收录"
+msgid "WP %s 等待基线同步"
 msgstr ""
 
 #. translators: %s: WP version
-#: src/Diagnostics/SecurityIntel.php:341
-#: src/Diagnostics/SecurityIntel.php:360
-msgid "暂未收录"
+#: src/Diagnostics/SecurityIntel.php:366
+msgid "同步中"
 msgstr ""
 
 #. translators: %s: indexed WP versions
-#: src/Diagnostics/SecurityIntel.php:344
+#: src/Diagnostics/SecurityIntel.php:369
 #, php-format
-msgid "当前校验库已收录的核心版本：%s；新版本校验树同步后可自动核验。"
+msgid "当前校验树已覆盖 %s；新版本校验基线同步完成后将自动启用核验。"
 msgstr ""
 
 #. translators: %s: indexed WP versions
-#: src/Diagnostics/SecurityIntel.php:345
+#: src/Diagnostics/SecurityIntel.php:370
 msgid "当前核心版本尚未进入静态校验树。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:359
+#: src/Diagnostics/SecurityIntel.php:384
 msgid "校验树为空"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:362
+#: src/Diagnostics/SecurityIntel.php:385
+msgid "暂未收录"
+msgstr ""
+
+#: src/Diagnostics/SecurityIntel.php:387
 msgid "未能读取该版本的核心文件哈希清单。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:402
+#: src/Diagnostics/SecurityIntel.php:427
 msgid "文件内容与官方核心哈希不一致，请核对是否被手动修改或异常篡改。"
 msgstr ""
 
 #. translators: 1: modified count, 2: checked count
-#: src/Diagnostics/SecurityIntel.php:413
+#: src/Diagnostics/SecurityIntel.php:438
 #, php-format
 msgid "发现 %1$d 处差异（共核验 %2$d 个文件）"
 msgstr ""
 
 #. translators: 1: modified count, 2: checked count
-#: src/Diagnostics/SecurityIntel.php:414
+#: src/Diagnostics/SecurityIntel.php:439
 msgid "发现差异"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:416
+#: src/Diagnostics/SecurityIntel.php:441
 msgid "请展开下方异常明细逐一核对，或通过仪表盘「更新」重新安装 WordPress 核心文件。"
 msgstr ""
 
 #. translators: %d: verified core file count
-#: src/Diagnostics/SecurityIntel.php:427
+#: src/Diagnostics/SecurityIntel.php:452
 #, php-format
 msgid "已核验 %d 个核心文件"
 msgstr ""
 
 #. translators: %d: verified core file count
-#: src/Diagnostics/SecurityIntel.php:428
+#: src/Diagnostics/SecurityIntel.php:453
 msgid "完整无篡改"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:430
+#: src/Diagnostics/SecurityIntel.php:455
 msgid "本地核心文件 SHA-256（含换行符归一化双哈希）与官方发布树完全一致。"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:451
+#: src/Diagnostics/SecurityIntel.php:476
 msgid "未发现第三方 Composer 依赖"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:452
+#: src/Diagnostics/SecurityIntel.php:477
 msgid "无需比对"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:454
+#: src/Diagnostics/SecurityIntel.php:479
 msgid "已扫描插件目录中的 vendor/composer/installed.json，未检出外部 Composer 依赖包。"
 msgstr ""
 
 #. translators: %d: discovered package count
-#: src/Diagnostics/SecurityIntel.php:467
+#: src/Diagnostics/SecurityIntel.php:492
 #, php-format
 msgid "本地发现 %d 个依赖（离线）"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:470
+#: src/Diagnostics/SecurityIntel.php:496
+msgid "未能拉取公开漏洞数据索引，请检查出站连接后重试。"
+msgstr ""
+
+#: src/Diagnostics/SecurityIntel.php:497
 msgid "未能拉取文派数聚 /pkg-vuln/v1/ 数据索引，请检查出站连接后重试。"
 msgstr ""
 
 #. translators: 1: vuln count, 2: checked package count
-#: src/Diagnostics/SecurityIntel.php:528
+#: src/Diagnostics/SecurityIntel.php:555
 #, php-format
 msgid "命中 %1$d 条安全通告（已比对 %2$d 个依赖）"
 msgstr ""
 
 #. translators: 1: vuln count, 2: checked package count
-#: src/Diagnostics/SecurityIntel.php:529
+#: src/Diagnostics/SecurityIntel.php:556
 msgid "存在风险"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:531
+#: src/Diagnostics/SecurityIntel.php:558
 msgid "已通过 2 位哈希前缀离线比对，请展开下方明细更新对应插件或依赖组件。"
 msgstr ""
 
 #. translators: %d: checked package count
-#: src/Diagnostics/SecurityIntel.php:542
+#: src/Diagnostics/SecurityIntel.php:569
 #, php-format
 msgid "已离线比对 %d 个依赖组件"
 msgstr ""
 
 #. translators: %d: checked package count
-#: src/Diagnostics/SecurityIntel.php:543
+#: src/Diagnostics/SecurityIntel.php:570
 msgid "未发现漏洞"
 msgstr ""
 
-#: src/Diagnostics/SecurityIntel.php:545
+#: src/Diagnostics/SecurityIntel.php:572
 msgid "仅通过 2 位 SHA-256 前缀拉取公开数据文件并在本地比对，站点插件清单未离开本机。"
 msgstr ""
 
 #. translators: 1: active WenPai companion count, 2: detected third-party conflict count
-#: src/Diagnostics/SiteHealth.php:93
+#: src/Diagnostics/SiteHealth.php:96
 #, php-format
 msgid "已协同组件 %1$d 项 · 同类冲突 %2$d 项"
 msgstr ""
 
-#: src/Diagnostics/SiteHealth.php:102
+#: src/Diagnostics/SiteHealth.php:106
 msgid "连接检查：目标、结果、延迟、最近检查时间。"
 msgstr ""
 
@@ -4250,13 +5961,57 @@ msgstr ""
 msgid "adminCDN 智能慢资源识别"
 msgstr ""
 
+#: src/Diagnostics/SmtpAudit.php:99
+msgid "事务邮件发信通道"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:103
+msgid "已配置"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:105
+msgid "已配置独立 SMTP 发信通道，注册、找回密码与订单通知到达率更有保障。"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:108
+msgid "已由菲邮接管"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:110
+msgid "事务邮件已由菲邮 SMTP 接管发送，可保障注册、找回密码与订单通知送达率。"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:113
+msgid "已配置 SMTP"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:115
+msgid "已检测到独立 SMTP 发信配置，注册、找回密码与订单通知将通过 SMTP 发送。"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:145
+msgid "当前仍使用默认 PHP mail()，注册、找回密码与订单通知易进垃圾箱或丢信。建议配置独立 SMTP 发信通道以提升到达率。"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:148
+msgid "当前仍使用默认 PHP mail()，注册、找回密码与订单通知易进垃圾箱或丢信。"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:152
+msgid "了解菲邮 SMTP"
+msgstr ""
+
+#: src/Diagnostics/SmtpAudit.php:167
+msgid "未配置 SMTP"
+msgstr ""
+
 #: src/Migration/Report.php:143
 msgid "后台静态加速已取消（易致后台界面问题）"
 msgstr ""
 
 #: src/Privacy/SiteBlocklist/Repository.php:350
-#: src/Rest/DocumentWriter.php:87
-#: src/Rest/DocumentWriter.php:160
+#: src/Rest/DocumentWriter.php:89
+#: src/Rest/DocumentWriter.php:169
 #: src/Rest/RestError.php:101
 msgid "暂时无法保存设置，请检查填写内容后重试。"
 msgstr ""
@@ -4265,31 +6020,31 @@ msgstr ""
 msgid "文派服务不可拦截"
 msgstr ""
 
-#: src/Providers/ProviderService.php:126
-msgid "暂时无法连接供应商，请先绑定本站。"
-msgstr ""
-
 #. translators: %s: provider display name.
-#: src/Providers/ProviderService.php:135
+#: src/Providers/ProviderService.php:128
 #, php-format
 msgid "%s即将开放，现在还不能连接。"
 msgstr ""
 
 #. translators: %s: provider display name.
-#: src/Providers/ProviderService.php:163
-#: src/Providers/ProviderService.php:186
-#: src/Providers/ProviderService.php:296
+#: src/Providers/ProviderService.php:156
+#: src/Providers/ProviderService.php:179
+#: src/Providers/ProviderService.php:289
 #, php-format
 msgid "暂时无法连接%s，请稍后重试。"
 msgstr ""
 
-#: src/Providers/ProviderService.php:254
+#: src/Providers/ProviderService.php:247
 msgid "暂时无法测试连接，请先连接该供应商。"
 msgstr ""
 
-#: src/Providers/ProviderServiceHelpersTrait.php:130
-#: src/Rest/ProvidersController.php:213
+#: src/Providers/ProviderServiceHelpersTrait.php:131
+#: src/Rest/ProvidersController.php:255
 msgid "暂时无法找到该供应商。"
+msgstr ""
+
+#: src/Rest/AgentController.php:355
+msgid "当前站点已通过 wp-config.php 常量 WPCY_AGENT_LOCK 硬锁定为 Agent 模式，不支持界面解锁。"
 msgstr ""
 
 #: src/Rest/AppsController.php:251
@@ -4314,12 +6069,25 @@ msgstr ""
 msgid "暂时无法使用该小工具，本期额度已用尽。"
 msgstr ""
 
-#: src/Rest/DocumentWriter.php:171
+#: src/Rest/BindingController.php:128
+msgid "网络管理员已锁定子站点配置，子站管理员无法修改站点绑定。"
+msgstr ""
+
+#: src/Rest/DocumentWriter.php:180
 msgid "这些设置只能在网络后台修改。"
 msgstr ""
 
-#: src/Rest/DocumentWriter.php:182
+#: src/Rest/DocumentWriter.php:191
+#: src/Rest/DocumentWriter.php:201
 msgid "网络管理员已锁定这些设置，子站点暂时无法修改。"
+msgstr ""
+
+#: src/Rest/Permissions.php:77
+msgid "当前站点已启用代理隐身模式，请先通过专属入口解锁后再访问。"
+msgstr ""
+
+#: src/Rest/ProvidersController.php:217
+msgid "网络管理员已锁定子站点配置，子站管理员无法修改商业更新源连接。"
 msgstr ""
 
 #: src/Rest/RestError.php:86
@@ -4346,7 +6114,7 @@ msgstr ""
 msgid "暂时无法读取服务目录，请稍后重试。"
 msgstr ""
 
-#: src/Services/Entitlements/Client.php:229
+#: src/Services/Entitlements/Client.php:230
 msgid "暂时无法读取授权额度，请稍后重试。"
 msgstr ""
 
@@ -4356,6 +6124,7 @@ msgid "暂时无法连接文派服务，请稍后重试。"
 msgstr ""
 
 #: src/Services/SiteBinding/ChallengeClient.php:397
+#: src/Services/SiteBinding/SiteBindingHelpersTrait.php:266
 msgid "暂时无法完成站点绑定，请稍后重试。"
 msgstr ""
 
@@ -4423,8 +6192,12 @@ msgstr ""
 msgid "站点通行证凭据无法读取，请重新绑定本站。"
 msgstr ""
 
-#: src/Services/SiteBinding/SiteBindingHelpersTrait.php:333
+#: src/Services/SiteBinding/SiteBindingHelpersTrait.php:415
 msgid "暂时无法验证站点绑定，请重新发起绑定。"
+msgstr ""
+
+#: src/Services/SiteBinding/SiteBindingModule.php:327
+msgid "本地或内网站点无法接受公网回调验证，请在公网可访问域名下绑定文派通行证。"
 msgstr ""
 
 #: src/Services/Workspace/WorkspaceBridge.php:62
@@ -4442,7 +6215,7 @@ msgid "工作室专属托管维护、状态页与工单支持入口"
 msgstr ""
 
 #: src/Services/Workspace/WorkspaceBridge.php:107
-msgid "薇晓朵站点工作空间"
+msgid "薇晓朵数字工作空间"
 msgstr ""
 
 #: src/Services/Workspace/WorkspaceBridge.php:108
@@ -4451,10 +6224,6 @@ msgstr ""
 
 #: src/Services/Workspace/WorkspaceBridge.php:169
 msgid "已接入托管"
-msgstr ""
-
-#: src/Services/Workspace/WorkspaceBridge.php:169
-msgid "待接入"
 msgstr ""
 
 #. translators: %d: number of routes that passed.
