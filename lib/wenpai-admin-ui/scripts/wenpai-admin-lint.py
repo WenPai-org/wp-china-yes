@@ -29,6 +29,7 @@ from lib.lint.v016_rules import (  # noqa: E402
     lint_v016_plugin,
     lint_v016_prototypes,
 )
+from lib.lint.v018_rules import lint_v018_plugin  # noqa: E402
 
 
 def main() -> int:
@@ -153,6 +154,9 @@ def main() -> int:
         v16_hard, v16_warns = lint_v016_plugin(plugin_root)
         findings.extend(v16_hard)
         anti_clone_warns.extend(v16_warns)
+        v18_hard, v18_warns = lint_v018_plugin(plugin_root)
+        findings.extend(v18_hard)
+        anti_clone_warns.extend(v18_warns)
         if args.check_surfaces:
             surface_findings = lint_plugin_surfaces(plugin_root)
             findings.extend(surface_findings)

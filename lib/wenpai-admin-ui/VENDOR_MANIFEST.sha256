@@ -1,10 +1,10 @@
-# kit-version: 0.18.8
-# kit-ref: v0.18.8
-# kit-commit: 674b425a383128be94672cdae76180ef8e83edad
+# kit-version: 0.18.9
+# kit-ref: v0.18.9
+# kit-commit: f2038b115bdb64f46d533059f7ba4a50735ef642
 # core-version: 0.4.5
 4172d0a9b12eaab638e4a098d59560b2dc388f4d86889596084a86d2b56f065b  LICENSE
 feac541b6036a5dc9f435d79e0d41fb51ef3f8f76cec156896b0bf4ba70e5635  NOTICE
-5fa9f83fb0135ac28a82dd70f1bfab91944955eecbb98b8c176c30c06ea89612  VERSION
+78140ce6b72842990d18b33c8839b88479b8dd6a3711e9794be9f318859f9915  VERSION
 8af603a7525aa777151f8e79deb3d64260186099ff58f3af91a0d9d1282a92b8  assets/SHA256SUMS
 a2193311a3f90d923190aaef1ed1dd6c536fc1394942e8a897c48f5aaadd713b  assets/cravatar-mp.webp
 ecb634cf07b1da4a062bcebb02272e72f60b7d3eeea55a949728262f8cd4fc55  core/Abilities/AbilityContract.php
@@ -46,7 +46,7 @@ fbc8b67ba8560acfd62f2650069b731ad6e08fa198af2856837c556ec52e465f  core/Wallet/Ca
 2793265a16cd8421ecd0e6f36b8152482a821b613f8b8c556b1cfb1862ae243a  core/load.php
 68edcb1469deadeccbf5df34d357500ebedb66e0ac01380d2fc0ce2a20d73463  core/manifest.php
 2877ec34ca7b335b2722412620214cad4cd408ff7ee92563667c5886647c0853  css/wenpai-admin-wp.css
-ed7379167f3262f5c2b7138f402cb2e23d0c841f63053d1ca52c7dff25f922c8  css/wenpai-admin.css
+f55d4530c9e49184c93a95c960329883af44e00c8141b39b4897c1a08fb0d383  css/wenpai-admin.css
 0b294b0be297bef33249afba11caf5fa6b8a99a50242eaa22351c1ca50db43e8  css/wenpai-embed.css
 94cdbc1989cb101a4ea43a607906318c116f1e8c10a546cba22effca162f0051  css/wenpai-tokens.css
 f93da86439e6987ed7807ff6bcfe1eca16341396b3f66ac1a7f3738d3d96bfed  css/wpcy-tokens.css
@@ -95,7 +95,7 @@ f467ed59a1de9b82f2f1a592c1e7f9e0bdc915c41d68d1db38ef65c2f0fcc973  php/traits/tra
 b9f4d6a245f8c463fcb51ca3dbc34e8a6f21a48f7e5b1a8e5ca0b250c8828de1  php/traits/trait-wenpai-admin-ui-dev-audit.php
 bd40569afa8bbca8752abd437115d3ff2167e470e8623a09437a6eccb56e4082  php/traits/trait-wenpai-admin-ui-ecosystem-services-helpers.php
 53ca30d90bd40c0ce8bb434b68592667fea06ff63a65ca634d4de7c80b0ae2c3  php/traits/trait-wenpai-admin-ui-ecosystem-services.php
-7113b6fb0824826f6b2cb1b1b2ed27f0ddc18e6e5e368c93b948d3cd49c32a6e  php/traits/trait-wenpai-admin-ui-help-telemetry.php
+609a1f8b22f0e154c882d0c432b43a4077542a3495bafa053cfdf90055d01e4f  php/traits/trait-wenpai-admin-ui-help-telemetry.php
 7d9e5e02757acb9b44f61acdba304ffd4133fef3c7bc89f84a41cc81acc01f8c  php/traits/trait-wenpai-admin-ui-layout-metrics.php
 fb8a0adc70d5fed54fad7a0b034a3cbf4f0ddf26b11af35dc9abe002b1f4b012  php/traits/trait-wenpai-admin-ui-layout.php
 005a23c70d695192f02c14e224a96a88b28477d1f6aa430b9342ab4b2a4f8f8f  php/traits/trait-wenpai-admin-ui-multisite-pickers.php
@@ -107,7 +107,7 @@ e3dd84e56f103bf5811639ae0677ea7c02dfa0008d212c52ea13264987b421d3  php/traits/tra
 10a560fb381c87f5510104d6ef8dc384009fa7a92b76f1af8c78176a9df8b6af  php/traits/trait-wenpai-admin-ui-patterns.php
 4c7e4c3ab0e30364e952fc00edc463ad7580fa86c0e7247bbe26cb5c96d7b1d3  php/traits/trait-wenpai-admin-ui-primitives-helpers.php
 74db5d79db35a92e353af45c85161f56db7a40986c92edced903dee935274dc1  php/traits/trait-wenpai-admin-ui-primitives.php
-bcf8d70aa8d13abd0fbd57fd9a97270c2536ab99aece2a0d5d5f48d7fd164bde  php/traits/trait-wenpai-admin-ui-unlock-gate.php
+111e2bfa29936574e5b5a2d07d4281b2fa592461d443ade9b464e735b8e3b687  php/traits/trait-wenpai-admin-ui-unlock-gate.php
 c20590900b336ca8692ad2a35174c6c0af1670e94fc6e3ce7e92277f19a0728e  php/traits/trait-wenpai-admin-ui-wallet-helpers.php
 e6e5be8a63ff830e8da34713a9cc0ed63fb8f682fdcffa9a848bd4e9138e59cc  php/traits/trait-wenpai-admin-ui-wallet.php
 854d41aa1adfb880ea9135d2cfa40d6dd84d04b43c637081a2ef9a14127ca3be  php/traits/trait-wenpai-admin-ui-widgets-helpers.php
@@ -121,5 +121,6 @@ ef2c679a5e857343352055cbdc8d63b3160fcdcb71c0600e5c80706ae9c1c172  scripts/lib/li
 348e1ab8ea74415b313fac920690ff9576c4296b6e2353368b9f24d46668c4d1  scripts/lib/lint/kit_lint.py
 f27d175f605ba82e7ada557673b2eef9399c848fc4b5bbb97c3412f2e48d91ba  scripts/lib/lint/surface_checks.py
 5debd72aa1100b0c85a234148d3d800661dbef80bf3e5b3106c813417f8ec343  scripts/lib/lint/v016_rules.py
-1b7ed94328a404b6367af7a2bc2504d2349a3f8e8dde04b0fc25cfe6a90b3de8  scripts/wenpai-admin-lint.py
+4e81e0b160376edc14bfb322935f9876878af639d643f8de817db888c8a09c6f  scripts/lib/lint/v018_rules.py
+86fa554844b2d35546c6b665ab614e05dba6c82de9fac15f922888250e655f56  scripts/wenpai-admin-lint.py
 46acf865ae755a4a236967190f3705c50a116f6964e952908bf5f92aa54ba006  strings.json

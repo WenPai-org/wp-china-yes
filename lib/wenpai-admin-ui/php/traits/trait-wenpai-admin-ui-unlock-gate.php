@@ -99,6 +99,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 		 *     @type string $manage_url          Optional management link URL when active.
 		 *     @type string $manage_label        Optional management link label. Default '前往管理'.
 		 *     @type bool   $whitelabel          Explicit white-label flag.
+		 *     @type string|false $icon          Optional leading bare icon key (defaults to target plugin icon: wpcy/wpmind/catalog/link; false or 'none' omits icon).
 		 *     @type bool   $inline              Compact inline rendering for settings fields.
 		 *     @type string $class               Extra CSS classes.
 		 *     @type array  $attrs               Extra HTML attributes.
@@ -151,7 +152,6 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 					array(
 						'text'  => $status_label,
 						'state' => 'ok',
-						'icon'  => 'check',
 					)
 				);
 
@@ -215,11 +215,18 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 				}
 			}
 
+			$icon_name = self::unlock_gate_icon_name( $slug, $entry, $args, $whitelabel );
+			$icon_svg  = '' !== $icon_name ? self::icon_svg( $icon_name ) : '';
+
 			$html = '<div class="' . esc_attr( self::classes( $classes ) ) . '"'
 				. ' data-wenpai-unlock-gate="' . esc_attr( $slug ) . '"'
 				. ' data-wenpai-unlock-state="' . ( $is_active ? 'unlocked' : 'locked' ) . '"'
 				. self::extra_attrs( $args, array( 'data-wenpai-unlock-gate', 'data-wenpai-unlock-state' ) )
 				. '>';
+
+			if ( '' !== $icon_svg ) {
+				$html .= '<span class="wenpai-unlock-gate__ico" aria-hidden="true">' . $icon_svg . '</span>';
+			}
 
 			if ( '' !== $feature_title || '' !== $feature_desc ) {
 				$html .= '<div class="wenpai-unlock-gate__body">';
@@ -234,6 +241,50 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 
 			$html .= '<div class="wenpai-unlock-gate__actions">' . $actions . '</div>';
 			return $html . '</div>';
+		}
+
+		/**
+		 * Resolve leading bare 17px icon name for an unlock gate row.
+		 *
+		 * Maps wp-china-yes to wpcy, wpmind to wpmind, falls back to catalog icon or link,
+		 * and neutralizes brand marks to link under white-label unless caller overrides icon.
+		 *
+		 * @since 0.18.9
+		 *
+		 * @param string     $slug       Normalized plugin slug.
+		 * @param array|null $entry      Optional catalog entry.
+		 * @param array      $args       Helper arguments.
+		 * @param bool       $whitelabel Whether white-label mode is active.
+		 * @return string Semantic icon name, or empty string when explicitly suppressed.
+		 */
+		private static function unlock_gate_icon_name( $slug, $entry, array $args, $whitelabel ) {
+			if ( array_key_exists( 'icon', $args ) ) {
+				if ( false === $args['icon'] || 'none' === $args['icon'] ) {
+					return '';
+				}
+				if ( is_scalar( $args['icon'] ) ) {
+					$custom = sanitize_key( (string) $args['icon'] );
+					if ( '' !== $custom && Wenpai_Admin_Icons::has( $custom ) ) {
+						return $custom;
+					}
+				}
+			}
+			if ( $whitelabel ) {
+				return 'link';
+			}
+			if ( 'wp-china-yes' === $slug ) {
+				return 'wpcy';
+			}
+			if ( 'wpmind' === $slug ) {
+				return 'wpmind';
+			}
+			if ( is_array( $entry ) && ! empty( $entry['icon'] ) && is_scalar( $entry['icon'] ) ) {
+				$entry_icon = sanitize_key( (string) $entry['icon'] );
+				if ( '' !== $entry_icon && Wenpai_Admin_Icons::has( $entry_icon ) ) {
+					return $entry_icon;
+				}
+			}
+			return 'link';
 		}
 
 		/**
