@@ -122,4 +122,22 @@ class ServiceCatalogTest extends TestCase {
 		$this->assertArrayHasKey( 'wptest-public', $catalog );
 		$this->assertArrayHasKey( 'wpbackup', $catalog );
 	}
+
+	/**
+	 * Default domestic scene features installable Tier-1/R1 flagship recommendations before folding the rest.
+	 *
+	 * @return void
+	 */
+	public function test_domestic_scene_recommends_tier1_installable_flagships(): void {
+		$services_html = $this->render_page( 'wpcy-services', array( 'profile' => 'domestic' ) );
+		$fold_pos      = strpos( $services_html, 'wenpai-folds' );
+		$this->assertNotFalse( $fold_pos );
+		$featured_html = substr( $services_html, 0, (int) $fold_pos );
+
+		$this->assertStringContainsString( 'service=ai', $featured_html );
+		$this->assertStringContainsString( 'service=storage', $featured_html );
+		$this->assertStringContainsString( 'service=slug', $featured_html );
+		$this->assertStringNotContainsString( 'service=compliance', $featured_html );
+		$this->assertStringNotContainsString( 'service=windfonts', $featured_html );
+	}
 }
