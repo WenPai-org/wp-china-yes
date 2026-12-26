@@ -13,6 +13,7 @@ namespace WenPai\ChinaYes\Admin\Views;
 use WenPai\ChinaYes\Admin\ProvidersView;
 use WenPai\ChinaYes\Admin\UiMode;
 use WenPai\ChinaYes\Admin\WhiteLabel;
+use WenPai\ChinaYes\Core\InstallRegistration;
 use WenPai\ChinaYes\Diagnostics\ConflictDetector;
 use WenPai\ChinaYes\Services\SiteBinding\ServiceProvisioningModule;
 use WenPai\ChinaYes\Services\SiteBinding\ServiceProvisioningSanitizer;
@@ -105,9 +106,11 @@ final class LicensesView {
 			)
 		);
 		if ( ! $suppress_bind_ui ) {
-			$passport_desc = $wl_on
+			$default_passport_desc = $wl_on
 				? __( '绑定一次即可同步全站额度与授权状态，已装配套组件自动复用。', 'wp-china-yes' )
 				: __( '绑定一次即可同步全站额度与授权状态，已装文派组件自动复用。', 'wp-china-yes' );
+			$passport_desc         = $default_passport_desc;
+			$failed_fallback_desc  = self::failed_binding_fallback_hint();
 			if ( $is_bound ) {
 				$passport_pill_text  = __( '已绑定', 'wp-china-yes' );
 				$passport_pill_state = 'ok';
@@ -117,9 +120,7 @@ final class LicensesView {
 			} elseif ( 'failed' === $bind_status ) {
 				$passport_pill_text  = __( '绑定失败', 'wp-china-yes' );
 				$passport_pill_state = 'bad';
-				if ( '' !== $bind_error ) {
-					$passport_desc = $bind_error;
-				}
+				$passport_desc       = '' !== $bind_error ? $bind_error : $failed_fallback_desc;
 			} else {
 				$passport_pill_text  = __( '未绑定', 'wp-china-yes' );
 				$passport_pill_state = 'mute';
@@ -144,7 +145,11 @@ final class LicensesView {
 							)
 						)
 						: '',
-					'attrs'        => array( 'data-wpcy-passport-row' => '1' ),
+					'attrs'        => array(
+						'data-wpcy-passport-row'    => '1',
+						'data-wpcy-default-desc'    => $default_passport_desc,
+						'data-wpcy-failed-fallback' => $failed_fallback_desc,
+					),
 				)
 			);
 		}
@@ -402,5 +407,33 @@ final class LicensesView {
 			'site_uuid'     => $site_uuid,
 			'wallet_status' => ServiceProvisioningModule::default_wallet_status(),
 		);
+	}
+
+	/**
+	 * Build concise inline guidance when binding status is `failed` without a stored `last_error_message`.
+	 *
+	 * @param string|null $site_url Optional site URL override for deterministic unit tests.
+	 * @return string
+	 */
+	public static function failed_binding_fallback_hint( ?string $site_url = null ): string {
+		$url = null !== $site_url
+			? $site_url
+			: ( function_exists( 'home_url' ) ? (string) home_url() : '' );
+
+		$host = '';
+		if ( '' !== $url ) {
+			$parts = function_exists( 'wp_parse_url' )
+				? wp_parse_url( $url )
+				: parse_url( $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- fallback for standalone prototype harness.
+			if ( is_array( $parts ) && ! empty( $parts['host'] ) ) {
+				$host = (string) $parts['host'];
+			}
+		}
+
+		if ( '' !== $host && InstallRegistration::is_local_or_private_host( $host ) ) {
+			return __( '上次站点连接未完成，当前为本地或内网环境，暂不支持公网回调绑定，请部署至公网可访问站点后重试。', 'wp-china-yes' );
+		}
+
+		return __( '上次站点连接未完成，请确认本站公网可访问后点击「绑定本站」重试。', 'wp-china-yes' );
 	}
 }

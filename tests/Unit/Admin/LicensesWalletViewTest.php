@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace WenPai\ChinaYes\Tests\Unit\Admin;
 
 use PHPUnit\Framework\TestCase;
+use WenPai\ChinaYes\Admin\Views\LicensesView;
 use WenPai\ChinaYes\Config\Schema;
 use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
 use WenPai\ChinaYes\Services\SiteBinding\ServiceProvisioningModule;
@@ -146,5 +147,50 @@ class LicensesWalletViewTest extends TestCase {
 		$this->assertStringNotContainsString( '绑定本站', $html );
 		$this->assertStringNotContainsString( 'data-wpcy-action="bind"', $html );
 		$this->assertStringNotContainsString( '文派通行证', $html );
+	}
+
+	/**
+	 * P2 UX: Failed binding status always explains why and how to recover, even when last_error_message is empty.
+	 */
+	public function test_failed_binding_renders_error_message_or_helpful_fallback_hint(): void {
+		update_option(
+			Schema::SITE_IDENTITY,
+			array(
+				'schema_version' => 1,
+				'site_uuid'      => 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+				'binding'        => array(
+					'status' => 'failed',
+				),
+			),
+			false
+		);
+
+		$fallback_html = $this->render_page( 'wpcy-licenses' );
+		$this->assertStringContainsString( '绑定失败', $fallback_html );
+		$this->assertStringContainsString( '上次站点连接未完成', $fallback_html );
+		$this->assertStringContainsString( 'data-wpcy-failed-fallback=', $fallback_html );
+		$this->assertStringNotContainsString( "\u{2014}\u{2014}", $fallback_html );
+
+		update_option(
+			Schema::SITE_IDENTITY,
+			array(
+				'schema_version' => 1,
+				'site_uuid'      => 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+				'binding'        => array(
+					'status'             => 'failed',
+					'last_error_message' => '回调校验超时，请检查站点防火墙。',
+				),
+			),
+			false
+		);
+
+		$explicit_html = $this->render_page( 'wpcy-licenses' );
+		$this->assertStringContainsString( '绑定失败', $explicit_html );
+		$this->assertStringContainsString( '回调校验超时，请检查站点防火墙。', $explicit_html );
+
+		$local_hint  = LicensesView::failed_binding_fallback_hint( 'http://localhost:8910' );
+		$public_hint = LicensesView::failed_binding_fallback_hint( 'https://site.wenpai.org' );
+		$this->assertStringContainsString( '本地或内网环境', $local_hint );
+		$this->assertStringContainsString( '点击「绑定本站」重试', $public_hint );
 	}
 }

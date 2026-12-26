@@ -153,13 +153,20 @@
 					}
 				}
 
-				const passportDesc = document.querySelector('[data-wpcy-passport-row] .d');
+				const passportRow = document.querySelector('[data-wpcy-passport-row]');
+				const passportDesc = passportRow ? passportRow.querySelector('.d') : null;
 				if (passportDesc) {
-					if (!passportDesc.dataset.wpcyDefaultDesc && status !== 'failed') {
-						passportDesc.dataset.wpcyDefaultDesc = passportDesc.textContent || '';
+					if (!passportDesc.dataset.wpcyDefaultDesc) {
+						if (passportRow && passportRow.dataset.wpcyDefaultDesc) {
+							passportDesc.dataset.wpcyDefaultDesc = passportRow.dataset.wpcyDefaultDesc;
+						} else if (status !== 'failed') {
+							passportDesc.dataset.wpcyDefaultDesc = passportDesc.textContent || '';
+						}
 					}
-					if (status === 'failed' && errMsg) {
-						passportDesc.textContent = errMsg;
+					if (status === 'failed') {
+						const fallbackHint = (passportRow && passportRow.dataset.wpcyFailedFallback)
+							|| '上次站点连接未完成，请确认本站公网可访问后点击「绑定本站」重试。';
+						passportDesc.textContent = errMsg || fallbackHint;
 					} else if (passportDesc.dataset.wpcyDefaultDesc) {
 						passportDesc.textContent = passportDesc.dataset.wpcyDefaultDesc;
 					}
