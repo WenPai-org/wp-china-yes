@@ -1,14 +1,14 @@
 IMPORTANT:
 -----------------------------------------------------------------------------------------
 Please be sure to read the Important Update Notes before you update:
-https://wpcy.com/document/important-update-information/
+https://wpcy.com/changelog/wp-china-yes
 We are always proactive in preventing security issues, however nobody can assume they will never come up.
 This is why we highly recommend to stay up to date with each new theme version and plugins.
 
 重要提示：
 -----------------------------------------------------------------------------------------
 在更新之前，请务必阅读重要更新说明：
-https://wpcy.com/document/important-update-information/
+https://wpcy.com/changelog/wp-china-yes
 
 我们始终致力于积极防范安全问题，但没有人能完全避免潜在风险。
 因此，我们强烈建议您密切关注每个主题和插件的新版本更新，以确保安全性和功能的最佳状态。
