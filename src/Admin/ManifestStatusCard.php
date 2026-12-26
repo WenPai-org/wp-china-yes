@@ -217,13 +217,13 @@ final class ManifestStatusCard {
 			return $wl_enabled ? __( '主调度渠道', 'wp-china-yes' ) : __( '主渠道（updates.wenpai.net）', 'wp-china-yes' );
 		}
 		if ( 'secondary' === $source ) {
-			return $wl_enabled ? __( '备用调度渠道', 'wp-china-yes' ) : __( '备用渠道（status.admincdn.com）', 'wp-china-yes' );
+			return __( '备用调度渠道', 'wp-china-yes' );
 		}
 		if ( 'backup_wenpai' === $source ) {
-			return $wl_enabled ? __( '容灾备用渠道 A', 'wp-china-yes' ) : __( '容灾备用渠道（status.wenpai.com.cn）', 'wp-china-yes' );
+			return __( '容灾备用渠道 A', 'wp-china-yes' );
 		}
 		if ( 'backup_feibisi' === $source ) {
-			return $wl_enabled ? __( '容灾备用渠道 B', 'wp-china-yes' ) : __( '容灾备用渠道（status.feibisi.com.cn）', 'wp-china-yes' );
+			return __( '容灾备用渠道 B', 'wp-china-yes' );
 		}
 		return __( '本地最近有效缓存', 'wp-china-yes' );
 	}

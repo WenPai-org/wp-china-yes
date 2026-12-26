@@ -77,7 +77,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $adm_entry . 'wpbridge',
 				'plugin_url'    => 'https://wpcy.com/bridge',
 				'plugin_pitch'  => __( '在后台直接浏览与安装文派生态插件与主题目录，并管理商业版更新通道。', 'wp-china-yes' ),
-				'takeover_desc' => __( '生态目录浏览与自定义更新通道已由文派云桥（WPBridge）协同管理。', 'wp-china-yes' ),
+				'takeover_desc' => __( '生态目录浏览与自定义更新通道已由文派云桥协同管理。', 'wp-china-yes' ),
 			),
 			'admincdn'   => array(
 				'group'         => 'builtin',
@@ -93,7 +93,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpstatic',
 				'plugin_url'    => 'https://wpcy.com/static',
 				'plugin_pitch'  => __( '按版本精细托管 WordPress 核心静态资源，并自定义公共库白名单规则。', 'wp-china-yes' ),
-				'takeover_desc' => __( '核心静态资源托管与公共库白名单策略已由萌芽静态加速（WPStatic）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '核心静态资源托管与公共库白名单策略已由萌芽静态加速接管。', 'wp-china-yes' ),
 			),
 			'cravatar'   => array(
 				'group'         => 'builtin',
@@ -109,7 +109,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpavatar-settings',
 				'plugin_url'    => 'https://wpcy.com/avatar',
 				'plugin_pitch'  => __( '开启用户本地上传头像、中文首字头像生成、默认矢量头像与本地缓存管理。', 'wp-china-yes' ),
-				'takeover_desc' => __( '本地头像上传、首字头像生成与缓存策略已由文派头像（WPAvatar）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '本地头像上传、首字头像生成与缓存策略已由文派头像接管。', 'wp-china-yes' ),
 			),
 			'noise'      => array(
 				'group'         => 'ext',
@@ -124,7 +124,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpcomments-settings',
 				'plugin_url'    => 'https://wpcy.com/comments',
 				'plugin_pitch'  => __( '提供常用回复短语、评论者身份标识与自动化垃圾评论拦截能力。', 'wp-china-yes' ),
-				'takeover_desc' => __( '评论审核与常用回复工作流已由文派品注（WPComments）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '评论审核与常用回复工作流已由文派品注接管。', 'wp-china-yes' ),
 			),
 			'ai'         => array(
 				'group'         => 'ext',
@@ -140,7 +140,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $adm_entry . 'wpmind',
 				'plugin_url'    => 'https://wpcy.com/mind',
 				'plugin_pitch'  => __( '统一管理 DeepSeek、通义千问、OpenAI 等多服务商路由，内置 llms.txt 生成与内容辅助。', 'wp-china-yes' ),
-				'takeover_desc' => __( '多模型 AI 网关与 GEO 生成式搜索优化已由文派心思（WPMind）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '多模型 AI 网关与 GEO 生成式搜索优化已由文派心思接管。', 'wp-china-yes' ),
 			),
 			'storage'    => array(
 				'group'         => 'ext',
@@ -155,7 +155,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpsss',
 				'plugin_url'    => 'https://wpcy.com/wpsss',
 				'plugin_pitch'  => __( '连接主流云厂商存储桶与自定义加速域名，支持历史媒体补传与连接自检。', 'wp-china-yes' ),
-				'takeover_desc' => __( '媒体文件同步至存储桶与自定义加速域名已由文派智储（WPSSS）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '媒体文件同步至存储桶与自定义加速域名已由文派智储接管。', 'wp-china-yes' ),
 			),
 			'compliance' => array(
 				'group'         => 'ext',
@@ -170,7 +170,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpicp',
 				'plugin_url'    => 'https://wpcy.com/icp',
 				'plugin_pitch'  => __( '在站点页脚规范输出工信部 ICP 备案、公安联网备案标识及增值电信许可证信息。', 'wp-china-yes' ),
-				'takeover_desc' => __( '前台页脚备案标识与合规公示已由文派备案（WPICP）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '前台页脚备案标识与合规公示已由文派备案接管。', 'wp-china-yes' ),
 			),
 			'windfonts'  => array(
 				'group'         => 'ext',
@@ -186,7 +186,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpfonts',
 				'plugin_url'    => 'https://wpcy.com/webfonts',
 				'plugin_pitch'  => __( '自动替换主题与插件中的 Google Fonts 链接为国内加速节点，并提供免费商用中文字体库与古腾堡集成。', 'wp-china-yes' ),
-				'takeover_desc' => __( 'Google Fonts 国内镜像加速、中文字库与古腾堡字体库已由文派字库（WPFonts）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( 'Google Fonts 国内镜像加速、中文字库与古腾堡字体库已由文派字库接管。', 'wp-china-yes' ),
 			),
 			'motucloud'  => array(
 				'group'         => 'ext',
@@ -202,7 +202,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $adm_entry . 'wpphoto',
 				'plugin_url'    => 'https://wpcy.com/photo',
 				'plugin_pitch'  => __( '在区块编辑器与媒体库内直接检索、插入墨图爱可 SVG 图标与免版权高清配图。', 'wp-china-yes' ),
-				'takeover_desc' => __( '编辑器矢量图标选择与免版权图片检索已由墨图图库（WPPhoto）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '编辑器矢量图标选择与免版权图片检索已由墨图图库接管。', 'wp-china-yes' ),
 			),
 			'slug'       => array(
 				'group'         => 'ext',
@@ -217,7 +217,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpslug',
 				'plugin_url'    => 'https://wpcy.com/slug',
 				'plugin_pitch'  => __( '支持本地拼音、多语种翻译与音译别名生成，内置历史文章批量转换与自定义词表。', 'wp-china-yes' ),
-				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派素格（WPSlug）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '中文标题转别名与上传文件名规范化已由文派素格接管。', 'wp-china-yes' ),
 			),
 			'converter'  => array(
 				'group'         => 'ext',
@@ -233,7 +233,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wp-chinese-converter',
 				'plugin_url'    => 'https://wpcy.com/chinese-converter',
 				'plugin_pitch'  => __( '基于专业词汇表支持 6 种中文地区变体实时转换、访客语言自动识别与 hreflang 标记。', 'wp-china-yes' ),
-				'takeover_desc' => __( '前台多地区中文简繁转换与词汇适配已由文派译词（WPCC）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '前台多地区中文简繁转换与词汇适配已由文派译词接管。', 'wp-china-yes' ),
 			),
 			'bisheng'    => array(
 				'group'         => 'ext',
@@ -249,7 +249,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $adm_entry . 'bisheng',
 				'plugin_url'    => 'https://bisheng.wenpai.cn',
 				'plugin_pitch'  => __( '在前台直接编辑 HTML 页面与区段、套用整页模板，并与文派心思、文派字库协同。', 'wp-china-yes' ),
-				'takeover_desc' => __( '前台实景 HTML 页面编辑与站点品牌样式已由笔笙编辑器（Bisheng）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '前台实景 HTML 页面编辑与站点品牌样式已由笔笙编辑器接管。', 'wp-china-yes' ),
 			),
 			'wpdocs'     => array(
 				'group'         => 'ext',
@@ -264,7 +264,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $adm_entry . 'wpdocs',
 				'plugin_url'    => 'https://wpcy.com/document',
 				'plugin_pitch'  => __( '内置多级文档目录、目录大纲与 Markdown 导入，开箱搭建中文帮助中心。', 'wp-china-yes' ),
-				'takeover_desc' => __( '站点帮助中心与知识库文档目录已由文派文档（WPDocs）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '站点帮助中心与知识库文档目录已由文派文档接管。', 'wp-china-yes' ),
 			),
 			'wpbee'      => array(
 				'group'         => 'ext',
@@ -280,7 +280,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $adm_entry . 'wpbee',
 				'plugin_url'    => 'https://wpbee.com',
 				'plugin_pitch'  => __( '面向代理商与多站站长，集中纳管插件更新、运行状态与告警通知。', 'wp-china-yes' ),
-				'takeover_desc' => __( '多站点集中托管与远程运维通道已由文派小蜜蜂（WPBee）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '多站点集中托管与远程运维通道已由文派小蜜蜂接管。', 'wp-china-yes' ),
 			),
 			'wpcaptcha'  => array(
 				'group'         => 'ext',
@@ -295,7 +295,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpcaptcha',
 				'plugin_url'    => 'https://wpcy.com/captcha',
 				'plugin_pitch'  => __( '统一接入 Turnstile、极验、腾讯云与本地验证码，按场景保护登录、注册和表单。', 'wp-china-yes' ),
-				'takeover_desc' => __( '站点登录与表单人机验证防护已由文派验证（WPCaptcha）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '站点登录与表单人机验证防护已由文派验证接管。', 'wp-china-yes' ),
 			),
 			'wpdate'     => array(
 				'group'         => 'ext',
@@ -310,7 +310,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpdate',
 				'plugin_url'    => 'https://wpcy.com/date',
 				'plugin_pitch'  => __( '提供古腾堡日历区块与简码，在文章、活动页或侧边栏展示中文农历与节气。', 'wp-china-yes' ),
-				'takeover_desc' => __( '中文农历、节气与日程显示已由文派日历（WPDate）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '中文农历、节气与日程显示已由文派日历接管。', 'wp-china-yes' ),
 			),
 			'wpmaps'     => array(
 				'group'         => 'ext',
@@ -325,7 +325,7 @@ final class ServiceCatalog {
 				'plugin_admin'  => $opt_entry . 'wpmaps',
 				'plugin_url'    => 'https://maps.motucloud.com/',
 				'plugin_pitch'  => __( '支持多点门店标记、自定义主题色与一键唤起高德或腾讯地图导航。', 'wp-china-yes' ),
-				'takeover_desc' => __( '国内地图嵌入与门店位置名片已由文派地图（WPMaps）接管。', 'wp-china-yes' ),
+				'takeover_desc' => __( '国内地图嵌入与门店位置名片已由文派地图接管。', 'wp-china-yes' ),
 			),
 		);
 
