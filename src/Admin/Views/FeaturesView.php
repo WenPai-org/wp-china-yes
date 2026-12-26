@@ -202,7 +202,7 @@ final class FeaturesView {
 						? array()
 						: array(
 							array(
-								'label'   => __( '一键开启去广告', 'wp-china-yes' ),
+								'label'   => __( '开启去广告', 'wp-china-yes' ),
 								'type'    => 'button',
 								'variant' => 'primary',
 								'attrs'   => array( 'data-wpcy-enable-hide-promo' => '1' ),
@@ -452,7 +452,7 @@ final class FeaturesView {
 				__( '自定义新闻源地址', 'wp-china-yes' ),
 				__( '需返回包含标题、链接与摘要的 HTTPS 公告列表；留空保持默认源。', 'wp-china-yes' ),
 				$wl['news_feed_url'],
-				'https://agency.example.com/wp-json/agency/v1/news',
+				__( '输入公告接口 HTTPS 地址', 'wp-china-yes' ),
 				300,
 				$wl_locked
 			);

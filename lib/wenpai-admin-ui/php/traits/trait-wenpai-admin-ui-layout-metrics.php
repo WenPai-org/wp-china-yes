@@ -261,19 +261,19 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 		 */
 		private static function render_button_html( $args = array() ) {
 			$args    = self::args( $args, 'Wenpai_Admin_UI::button' );
-			$variant = isset( $args['variant'] ) ? (string) $args['variant'] : 'secondary';
+			$variant = isset( $args['variant'] ) && is_scalar( $args['variant'] ) ? (string) $args['variant'] : 'secondary';
 			if ( ! in_array( $variant, self::$button_variants, true ) ) {
 				self::doing_it_wrong( sprintf( 'Invalid button variant 「%s」.', $variant ), 'Wenpai_Admin_UI::button' );
 				$variant = 'secondary';
 			}
-			$size = isset( $args['size'] ) ? (string) $args['size'] : '';
+			$size = isset( $args['size'] ) && is_scalar( $args['size'] ) ? (string) $args['size'] : '';
 			if ( '' !== $size && ! in_array( $size, array( 'sm', 'xs' ), true ) ) {
 				self::doing_it_wrong( sprintf( 'Invalid button size 「%s」.', $size ), 'Wenpai_Admin_UI::button' );
 				$size = '';
 			}
-			$label = isset( $args['label'] ) ? (string) $args['label'] : '';
+			$label = isset( $args['label'] ) && is_scalar( $args['label'] ) ? (string) $args['label'] : '';
 			$class = self::classes( array( 'btn', 'btn-' . $variant, '' !== $size ? 'btn-' . $size : '', self::extra_class( $args ) ) );
-			$href  = isset( $args['href'] ) ? (string) $args['href'] : '';
+			$href  = isset( $args['href'] ) && is_scalar( $args['href'] ) ? (string) $args['href'] : '';
 			$skip  = array();
 			$extra = '';
 			if ( ! empty( $args['need_apply'] ) ) {
@@ -283,7 +283,11 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 				$extra .= ' data-wenpai-busy="' . esc_attr( (string) $args['busy_label'] ) . '"';
 			}
 			if ( '' !== $href ) {
-				$target = isset( $args['target'] ) ? trim( (string) $args['target'] ) : '';
+				$target   = isset( $args['target'] ) && is_scalar( $args['target'] ) ? trim( (string) $args['target'] ) : '';
+				$explicit = ! empty( $args['external'] );
+				if ( '' === $target && $explicit ) {
+					$target = '_blank';
+				}
 				if ( in_array( strtolower( $target ), array( '_blank', '_self', '_parent', '_top' ), true ) ) {
 					$target = strtolower( $target );
 				}
@@ -296,13 +300,18 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 				if ( '' !== $target ) {
 					$html .= ' target="' . esc_attr( $target ) . '"';
 				}
-				$hint = '';
+				$hint  = '';
+				$arrow = '';
 				if ( '_blank' === $target ) {
-					$html .= ' rel="noopener noreferrer"';
-					$tab   = array_key_exists( 'new_tab_label', $args ) ? (string) $args['new_tab_label'] : '（在新标签页打开）';
-					$hint  = '' === $tab ? '' : '<span class="screen-reader-text">' . esc_html( $tab ) . '</span>';
+					$html      .= ' rel="noopener noreferrer"';
+					$tab        = array_key_exists( 'new_tab_label', $args ) && is_scalar( $args['new_tab_label'] ) ? (string) $args['new_tab_label'] : '（在新标签页打开）';
+					$hint       = '' === $tab ? '' : '<span class="screen-reader-text">' . esc_html( $tab ) . '</span>';
+					$show_arrow = array_key_exists( 'external', $args ) ? ! empty( $args['external'] ) : true;
+					if ( $show_arrow && false === strpos( $label, '↗' ) ) {
+						$arrow = '<span aria-hidden="true"> ↗</span>';
+					}
 				}
-				$html .= $extra . self::extra_attrs( $args, $skip ) . '>' . esc_html( $label ) . $hint . '</a>';
+				$html .= $extra . self::extra_attrs( $args, $skip ) . '>' . esc_html( $label ) . $arrow . $hint . '</a>';
 				return $html;
 			}
 			$type = isset( $args['type'] ) ? (string) $args['type'] : 'button';
@@ -323,7 +332,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout_Metrics', false ) ) {
 			if ( '' !== $form_id ) {
 				$html .= ' form="' . esc_attr( $form_id ) . '"';
 			}
-			if ( array_key_exists( 'value', $args ) ) {
+			if ( array_key_exists( 'value', $args ) && is_scalar( $args['value'] ) ) {
 				$html .= ' value="' . esc_attr( (string) $args['value'] ) . '"';
 			}
 			if ( ! empty( $args['disabled'] ) ) {

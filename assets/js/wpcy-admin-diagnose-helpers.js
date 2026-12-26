@@ -244,7 +244,7 @@
 					const importBtn = document.createElement('button');
 					importBtn.type = 'button';
 					importBtn.className = 'btn btn-secondary btn-sm';
-					importBtn.textContent = '一键导入 ' + missingWp.length + ' 条常用 WP 慢源';
+					importBtn.textContent = '导入 ' + missingWp.length + ' 条常用 WP 慢源';
 					importBtn.addEventListener('click', function () {
 						const room = Math.max(0, maxHosts - state.hosts.length);
 						if (room <= 0) {
@@ -365,7 +365,7 @@
 				if (noiseCount > 0) {
 					updateStatusListRow(layersEl, 2, noiseCount + ' 个常见慢源域名', noiseOn ? 'ok' : 'mute', noiseOn ? '已开启' : '未开启');
 				} else {
-					updateStatusListRow(layersEl, 2, '待云端签名规则下发', 'mute', '暂无规则');
+					updateStatusListRow(layersEl, 2, '待云端签名规则下发', 'mute', '未配置规则');
 				}
 			}).catch(function () {
 				const rows = layersEl.querySelectorAll('.wenpai-status-list__row');

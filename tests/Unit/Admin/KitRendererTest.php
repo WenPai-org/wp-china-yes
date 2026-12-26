@@ -32,7 +32,7 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( 'data-wpcy-screen="overview"', $overview );
 		$this->assertStringContainsString( '通道详情', $overview );
 		$this->assertStringContainsString( '调整设置', $overview );
-		$this->assertStringContainsString( '立即测速', $overview );
+		$this->assertStringContainsString( '开始测速', $overview );
 		$this->assertStringContainsString( '近 7 日加速趋势', $overview );
 		$this->assertStringContainsString( '核心节点测速', $overview );
 		$this->assertStringContainsString( '服务用量额度', $overview );
@@ -46,7 +46,8 @@ class KitRendererTest extends TestCase {
 		$this->assertStringContainsString( '系统内置头像', $overview );
 		$this->assertStringContainsString( '初认头像中国节点已启用', $overview );
 		$this->assertStringContainsString( '译笺前后台语言已分离', $overview );
-		$this->assertStringContainsString( '免费额度生效中', $overview );
+		$this->assertStringContainsString( '未同步实时额度', $overview );
+		$this->assertStringNotContainsString( 'inline-size:24%', $overview );
 		$this->assertStringContainsString( 'Windfonts 字体分片服务', $overview );
 		$this->assertStringContainsString( '文派心思 AI 接口服务', $overview );
 		$this->assertStringContainsString( '文派组件', $overview );
@@ -124,8 +125,8 @@ class KitRendererTest extends TestCase {
 
 		$partners = $this->render_page( 'wpcy-services', array(), array( 'section' => 'partners' ) );
 		$this->assertStringContainsString( '生态伙伴插件', $partners );
-		$this->assertStringContainsString( '菲邮 SMTP（feiMail）', $partners );
-		$this->assertStringContainsString( '赛博论坛（Cyberforums）', $partners );
+		$this->assertStringContainsString( '菲邮 SMTP', $partners );
+		$this->assertStringContainsString( '赛博论坛 CyberForums', $partners );
 		$this->assertStringNotContainsString( '薇晓朵支付宝', $partners );
 
 		$services_apps = $this->render_page( 'wpcy-services', array(), array( 'section' => 'apps' ) );
@@ -137,7 +138,7 @@ class KitRendererTest extends TestCase {
 
 		$diagnose = $this->render_page( 'wpcy-diagnose' );
 		$this->assertStringContainsString( 'data-wpcy-screen="diagnose"', $diagnose );
-		$this->assertStringContainsString( '国内化体检与一键修复', $diagnose );
+		$this->assertStringContainsString( '国内化体检与自动修复', $diagnose );
 		$this->assertStringContainsString( 'adminCDN 智能慢资源识别', $diagnose );
 		$this->assertStringContainsString( '体检与修复', $diagnose );
 		$this->assertStringContainsString( '连通性测速', $diagnose );

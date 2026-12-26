@@ -135,7 +135,7 @@ trait FeaturesViewDetailsTrait {
 						? array()
 						: array(
 							array(
-								'label'   => __( '一键开启去广告', 'wp-china-yes' ),
+								'label'   => __( '开启去广告', 'wp-china-yes' ),
 								'type'    => 'button',
 								'variant' => 'primary',
 								'attrs'   => array( 'data-wpcy-enable-hide-promo' => '1' ),

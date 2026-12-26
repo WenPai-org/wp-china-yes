@@ -50,8 +50,17 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Wallet_Helpers', false ) ) {
 			$service    = isset( $raw['service_slug'] ) && is_string( $raw['service_slug'] ) && '' !== trim( $raw['service_slug'] )
 				? sanitize_key( $raw['service_slug'] )
 				: $slug;
+			$wl_hide    = self::whitelabel_hide_links(
+				array(
+					'slug'       => $service,
+					'whitelabel' => ! empty( $config['whitelabel'] ),
+				)
+			);
 			$fallback   = 'https://wenpai.net/checkout/credits' . ( '' !== $service ? '?source=' . rawurlencode( $service ) : '' );
-			$topup_url  = self::wallet_sanitize_topup_url( isset( $raw['topup_url'] ) ? $raw['topup_url'] : '', $fallback );
+			$topup_url  = $wl_hide ? '' : self::wallet_sanitize_topup_url( isset( $raw['topup_url'] ) ? $raw['topup_url'] : '', $fallback );
+			if ( '' !== $topup_url ) {
+				$topup_url = self::outbound_url( $topup_url, $service, 'wallet', array( 'whitelabel' => false ) );
+			}
 
 			$allowed_status = array( 'healthy', 'low', 'critical', 'insufficient', 'unconfigured' );
 			$status         = isset( $raw['status'] ) && is_string( $raw['status'] ) && in_array( $raw['status'], $allowed_status, true )
@@ -245,7 +254,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Wallet_Helpers', false ) ) {
 
 			$html .= '<div class="field wenpai-field--row">';
 			$html .= '<div class="field-label"><label for="wenpai-wallet-overage">开启超额弹性护航</label>' . self::wallet_lock_tip( $locks, 'overage_enabled' ) . '<p class="field-desc">允许按月度封顶额度弹性扣费，超出封顶自动停止。</p></div>';
-			$html .= '<div class="field-ctl"><span class="wenpai-switch"><input type="hidden" name="overage_enabled" value="0" /><input type="checkbox" role="switch" id="wenpai-wallet-overage" name="overage_enabled" value="1" class="wenpai-switch__input"' . checked( ! empty( $status['overage_enabled'] ), true, false ) . disabled( $over_ro, true, false ) . ' /><span class="wenpai-switch__track" aria-hidden="true"></span></span></div>';
+			$html .= '<div class="field-ctl"><span class="wenpai-switch"><input type="hidden" name="overage_enabled" value="0"' . disabled( $over_ro, true, false ) . ' /><input type="checkbox" role="switch" id="wenpai-wallet-overage" name="overage_enabled" value="1" class="wenpai-switch__input"' . checked( ! empty( $status['overage_enabled'] ), true, false ) . disabled( $over_ro, true, false ) . ' /><span class="wenpai-switch__track" aria-hidden="true"></span></span></div>';
 			$html .= '</div>';
 
 			$dep_json = wp_json_encode(
@@ -260,8 +269,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Wallet_Helpers', false ) ) {
 			$html    .= '</div>';
 
 			$html .= '<div class="field wenpai-field--row">';
-			$html .= '<div class="field-label"><label for="wenpai-wallet-autopause">余额不足自动暂停付费扩展</label>' . self::wallet_lock_tip( $locks, 'auto_pause_on_empty' ) . '<p class="field-desc">余额用尽时自动暂停付费扩展并无损回退免费基础层，绝不透支。</p></div>';
-			$html .= '<div class="field-ctl"><span class="wenpai-switch"><input type="hidden" name="auto_pause_on_empty" value="0" /><input type="checkbox" role="switch" id="wenpai-wallet-autopause" name="auto_pause_on_empty" value="1" class="wenpai-switch__input"' . checked( ! empty( $status['auto_pause_on_empty'] ), true, false ) . disabled( $pause_ro, true, false ) . ' /><span class="wenpai-switch__track" aria-hidden="true"></span></span></div>';
+			$html .= '<div class="field-label"><label for="wenpai-wallet-autopause">余额不足自动暂停付费扩展</label>' . self::wallet_lock_tip( $locks, 'auto_pause_on_empty' ) . '<p class="field-desc">余额用尽时自动暂停付费扩展并回退免费基础层，绝不透支。</p></div>';
+			$html .= '<div class="field-ctl"><span class="wenpai-switch"><input type="hidden" name="auto_pause_on_empty" value="0"' . disabled( $pause_ro, true, false ) . ' /><input type="checkbox" role="switch" id="wenpai-wallet-autopause" name="auto_pause_on_empty" value="1" class="wenpai-switch__input"' . checked( ! empty( $status['auto_pause_on_empty'] ), true, false ) . disabled( $pause_ro, true, false ) . ' /><span class="wenpai-switch__track" aria-hidden="true"></span></span></div>';
 			$html .= '</div>';
 
 			$html .= '<div class="card-foot"><button type="submit" class="btn btn-primary" data-wenpai-human-write="1">保存预算设置</button></div>';

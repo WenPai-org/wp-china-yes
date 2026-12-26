@@ -69,7 +69,7 @@ trait ServicesViewRowsTrait {
 
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title' => __( '场景一键装机包', 'wp-china-yes' ),
+				'title' => __( '场景推荐装机包', 'wp-china-yes' ),
 				'tile'  => false,
 				'attrs' => array( 'data-wpcy-bundles' => '1' ),
 			)
@@ -110,7 +110,7 @@ trait ServicesViewRowsTrait {
 			if ( ! $all_ready && $can_install ) {
 				$control_html = \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => sprintf( /* translators: %d: remaining plugin count */ __( '一键安装剩余 %d 款', 'wp-china-yes' ), count( $missing ) ),
+						'label'   => sprintf( /* translators: %d: remaining plugin count */ __( '安装剩余 %d 款', 'wp-china-yes' ), count( $missing ) ),
 						'type'    => 'button',
 						'variant' => $is_match ? 'primary' : 'secondary',
 						'size'    => 'sm',
@@ -224,7 +224,7 @@ trait ServicesViewRowsTrait {
 				)
 			) . ' ' . \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => __( '一键安装', 'wp-china-yes' ),
+					'label'   => __( '安装插件', 'wp-china-yes' ),
 					'type'    => 'button',
 					'variant' => 'secondary',
 					'size'    => 'sm',

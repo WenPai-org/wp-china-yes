@@ -30,6 +30,8 @@ from lib.lint.v016_rules import (  # noqa: E402
     lint_v016_prototypes,
 )
 from lib.lint.v018_rules import lint_v018_plugin  # noqa: E402
+from lib.lint.v019_rules import lint_kit_self_copy, lint_v019_plugin  # noqa: E402
+from lib.lint.v019_rules import lint_kit_self_copy, lint_v019_plugin  # noqa: E402
 
 
 def main() -> int:
@@ -68,10 +70,11 @@ def main() -> int:
 
     plugin_root: Path | None = None
     tier = ""
+    tier_c_findings: list[dict] = []
     if args.plugin_root:
         plugin_root = Path(args.plugin_root).resolve()
         tier = (args.tier or load_tiers().get(plugin_root.name, "A")).upper()
-        if tier in {"B", "C", "D"}:
+        if tier in {"B", "D"} or (tier == "C" and not (plugin_root / "lib" / "wenpai-admin-ui").is_dir()):
             findings = lint_tier(plugin_root, tier)
             result = {
                 "root": str(plugin_root),
@@ -86,6 +89,8 @@ def main() -> int:
                 for item in findings:
                     print(f"  {item['kind']} {item['file']}: {item['why']}")
             return 1 if findings else 0
+        if tier == "C":
+            tier_c_findings = lint_tier(plugin_root, "C")
         root = plugin_root / "lib" / "wenpai-admin-ui"
         if not root.is_dir():
             print(f"FAIL missing {root}")
@@ -105,13 +110,17 @@ def main() -> int:
     if not n_css and not n_php:
         return skip("0 css/php files")
     findings.extend(lint_v016_kit(root, vendored=plugin_root is not None))
+    if plugin_root is None:
+        findings.extend(lint_kit_self_copy(root))
+    if tier_c_findings:
+        findings.extend(tier_c_findings)
 
     scale, scale_src = spacing_scale(root)
     # Kit CSS is judged in the kit repo only. A vendored copy is a released
     # kit; its spacing debt is the kit's, not the plugin's (same as colors).
     spacing_status: str | None = None
     if plugin_root is None:
-        kit_css = [f for f in sorted(css_dir.glob("*.css")) if f.name not in (TOKENS_CSS, WPCY_TOKENS_CSS, EMBED_CSS)] if css_dir.is_dir() else []
+        kit_css = [f for f in sorted(css_dir.glob("*.css")) if f.name not in (TOKENS_CSS, WPCY_TOKENS_CSS, EMBED_CSS) and not f.name.startswith("wenpai-theme-")] if css_dir.is_dir() else []
         if not scale or not kit_css:
             spacing_status = "SKIP"
         else:
@@ -157,6 +166,9 @@ def main() -> int:
         v18_hard, v18_warns = lint_v018_plugin(plugin_root)
         findings.extend(v18_hard)
         anti_clone_warns.extend(v18_warns)
+        v19_hard, v19_warns = lint_v019_plugin(plugin_root, root)
+        findings.extend(v19_hard)
+        anti_clone_warns.extend(v19_warns)
         if args.check_surfaces:
             surface_findings = lint_plugin_surfaces(plugin_root)
             findings.extend(surface_findings)
@@ -188,6 +200,7 @@ def main() -> int:
 
     result = {
         "root": str(root),
+        "tier": tier or None,
         "css": n_css,
         "php": n_php,
         "findings": findings,

@@ -154,7 +154,7 @@ final class ProfileSuggest {
 			return null;
 		}
 
-		$response = wp_remote_get(
+		$response = wp_remote_get( // wenpai-lint-disable-line no-sync-http-on-render -- called from explicit REST probe endpoint.
 			self::GEO_URL,
 			array(
 				'timeout'   => 5,

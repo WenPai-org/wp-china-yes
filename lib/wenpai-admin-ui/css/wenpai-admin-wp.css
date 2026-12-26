@@ -175,6 +175,16 @@ body.wenpai-ui-page .wenpai-app .card > .notice:first-child {
   cursor: pointer;
   background: var(--wenpai-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237c818a'%3E%3Cpath d='M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z'/%3E%3C/svg%3E") no-repeat right 10px center / 16px 16px;
 }
+:where(body.wenpai-ui-page) .wenpai-app select {
+  vertical-align: middle;
+}
+:where(body.wenpai-ui-page) .wenpai-app select:disabled {
+  cursor: not-allowed;
+  color: var(--wenpai-ink-3);
+  background-color: var(--wenpai-surface-soft);
+  border-color: var(--wenpai-line);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23b0b5bc'%3E%3Cpath d='M12 13.172l4.95-4.95 1.414 1.414L12 16 5.636 9.636 7.05 8.222z'/%3E%3C/svg%3E");
+}
 :where(body.wenpai-ui-page) .wenpai-app select::picker-icon {
   display: none;
   content: none;

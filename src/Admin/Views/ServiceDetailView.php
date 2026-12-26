@@ -291,7 +291,7 @@ final class ServiceDetailView {
 					: '' )
 				. \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '一键安装并启用', 'wp-china-yes' ),
+						'label'   => __( '安装并启用', 'wp-china-yes' ),
 						'type'    => 'button',
 						'variant' => 'primary',
 						'size'    => 'sm',

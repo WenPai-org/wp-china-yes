@@ -17,7 +17,7 @@
 /* 兜底：没写尺寸的内联图标（只有 viewBox）会撑满容器，这里压到 24px。
    图表和插画不是图标：.wenpai-chart__plot 里的 svg、带 data-wenpai-art 的 svg 不设上限。
    :where() 不加优先级，本条仍是 (0,1,1)，后面的 .wenpai-mark svg 等照常覆盖。 */
-.wenpai-app svg:where(:not([data-wenpai-art], .wenpai-chart__plot *)) { max-width: 24px; max-height: 24px; }
+.wenpai-app svg:where(:not([data-wenpai-art], .wenpai-chart__plot *, .wenpai-checkgroup__media *, .wenpai-empty__illustration--svg *)) { max-width: 24px; max-height: 24px; }
 .wenpai-ico { display: inline-block; flex: none; vertical-align: -0.2em; }
 .wenpai-app svg.wenpai-ico { max-width: none; max-height: none; }
 /* 裸用兜底尺寸：1em 随父字号缩放；:where 零优先级，任何上下文规则（.tile svg 等）照常覆盖。 */
@@ -32,6 +32,8 @@
 .wenpai-brand:hover { color: var(--wenpai-ink); }
 .wenpai-mark { width: var(--wenpai-size-mark); height: var(--wenpai-size-mark); border-radius: var(--wenpai-radius-md); background: var(--wenpai-accent); color: var(--wenpai-on-accent); display: grid; place-items: center; }
 .wenpai-mark svg { width: 16px; height: 16px; max-width: 16px; max-height: 16px; }
+.wenpai-mark:has([data-wenpai-art]) { background: transparent; }
+.wenpai-mark:has([data-wenpai-art]) svg { width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
 .wenpai-name { font-size: var(--wenpai-text-brand); font-weight: var(--wenpai-weight-regular); letter-spacing: .01em; }
 .wenpai-head-right { margin-inline-start: auto; display: flex; align-items: center; gap: var(--wenpai-space-1); color: var(--wenpai-ink-2); flex-shrink: 0; white-space: nowrap; }
 .wenpai-head-right .btn-ghost { color: var(--wenpai-ink-2); }
@@ -131,7 +133,7 @@ a.scope:hover { color: var(--wenpai-accent); }
 .wenpai-app .card > .notice { margin-top: var(--wenpai-space-4); }
 .wenpai-app .card > .notice + .notice { margin-top: var(--wenpai-space-3); }
 .wenpai-app .card > .notice:first-child { margin-top: 0; }
-.wenpai-app .notice.info { background: var(--wenpai-accent-soft); color: var(--wenpai-accent-hover); border: 1px solid var(--wenpai-accent-line); }
+.wenpai-app .notice.info { background: var(--wenpai-info-bg); color: var(--wenpai-info-ink); border: 1px solid var(--wenpai-info-line); }
 .wenpai-app .notice.ok { background: var(--wenpai-ok-soft); color: var(--wenpai-ok-ink); }
 .wenpai-app .notice.warn { background: var(--wenpai-warn-soft); color: var(--wenpai-warn-ink); border: 1px solid var(--wenpai-warn-line); }
 .wenpai-app .notice.bad { background: var(--wenpai-bad-soft); color: var(--wenpai-bad-ink-strong); }
@@ -145,7 +147,7 @@ a.scope:hover { color: var(--wenpai-accent); }
 .wenpai-app .notice.warn.act b { font-weight: var(--wenpai-weight-regular); }
 /* Core screens (media library): notice({ native }) or JS notice() puts .wenpai-native on the wrap or the notice. */
 :is(.wenpai-native .notice, .notice.wenpai-native) { display: flex; gap: var(--wenpai-space-2-5); align-items: flex-start; margin: 0; padding: var(--wenpai-space-3) var(--wenpai-space-4); border: 0; border-radius: var(--wenpai-radius-lg); box-shadow: none; font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); }
-:is(.wenpai-native .notice, .notice.wenpai-native).info { background: var(--wenpai-accent-soft); color: var(--wenpai-accent-hover); border: 1px solid var(--wenpai-accent-line); }
+:is(.wenpai-native .notice, .notice.wenpai-native).info { background: var(--wenpai-info-bg); color: var(--wenpai-info-ink); border: 1px solid var(--wenpai-info-line); }
 :is(.wenpai-native .notice, .notice.wenpai-native).ok { background: var(--wenpai-ok-soft); color: var(--wenpai-ok-ink); }
 :is(.wenpai-native .notice, .notice.wenpai-native).warn { background: var(--wenpai-warn-soft); color: var(--wenpai-warn-ink); border: 1px solid var(--wenpai-warn-line); }
 :is(.wenpai-native .notice, .notice.wenpai-native).bad { background: var(--wenpai-bad-soft); color: var(--wenpai-bad-ink-strong); }
@@ -232,12 +234,12 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .wenpai-switch__track { display: inline-block; width: 36px; height: 20px; border-radius: var(--wenpai-radius-lg); background: var(--wenpai-track-off); position: relative; flex: none; transition: background var(--wenpai-motion-base) var(--wenpai-motion-ease); }
 /* Logical offsets: in RTL the hit area sits on the track and the knob runs right to left. */
 .wenpai-switch__track::after { content: ""; position: absolute; top: var(--wenpai-space-0-5); inset-inline-start: var(--wenpai-space-0-5); width: 16px; height: 16px; border-radius: 50%; background: var(--wenpai-card); transition: inset-inline-start var(--wenpai-motion-base) var(--wenpai-motion-ease); }
-.wenpai-switch__input:checked + .wenpai-switch__track { background: var(--wenpai-accent); }
+.wenpai-switch__input:checked + .wenpai-switch__track { background: var(--wenpai-switch-on); }
 .wenpai-switch__input:checked + .wenpai-switch__track::after { inset-inline-start: 18px; }
 /* Screen-reader-only text (e.g. 「（在新标签页打开）」); same as core .screen-reader-text, for pages outside wp-admin too. */
 .wenpai-app .screen-reader-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .wenpai-switch__input:hover:not(:disabled) + .wenpai-switch__track { background: var(--wenpai-control-line-hover); }
-.wenpai-switch__input:checked:hover:not(:disabled) + .wenpai-switch__track { background: var(--wenpai-accent-hover); }
+.wenpai-switch__input:checked:hover:not(:disabled) + .wenpai-switch__track { background: var(--wenpai-switch-on-hover); }
 .wenpai-switch__input:focus-visible + .wenpai-switch__track { outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color); outline-offset: var(--wenpai-focus-offset); }
 .wenpai-switch__input:disabled { cursor: default; }
 .wenpai-switch__input:disabled + .wenpai-switch__track { background: var(--wenpai-track-locked); }
@@ -256,11 +258,15 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .section-title { display: flex; align-items: center; gap: var(--wenpai-space-2); font-size: var(--wenpai-text-title); line-height: var(--wenpai-leading-title); font-weight: var(--wenpai-weight-regular); margin: 0 0 var(--wenpai-space-1); }
 .section-title svg { width: 18px; height: 18px; color: var(--wenpai-ico-muted); }
 .section-title .pill { font-weight: var(--wenpai-weight-regular); }
+.section-title__ctl { margin-inline-start: auto; display: inline-flex; align-items: center; gap: var(--wenpai-space-2); }
 .section-desc { color: var(--wenpai-ink-3); font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); margin: 0 0 var(--wenpai-space-2-5); }
 .choice-group { font-size: var(--wenpai-text-caption); font-weight: var(--wenpai-weight-regular); color: var(--wenpai-ink-3); margin: var(--wenpai-space-4) 0 var(--wenpai-space-2-5); }
 .choice-group:first-of-type { margin-top: var(--wenpai-space-1); }
 .field { display: grid; align-items: start; grid-template-columns: var(--wenpai-size-label-col) minmax(0, 1fr); gap: var(--wenpai-space-6); padding: var(--wenpai-space-4) 0; border-top: 1px solid var(--wenpai-line-soft); }
-.field:first-of-type { border-top: 0; padding-top: var(--wenpai-space-3); }
+.field:first-of-type,
+.card > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap, .wenpai-subnav) + .field,
+.card > form > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap, .wenpai-subnav) + .field,
+.card > form > input[type="hidden"]:first-child ~ .field:not(:is(.field, .simple-row, .wenpai-folds, .wenpai-sortable, .wenpai-unlock-gate) ~ .field) { border-top: 0; padding-top: var(--wenpai-space-3); }
 .simple-row + .wenpai-field--choice,
 .simple-row + form > .field:first-of-type,
 .simple-row + [data-wenpai-when]:not([hidden]) > .field:first-of-type,
@@ -353,7 +359,10 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .simple-row--no-icon,
 .simple-row:not(:has(> .tile, > .wenpai-logo, > .wenpai-row-ico)) { --wenpai-row-indent: 0px; }
 .simple-row:not(:has(.d)) { min-height: 60px; }
-.simple-row:first-of-type { border-top: 0; padding-top: var(--wenpai-space-3); }
+.simple-row:first-of-type,
+.card > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap, .wenpai-subnav) + .simple-row,
+.card > form > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap, .wenpai-subnav) + .simple-row,
+.card > form > input[type="hidden"]:first-child ~ .simple-row:not(:is(.field, .simple-row, .wenpai-folds, .wenpai-sortable, .wenpai-unlock-gate) ~ .simple-row) { border-top: 0; padding-top: var(--wenpai-space-3); }
 .simple-row > div:not(.r):not(.tile):not(.wenpai-logo):not(.wenpai-row-ico) { min-width: 0; flex: 1; }
 .simple-row > .tile { flex: none; }
 .simple-row .tile { width: var(--wenpai-size-tile); height: var(--wenpai-size-tile); }
@@ -370,7 +379,7 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .wenpai-app .toggle { display: inline-flex; align-items: center; gap: var(--wenpai-space-2-5); font-size: var(--wenpai-text-body); line-height: var(--wenpai-leading-body); color: var(--wenpai-ink); appearance: none; background: transparent; border: 0; padding: 0; margin: 0; box-shadow: none; cursor: pointer; font-family: inherit; }
 .wenpai-app .toggle i { display: inline-block; width: 36px; height: 20px; border-radius: var(--wenpai-radius-xl); background: var(--wenpai-switch-off, var(--wenpai-line-strong)); position: relative; flex: none; transition: background var(--wenpai-motion-fast) var(--wenpai-motion-ease); }
 .wenpai-app .toggle i::after { content: ""; position: absolute; top: var(--wenpai-space-0-5); left: var(--wenpai-space-0-5); width: 16px; height: 16px; border-radius: 50%; background: var(--wenpai-card); transition: left var(--wenpai-motion-fast) var(--wenpai-motion-ease); }
-.wenpai-app .toggle.on i { background: var(--wenpai-accent); }
+.wenpai-app .toggle.on i { background: var(--wenpai-switch-on); }
 .wenpai-app .toggle.on i::after { left: 18px; }
 .wenpai-app .toggle.off-dis,
 .wenpai-app .toggle[disabled] { opacity: 0.55; cursor: default; color: var(--wenpai-ink-2); }
@@ -1603,6 +1612,9 @@ fieldset.wenpai-group > legend { padding: 0; margin: 0 0 var(--wenpai-space-2); 
 .wenpai-list-bar .wenpai-filter { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); }
 .wenpai-list-bar .wenpai-filter select { max-width: 16em; }
 .wenpai-list-bar__count { margin-inline-start: auto; color: var(--wenpai-ink-3); font-size: var(--wenpai-text-meta); }
+.wenpai-pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--wenpai-space-3); flex-wrap: wrap; padding-top: var(--wenpai-space-4); margin-top: var(--wenpai-space-4); border-top: 1px solid var(--wenpai-line-soft); }
+.wenpai-pagination__meta { color: var(--wenpai-ink-3); font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); font-variant-numeric: tabular-nums; }
+.wenpai-pagination__actions { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); }
 .wenpai-row-actions { display: flex; gap: var(--wenpai-space-2); align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 .wenpai-row-actions form { display: inline; margin: 0; }
 .wenpai-row-actions .btn { height: 30px; font-size: var(--wenpai-text-meta); padding: 0 var(--wenpai-space-3); }
@@ -2213,9 +2225,18 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 
 /* 折叠配置行：details.wenpai-fold 自带箭头（decisions.md D-31）；普通 details 仍不画箭头。 */
 .wenpai-app .wenpai-folds { border-top: 1px solid var(--wenpai-line-soft); }
+.wenpai-app .card > .wenpai-folds:first-child,
+.wenpai-app .card > form > .wenpai-folds:first-child,
+.wenpai-app .card > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap, .wenpai-subnav) + .wenpai-folds,
+.wenpai-app .card > form > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap, .wenpai-subnav) + .wenpai-folds,
+.wenpai-app .card > form > input[type="hidden"]:first-child ~ .wenpai-folds:not(:is(.field, .simple-row, .wenpai-folds, .wenpai-sortable, .wenpai-unlock-gate) ~ .wenpai-folds) { border-top: 0; }
 .wenpai-app details.wenpai-fold { margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--wenpai-line-soft); }
 .wenpai-app .wenpai-folds:last-child > details.wenpai-fold:last-child,
-.wenpai-app .wenpai-folds:has(+ .card-foot) > details.wenpai-fold:last-child { border-bottom: 0; }
+.wenpai-app .wenpai-folds:has(+ .card-foot) > details.wenpai-fold:last-child,
+.wenpai-app .wenpai-folds:has(+ .wenpai-unlock-gate) > details.wenpai-fold:last-child,
+.wenpai-app .wenpai-folds:has(+ .field) > details.wenpai-fold:last-child,
+.wenpai-app .wenpai-folds:has(+ :is(.simple-row, .wenpai-folds, .wenpai-sortable, .wenpai-gate, [data-wenpai-mode]:has(> .card-foot))) > details.wenpai-fold:last-child,
+.wenpai-app .card > [data-wenpai-mode]:has(+ .card-foot) > .wenpai-folds:last-child > details.wenpai-fold:last-child { border-bottom: 0; }
 .wenpai-app .wenpai-fold > summary { display: flex; align-items: center; gap: var(--wenpai-space-3); margin-inline: calc(var(--wenpai-space-3) * -1); padding: var(--wenpai-space-4) var(--wenpai-space-3); cursor: pointer; list-style: none; border-radius: var(--wenpai-radius-md); }
 .wenpai-app .wenpai-fold--bare > summary { gap: var(--wenpai-space-3); min-height: 60px; }
 .wenpai-app .wenpai-fold > summary::-webkit-details-marker { display: none; }
@@ -2240,7 +2261,11 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 .wenpai-fold:has(> summary > :is(.tile, .wenpai-logo)) > .wenpai-fold__body { padding-inline-start: calc(var(--wenpai-size-logo) + var(--wenpai-space-3)); }
 .wenpai-fold:has(> summary > .wenpai-row-ico) > .wenpai-fold__body { padding-inline-start: calc(17px + var(--wenpai-space-3)); }
 .wenpai-app .wenpai-fold__body > .field { padding: var(--wenpai-space-3-5) 0; }
-.wenpai-app .wenpai-fold__body > .field:first-child { border-top: 0; padding-top: var(--wenpai-space-1); }
+.wenpai-app .wenpai-fold__body > .field:first-child,
+.wenpai-app .wenpai-fold__body > form > .field:first-child,
+.wenpai-app .wenpai-fold__body > form > input[type="hidden"]:first-child ~ .field:not(.field ~ .field),
+.wenpai-app .wenpai-fold__body > .simple-row:first-child,
+.wenpai-app .wenpai-fold__body > form > .simple-row:first-child { border-top: 0; padding-top: var(--wenpai-space-1); }
 .wenpai-app .wenpai-fold__body > div.wenpai-code { margin-top: var(--wenpai-space-3); }
 .wenpai-app .wenpai-fold__body :is(input[type="text"], input[type="password"], input[type="url"], input[type="search"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], input[type="week"], select) { height: 32px; min-height: 32px; max-height: 32px; font-size: var(--wenpai-text-meta); }
 .wenpai-app .wenpai-fold__body .wenpai-color-capsule input[type="text"] { height: 28px; min-height: 28px; max-height: 28px; }
@@ -2285,9 +2310,13 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 
 /* 可排序列表：上移 / 下移按钮是主操作。 */
 .wenpai-app .wenpai-sortable { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--wenpai-line-soft); }
+.wenpai-app .card > .wenpai-sortable:first-child,
+.wenpai-app .card > form > .wenpai-sortable:first-child,
+.wenpai-app .card > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap) + .wenpai-sortable,
+.wenpai-app .card > form > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap) + .wenpai-sortable { border-top: 0; }
 .wenpai-sortable__item { display: flex; align-items: center; gap: var(--wenpai-space-3); margin: 0; padding: var(--wenpai-space-3) 0; border-bottom: 1px solid var(--wenpai-line-soft); background: var(--wenpai-card); }
 .wenpai-app .wenpai-sortable:last-child > .wenpai-sortable__item:last-child,
-.wenpai-app .wenpai-sortable:has(+ .card-foot) > .wenpai-sortable__item:last-child { border-bottom: 0; }
+.wenpai-app .wenpai-sortable:has(+ :is(.card-foot, .wenpai-unlock-gate, .field, .simple-row, .wenpai-folds, .wenpai-sortable, .wenpai-gate)) > .wenpai-sortable__item:last-child { border-bottom: 0; }
 .wenpai-sortable__index { inline-size: var(--wenpai-size-logo-sm); block-size: var(--wenpai-size-logo-sm); border-radius: 50%; background: var(--wenpai-mute-soft); color: var(--wenpai-ink-2); display: grid; place-items: center; font-size: var(--wenpai-text-meta); font-variant-numeric: tabular-nums; flex: none; }
 .wenpai-sortable__text { display: grid; min-inline-size: 0; flex: 1 1 auto; }
 .wenpai-sortable__title { color: var(--wenpai-ink); }
@@ -4308,14 +4337,14 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 		grid-template-columns: 1fr;
 	}
 }
-/* 0.18.10 S2 ecosystem unlock gate component & empty-state SVG illustration slot.
+/* 0.18.11 S2 ecosystem unlock gate component & empty-state SVG illustration slot.
  * Tokens only; pure 400 weight; zero raw colors; .wenpai-app scoped only.
  *
  * Surface geometry:
  *  - Standalone (outside .card): full .card surface rhythm (radius, line-card border, white card surface, breathing room).
  *  - Inside .card (non-inline): seamless .simple-row--bare rhythm (no nested card-in-card box, matching 17px icon column).
  *  - Inside .card (--inline): calm, borderless, transparent row aligned with .simple-row--bare text column.
- *  - Inside .field-ctl or standalone (--inline): light, borderless pill-strip with soft tint. */
+ *  - Inside .field-ctl or after .field (--inline): aligned with right control column; soft strip when locked, whisper-quiet meta strip when already unlocked. */
 
 .wenpai-app .wenpai-unlock-gate {
 	--wenpai-row-indent: 29px;
@@ -4343,9 +4372,10 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 }
 
 .wenpai-app .card > .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline):first-child,
-.wenpai-app .card > .card-head + .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline),
-.wenpai-app .card > .sec-h + .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline),
-.wenpai-app .card > form > .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline):first-child {
+.wenpai-app .card > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap) + .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline),
+.wenpai-app .card > form > .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline):first-child,
+.wenpai-app .card > form > :is(.card-head, .sec-h, .section-title, .section-desc, .notice, .wenpai-notice-wrap) + .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline),
+.wenpai-app .card > form > input[type="hidden"]:first-child ~ .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline):not(:is(.field, .simple-row, .wenpai-folds, .wenpai-sortable, .wenpai-unlock-gate) ~ .wenpai-unlock-gate) {
 	border-top: 0;
 	padding-top: var(--wenpai-space-3);
 }
@@ -4360,7 +4390,7 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	gap: var(--wenpai-space-2-5);
 	align-items: center;
 	justify-content: space-between;
-	flex-wrap: nowrap;
+	flex-wrap: wrap;
 }
 
 /* Calm, lightweight inline gate inside .card (between .simple-row switches): no box border or grey fill. */
@@ -4375,14 +4405,61 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	justify-content: space-between;
 }
 
-/* Form field inline gate inside .field-ctl (e.g. requires_plugin): borderless soft pill-strip. */
-.wenpai-app .field-ctl .wenpai-unlock-gate--inline,
-.wenpai-app .card .field-ctl .wenpai-unlock-gate--inline {
+/* Form field inline gate inside .field-ctl (locked): compact borderless soft strip aligned with the control. */
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline.is-locked,
+.wenpai-app .card .field-ctl .wenpai-unlock-gate--inline.is-locked {
 	margin-top: var(--wenpai-space-2);
-	padding: var(--wenpai-space-2) var(--wenpai-space-3);
+	padding: var(--wenpai-space-1-5) var(--wenpai-space-2-5);
 	border: 0;
 	border-radius: var(--wenpai-radius-sm);
 	background: var(--wenpai-surface-soft);
+	gap: var(--wenpai-space-2-5);
+	align-items: center;
+	justify-content: flex-start;
+	flex-wrap: wrap;
+	width: fit-content;
+	max-width: 100%;
+}
+
+.wenpai-app .wenpai-field--row .field-ctl > .wenpai-unlock-gate--inline:first-child {
+	margin-top: 0;
+}
+
+/* Form field inline gate inside .field-ctl (already unlocked): whisper-quiet inline meta strip. */
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline.is-unlocked,
+.wenpai-app .card .field-ctl .wenpai-unlock-gate--inline.is-unlocked {
+	margin-top: var(--wenpai-space-1);
+	padding: var(--wenpai-space-0-5) 0 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	gap: var(--wenpai-space-2);
+	align-items: center;
+	justify-content: flex-start;
+	flex-wrap: wrap;
+}
+
+/* Direct sibling fallback after .field in a 2-column form .card: aligns under right .field-ctl column on desktop. */
+.wenpai-app .card .field + .wenpai-unlock-gate--inline {
+	margin-top: calc(var(--wenpai-space-2) * -1);
+	padding: 0 0 var(--wenpai-space-4) 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	justify-content: flex-start;
+	align-items: center;
+	gap: var(--wenpai-space-3);
+	flex-wrap: wrap;
+}
+
+.wenpai-app .card .field + .wenpai-unlock-gate--inline.is-unlocked {
+	gap: var(--wenpai-space-2);
+}
+
+@media (min-width: 961px) {
+	.wenpai-app .card .field + .wenpai-unlock-gate--inline {
+		padding-inline-start: calc(var(--wenpai-size-label-col) + var(--wenpai-space-6));
+	}
 }
 
 .wenpai-app .wenpai-unlock-gate__ico {
@@ -4400,12 +4477,25 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	height: 17px;
 }
 
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline.is-unlocked .wenpai-unlock-gate__ico,
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline.is-unlocked .wenpai-unlock-gate__ico svg,
+.wenpai-app .card .field + .wenpai-unlock-gate--inline.is-unlocked .wenpai-unlock-gate__ico,
+.wenpai-app .card .field + .wenpai-unlock-gate--inline.is-unlocked .wenpai-unlock-gate__ico svg {
+	width: 15px;
+	height: 15px;
+}
+
 .wenpai-app .wenpai-unlock-gate__body {
 	display: flex;
 	flex-direction: column;
 	gap: var(--wenpai-space-0-5);
 	flex: 1 1 auto;
 	min-inline-size: 0;
+}
+
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline .wenpai-unlock-gate__body,
+.wenpai-app .card .field + .wenpai-unlock-gate--inline .wenpai-unlock-gate__body {
+	flex: 0 1 auto;
 }
 
 .wenpai-app .wenpai-unlock-gate__title {
@@ -4447,12 +4537,33 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	margin-inline-end: calc(var(--wenpai-space-3) * -1);
 }
 
-.wenpai-app .card .field-ctl .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions > .btn-ghost:last-of-type {
+.wenpai-app .card .field-ctl .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions > .btn-ghost:last-of-type,
+.wenpai-app .card .field + .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions > .btn-ghost:last-of-type {
 	margin-inline-end: 0;
 }
 
 .wenpai-app .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions {
 	gap: var(--wenpai-space-2);
+}
+
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions,
+.wenpai-app .card .field + .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions {
+	margin-inline-start: 0;
+}
+
+/* Suppress loud green pill when compact inline unlocked form meta already renders status copy. */
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline.is-unlocked:has(.wenpai-unlock-gate__body) .pill.ok,
+.wenpai-app .card .field + .wenpai-unlock-gate--inline.is-unlocked:has(.wenpai-unlock-gate__body) .pill.ok {
+	display: none;
+}
+
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline.is-unlocked .wenpai-unlock-gate__actions .btn-ghost,
+.wenpai-app .card .field + .wenpai-unlock-gate--inline.is-unlocked .wenpai-unlock-gate__actions .btn-ghost {
+	height: auto;
+	min-height: 0;
+	padding: var(--wenpai-space-0-5) var(--wenpai-space-1-5);
+	font-size: var(--wenpai-text-caption);
+	line-height: var(--wenpai-leading-caption);
 }
 
 .wenpai-app .wenpai-unlock-gate--inline:not(:has(.wenpai-unlock-gate__body)) .wenpai-unlock-gate__actions {

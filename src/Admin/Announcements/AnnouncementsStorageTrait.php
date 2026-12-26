@@ -246,7 +246,7 @@ trait AnnouncementsStorageTrait {
 			return '';
 		}
 
-		$response = wp_remote_get(
+		$response = wp_remote_get( // wenpai-lint-disable-line no-sync-http-on-render -- cron/background fetch only.
 			$url,
 			array(
 				'timeout'   => $timeout,

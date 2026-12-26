@@ -105,7 +105,7 @@ final class OverviewView {
 		);
 		$head_actions .= \Wenpai_Admin_UI::button_html(
 			array(
-				'label'   => __( '立即测速', 'wp-china-yes' ),
+				'label'   => __( '开始测速', 'wp-china-yes' ),
 				'type'    => 'button',
 				'variant' => $recovery ? 'secondary' : 'primary',
 				'attrs'   => array( 'data-wpcy-overview-probe' => '1' ),
@@ -202,7 +202,7 @@ final class OverviewView {
 				'head_control_html' => '<span class="meta" data-wpcy-trend-summary="1">' . esc_html__( '累计 0 次请求', 'wp-china-yes' ) . '</span>',
 			)
 		);
-		echo '<div class="wenpai-card__body">';
+		echo '<div class="wpcy-card-body">';
 		\Wenpai_Admin_UI::chart_frame(
 			array(
 				'attrs'      => array( 'data-wpcy-trend' => '1' ),
@@ -257,7 +257,7 @@ final class OverviewView {
 				'head_control_html' => $side_tabs,
 			)
 		);
-		echo '<div class="wenpai-card__body">';
+		echo '<div class="wpcy-card-body">';
 		\Wenpai_Admin_UI::view_panes(
 			array(
 				'group' => 'wpcy-side',
@@ -466,7 +466,7 @@ final class OverviewView {
 				'items'   => OverviewWidgets::overview_quick_tools( $wl, $svc_url ),
 			)
 		);
-		echo '<div class="wenpai-card__body">';
+		echo '<div class="wpcy-card-body">';
 		if ( $hide_eco ) {
 			echo $quick_grid; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- kit icon_grid_html escapes output.
 		} else {

@@ -253,15 +253,16 @@ final class KitUi {
 			);
 		}
 
-		$support_url = isset( $links['help'] ) ? (string) $links['help'] : 'https://wpcy.com/go/support';
-		$defaults    = array(
+		$support_url  = isset( $links['help'] ) ? (string) $links['help'] : 'https://wpcy.com/go/support';
+		$docs_default = isset( $links['docs'] ) ? (string) $links['docs'] : 'https://wpcy.com/document';
+		$defaults     = array(
 			'brand'        => __( '文派叶子', 'wp-china-yes' ),
 			'plugin_name'  => __( '文派叶子', 'wp-china-yes' ),
 			'help_url'     => $network ? $support_url : $admin_url( 'wpcy', array( 'view' => 'help' ) ),
 			'feedback_url' => $support_url,
-			'docs_url'     => $support_url,
+			'docs_url'     => $docs_default,
 		);
-		$display     = function_exists( 'apply_filters' )
+		$display      = function_exists( 'apply_filters' )
 			? apply_filters( 'wenpai_plugin_display', $defaults, 'wp-china-yes' )
 			: WhiteLabel::filter_display( $defaults, $settings );
 		if ( ! is_array( $display ) ) {

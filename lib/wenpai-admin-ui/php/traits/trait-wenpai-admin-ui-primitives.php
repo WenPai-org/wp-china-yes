@@ -265,8 +265,23 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives', false ) ) {
 		 * @return string
 		 */
 		public static function notice_html( $args = array() ) {
-			$args  = self::args( $args, 'Wenpai_Admin_UI::notice' );
-			$level = isset( $args['level'] ) ? (string) $args['level'] : 'info';
+			$args      = self::args( $args, 'Wenpai_Admin_UI::notice' );
+			$raw_level = 'info';
+			if ( isset( $args['level'] ) && is_scalar( $args['level'] ) && '' !== trim( (string) $args['level'] ) ) {
+				$raw_level = (string) $args['level'];
+			} elseif ( isset( $args['tone'] ) && is_scalar( $args['tone'] ) && '' !== trim( (string) $args['tone'] ) ) {
+				$raw_level = (string) $args['tone'];
+			} elseif ( isset( $args['type'] ) && is_scalar( $args['type'] ) && '' !== trim( (string) $args['type'] ) ) {
+				$raw_level = (string) $args['type'];
+			}
+			$alias_map = array(
+				'success' => 'ok',
+				'warning' => 'warn',
+				'error'   => 'bad',
+				'danger'  => 'bad',
+			);
+			$lower_lvl = strtolower( trim( $raw_level ) );
+			$level     = isset( $alias_map[ $lower_lvl ] ) ? $alias_map[ $lower_lvl ] : $raw_level;
 			if ( ! in_array( $level, self::$notice_levels, true ) ) {
 				self::doing_it_wrong( sprintf( 'Invalid notice level 「%s」.', $level ), 'Wenpai_Admin_UI::notice' );
 				$level = 'info';

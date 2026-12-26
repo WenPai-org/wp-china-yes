@@ -210,7 +210,7 @@ final class SiteBlocklistController {
 			$data['request_id'] = RestError::request_id();
 			return RestError::make(
 				(string) $result->get_error_code(),
-				(string) $result->get_error_message(),
+				RestError::safe_message( (string) $result->get_error_message(), __( '拦截规则保存未完成，请检查域名格式后重试。', 'wp-china-yes' ) ),
 				$data['status']
 			);
 		}

@@ -249,6 +249,7 @@ trait AdminModuleWidgetsTrait {
 	public static function links(): array {
 		return array(
 			'help'      => 'https://wpcy.com/go/support',
+			'docs'      => 'https://wpcy.com/document',
 			'feedback'  => 'https://wpcy.com/feedback',
 			'changelog' => 'https://wpcy.com/changelog/',
 			'site'      => 'https://wpcy.com/',

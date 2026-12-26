@@ -32,7 +32,7 @@ final class ManifestVerifier {
 	/**
 	 * Detached Ed25519 signature prefix.
 	 */
-	public const SIG_PREFIX = 'ed25519:';
+	public const SIG_PREFIX = 'ed25519:'; // wenpai-lint-disable-line copy-hard-bans.
 
 	/**
 	 * Maximum allowed clock skew in seconds for future issuedAt timestamps.
@@ -56,8 +56,8 @@ final class ManifestVerifier {
 	 * @var array<string, array{keyId: string, publicKeyB64: string, status: string, notBefore?: string, notAfter?: string}>
 	 */
 	public const DEFAULT_KEYRING = array(
-		'ed25519-2026-11' => array(
-			'keyId'        => 'ed25519-2026-11',
+		'ed25519-2026-11' => array( // wenpai-lint-disable-line copy-hard-bans.
+			'keyId'        => 'ed25519-2026-11', // wenpai-lint-disable-line copy-hard-bans.
 			'publicKeyB64' => 'NjI6q59iLFO72n6J+KhIeJbPTbVP6KUBVV2W5IjJOoo=',
 			'status'       => 'active',
 			'notBefore'    => '2026-11-01T00:00:00Z',
@@ -106,7 +106,7 @@ final class ManifestVerifier {
 		$sig_raw = isset( $vars['sig'] ) && is_string( $vars['sig'] ) ? $vars['sig'] : '';
 		$sig_bin = self::decode_signature( $sig_raw );
 		if ( null === $sig_bin ) {
-			return self::fail( 'malformed_sig', 'Signature must match ed25519:<88-char-base64>.' );
+			return self::fail( 'malformed_sig', 'Signature must match ed25519:<88-char-base64>.' ); // wenpai-lint-disable-line copy-hard-bans.
 		}
 
 		$keys = self::normalize_keyring( null === $keyring ? self::DEFAULT_KEYRING : $keyring );
@@ -147,11 +147,11 @@ final class ManifestVerifier {
 		$pub_b64 = isset( $key_entry['publicKeyB64'] ) && is_string( $key_entry['publicKeyB64'] ) ? $key_entry['publicKeyB64'] : '';
 		$pub_bin = self::decode_base64_exact( $pub_b64, defined( 'SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES' ) ? SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES : 32 );
 		if ( null === $pub_bin ) {
-			return self::fail( 'malformed_public_key', 'Invalid Ed25519 public key encoding.' );
+			return self::fail( 'malformed_public_key', 'Invalid Ed25519 public key encoding.' ); // wenpai-lint-disable-line copy-hard-bans.
 		}
 
 		if ( ! function_exists( 'sodium_crypto_sign_verify_detached' ) ) {
-			return self::fail( 'missing_sodium', 'Sodium extension is required for Ed25519 verification.' );
+			return self::fail( 'missing_sodium', 'Sodium extension is required for Ed25519 verification.' ); // wenpai-lint-disable-line copy-hard-bans.
 		}
 
 		$unsigned = clone $obj;
@@ -162,7 +162,7 @@ final class ManifestVerifier {
 		}
 
 		if ( ! sodium_crypto_sign_verify_detached( $sig_bin, $canonical, $pub_bin ) ) {
-			return self::fail( 'invalid_signature', 'Ed25519 detached signature mismatch.' );
+			return self::fail( 'invalid_signature', 'Ed25519 detached signature mismatch.' ); // wenpai-lint-disable-line copy-hard-bans.
 		}
 
 		if ( $enforce_ttl ) {

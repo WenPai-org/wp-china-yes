@@ -134,7 +134,7 @@ def _check_buried_ajax(plugin_root: Path, php_files: list[Path], js_files: list[
                 line_no = text.count("\n", 0, m.start()) + 1
                 registered[action] = f"{rel}:{line_no}"
 
-    if len(registered) < 3:
+    if len(registered) < 1:
         return []
 
     ui_corpus_parts: list[str] = []

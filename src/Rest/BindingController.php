@@ -172,7 +172,7 @@ final class BindingController {
 			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 502;
 			return RestError::make(
 				(string) $result->get_error_code(),
-				(string) $result->get_error_message(),
+				RestError::safe_message( (string) $result->get_error_message(), __( '站点绑定操作未完成，请检查网络连接后重试。', 'wp-china-yes' ) ),
 				$status
 			);
 		}

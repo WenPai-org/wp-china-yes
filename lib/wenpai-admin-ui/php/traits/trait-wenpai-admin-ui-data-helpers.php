@@ -190,7 +190,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 				}
 				$title            = isset( $group['title'] ) ? (string) $group['title'] : '';
 				$numbered         = ! isset( $group['numbered'] ) || $group['numbered'];
-				$steps            = isset( $group['steps'] ) && is_array( $group['steps'] ) ? $group['steps'] : array();
+				$steps            = isset( $group['steps'] ) && is_array( $group['steps'] )
+					? $group['steps']
+					: ( isset( $group['items'] ) && is_array( $group['items'] ) ? $group['items'] : array() );
 				$fold             = ! empty( $group['collapsible'] );
 				$icon             = ( isset( $group['icon'] ) && '' !== (string) $group['icon'] ) || ( isset( $group['icon_html'] ) && '' !== (string) $group['icon_html'] );
 				$desc             = isset( $group['desc'] ) ? (string) $group['desc'] : '';
@@ -248,13 +250,21 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 					$no            = $has_custom_no ? (string) $step['no'] : ( $numbered ? (string) $i : '·' );
 					$step_cls      = ( ! $numbered && ! $has_custom_no ) ? 'wenpai-help__step is-plain' : 'wenpai-help__step';
 					$html         .= '<div class="' . esc_attr( $step_cls ) . '"><span class="wenpai-help__no">' . esc_html( $no ) . '</span><div class="wenpai-help__body">';
-					if ( isset( $step['title'] ) && '' !== (string) $step['title'] ) {
-						$html .= '<h4>' . esc_html( (string) $step['title'] ) . '</h4>';
+					$step_title    = '';
+					if ( isset( $step['title'] ) && is_scalar( $step['title'] ) && '' !== (string) $step['title'] ) {
+						$step_title = (string) $step['title'];
+					} elseif ( isset( $step['q'] ) && is_scalar( $step['q'] ) && '' !== (string) $step['q'] ) {
+						$step_title = (string) $step['q'];
 					}
-					if ( isset( $step['body_html'] ) && '' !== (string) $step['body_html'] ) {
+					if ( '' !== $step_title ) {
+						$html .= '<h4>' . esc_html( $step_title ) . '</h4>';
+					}
+					if ( isset( $step['body_html'] ) && is_scalar( $step['body_html'] ) && '' !== (string) $step['body_html'] ) {
 						$html .= self::kses( (string) $step['body_html'], 'post' );
-					} elseif ( isset( $step['body'] ) && '' !== (string) $step['body'] ) {
+					} elseif ( isset( $step['body'] ) && is_scalar( $step['body'] ) && '' !== (string) $step['body'] ) {
 						$html .= '<p>' . esc_html( (string) $step['body'] ) . '</p>';
+					} elseif ( isset( $step['a'] ) && is_scalar( $step['a'] ) && '' !== (string) $step['a'] ) {
+						$html .= '<p>' . esc_html( (string) $step['a'] ) . '</p>';
 					}
 					$html .= '</div></div>';
 				}
@@ -412,14 +422,20 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 			$sections   = '';
 
 			// 1. Optional quick_bar (filters out official items under white-label).
+			$caller_slug = isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? sanitize_key( (string) $args['slug'] ) : '';
 			$raw_quick   = isset( $args['quick_links'] ) && is_array( $args['quick_links'] ) ? $args['quick_links'] : array();
 			$quick_items = array();
 			foreach ( $raw_quick as $item ) {
 				if ( ! is_array( $item ) ) {
 					continue;
 				}
-				if ( $hide_links && ! empty( $item['official'] ) ) {
+				$qhref       = isset( $item['href'] ) && is_scalar( $item['href'] ) ? trim( (string) $item['href'] ) : '';
+				$is_official = ! empty( $item['official'] ) || ( '' !== $qhref && self::unlock_gate_is_official_url( $qhref ) );
+				if ( $hide_links && $is_official ) {
 					continue;
+				}
+				if ( '' !== $qhref && $is_official && ! $hide_links && '' !== $caller_slug ) {
+					$item['href'] = self::outbound_url( $qhref, $caller_slug, 'help', array( 'whitelabel' => false ) );
 				}
 				$quick_items[] = $item;
 			}
@@ -498,15 +514,16 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 			// 3. Optional collapsed diagnostics disclosure card with compact status_list + 1-click copy.
 			// When WenPai Yezi (wp-china-yes) is active and caller is a companion plugin, delegate to
 			// Yezi's unified diagnostics hub instead of repeating WP/PHP/theme collection on every page (D-54).
-			$diag        = isset( $args['diagnostics'] ) && is_array( $args['diagnostics'] ) ? $args['diagnostics'] : array();
-			$caller_slug = isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? sanitize_key( (string) $args['slug'] ) : '';
+			$diag = isset( $args['diagnostics'] ) && is_array( $args['diagnostics'] ) ? $args['diagnostics'] : array();
 			if ( array() !== $diag ) {
 				$diag_title = isset( $diag['title'] ) && '' !== (string) $diag['title'] ? (string) $diag['title'] : '环境与支持信息';
 				$delegate   = ! empty( $diag['delegate_to_wpcy'] ) || ( ! array_key_exists( 'force_local', $diag ) || empty( $diag['force_local'] ) );
 				$is_wpcy    = 'wp-china-yes' === $caller_slug || 'wpcy' === $caller_slug;
 				if ( $delegate && ! $is_wpcy && self::wpcy_hub_active() ) {
 					$hub_url = '';
-					if ( class_exists( 'Wenpai_Admin_Menu', false ) && function_exists( 'admin_url' ) ) {
+					if ( function_exists( 'is_network_admin' ) && is_network_admin() && function_exists( 'network_admin_url' ) ) {
+						$hub_url = network_admin_url( 'admin.php?page=wpcy' );
+					} elseif ( class_exists( 'Wenpai_Admin_Menu', false ) && function_exists( 'admin_url' ) ) {
 						$hub_url = Wenpai_Admin_Menu::url( 'wpcy' );
 					} elseif ( function_exists( 'admin_url' ) ) {
 						$hub_url = admin_url( 'admin.php?page=wpcy' );
@@ -587,6 +604,18 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 			$telemetry = isset( $args['telemetry_opt_in'] ) && is_array( $args['telemetry_opt_in'] ) ? $args['telemetry_opt_in'] : array();
 			if ( array() !== $telemetry ) {
 				$sections .= self::help_page_telemetry_html( $telemetry, $hide_links, $caller_slug );
+			}
+
+			// 5. Optional affiliated plugins slot (KIT-07, automatically respects white-label).
+			if ( isset( $args['affiliated_plugins'] ) && is_array( $args['affiliated_plugins'] ) && array() !== $args['affiliated_plugins'] ) {
+				$aff_args = $args['affiliated_plugins'];
+				if ( '' !== $caller_slug && ! isset( $aff_args['current'] ) ) {
+					$aff_args['current'] = $caller_slug;
+				}
+				if ( array_key_exists( 'whitelabel', $args ) && ! array_key_exists( 'whitelabel', $aff_args ) ) {
+					$aff_args['whitelabel'] = $args['whitelabel'];
+				}
+				$sections .= self::affiliated_plugins_html( $aff_args );
 			}
 
 			if ( '' === $sections ) {

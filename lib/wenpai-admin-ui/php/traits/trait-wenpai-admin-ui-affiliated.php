@@ -427,7 +427,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 					}
 					$right_html .= self::button_html(
 						array(
-							'label'   => '立即启用',
+							'label'   => '启用',
 							'variant' => 'ghost',
 							'size'    => 'sm',
 							'href'    => $act_href,

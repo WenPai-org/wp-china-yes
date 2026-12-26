@@ -429,6 +429,48 @@ if ( ! trait_exists( 'Wenpai_Admin_Shell_Feedback', false ) ) {
 		 * @param string $url URL to inspect.
 		 * @return bool
 		 */
+		/**
+		 * Whether a URL belongs to an official WenPai / partner ecosystem host (hidden under white-label).
+		 *
+		 * @since 0.19.0
+		 *
+		 * @param string $url Candidate URL.
+		 * @return bool
+		 */
+		private static function is_official_ecosystem_url( $url ) {
+			$raw = trim( (string) $url );
+			if ( '' === $raw || ! preg_match( '#^https?://([^/:]+)#i', $raw, $m ) ) {
+				return false;
+			}
+			$host  = strtolower( (string) $m[1] );
+			$hosts = array(
+				'wpcy.com',
+				'wenpai.org',
+				'wenpai.net',
+				'wenpai.cn',
+				'weixiaoduo.com',
+				'motucloud.com',
+				'windfonts.com',
+				'cravatar.com',
+				'wpbee.com',
+				'wpmultisite.com',
+				'feimail.com',
+				'cyberforums.com',
+			);
+			foreach ( $hosts as $domain ) {
+				if ( $host === $domain || substr( $host, -strlen( '.' . $domain ) ) === '.' . $domain ) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		/**
+		 * Whether a URL points to the default Cyberforums feedback host.
+		 *
+		 * @param string $url Candidate URL.
+		 * @return bool
+		 */
 		private static function is_default_feedback_host( $url ) {
 			if ( ! preg_match( '~^https?://(?:[^@/?#]+@)?(\[[^\]]+\]|[^/:?#]+)~i', (string) $url, $m ) ) {
 				return false;

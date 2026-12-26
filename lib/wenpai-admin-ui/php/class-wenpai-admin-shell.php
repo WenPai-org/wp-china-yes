@@ -46,6 +46,20 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		private static $row_icon_style = '';
 
 		/**
+		 * Active shell slug & whether top-bar feedback was rendered (D-53 dedupe, reset on close).
+		 *
+		 * @var string
+		 */
+		private static $active_slug = '';
+
+		/**
+		 * Whether open() rendered a top-bar feedback link (D-53 footer dedupe).
+		 *
+		 * @var bool
+		 */
+		private static $topbar_feedback = false;
+
+		/**
 		 * Return the active shell-level icon style for rows, folds, and cards.
 		 *
 		 * @return string 'bare'|'tile'|'none'|''.
@@ -106,10 +120,12 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			if ( ! in_array( $icon_style, array( 'bare', 'tile', 'none' ), true ) ) {
 				$icon_style = '';
 			}
-			self::$row_icon_style = $icon_style;
-			$app_cls              = 'wenpai-app' . ( 'bare' === $icon_style ? ' wenpai-app--bare-icons' : '' );
-			$ctrl_state           = self::resolve_shell_control_state( $args, $slug );
-			$ctrl_attrs           = '';
+			self::$row_icon_style  = $icon_style;
+			self::$active_slug     = $slug;
+			self::$topbar_feedback = false;
+			$app_cls               = 'wenpai-app' . ( 'bare' === $icon_style ? ' wenpai-app--bare-icons' : '' );
+			$ctrl_state            = self::resolve_shell_control_state( $args, $slug );
+			$ctrl_attrs            = '';
 			if ( ! empty( $ctrl_state['active'] ) && 'hybrid' !== $ctrl_state['mode'] ) {
 				$ctrl_attrs .= ' data-control-mode="' . esc_attr( $ctrl_state['mode'] ) . '"';
 				if ( 'agent_only' === $ctrl_state['mode'] && ! empty( $ctrl_state['break_glass_active'] ) ) {
@@ -174,8 +190,9 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 					}
 				}
 				if ( '' !== $furl ) {
-					$fl    = isset( $args['feedback_label'] ) ? $args['feedback_label'] : '反馈';
-					$ficon = isset( $args['feedback_icon_html'] ) ? $args['feedback_icon_html'] : '';
+					self::$topbar_feedback = true;
+					$fl                    = isset( $args['feedback_label'] ) ? $args['feedback_label'] : '反馈';
+					$ficon                 = isset( $args['feedback_icon_html'] ) ? $args['feedback_icon_html'] : '';
 					echo '<a class="btn btn-ghost wenpai-head-action" href="' . esc_url( $furl ) . '" target="_blank" rel="noopener noreferrer">';
 					echo $ficon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- product SVG.
 					echo '<span class="wenpai-head-label">' . esc_html( $fl ) . '</span>';
@@ -201,40 +218,72 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 		 * @param array $args Same as open(); uses version / doc_url / doc_label / links / new_tab_label.
 		 */
 		public static function close( $args = array() ) {
+			$args = is_array( $args ) ? $args : array();
+			$slug = isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? sanitize_key( (string) $args['slug'] ) : self::$active_slug;
+			if ( '' !== $slug && ! isset( $args['slug'] ) ) {
+				$args['slug'] = $slug;
+			}
+			$wl  = self::whitelabel_state( $args );
 			$ver = isset( $args['version'] ) ? $args['version'] : '';
-			$doc = isset( $args['doc_url'] ) ? $args['doc_url'] : '';
-			$dl  = isset( $args['doc_label'] ) ? $args['doc_label'] : '';
+			$doc = isset( $args['doc_url'] ) && is_scalar( $args['doc_url'] ) ? trim( (string) $args['doc_url'] ) : '';
+			$dl  = isset( $args['doc_label'] ) && is_scalar( $args['doc_label'] ) ? (string) $args['doc_label'] : '';
 
 			echo '<footer class="foot"' . self::dev_audit_attrs( 'shell_footer' ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- dev_audit_attrs() escapes attribute values.
 			if ( '' !== $ver ) {
 				echo '<span>' . esc_html( $ver ) . '</span>';
 			}
-			$links = isset( $args['links'] ) && is_array( $args['links'] ) ? $args['links'] : array();
+			$raw_links = isset( $args['links'] ) && is_array( $args['links'] ) ? $args['links'] : array();
 			if ( '' !== $doc ) {
 				array_unshift(
-					$links,
+					$raw_links,
 					array(
 						'url'   => $doc,
 						'label' => $dl,
 					)
 				);
 			}
-			if ( isset( $args['feedback'] ) ) {
+			if ( isset( $args['feedback'] ) && ! self::$topbar_feedback ) {
 				$fb = self::resolve_feedback( $args['feedback'], $args );
 				if ( '' !== $fb['url'] ) {
-					$links[] = array(
+					$raw_links[] = array(
 						'url'   => $fb['url'],
 						'label' => $fb['label'],
 					);
 				}
 			}
+			$seen_urls = array();
+			$links     = array();
+			foreach ( $raw_links as $link ) {
+				if ( ! is_array( $link ) ) {
+					continue;
+				}
+				if ( empty( $link['url'] ) ) {
+					if ( isset( $link['text'] ) && is_scalar( $link['text'] ) && '' !== (string) $link['text'] ) {
+						$links[] = $link;
+					}
+					continue;
+				}
+				$href = trim( (string) $link['url'] );
+				$norm = rtrim( $href, '/' );
+				if ( isset( $seen_urls[ $norm ] ) ) {
+					continue;
+				}
+				$is_official = self::is_official_ecosystem_url( $href );
+				if ( $wl['active'] && $is_official ) {
+					continue;
+				}
+				$seen_urls[ $norm ] = true;
+				if ( $is_official && ! $wl['active'] && '' !== $slug && class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'outbound_url' ) ) {
+					$href = Wenpai_Admin_UI::outbound_url( $href, $slug, 'footer', array( 'whitelabel' => false ) );
+				}
+				$link['url'] = $href;
+				$links[]     = $link;
+			}
 			if ( array() !== $links ) {
 				echo '<span class="r">';
 				foreach ( $links as $link ) {
 					if ( empty( $link['url'] ) ) {
-						if ( isset( $link['text'] ) && is_scalar( $link['text'] ) && '' !== (string) $link['text'] ) {
-							echo '<span>' . esc_html( (string) $link['text'] ) . '</span>';
-						}
+						echo '<span>' . esc_html( (string) $link['text'] ) . '</span>';
 						continue;
 					}
 					echo '<a href="' . esc_url( $link['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( isset( $link['label'] ) ? $link['label'] : '' ) . self::new_tab_hint( $args ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in new_tab_hint().
@@ -244,7 +293,9 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 			echo '</footer>';
 			echo '</main>';
 			echo '</div>';
-			self::$row_icon_style = '';
+			self::$row_icon_style  = '';
+			self::$active_slug     = '';
+			self::$topbar_feedback = false;
 		}
 
 		/**
@@ -347,34 +398,43 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 				: 'manage_options';
 			$extra_actions  = isset( $args['extra_actions'] ) && is_array( $args['extra_actions'] ) ? $args['extra_actions'] : array();
 
-			add_filter(
-				'plugin_action_links_' . $basename,
-				static function ( $links ) use ( $args, $menu_slug, $settings_label, $capability, $extra_actions ) {
-					$links = is_array( $links ) ? $links : array();
-					if ( function_exists( 'current_user_can' ) && ! current_user_can( $capability ) ) {
-						return $links;
-					}
-					$url = isset( $args['settings_url'] ) && is_scalar( $args['settings_url'] ) ? trim( (string) $args['settings_url'] ) : '';
-					if ( '' === $url && '' !== $menu_slug && class_exists( 'Wenpai_Admin_Menu', false ) ) {
-						$url = Wenpai_Admin_Menu::url( $menu_slug );
-					}
-					$prepended = array();
-					if ( '' !== $url ) {
-						$prepended[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $settings_label ) . '</a>';
-					}
-					foreach ( $extra_actions as $act ) {
-						if ( ! is_array( $act ) || empty( $act['label'] ) || empty( $act['url'] ) ) {
-							continue;
-						}
-						$act_cap = isset( $act['capability'] ) && is_scalar( $act['capability'] ) ? (string) $act['capability'] : '';
-						if ( '' !== $act_cap && function_exists( 'current_user_can' ) && ! current_user_can( $act_cap ) ) {
-							continue;
-						}
-						$prepended[] = '<a href="' . esc_url( (string) $act['url'] ) . '">' . esc_html( (string) $act['label'] ) . '</a>';
-					}
-					return array_merge( $prepended, $links );
+			$action_cb = static function ( $links ) use ( $args, $menu_slug, $settings_label, $capability, $extra_actions ) {
+				$links      = is_array( $links ) ? $links : array();
+				$in_network = function_exists( 'is_network_admin' ) && is_network_admin();
+				$req_cap    = $in_network && 'manage_options' === $capability ? 'manage_network_options' : $capability;
+				if ( function_exists( 'current_user_can' ) && ! current_user_can( $req_cap ) ) {
+					return $links;
 				}
-			);
+				$url = '';
+				if ( $in_network && isset( $args['network_settings_url'] ) && is_scalar( $args['network_settings_url'] ) ) {
+					$url = trim( (string) $args['network_settings_url'] );
+				}
+				if ( '' === $url && isset( $args['settings_url'] ) && is_scalar( $args['settings_url'] ) ) {
+					$url = trim( (string) $args['settings_url'] );
+				}
+				if ( '' === $url && '' !== $menu_slug && class_exists( 'Wenpai_Admin_Menu', false ) ) {
+					$url = Wenpai_Admin_Menu::url( $menu_slug );
+				}
+				$prepended = array();
+				if ( '' !== $url ) {
+					$prepended[] = '<a href="' . esc_url( $url ) . '">' . esc_html( $settings_label ) . '</a>';
+				}
+				foreach ( $extra_actions as $act ) {
+					if ( ! is_array( $act ) || empty( $act['label'] ) || empty( $act['url'] ) ) {
+						continue;
+					}
+					$act_cap = isset( $act['capability'] ) && is_scalar( $act['capability'] ) ? (string) $act['capability'] : '';
+					if ( '' !== $act_cap && function_exists( 'current_user_can' ) && ! current_user_can( $act_cap ) ) {
+						continue;
+					}
+					$prepended[] = '<a href="' . esc_url( (string) $act['url'] ) . '">' . esc_html( (string) $act['label'] ) . '</a>';
+				}
+				return array_merge( $prepended, $links );
+			};
+			add_filter( 'plugin_action_links_' . $basename, $action_cb );
+			if ( ! empty( $args['network'] ) || ( function_exists( 'is_multisite' ) && is_multisite() ) ) {
+				add_filter( 'network_admin_plugin_action_links_' . $basename, $action_cb );
+			}
 
 			add_filter(
 				'plugin_row_meta',
@@ -435,7 +495,10 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 							continue;
 						}
 						$existing_urls[ $norm_href ] = true;
-						$links[]                     = '<a href="' . esc_url( $href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $item['label'] ) . '</a>';
+						if ( ! $hide_links && self::is_official_ecosystem_url( $href ) && class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'outbound_url' ) ) {
+							$href = Wenpai_Admin_UI::outbound_url( $href, $slug, 'plugins_list', array( 'whitelabel' => false ) );
+						}
+						$links[] = '<a href="' . esc_url( $href ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $item['label'] ) . '</a>';
 					}
 					return array_values( $links );
 				},

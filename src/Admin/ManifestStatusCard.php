@@ -152,8 +152,8 @@ final class ManifestStatusCard {
 				'icon'         => 'eye',
 				'title'        => __( '浏览器连通性监测', 'wp-china-yes' ),
 				'tip'          => $wl_on
-					? __( '帮助判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。', 'wp-china-yes' )
-					: __( '帮助文派判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时一键关闭。', 'wp-china-yes' ),
+					? __( '帮助判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时关闭。', 'wp-china-yes' )
+					: __( '帮助文派判断镜像可用性，仅记录页面资源加载耗时与地区运营商摘要，可随时关闭。', 'wp-china-yes' ),
 				'control_html' => $toggle_html,
 			)
 		);

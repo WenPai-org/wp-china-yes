@@ -130,16 +130,46 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 			$whitelabel = self::whitelabel_hide_links( $args );
 			$inline     = ! empty( $args['inline'] );
 
-			$feature_title = isset( $args['feature_title'] ) && is_scalar( $args['feature_title'] )
-				? trim( (string) $args['feature_title'] )
-				: '';
-			$feature_desc  = isset( $args['feature_desc'] ) && is_scalar( $args['feature_desc'] )
-				? trim( (string) $args['feature_desc'] )
-				: '';
-			$active_desc   = isset( $args['active_desc'] ) && is_scalar( $args['active_desc'] )
+			$caller_slug = '';
+			if ( isset( $args['caller_slug'] ) && is_scalar( $args['caller_slug'] ) ) {
+				$caller_slug = sanitize_key( (string) $args['caller_slug'] );
+			} elseif ( isset( $args['source_slug'] ) && is_scalar( $args['source_slug'] ) ) {
+				$caller_slug = sanitize_key( (string) $args['source_slug'] );
+			}
+			$campaign_slug = '' !== $caller_slug ? $caller_slug : $slug;
+
+			$feature_title = '';
+			if ( isset( $args['feature_title'] ) && is_scalar( $args['feature_title'] ) ) {
+				$feature_title = trim( (string) $args['feature_title'] );
+			} elseif ( isset( $args['feature'] ) && is_scalar( $args['feature'] ) ) {
+				$feature_title = trim( (string) $args['feature'] );
+			}
+			$feature_desc = '';
+			if ( isset( $args['feature_desc'] ) && is_scalar( $args['feature_desc'] ) ) {
+				$feature_desc = trim( (string) $args['feature_desc'] );
+			} elseif ( isset( $args['desc'] ) && is_scalar( $args['desc'] ) ) {
+				$feature_desc = trim( (string) $args['desc'] );
+			}
+			$active_desc = isset( $args['active_desc'] ) && is_scalar( $args['active_desc'] )
 				? trim( (string) $args['active_desc'] )
 				: '';
-			$display_desc  = ( $is_active && '' !== $active_desc ) ? $active_desc : $feature_desc;
+
+			$is_ready = true;
+			if ( $is_active && array_key_exists( 'requires_ready', $args ) ) {
+				$req_ready = $args['requires_ready'];
+				$is_ready  = is_callable( $req_ready ) ? (bool) call_user_func( $req_ready ) : (bool) $req_ready;
+			}
+
+			// KIT-04: inline gates stay silent when active+ready without custom active_desc unless opted out.
+			$hide_when_active = array_key_exists( 'hide_when_active', $args )
+				? (bool) $args['hide_when_active']
+				: ( $inline && '' === $active_desc && $is_ready );
+			if ( $is_active && $is_ready && $hide_when_active ) {
+				return '';
+			}
+
+			// Never fall back to locked-state $feature_desc when $is_active === true (KIT-04).
+			$display_desc = $is_active ? $active_desc : $feature_desc;
 
 			$classes = array(
 				'wenpai-unlock-gate',
@@ -150,13 +180,21 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 
 			$actions = '';
 			if ( $is_active ) {
-				$status_label = isset( $args['active_status_label'] ) && is_scalar( $args['active_status_label'] ) && '' !== trim( (string) $args['active_status_label'] )
+				$default_state = $is_ready ? 'ok' : 'warn';
+				$status_state  = isset( $args['active_status_state'] ) && is_scalar( $args['active_status_state'] )
+					? sanitize_key( (string) $args['active_status_state'] )
+					: $default_state;
+				if ( ! in_array( $status_state, array( 'ok', 'warn', 'bad', 'mute', '' ), true ) ) {
+					$status_state = $default_state;
+				}
+				$default_label = $is_ready ? '已联动' : '待配置';
+				$status_label  = isset( $args['active_status_label'] ) && is_scalar( $args['active_status_label'] ) && '' !== trim( (string) $args['active_status_label'] )
 					? trim( (string) $args['active_status_label'] )
-					: '已联动';
-				$actions     .= self::pill_html(
+					: $default_label;
+				$actions      .= self::pill_html(
 					array(
 						'text'  => $status_label,
-						'state' => 'ok',
+						'state' => $status_state,
 					)
 				);
 
@@ -178,7 +216,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 						'size'    => 'sm',
 					);
 					if ( self::unlock_gate_is_official_url( $manage_url ) ) {
-						$btn_args['href']   = self::outbound_url( $manage_url, $slug, 'unlock_gate', array( 'whitelabel' => $whitelabel ) );
+						$btn_args['href']   = self::outbound_url( $manage_url, $campaign_slug, 'unlock_gate', array( 'whitelabel' => $whitelabel ) );
 						$btn_args['target'] = '_blank';
 					}
 					$actions .= self::button_html( $btn_args );
@@ -208,7 +246,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 					$btn_args    = array(
 						'label'   => $cta_label,
 						'href'    => $is_official
-							? self::outbound_url( $cta_url, $slug, 'unlock_gate', array( 'whitelabel' => $whitelabel ) )
+							? self::outbound_url( $cta_url, $campaign_slug, 'unlock_gate', array( 'whitelabel' => $whitelabel ) )
 							: $cta_url,
 						'variant' => $variant,
 						'size'    => 'sm',
@@ -249,6 +287,126 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 		}
 
 		/**
+		 * Echo the canonical overview ecosystem linkage card (D-58).
+		 *
+		 * @since 0.18.11
+		 *
+		 * @param array $items List of unlock_gate() item argument arrays.
+		 * @param array $args  Optional card options; see ecosystem_card_html().
+		 */
+		public static function ecosystem_card( array $items, array $args = array() ) {
+			self::emit( self::ecosystem_card_html( $items, $args ) );
+		}
+
+		/**
+		 * Return the canonical overview ecosystem linkage card HTML (D-58).
+		 *
+		 * Renders ONE uniform card at the bottom of Overview with default title '生态联动'
+		 * (`tile => false`) and each linkage item as a crisp borderless unlock_gate() row
+		 * (`inline => false`, default `cta_variant => 'ghost'`). Returns empty string cleanly
+		 * when $items is empty or all items are suppressed under white-label.
+		 *
+		 * @since 0.18.11
+		 *
+		 * @param array $items List of unlock_gate() argument arrays.
+		 * @param array $args {
+		 *     Optional card options.
+		 *
+		 *     @type string $title      Card title. Default '生态联动'.
+		 *     @type string $sub        Optional subtitle.
+		 *     @type string $tip        Optional on-demand ? help popover text beside title.
+		 *     @type int    $heading    Heading level (1-6). Default 2.
+		 *     @type bool   $whitelabel Explicit white-label flag.
+		 *     @type string $class      Extra CSS classes on section.card.
+		 *     @type array  $attrs      Extra HTML attributes on section.card.
+		 * }
+		 * @return string
+		 */
+		public static function ecosystem_card_html( array $items, array $args = array() ): string {
+			$args = self::args( $args, 'Wenpai_Admin_UI::ecosystem_card' );
+			if ( array() === $items ) {
+				return '';
+			}
+
+			$card_wl = self::whitelabel_hide_links( $args );
+			$rows    = '';
+
+			foreach ( $items as $item ) {
+				if ( ! is_array( $item ) || array() === $item ) {
+					continue;
+				}
+				$item_args           = $item;
+				$item_args['inline'] = false;
+				if ( ! array_key_exists( 'cta_variant', $item_args ) ) {
+					$item_args['cta_variant'] = 'ghost';
+				}
+				if ( $card_wl && ! array_key_exists( 'whitelabel', $item_args ) ) {
+					$item_args['whitelabel'] = true;
+				}
+				if ( ! isset( $item_args['caller_slug'] ) && ! isset( $item_args['source_slug'] ) ) {
+					$card_caller = isset( $args['caller_slug'] ) && is_scalar( $args['caller_slug'] )
+						? sanitize_key( (string) $args['caller_slug'] )
+						: ( isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? sanitize_key( (string) $args['slug'] ) : '' );
+					if ( '' !== $card_caller ) {
+						$item_args['caller_slug'] = $card_caller;
+					}
+				}
+
+				$item_wl = self::whitelabel_hide_links( $item_args );
+				if ( $item_wl ) {
+					if ( ! empty( $item_args['hide_on_whitelabel'] ) ) {
+						continue;
+					}
+					$slug = isset( $item_args['requires_plugin'] ) && is_scalar( $item_args['requires_plugin'] )
+						? sanitize_key( (string) $item_args['requires_plugin'] )
+						: 'wp-china-yes';
+					if ( '' === $slug ) {
+						$slug = 'wp-china-yes';
+					}
+					$is_active = self::is_required_plugin_active( $slug, $item_args );
+					if ( ! $is_active ) {
+						$cta_url = isset( $item_args['cta_url'] ) && is_scalar( $item_args['cta_url'] )
+							? trim( (string) $item_args['cta_url'] )
+							: '';
+						if ( '' === $cta_url || self::unlock_gate_is_official_url( $cta_url ) ) {
+							continue;
+						}
+					}
+				}
+
+				$row = self::unlock_gate_html( $item_args );
+				if ( '' !== $row ) {
+					$rows .= $row;
+				}
+			}
+
+			if ( '' === $rows ) {
+				return '';
+			}
+
+			$title     = isset( $args['title'] ) && is_scalar( $args['title'] ) && '' !== trim( (string) $args['title'] )
+				? trim( (string) $args['title'] )
+				: '生态联动';
+			$card_args = array(
+				'title'   => $title,
+				'tile'    => false,
+				'heading' => isset( $args['heading'] ) ? (int) $args['heading'] : 2,
+				'class'   => self::classes( array( 'wenpai-ecosystem-card', self::extra_class( $args ) ) ),
+			);
+			if ( isset( $args['sub'] ) && is_scalar( $args['sub'] ) && '' !== trim( (string) $args['sub'] ) ) {
+				$card_args['sub'] = trim( (string) $args['sub'] );
+			}
+			if ( isset( $args['tip'] ) && is_scalar( $args['tip'] ) && '' !== trim( (string) $args['tip'] ) ) {
+				$card_args['tip'] = trim( (string) $args['tip'] );
+			}
+			if ( isset( $args['attrs'] ) && is_array( $args['attrs'] ) ) {
+				$card_args['attrs'] = $args['attrs'];
+			}
+
+			return self::card_open_html( $card_args ) . $rows . self::card_close_html();
+		}
+
+		/**
 		 * Resolve leading bare 17px icon name for an unlock gate row.
 		 *
 		 * Maps wp-china-yes to wpcy, wpmind to wpmind, falls back to catalog icon or link,
@@ -277,11 +435,18 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 			if ( $whitelabel ) {
 				return 'link';
 			}
-			if ( 'wp-china-yes' === $slug ) {
-				return 'wpcy';
-			}
-			if ( 'wpmind' === $slug ) {
-				return 'wpmind';
+			$brand_map = array(
+				'wp-china-yes' => 'wpcy',
+				'wpmind'       => 'wpmind',
+				'wpbee'        => 'wpbee',
+				'wpbridge'     => 'wpbridge',
+				'bisheng'      => 'bisheng',
+				'wpavatar'     => 'cravatar',
+				'wpfonts'      => 'windfonts',
+				'wpphoto'      => 'motucloud',
+			);
+			if ( isset( $brand_map[ $slug ] ) && Wenpai_Admin_Icons::has( $brand_map[ $slug ] ) ) {
+				return $brand_map[ $slug ];
 			}
 			if ( is_array( $entry ) && ! empty( $entry['icon'] ) && is_scalar( $entry['icon'] ) ) {
 				$entry_icon = sanitize_key( (string) $entry['icon'] );
@@ -309,8 +474,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 			}
 			if ( 'wpmind' === $slug ) {
 				return array(
-					'lock_pill' => '启用文派心思（WPMind）后解锁',
-					'cta_label' => '了解文派心思（WPMind）',
+					'lock_pill' => '启用文派心思后解锁',
+					'cta_label' => '了解文派心思',
 					'cta_url'   => 'https://wpcy.com/mind',
 				);
 			}
@@ -332,17 +497,36 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 		 */
 		private static function unlock_gate_is_official_url( $url ) {
 			$raw = trim( (string) $url );
-			if ( '' === $raw || ! preg_match( '#^https?://([^/]+)#i', $raw, $m ) ) {
+			if ( '' === $raw || ! preg_match( '#^https?://([^/:]+)#i', $raw, $m ) ) {
 				return false;
 			}
 			$host = strtolower( (string) $m[1] );
 			if ( function_exists( 'admin_url' ) ) {
 				$admin_base = (string) admin_url();
-				if ( preg_match( '#^https?://([^/]+)#i', $admin_base, $am ) && strtolower( (string) $am[1] ) === $host ) {
+				if ( preg_match( '#^https?://([^/:]+)#i', $admin_base, $am ) && strtolower( (string) $am[1] ) === $host ) {
 					return false;
 				}
 			}
-			return true;
+			$official_hosts = array(
+				'wpcy.com',
+				'wenpai.org',
+				'wenpai.net',
+				'wenpai.cn',
+				'weixiaoduo.com',
+				'motucloud.com',
+				'windfonts.com',
+				'cravatar.com',
+				'wpbee.com',
+				'wpmultisite.com',
+				'feimail.com',
+				'cyberforums.com',
+			);
+			foreach ( $official_hosts as $domain ) {
+				if ( $host === $domain || substr( $host, -strlen( '.' . $domain ) ) === '.' . $domain ) {
+					return true;
+				}
+			}
+			return false;
 		}
 	}
 }

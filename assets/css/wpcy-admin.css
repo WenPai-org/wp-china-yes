@@ -292,8 +292,8 @@
 	font-size: var(--wenpai-text-meta);
 }
 
-.wenpai-app[data-wenpai-product="wpcy"] [data-wpcy-manifest-card] > .wenpai-folds:first-child {
-	border-top: 0;
+.wenpai-app[data-wenpai-product="wpcy"] .wpcy-card-body {
+	flex: 1 1 auto;
 }
 
 /* WordPress 7.2 forms.css sets margin: 0 1px, min-height: 40px and line-height: 2.714 on
@@ -448,7 +448,7 @@ body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .wpcy-inline-bar sel
 	font-size: var(--wenpai-text-meta);
 	line-height: var(--wenpai-leading-meta);
 	font-weight: var(--wenpai-weight-regular);
-	color: var(--wenpai-ink-1);
+	color: var(--wenpai-ink);
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-oem-legal__hint {
@@ -539,8 +539,8 @@ body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .wpcy-inline-bar sel
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-wrap {
 	overflow-x: auto;
 	border: 1px solid var(--wenpai-line-soft);
-	border-radius: var(--wenpai-radius-control);
-	background: var(--wenpai-surface-sub);
+	border-radius: var(--wenpai-radius-sm);
+	background: var(--wenpai-surface-soft);
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table {
@@ -569,9 +569,9 @@ body.wenpai-ui-page .wenpai-app[data-wenpai-product="wpcy"] .wpcy-inline-bar sel
 	font-size: 12px;
 	padding: var(--wenpai-space-0-5) var(--wenpai-space-1-5);
 	border-radius: 4px;
-	background: var(--wenpai-surface);
+	background: var(--wenpai-card);
 	border: 1px solid var(--wenpai-line-soft);
-	color: var(--wenpai-ink-1);
+	color: var(--wenpai-ink);
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .wpcy-const-table__desc {

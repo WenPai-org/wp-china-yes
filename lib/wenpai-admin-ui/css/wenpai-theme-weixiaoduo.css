@@ -1,0 +1,59 @@
+/* wenpai-admin-ui canonical Tier-C preset for Weixiaoduo (wei-*) plugins (v0.19.0 KIT-07).
+ * Scoped strictly to [data-wenpai-product^="wei-"] (no global root / WenPai-blue fallback).
+ * Pure token override boundary: butterfly red (#d93d2e) accent, Weixiaoduo green (#5a9e2e)
+ * switch-on & ok states, neutral warm-gray info notices. */
+
+body.wenpai-ui-page.weixiaoduo-admin-page {
+  --wenpai-bg: #f7f7f5;
+  background: var(--wenpai-bg);
+}
+
+.wenpai-app[data-wenpai-product^="wei-"],
+.wenpai-native[data-wenpai-product^="wei-"] {
+  --wenpai-accent: #d93d2e;
+  --wenpai-accent-hover: #b8281a;
+  --wenpai-accent-soft: #fdf2f0;
+  --wenpai-accent-line: #f9ded9;
+  --wenpai-on-accent: #ffffff;
+
+  --wenpai-switch-on: #5a9e2e;
+  --wenpai-switch-on-hover: #3c6e1c;
+  --wenpai-info-bg: #f2f2f0;
+  --wenpai-info-ink: #666666;
+  --wenpai-info-line: #e4e2dd;
+
+  --wenpai-bg: #f7f7f5;
+  --wenpai-card: #ffffff;
+  --wenpai-surface-soft: #f2f2f0;
+  --wenpai-ad-soft: #fdf2f0;
+  --wenpai-ink: #333333;
+  --wenpai-ink-2: #666666;
+  --wenpai-ink-3: #82807a;
+  --wenpai-mute: #82807a;
+  --wenpai-mute-soft: #f2f2f0;
+  --wenpai-line: #ebebeb;
+  --wenpai-line-soft: #f2f2f0;
+  --wenpai-line-card: #ebebeb;
+  --wenpai-line-strong: #bfbdb8;
+  --wenpai-line-hover: #82807a;
+  --wenpai-control-line: #bfbdb8;
+  --wenpai-control-line-hover: #666666;
+  --wenpai-track-off: #bfbdb8;
+  --wenpai-track-locked: #e4e2dd;
+
+  --wenpai-ok: #5a9e2e;
+  --wenpai-ok-soft: #f6faf1;
+  --wenpai-ok-ink: #3c6e1c;
+  --wenpai-warn: #e8b93f;
+  --wenpai-warn-soft: #fffdf4;
+  --wenpai-warn-tint: #fffdf4;
+  --wenpai-warn-line: #f3e6bb;
+  --wenpai-warn-ink: #8a6419;
+  --wenpai-bad: #b8281a;
+  --wenpai-bad-soft: #fdf2f0;
+  --wenpai-bad-ink: #941f14;
+  --wenpai-bad-ink-strong: #7a180f;
+
+  --wenpai-focus-color: var(--wenpai-accent);
+  --wenpai-focus-halo: var(--wenpai-accent-soft);
+}

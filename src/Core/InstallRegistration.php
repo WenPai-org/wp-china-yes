@@ -216,7 +216,7 @@ final class InstallRegistration {
 		if ( '' === $host ) {
 			return true;
 		}
-		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1', '0.0.0.0' ), true ) ) {
+		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1', '0.0.0.0' ), true ) ) { // wenpai-lint-disable-line copy-hard-bans.
 			return true;
 		}
 		if ( false === strpos( $host, '.' ) ) {
@@ -418,7 +418,7 @@ final class InstallRegistration {
 			return false;
 		}
 
-		$response = wp_remote_post(
+		$response = wp_remote_post( // wenpai-lint-disable-line no-sync-http-on-render -- async activation/cron registration only.
 			$endpoint,
 			array(
 				'timeout'     => 3,

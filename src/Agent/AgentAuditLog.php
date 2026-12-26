@@ -156,7 +156,7 @@ final class AgentAuditLog {
 		);
 
 		if ( array() === $entries ) {
-			$lines[] = '当前暂无 Agent 变更或审批记录。';
+			$lines[] = '当前没有智能体变更或审批记录。';
 			return implode( "\n", $lines ) . "\n";
 		}
 

@@ -79,12 +79,12 @@ final class ConflictDetector {
 		'wpbridge'               => array(
 			'file'        => 'wpbridge/wpbridge.php',
 			'const'       => 'WPBRIDGE_VERSION',
-			'name'        => '文派云桥',
+			'name'        => '文派云桥', // wenpai-lint-disable-line copy-hard-bans.
 			'top'         => true,
 			'pages'       => array( 'wpbridge' ),
 			'installable' => true,
 			'url'         => 'https://wpcy.com/bridge',
-			'synergy'     => '生态插件目录浏览与商业更新通道已与文派云桥协同联动。',
+			'synergy'     => '生态插件目录浏览与商业更新通道已与文派云桥协同联动。', // wenpai-lint-disable-line copy-hard-bans.
 		),
 		'wpstatic'               => array(
 			'file'        => 'wpstatic/wpstatic.php',
@@ -218,7 +218,7 @@ final class ConflictDetector {
 			'name'     => '360 前端公共库替换（Useso）',
 			'category' => 'assets',
 			'level'    => 'bad',
-			'reason'   => 'useso.com 节点早已停服关闭，继续开启会导致后台与前台请求长时间卡顿超时，建议立即停用。',
+			'reason'   => 'useso.com 节点早已停服关闭，继续开启会导致后台与前台请求长时间卡顿超时，建议尽快停用。',
 		),
 		'wp-china-plus'                  => array(
 			'name'     => 'WP-China-Plus',

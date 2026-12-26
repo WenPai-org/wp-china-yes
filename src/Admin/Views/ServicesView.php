@@ -408,7 +408,7 @@ final class ServicesView {
 				'tip'        => __( '基于文派数聚静态安全规则，在本地离线核验 PHP 生命周期、WordPress 核心文件完整性与常见依赖漏洞，无需上传站点清单。', 'wp-china-yes' ),
 				'pill_text'  => __( '本地离线', 'wp-china-yes' ),
 				'pill_state' => 'ok',
-				'btn_label'  => __( '立即自检', 'wp-china-yes' ),
+				'btn_label'  => __( '运行自检', 'wp-china-yes' ),
 				'href'       => KitUi::page_url( 'wpcy-diagnose', false, array( 'section' => 'security' ) ),
 				'variant'    => 'secondary',
 				'target'     => '',
@@ -440,7 +440,7 @@ final class ServicesView {
 			array(
 				'icon'       => 'layout',
 				'title'      => __( 'WordPress 中文在线沙箱', 'wp-china-yes' ),
-				'tip'        => __( '在浏览器内一键启动隔离的 WordPress 测试站点，用于零风险试用主题与插件。', 'wp-china-yes' ),
+				'tip'        => __( '在浏览器内快速启动隔离的 WordPress 测试站点，用于零风险试用主题与插件。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
 				'pill_state' => 'mute',
 				'btn_label'  => __( '打开沙箱', 'wp-china-yes' ),
@@ -452,7 +452,7 @@ final class ServicesView {
 				'icon'       => 'sparkle',
 				'brand'      => 'motucloud',
 				'title'      => __( '墨图爱可矢量图标库', 'wp-china-yes' ),
-				'tip'        => __( '免费检索开源 SVG 矢量图标，支持一键复制代码或按品牌配色导出。', 'wp-china-yes' ),
+				'tip'        => __( '免费检索开源 SVG 矢量图标，支持复制代码或按品牌配色导出。', 'wp-china-yes' ),
 				'pill_text'  => __( '免费公开', 'wp-china-yes' ),
 				'pill_state' => 'mute',
 				'btn_label'  => __( '浏览图标', 'wp-china-yes' ),
@@ -512,7 +512,7 @@ final class ServicesView {
 					),
 				)
 			);
-			echo '<div class="wenpai-card__body">';
+			echo '<div class="wpcy-card-body">';
 			AppsView::render_services_body( $wl );
 			echo '</div>';
 			\Wenpai_Admin_UI::card_foot(
@@ -540,7 +540,7 @@ final class ServicesView {
 				'file'  => 'feimail-smtp/feimail-smtp.php',
 				'brand' => 'feimail',
 				'icon'  => 'feedback',
-				'title' => __( '菲邮 SMTP（feiMail）', 'wp-china-yes' ),
+				'title' => __( '菲邮 SMTP', 'wp-china-yes' ),
 				'desc'  => __( '稳定事务邮件与 SMTP 通道配置，解决注册、找回密码与订单邮件丢信。', 'wp-china-yes' ),
 				'url'   => 'https://feimail.com',
 			),
@@ -549,7 +549,7 @@ final class ServicesView {
 				'file'  => 'cyberforums-connect/cyberforums-connect.php',
 				'brand' => 'cyberforums',
 				'icon'  => 'link',
-				'title' => __( '赛博论坛（Cyberforums）', 'wp-china-yes' ),
+				'title' => __( '赛博论坛 CyberForums', 'wp-china-yes' ),
 				'desc'  => __( '高级连接器让 WordPress 与 Discourse 社区同步、话题嵌入与身份桥接。', 'wp-china-yes' ),
 				'url'   => 'https://meta.cyberforums.com',
 			),

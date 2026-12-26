@@ -13,6 +13,7 @@ TEMPLATE_SKIP_PARTS = ("gutenberg", "block-editor", "list-table")
 TOKENS_CSS = "wenpai-tokens.css"
 WPCY_TOKENS_CSS = "wpcy-tokens.css"
 EMBED_CSS = "wenpai-embed.css"
+THEME_PRESET_CSS = {"wenpai-theme-weixiaoduo.css"}
 _COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _URL = re.compile(r"url\([^)]*\)", re.I)
 _DECL = re.compile(r"([a-z-]+)\s*:\s*([^;{}]+)")
@@ -46,7 +47,7 @@ def raw_colors(text: str) -> list[tuple[int, str, str]]:
             m = _DECL.match(clean, i)
             if m and (i == 0 or not (clean[i - 1].isalnum() or clean[i - 1] in "-_")):
                 prop, value = m.group(1), m.group(2)
-                if not prop.startswith("--") and (_HEX.search(value) or _FUNC.search(value)):
+                if _HEX.search(value) or _FUNC.search(value):
                     line = clean.count("\n", 0, i) + 1
                     hits.append((line, prop, value.strip()))
                 i = m.end()

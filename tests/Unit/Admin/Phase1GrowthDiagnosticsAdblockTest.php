@@ -292,9 +292,9 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		);
 		$html_cluster                             = $this->render_page( 'wpcy' );
 		$this->assertStringContainsString( 'data-wpcy-fleet-promo="cluster"', $html_cluster );
-		$this->assertStringContainsString( '检测到名下已有 7 个站点，可升级站群托管', $html_cluster );
+		$this->assertStringContainsString( '检测到名下已有 7 个站点，可升级多站点托管', $html_cluster );
 		$this->assertStringContainsString( 'https://www.weixiaoduo.com/multisite-services', $html_cluster );
-		$this->assertStringContainsString( '了解薇晓朵站群 ↗', $html_cluster );
+		$this->assertStringContainsString( '了解多站点方案 ↗', $html_cluster );
 
 		// 4. OEM white-label strictly suppresses fleet promo.
 		AdminStore::$hooks['wpcy_whitelabel_entitled'] = array(
@@ -560,17 +560,17 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		$feat_off = $this->render_page( 'wpcy-features', $off_settings );
 		$this->assertStringContainsString( 'data-wpcy-adblock-prompt="1"', $feat_off );
 		$this->assertStringContainsString( 'data-wpcy-enable-hide-promo="1"', $feat_off );
-		$this->assertStringContainsString( '一键开启去广告', $feat_off );
+		$this->assertStringContainsString( '开启去广告', $feat_off );
 		$this->assertStringContainsString( 'Yoast SEO、Elementor 等 2 款含高频推广条的第三方插件', $feat_off );
 
 		$noise_off = $this->render_page( 'wpcy-features', $off_settings, array( 'module' => 'noise' ) );
 		$this->assertStringContainsString( 'data-wpcy-enable-hide-promo="1"', $noise_off );
-		$this->assertStringContainsString( '一键开启去广告', $noise_off );
+		$this->assertStringContainsString( '开启去广告', $noise_off );
 
 		$diag_off = $this->render_page( 'wpcy-diagnose', $off_settings );
 		$this->assertStringContainsString( 'data-wpcy-audit-item="promo_adblock"', $diag_off );
 		$this->assertStringContainsString( 'data-wpcy-enable-hide-promo="1"', $diag_off );
-		$this->assertStringContainsString( '一键开启去广告', $diag_off );
+		$this->assertStringContainsString( '开启去广告', $diag_off );
 
 		// 2. hide_promo ON -> shows live matched count summary and NO one-click prompt button.
 		$on_settings                        = Defaults::settings();

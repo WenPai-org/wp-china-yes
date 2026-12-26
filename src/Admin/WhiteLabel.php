@@ -358,6 +358,44 @@ final class WhiteLabel {
 	 *
 	 * @since 4.0.0
 	 */
+	/**
+	 * Schedule a non-blocking background refresh when the white-label cache is cold.
+	 *
+	 * Safe to call during GET admin renders: never executes synchronous wp_remote_get().
+	 *
+	 * @since 4.0.0
+	 */
+	public static function schedule_async_license_refresh(): void {
+		if ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) ) {
+			return;
+		}
+		if ( ! function_exists( 'get_option' ) || ! function_exists( 'get_transient' ) ) {
+			return;
+		}
+		$identity = get_option( 'wpcy_site_identity', array() );
+		$bound    = is_array( $identity )
+			&& isset( $identity['binding'] )
+			&& is_array( $identity['binding'] )
+			&& 'bound' === (string) ( $identity['binding']['status'] ?? '' );
+		if ( ! $bound ) {
+			return;
+		}
+		if ( is_array( get_transient( EntitlementsModule::TRANSIENT_FRESH ) ) ) {
+			return;
+		}
+		if ( ! empty( get_transient( EntitlementsModule::TRANSIENT_BACKOFF ) ) ) {
+			return;
+		}
+		if ( function_exists( 'wp_next_scheduled' ) && function_exists( 'wp_schedule_single_event' ) && ! wp_next_scheduled( 'wpcy_entitlements_maybe_refresh' ) ) {
+			wp_schedule_single_event( time(), 'wpcy_entitlements_maybe_refresh' );
+		}
+	}
+
+	/**
+	 * Background / explicit refresh for white-label license cache.
+	 *
+	 * @since 4.0.0
+	 */
 	public static function maybe_refresh_license_cache(): void {
 		if ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) ) {
 			return;

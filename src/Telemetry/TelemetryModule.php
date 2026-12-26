@@ -173,7 +173,7 @@ final class TelemetryModule implements Module {
 			$payload   = $collector->collect();
 			$body      = function_exists( 'wp_json_encode' ) ? wp_json_encode( $payload ) : json_encode( $payload ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- unit bootstrap has no WordPress.
 
-			$response = wp_remote_post(
+			$response = wp_remote_post( // wenpai-lint-disable-line no-sync-http-on-render -- scheduled WP-Cron telemetry hook.
 				self::ENDPOINT,
 				array(
 					'body'      => $body,

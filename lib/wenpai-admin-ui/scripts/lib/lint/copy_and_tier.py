@@ -93,7 +93,6 @@ NON_UI_COPY_TOKENS = {
     "abilities",
     "rest",
     "api",
-    "audit",
     "cli",
     "privacy",
 }
@@ -188,7 +187,7 @@ def color_files(plugin_root: Path) -> list[Path]:
     vendored_kit = (plugin_root / "lib" / "wenpai-admin-ui").resolve()
     found: list[Path] = []
     for path in plugin_root.rglob("*"):
-        if not path.is_file() or path.suffix.lower() not in {".css", ".scss", ".php"}:
+        if not path.is_file() or path.suffix.lower() not in {".css", ".scss", ".php", ".js"}:
             continue
         if skip_dirs.intersection(path.parts):
             continue
@@ -209,6 +208,8 @@ def lint_tier(plugin_root: Path, tier: str) -> list[dict]:
             text = path.read_text(errors="replace").lower()
             if "3858e9" in text:
                 findings.append({"file": str(path), "kind": "CSS", "why": "C plugin uses wenpai blue"})
+            if re.search(r"wenpai_palette\s*=\s*['\"]wenpai['\"]|wei-palette-wenpai|data-wei-palette\s*=\s*['\"]wenpai['\"]", text):
+                findings.append({"file": str(path), "kind": "CSS", "why": "C plugin exposes forbidden WenPai blue palette backdoor"})
             if path.suffix.lower() in {".css", ".scss"} and "--wenpai-accent:" in text:
                 has_accent_override = True
         if (plugin_root / "lib" / "wenpai-admin-ui").is_dir() and not has_accent_override:

@@ -146,7 +146,7 @@ final class WalletController {
 			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 400;
 			return RestError::make(
 				(string) $result->get_error_code(),
-				(string) $result->get_error_message(),
+				RestError::safe_message( (string) $result->get_error_message(), __( '账户额度查询未完成，请稍后重试。', 'wp-china-yes' ) ),
 				$status
 			);
 		}

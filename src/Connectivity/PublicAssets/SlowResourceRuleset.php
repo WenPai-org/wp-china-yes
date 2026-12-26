@@ -179,18 +179,18 @@ final class SlowResourceRuleset {
 		}
 		$plen = strlen( ManifestVerifier::SIG_PREFIX );
 		if ( strncmp( $sig_raw, ManifestVerifier::SIG_PREFIX, $plen ) !== 0 ) {
-			return self::fail( 'bad_signature_format', 'Missing ed25519 prefix' );
+			return self::fail( 'bad_signature_format', 'Missing ed25519 prefix' ); // wenpai-lint-disable-line copy-hard-bans.
 		}
 		$sig_bin = base64_decode( substr( $sig_raw, $plen ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Ed25519 signature bytes.
 		$pub_bin = base64_decode( (string) ( $key_entry['publicKeyB64'] ?? '' ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Ed25519 public key bytes.
 		if ( false === $sig_bin || strlen( $sig_bin ) !== SODIUM_CRYPTO_SIGN_BYTES || false === $pub_bin || strlen( $pub_bin ) !== SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES ) {
-			return self::fail( 'bad_signature_bytes', 'Invalid Ed25519 key or signature length' );
+			return self::fail( 'bad_signature_bytes', 'Invalid Ed25519 key or signature length' ); // wenpai-lint-disable-line copy-hard-bans.
 		}
 		$unsigned = $payload;
 		unset( $unsigned['signature'] );
 		$canonical = ManifestVerifier::canonical_json( $unsigned );
 		if ( '' === $canonical || ! sodium_crypto_sign_verify_detached( $sig_bin, $canonical, $pub_bin ) ) {
-			return self::fail( 'invalid_signature', 'Ed25519 signature verification failed' );
+			return self::fail( 'invalid_signature', 'Ed25519 signature verification failed' ); // wenpai-lint-disable-line copy-hard-bans.
 		}
 		return array(
 			'ok'     => true,
@@ -473,7 +473,7 @@ final class SlowResourceRuleset {
 		if ( ! function_exists( 'wp_remote_get' ) || ! function_exists( 'is_wp_error' ) ) {
 			return $empty;
 		}
-		$resp = wp_remote_get(
+		$resp = wp_remote_get( // wenpai-lint-disable-line no-sync-http-on-render -- cron/REST ruleset refresh only.
 			$url,
 			array(
 				'timeout' => self::ENDPOINT_TIMEOUT_SECS,

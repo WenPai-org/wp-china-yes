@@ -236,7 +236,13 @@ trait DocumentWriterHelpersTrait {
 		$agency_on = array_key_exists( 'agency_mode', $wl_in ) ? ! empty( $wl_in['agency_mode'] ) : ! empty( $wl_cur['agency_mode'] );
 		$key_in    = array_key_exists( 'agency_key', $wl_in ) && is_string( $wl_in['agency_key'] ) ? trim( $wl_in['agency_key'] ) : null;
 		$key_cur   = isset( $wl_cur['agency_key'] ) && is_string( $wl_cur['agency_key'] ) ? trim( $wl_cur['agency_key'] ) : '';
-		$effective = null !== $key_in ? $key_in : $key_cur;
+
+		if ( '' === $key_in && '' !== $key_cur ) {
+			$incoming['admin']['whitelabel']['agency_key'] = $key_cur;
+			$effective                                     = $key_cur;
+		} else {
+			$effective = null !== $key_in ? $key_in : $key_cur;
+		}
 
 		if ( $agency_on && '' === $effective ) {
 			$incoming['admin']['whitelabel']['agency_key'] = AgencyMode::generate_key( 20 );

@@ -236,14 +236,14 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 
 		$bundles = $this->render_page( 'wpcy-services', array(), array( 'section' => 'bundles' ) );
 		$this->assertStringContainsString( 'data-wpcy-bundles="1"', $bundles );
-		$this->assertStringContainsString( '场景一键装机包', $bundles );
+		$this->assertStringContainsString( '场景推荐装机包', $bundles );
 		$this->assertStringContainsString( '国内企业与官网组合', $bundles );
 		$this->assertStringContainsString( '内容与社区组合', $bundles );
 		$this->assertStringContainsString( '外贸与跨境组合', $bundles );
 
 		$diagnose = $this->render_page( 'wpcy-diagnose' );
 		$this->assertStringContainsString( 'data-wpcy-audit-card="1"', $diagnose );
-		$this->assertStringContainsString( '国内化体检与一键修复', $diagnose );
+		$this->assertStringContainsString( '国内化体检与自动修复', $diagnose );
 		$this->assertStringContainsString( 'data-wpcy-audit-fix="1"', $diagnose );
 		$this->assertStringNotContainsString( 'style="', $diagnose );
 	}
@@ -290,15 +290,22 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 			),
 		);
 
-		$unlocked = $this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );
+		// GET render stays strictly non-blocking (0 synchronous outbound HTTP calls).
+		$this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );
+		$this->assertCount( 0, AdminStore::$http );
+
+		// Async cron / explicit refresh populates fresh cache and unlocks bound site.
+		WhiteLabel::maybe_refresh_license_cache();
 		$this->assertCount( 1, AdminStore::$http );
 		$this->assertStringContainsString( '/v1/sites/site_hash_wl_cold_01/entitlements', AdminStore::$http[0]['url'] );
+
+		$unlocked = $this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );
 		$this->assertStringContainsString( '保存白标设置', $unlocked );
 		$this->assertStringNotContainsString( '商业白标授权', $unlocked );
 		$this->assertDoesNotMatchRegularExpression( '/遥测|匿名数据|opt-in|entitlement|套餐|\bPro\b/u', $unlocked );
 
-		// Second render hits warm fresh cache with zero additional HTTP calls.
-		$this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );
+		// Warm fresh cache skips additional outbound HTTP calls.
+		WhiteLabel::maybe_refresh_license_cache();
 		$this->assertCount( 1, AdminStore::$http );
 	}
 
@@ -322,15 +329,20 @@ class KitRendererCompanionsAndEntitlementsTest extends TestCase {
 			}
 		);
 
-		// Empty response queue makes wp_remote_get return WP_Error.
+		// GET render stays non-blocking even on cold cache.
 		$first = $this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );
-		$this->assertCount( 1, AdminStore::$http );
+		$this->assertCount( 0, AdminStore::$http );
 		$this->assertStringContainsString( '商业白标授权', $first );
+
+		// Empty response queue makes background wp_remote_get return WP_Error and set backoff.
+		WhiteLabel::maybe_refresh_license_cache();
+		$this->assertCount( 1, AdminStore::$http );
 		$this->assertNotEmpty( get_transient( EntitlementsModule::TRANSIENT_BACKOFF ) );
 
-		// Repeated page load during backoff skips outbound HTTP completely.
-		$second = $this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );
+		// Repeated refresh during backoff skips outbound HTTP completely.
+		WhiteLabel::maybe_refresh_license_cache();
 		$this->assertCount( 1, AdminStore::$http );
+		$second = $this->render_page( 'wpcy-features', array(), array( 'module' => 'whitelabel' ) );
 		$this->assertStringContainsString( '商业白标授权', $second );
 	}
 }

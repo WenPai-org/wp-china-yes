@@ -77,7 +77,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 			$disabled    = ! empty( $telemetry['disabled'] );
 
 			$switch  = '<span class="wenpai-switch">';
-			$switch .= '<input type="hidden" name="' . esc_attr( $option_name ) . '" value="0" />';
+			$switch .= '<input type="hidden" name="' . esc_attr( $option_name ) . '" value="0"' . ( $disabled ? ' disabled="disabled"' : '' ) . ' />';
 			$switch .= '<input type="checkbox" role="switch" class="wenpai-switch__input"'
 				. ' id="' . esc_attr( $input_id ) . '"'
 				. ' name="' . esc_attr( $option_name ) . '"'
@@ -94,7 +94,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 			$switch .= '<span class="wenpai-switch__track" aria-hidden="true"></span>';
 			$switch .= '<span class="wenpai-switch__state" aria-hidden="true">'
 				. '<span class="wenpai-switch__on">已开启</span>'
-				. '<span class="wenpai-switch__off">已关闭</span>'
+				. '<span class="wenpai-switch__off">未开启</span>'
 				. '</span>';
 			$switch .= '</span>';
 
@@ -103,7 +103,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Help_Telemetry', false ) ) {
 			if ( '' !== $safe_url ) {
 				$save_label = isset( $telemetry['save_label'] ) && '' !== trim( (string) $telemetry['save_label'] )
 					? (string) $telemetry['save_label']
-					: '保存';
+					: '保存设置';
 				$form       = '<form method="post" action="' . $safe_url . '" class="wenpai-help-telemetry-form">';
 				if ( '' !== $ajax_action ) {
 					$form .= '<input type="hidden" name="action" value="' . esc_attr( $ajax_action ) . '" />';

@@ -48,6 +48,11 @@
   --wenpai-mute-soft: #f0f0f1;
   --wenpai-surface-soft: #f6f7f9;
   --wenpai-ad-soft: #f6f8ff;
+  --wenpai-switch-on: var(--wenpai-accent);
+  --wenpai-switch-on-hover: var(--wenpai-accent-hover);
+  --wenpai-info-bg: var(--wenpai-accent-soft);
+  --wenpai-info-ink: var(--wenpai-accent-hover);
+  --wenpai-info-line: var(--wenpai-accent-line);
 
   /* focus */
   --wenpai-focus-color: var(--wenpai-accent);
