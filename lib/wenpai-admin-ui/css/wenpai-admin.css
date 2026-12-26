@@ -4308,38 +4308,77 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 		grid-template-columns: 1fr;
 	}
 }
-/* 0.18.0 S2 ecosystem unlock gate component & empty-state SVG illustration slot.
- * Tokens only; pure 400 weight; zero raw colors; .wenpai-app scoped only. */
+/* 0.18.9 S2 ecosystem unlock gate component & empty-state SVG illustration slot.
+ * Tokens only; pure 400 weight; zero raw colors; .wenpai-app scoped only.
+ *
+ * Surface geometry:
+ *  - Standalone (outside .card): full .card surface rhythm (radius, line-card border, white card surface, breathing room).
+ *  - Inside .card (non-inline): seamless .simple-row--bare rhythm (no nested card-in-card box, matching 17px icon column).
+ *  - Inline (--inline): compact soft-tinted gate for settings fields. */
 
 .wenpai-app .wenpai-unlock-gate {
+	--wenpai-row-indent: 29px;
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
 	gap: var(--wenpai-space-3);
-	flex-wrap: wrap;
-	padding: var(--wenpai-space-2-5) var(--wenpai-space-3-5);
-	border: 1px solid var(--wenpai-line-soft);
-	border-radius: var(--wenpai-radius-md);
-	background: var(--wenpai-surface-soft);
+	padding: var(--wenpai-space-5) var(--wenpai-space-7);
+	border: 1px solid var(--wenpai-line-card);
+	border-radius: var(--wenpai-radius);
+	background: var(--wenpai-card);
 	color: var(--wenpai-ink);
 	font-weight: var(--wenpai-weight-regular);
 	box-shadow: var(--wenpai-shadow-none);
 }
 
-.wenpai-app .wenpai-unlock-gate.is-unlocked {
-	background: var(--wenpai-card);
-	border-color: var(--wenpai-line);
+/* Seamless row inside .card: zero nested card-in-card, matches .simple-row--bare pixel-for-pixel. */
+.wenpai-app .card .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) {
+	margin: 0;
+	padding: var(--wenpai-space-4) 0;
+	border: 0;
+	border-top: 1px solid var(--wenpai-line-soft);
+	border-radius: 0;
+	background: transparent;
+	box-shadow: var(--wenpai-shadow-none);
 }
 
+.wenpai-app .card > .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline):first-child,
+.wenpai-app .card > .card-head + .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline),
+.wenpai-app .card > .sec-h + .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline),
+.wenpai-app .card > form > .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline):first-child {
+	border-top: 0;
+	padding-top: var(--wenpai-space-3);
+}
+
+/* Compact inline gate for settings fields (requires_plugin). */
 .wenpai-app .wenpai-unlock-gate--inline {
 	margin-top: var(--wenpai-space-2);
-	padding: var(--wenpai-space-1-5) var(--wenpai-space-2-5);
+	padding: var(--wenpai-space-2) var(--wenpai-space-3);
+	border: 1px solid var(--wenpai-line-soft);
+	border-radius: var(--wenpai-radius-md);
+	background: var(--wenpai-surface-soft);
+	flex-wrap: wrap;
+}
+
+.wenpai-app .wenpai-unlock-gate__ico {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 17px;
+	height: 17px;
+	flex: none;
+	color: var(--wenpai-ico-muted);
+}
+
+.wenpai-app .wenpai-unlock-gate__ico svg {
+	width: 17px;
+	height: 17px;
 }
 
 .wenpai-app .wenpai-unlock-gate__body {
 	display: flex;
 	flex-direction: column;
 	gap: var(--wenpai-space-0-5);
+	flex: 1 1 auto;
 	min-inline-size: 0;
 }
 
@@ -4355,13 +4394,53 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	font-size: var(--wenpai-text-caption);
 	line-height: var(--wenpai-leading-caption);
 	font-weight: var(--wenpai-weight-regular);
+	max-width: var(--wenpai-row-desc-max, 46ch);
 }
 
 .wenpai-app .wenpai-unlock-gate__actions {
+	margin-inline-start: auto;
 	display: inline-flex;
 	align-items: center;
-	gap: var(--wenpai-space-2);
+	gap: var(--wenpai-space-3);
+	flex: none;
 	flex-wrap: wrap;
+}
+
+.wenpai-app .wenpai-unlock-gate__actions .btn {
+	height: var(--wenpai-size-control-sm);
+	font-size: var(--wenpai-text-meta);
+	padding: 0 var(--wenpai-space-3);
+}
+
+.wenpai-app .card .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) .wenpai-unlock-gate__actions > .btn-ghost:last-of-type {
+	margin-inline-end: calc(var(--wenpai-space-3) * -1);
+}
+
+.wenpai-app .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions {
+	gap: var(--wenpai-space-2);
+}
+
+.wenpai-app .wenpai-unlock-gate--inline:not(:has(.wenpai-unlock-gate__body)) .wenpai-unlock-gate__actions {
+	margin-inline-start: 0;
+}
+
+@media (max-width: 600px) {
+	.wenpai-app .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) {
+		flex-wrap: wrap;
+		align-items: flex-start;
+		row-gap: var(--wenpai-space-2);
+	}
+
+	.wenpai-app .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) .wenpai-unlock-gate__desc {
+		max-width: none;
+	}
+
+	.wenpai-app .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) .wenpai-unlock-gate__actions {
+		margin-inline-start: var(--wenpai-row-indent);
+		flex: 1 1 calc(100% - var(--wenpai-row-indent));
+		min-width: 0;
+		justify-content: flex-start;
+	}
 }
 
 .wenpai-app .wenpai-empty__illustration--svg {
