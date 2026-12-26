@@ -243,6 +243,61 @@ final class OverviewWidgets {
 	}
 
 	/**
+	 * Render Overview quota list HTML with deterministic `data-wpcy-quota-id` attributes on each row
+	 * so client-side quota sync matches reliably regardless of localized or white-label service labels.
+	 *
+	 * @param string               $svc_url  Services directory URL.
+	 * @param array<string, mixed> $settings Current settings snapshot.
+	 * @param bool                 $is_bound Whether the site is currently bound to WenPai Cloud.
+	 * @param array<string, mixed> $wl       Optional resolved white-label state.
+	 * @return string
+	 */
+	public static function overview_quota_list_html( string $svc_url, array $settings = array(), bool $is_bound = false, array $wl = array() ): string {
+		$items = self::overview_quota_items( $svc_url, $settings, $is_bound, $wl );
+		if ( count( $items ) > 1 ) {
+			$indexed = array();
+			foreach ( $items as $i => $row ) {
+				$row['_idx'] = $i;
+				$indexed[]   = $row;
+			}
+			usort(
+				$indexed,
+				static function ( array $a, array $b ): int {
+					$pa = isset( $a['percent'] ) ? (int) $a['percent'] : -1;
+					$pb = isset( $b['percent'] ) ? (int) $b['percent'] : -1;
+					if ( $pa !== $pb ) {
+						return $pb <=> $pa;
+					}
+					return (int) $a['_idx'] <=> (int) $b['_idx'];
+				}
+			);
+			$items = $indexed;
+		}
+
+		$html = \Wenpai_Admin_UI::quota_list_html(
+			array(
+				'attrs'     => array( 'data-wpcy-quotas' => '1' ),
+				'auto_sort' => false,
+				'items'     => $items,
+			)
+		);
+
+		$idx = 0;
+		return (string) preg_replace_callback(
+			'/<li\b([^>]*class="[^"]*wenpai-quota-item[^"]*"[^>]*)>/',
+			static function ( array $m ) use ( $items, &$idx ): string {
+				$row = $items[ $idx ] ?? null;
+				++$idx;
+				if ( ! is_array( $row ) || empty( $row['id'] ) || ! is_string( $row['id'] ) ) {
+					return $m[0];
+				}
+				return '<li' . $m[1] . ' data-wpcy-quota-id="' . esc_attr( $row['id'] ) . '">';
+			},
+			$html
+		);
+	}
+
+	/**
 	 * Normalize and sanitize quota items returned by `wpcy_quota_items` filters.
 	 *
 	 * @param array<int|string, mixed> $raw Raw quota rows.
@@ -380,6 +435,7 @@ final class OverviewWidgets {
 		}
 
 		$wl_detail_url = KitUi::page_url( 'wpcy-features', false, array( 'module' => 'whitelabel' ) );
+		$licenses_url  = KitUi::page_url( 'wpcy-licenses' );
 		return array(
 			'dismissible' => false,
 			'title'       => __( '精选推荐', 'wp-china-yes' ),
@@ -387,7 +443,7 @@ final class OverviewWidgets {
 				array(
 					'badge'     => __( '商业授权', 'wp-china-yes' ),
 					'sub'       => __( '建站代理商方案', 'wp-china-yes' ),
-					'title'     => __( '面向客户交付站点？启用全套品牌白标', 'wp-china-yes' ),
+					'title'     => __( '客户交付站点？启用全套白标', 'wp-china-yes' ),
 					'desc'      => __( '替换为你的团队名称与工单入口；本推荐位可改为你的主机续费或运维服务入口，也可在白标设置中关闭。', 'wp-china-yes' ),
 					'pills'     => array( __( '自有品牌交付', 'wp-china-yes' ), __( '代理商自用推荐位', 'wp-china-yes' ) ),
 					'foot_meta' => __( '官方推荐 · 白标可自用', 'wp-china-yes' ),
@@ -400,7 +456,7 @@ final class OverviewWidgets {
 					'title'     => __( '文风商用中文字体 · 边缘动态分片加速', 'wp-china-yes' ),
 					'desc'      => __( '精选免版权顾虑中文网页字库，国内多线按需切片，首屏不阻塞。', 'wp-china-yes' ),
 					'pills'     => array( __( '免费商用字库', 'wp-china-yes' ), __( '边缘动态分片', 'wp-china-yes' ) ),
-					'foot_meta' => __( '广告 · 云端可配', 'wp-china-yes' ),
+					'foot_meta' => __( '生态精选', 'wp-china-yes' ),
 					'cta_label' => __( '浏览生态目录 →', 'wp-china-yes' ),
 					'cta_url'   => $svc_url,
 				),
@@ -412,7 +468,7 @@ final class OverviewWidgets {
 					'pills'     => array( __( '免费绑定', 'wp-china-yes' ), __( '跨站额度同步', 'wp-china-yes' ) ),
 					'foot_meta' => __( '官方服务 · 免费开通', 'wp-china-yes' ),
 					'cta_label' => __( '绑定站点', 'wp-china-yes' ),
-					'cta_url'   => $svc_url,
+					'cta_url'   => $licenses_url,
 				),
 			),
 		);

@@ -88,7 +88,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Widgets', false ) ) {
 			$html .= ' data-label="' . esc_attr( $label ) . '" data-done-label="' . esc_attr( $done ) . '"';
 			$html .= self::extra_attrs( $args ) . '>' . esc_html( $label );
 			if ( $token ) {
-				$html .= '<span class="screen-reader-text">' . esc_html( self::ui_string( $args, 'copy_hint', '（点击复制）' ) ) . '</span>';
+				$html .= '<span class="screen-reader-text">' . esc_html( self::ui_string( $args, 'copy_hint', '（复制）' ) ) . '</span>';
 			}
 			return $html . '</button>';
 		}

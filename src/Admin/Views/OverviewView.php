@@ -192,7 +192,7 @@ final class OverviewView {
 			)
 		);
 
-		// Row 2: Equal-height Split — Left 7d SVG Trend | Right Speed Tiles & Scrollable Service Quotas.
+		// Row 2: Equal-height Split: Left 7d SVG Trend | Right Speed Tiles & Scrollable Service Quotas.
 		echo '<div class="wenpai-split wenpai-split--equal">';
 		\Wenpai_Admin_UI::card_open(
 			array(
@@ -213,9 +213,8 @@ final class OverviewView {
 		echo '</div>';
 		\Wenpai_Admin_UI::card_foot(
 			array(
-				'start'        => true,
-				'meta_html'    => '<span class="meta" data-wpcy-trend-legend="1">' . esc_html__( '等待首批加速请求 · 产生访问后按日汇总', 'wp-china-yes' ) . '</span>',
-				'actions_html' => '<span class="meta">' . esc_html__( '按日汇总', 'wp-china-yes' ) . '</span>',
+				'start'     => true,
+				'meta_html' => '<span class="meta" data-wpcy-trend-legend="1">' . esc_html__( '等待首批加速请求 · 产生访问后按日汇总', 'wp-china-yes' ) . '</span>',
 			)
 		);
 		\Wenpai_Admin_UI::card_close();
@@ -279,12 +278,7 @@ final class OverviewView {
 					),
 					array(
 						'id'   => 'quota',
-						'html' => \Wenpai_Admin_UI::quota_list_html(
-							array(
-								'attrs' => array( 'data-wpcy-quotas' => '1' ),
-								'items' => OverviewWidgets::overview_quota_items( $svc_url, $settings, $is_bound, $wl ),
-							)
-						),
+						'html' => OverviewWidgets::overview_quota_list_html( $svc_url, $settings, $is_bound, $wl ),
 					),
 				),
 			)

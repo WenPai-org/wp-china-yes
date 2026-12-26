@@ -88,9 +88,9 @@ final class ServicesView {
 		);
 
 		$scene_recommended = array(
-			'domestic'    => array( 'ai', 'storage', 'slug' ),
-			'crossborder' => array( 'ai', 'storage', 'converter' ),
-			'mixed'       => array( 'ai', 'storage', 'converter' ),
+			'domestic'    => array( 'ai', 'storage', 'bisheng' ),
+			'crossborder' => array( 'ai', 'storage', 'wpcaptcha' ),
+			'mixed'       => array( 'ai', 'storage', 'wpbee' ),
 		);
 		$recommended_ids   = $scene_recommended[ $profile ] ?? $scene_recommended['domestic'];
 		$profile_label     = KitUi::profile_label( $profile );
@@ -108,24 +108,33 @@ final class ServicesView {
 			$section = 'ecosystem';
 		}
 
-		$is_bound   = KitUi::is_site_bound();
-		$bind_attrs = array(
-			'data-wpcy-action' => 'bind',
-			'data-wpcy-bound'  => $is_bound ? '1' : '0',
-		);
-		if ( $is_bound ) {
-			$bind_attrs = array_merge( $bind_attrs, KitUi::unbind_confirm_attrs() );
-		}
-		$head_action = $hide_unlinked
-			? ''
-			: \Wenpai_Admin_UI::button_html(
+		$is_bound     = KitUi::is_site_bound();
+		$licenses_url = KitUi::page_url( 'wpcy-licenses' );
+		if ( $hide_unlinked ) {
+			$head_action = '';
+		} elseif ( $is_bound ) {
+			$head_action = \Wenpai_Admin_UI::button_html(
 				array(
-					'label'    => $is_bound ? __( '解除绑定', 'wp-china-yes' ) : __( '绑定本站', 'wp-china-yes' ),
-					'variant'  => $is_bound ? 'secondary' : 'primary',
-					'disabled' => $locked,
-					'attrs'    => $bind_attrs,
+					'label'   => __( '查看通行证', 'wp-china-yes' ),
+					'href'    => $licenses_url,
+					'variant' => 'secondary',
 				)
 			);
+		} else {
+			$head_action = \Wenpai_Admin_UI::button_html(
+				array(
+					'label'    => __( '绑定本站', 'wp-china-yes' ),
+					'variant'  => 'primary',
+					'disabled' => $locked,
+					'attrs'    => array(
+						'data-wpcy-action'       => 'bind',
+						'data-wpcy-bound'        => '0',
+						'data-wpcy-bind-mode'    => 'services-head',
+						'data-wpcy-licenses-url' => $licenses_url,
+					),
+				)
+			);
+		}
 		\Wenpai_Admin_Shell::page_head(
 			__( '服务', 'wp-china-yes' ),
 			'',
@@ -316,7 +325,7 @@ final class ServicesView {
 				array(
 					'title' => $hide_unlinked
 						? __( '已安装待启用的生态插件', 'wp-china-yes' )
-						: __( '文派生态目录', 'wp-china-yes' ),
+						: ( $wl_on ? __( '配套扩展目录', 'wp-china-yes' ) : __( '文派生态目录', 'wp-china-yes' ) ),
 					'sub'   => $hide_unlinked
 						? ''
 						: sprintf( /* translators: %s: site scene label */ __( '适合「%s」场景', 'wp-china-yes' ), $profile_label ),
@@ -369,7 +378,11 @@ final class ServicesView {
 						'items' => array(
 							array(
 								'icon'      => 'sparkle',
-								'title'     => sprintf( /* translators: %d: count of hidden extensions */ __( '浏览更多文派生态插件（%d 款）', 'wp-china-yes' ), count( $other_ext ) ),
+								'title'     => sprintf(
+									/* translators: %d: count of hidden extensions */
+									$wl_on ? __( '浏览更多配套扩展插件（%d 款）', 'wp-china-yes' ) : __( '浏览更多文派生态插件（%d 款）', 'wp-china-yes' ),
+									count( $other_ext )
+								),
 								'desc'      => implode( ' / ', array_slice( $other_titles, 0, 5 ) ) . ( count( $other_titles ) > 5 ? ' …' : '' ),
 								'body_html' => $other_html,
 							),

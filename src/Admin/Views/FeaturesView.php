@@ -79,6 +79,8 @@ final class FeaturesView {
 		$mode_state    = UiMode::resolve( $settings );
 		$mode_label    = UiMode::mode_label( $mode_state['mode'] );
 		$ability_count = AgentAbilities::registered_count();
+		$ability_ready = $ability_count > 0;
+		$news_enabled  = ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'];
 
 		$modules = array(
 			array(
@@ -116,13 +118,16 @@ final class FeaturesView {
 				'desc'       => $wl['enabled']
 					? __( '在概览与仪表盘展示站点维护通知与自定义公告源。', 'wp-china-yes' )
 					: __( '订阅中文社区动态与维护通知，白标可换自有源。', 'wp-china-yes' ),
-				'active'     => true,
-				'pill'       => __( '已开启', 'wp-china-yes' ),
-				'pill_state' => 'ok',
-				'metric'     => ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
-					? __( '白标自定义公告源', 'wp-china-yes' )
-					: ( $wl['enabled'] ? __( '支持接入自有公告源', 'wp-china-yes' ) : __( '默认源来自 WPTEA', 'wp-china-yes' ) ),
+				'active'     => $news_enabled,
+				'pill'       => $news_enabled ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+				'pill_state' => $news_enabled ? 'ok' : 'mute',
+				'metric'     => ! $news_enabled
+					? __( '已关闭公告推送', 'wp-china-yes' )
+					: ( ( $wl['enabled'] && '' !== $wl['news_feed_url'] )
+						? __( '白标自定义公告源', 'wp-china-yes' )
+						: ( $wl['enabled'] ? __( '支持接入自有公告源', 'wp-china-yes' ) : __( '默认源来自文派茶馆', 'wp-china-yes' ) ) ),
 				'url'        => KitUi::page_url( 'wpcy-features', false, array( 'module' => 'news' ) ),
+				'toggle'     => 'admin_news_enabled',
 			),
 			array(
 				'id'         => 'outbound',
@@ -156,17 +161,25 @@ final class FeaturesView {
 				'icon'       => 'sparkle',
 				'title'      => __( 'AI 协同与 Agent 模式', 'wp-china-yes' ),
 				'desc'       => __( '开放 WordPress Abilities 接口，支持 Agent 软锁定、变更审计日志与快照回滚。', 'wp-china-yes' ),
-				'active'     => true,
-				'pill'       => UiMode::MODE_AGENT === $mode_state['mode']
-					? __( 'Agent 模式', 'wp-china-yes' )
-					: __( '已就绪', 'wp-china-yes' ),
-				'pill_state' => 'ok',
-				'metric'     => sprintf(
-					/* translators: 1: abilities count, 2: current mode label */
-					__( '已注册 %1$d 项能力 · 当前：%2$s', 'wp-china-yes' ),
-					$ability_count,
-					$mode_label
-				),
+				'active'     => $ability_ready,
+				'pill'       => ! $ability_ready
+					? __( '需 WP 7.0+', 'wp-china-yes' )
+					: ( UiMode::MODE_AGENT === $mode_state['mode']
+						? __( 'Agent 模式', 'wp-china-yes' )
+						: __( '已就绪', 'wp-china-yes' ) ),
+				'pill_state' => $ability_ready ? 'ok' : 'mute',
+				'metric'     => $ability_ready
+					? sprintf(
+						/* translators: 1: abilities count, 2: current mode label */
+						__( '已注册 %1$d 项能力 · 当前：%2$s', 'wp-china-yes' ),
+						$ability_count,
+						$mode_label
+					)
+					: sprintf(
+						/* translators: %s: current mode label */
+						__( '需 WP 7.0+ Abilities · 当前：%s', 'wp-china-yes' ),
+						$mode_label
+					),
 				'url'        => KitUi::page_url( 'wpcy-connect' ) . '#wpcy-ui-prefs',
 				'btn'        => __( '管理', 'wp-china-yes' ),
 			),
@@ -336,22 +349,24 @@ final class FeaturesView {
 				'tile'  => false,
 			)
 		);
+		$news_enabled   = ! isset( $settings['admin']['news_enabled'] ) || (bool) $settings['admin']['news_enabled'];
 		$news_brand_svg = $wl['enabled']
 			? ''
 			: BrandIcons::ui_svg( 'wptea', 'wpcy-brand-svg wpcy-brand-svg--row' );
 		\Wenpai_Admin_UI::row(
 			array(
-				'icon'      => 'feedback',
-				'icon_html' => $news_brand_svg,
-				'state'     => 'ok',
-				'title'     => __( '启用资讯与公告推送', 'wp-china-yes' ),
-				'desc'      => $wl['enabled']
+				'icon'         => 'feedback',
+				'icon_html'    => $news_brand_svg,
+				'state'        => $news_enabled ? 'ok' : 'mute',
+				'title'        => __( '启用资讯与公告推送', 'wp-china-yes' ),
+				'desc'         => $wl['enabled']
 					? __( '每日自动同步一次公告动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' )
 					: __( '每日同步一次文派茶馆动态，默认显示 5 条，超出可下拉滑动查看。', 'wp-china-yes' ),
-				'pill'      => array(
-					'text'  => __( '已开启', 'wp-china-yes' ),
-					'state' => 'ok',
+				'pill'         => array(
+					'text'  => $news_enabled ? __( '已开启', 'wp-china-yes' ) : __( '未开启', 'wp-china-yes' ),
+					'state' => $news_enabled ? 'ok' : 'mute',
 				),
+				'control_html' => KitUi::toggle_control( 'admin_news_enabled', $news_enabled, $locked ),
 			)
 		);
 		\Wenpai_Admin_UI::card_close();

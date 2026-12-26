@@ -15,10 +15,11 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 	 */
 	class Wenpai_Admin_Loader {
 
-		const STYLE_HANDLE  = 'wenpai-admin-ui';
-		const SCRIPT_HANDLE = 'wenpai-admin-ui';
-		const TOKENS_HANDLE = 'wenpai-admin-ui-tokens';
-		const EMBED_HANDLE  = 'wenpai-admin-ui-embed';
+		const STYLE_HANDLE            = 'wenpai-admin-ui';
+		const SCRIPT_HANDLE           = 'wenpai-admin-ui';
+		const TOKENS_HANDLE           = 'wenpai-admin-ui-tokens';
+		const EMBED_HANDLE            = 'wenpai-admin-ui-embed';
+		const THEME_WEIXIAODUO_HANDLE = 'wenpai-admin-ui-theme-weixiaoduo';
 
 		/**
 		 * Extra admin body classes requested through enqueue( array( 'body' => ... ) ).
@@ -41,9 +42,10 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 		 *     @type string $body Optional body class for the product CSS, e.g.
 		 *                        wpsss-admin. Added to the admin body (0.3.0+); a
 		 *                        class the product already adds is not duplicated.
-		 *     @type bool   $full Whether to load the full-page shell CSS/JS (default true).
-		 *                        Adds body.wenpai-ui-page when true; loads only
-		 *                        wenpai-embed.css when false.
+		 *     @type bool   $full  Whether to load the full-page shell CSS/JS (default true).
+		 *                         Adds body.wenpai-ui-page when true; loads only
+		 *                         wenpai-embed.css when false.
+		 *     @type string $theme Optional brand preset ('weixiaoduo' loads css/wenpai-theme-weixiaoduo.css).
 		 * }
 		 */
 		public static function enqueue( $args = array() ) {
@@ -122,6 +124,23 @@ if ( ! class_exists( 'Wenpai_Admin_Loader', false ) ) {
 			if ( is_readable( $wp_file ) ) {
 				wp_enqueue_style( self::STYLE_HANDLE . '-wp' );
 				add_filter( 'admin_body_class', array( __CLASS__, 'body_class' ) );
+			}
+
+			$theme = isset( $args['theme'] ) && is_string( $args['theme'] ) ? sanitize_key( $args['theme'] ) : '';
+			if ( '' === $theme && ! empty( $args['body'] ) && is_string( $args['body'] ) && 0 === strpos( $args['body'], 'wei-' ) ) {
+				$theme = 'weixiaoduo';
+			}
+			if ( 'weixiaoduo' === $theme ) {
+				$theme_file = $dir . '/css/wenpai-theme-weixiaoduo.css';
+				if ( is_readable( $theme_file ) ) {
+					wp_register_style(
+						self::THEME_WEIXIAODUO_HANDLE,
+						plugins_url( 'css/wenpai-theme-weixiaoduo.css', $ref ),
+						array( self::STYLE_HANDLE ),
+						self::asset_ver( $ver, $theme_file )
+					);
+					wp_enqueue_style( self::THEME_WEIXIAODUO_HANDLE );
+				}
 			}
 
 			if ( is_readable( $js_file ) && function_exists( 'wp_register_script' ) ) {

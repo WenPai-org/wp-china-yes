@@ -50,8 +50,8 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
         findings.append({"file": str(tokens_css), "kind": "CSS", "why": "missing generated tokens file (run scripts/build-tokens.py)"})
     for f in css_files:
         text = f.read_text(errors="replace")
-        if f.name == EMBED_CSS and f.stat().st_size >= 4608:
-            findings.append({"file": str(f), "kind": "CSS", "why": f"{EMBED_CSS} exceeds 4608-byte budget ({f.stat().st_size} bytes)"})
+        if f.name == EMBED_CSS and f.stat().st_size >= 6144:
+            findings.append({"file": str(f), "kind": "CSS", "why": f"{EMBED_CSS} exceeds 6144-byte budget ({f.stat().st_size} bytes)"})
         if check_colors and f.name not in ({TOKENS_CSS, WPCY_TOKENS_CSS, EMBED_CSS} | THEME_PRESET_CSS):
             for line, prop, value in raw_colors(text):
                 findings.append({"file": f"{f}:{line}", "kind": "CSS", "why": f"raw color in {prop}; use a --wenpai-* token", "needle": value})

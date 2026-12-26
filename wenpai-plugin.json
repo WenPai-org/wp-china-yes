@@ -21,7 +21,8 @@
   "affiliated_plugins": [
     "wpmind",
     "wpbridge",
-    "wpslug"
+    "wpsss",
+    "bisheng"
   ],
   "include_paths": [
     "wp-china-yes.php",

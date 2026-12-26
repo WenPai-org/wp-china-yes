@@ -83,8 +83,8 @@ trait MappersHelpersTrait {
 	 * Merge admincdn_public ∪ admincdn_files ∪ admincdn_dev ∪ 3.8 admincdn
 	 * onto the 4.0 public_assets enum.
 	 *
-	 * Output follows Schema::PUBLIC_ASSETS order. Present keys — including
-	 * 3.8 `admincdn` as [] or '' — with an empty (or fully unsupported) list
+	 * Output follows Schema::PUBLIC_ASSETS order. Present keys (including
+	 * 3.8 `admincdn` as [] or '') with an empty (or fully unsupported) list
 	 * become []. That is an explicit choice, not a cue to refill schema
 	 * defaults. googlefonts / googleajax / cdnjs / jsdelivr (and 3.9 emoji)
 	 * map to the enum; admin / frontend / bootstrapcdn and any other unknown

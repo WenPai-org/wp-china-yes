@@ -539,14 +539,18 @@ final class WhiteLabel {
 	}
 
 	/**
-	 * Effective brand display name (falls back to 文派叶子 when white-label is off or empty).
+	 * Effective brand display name (neutral fallback `站点加速` when white-label is on with empty name,
+	 * otherwise `文派叶子`).
 	 *
 	 * @param array<string, mixed> $settings Settings snapshot.
 	 */
 	public static function brand_name( array $settings ): string {
 		$wl = self::resolve( $settings );
-		if ( $wl['enabled'] && '' !== $wl['brand_name'] ) {
-			return $wl['brand_name'];
+		if ( $wl['enabled'] ) {
+			if ( '' !== $wl['brand_name'] ) {
+				return $wl['brand_name'];
+			}
+			return self::can_translate() ? __( '站点加速', 'wp-china-yes' ) : '站点加速';
 		}
 		return self::can_translate() ? __( '文派叶子', 'wp-china-yes' ) : '文派叶子';
 	}

@@ -1,6 +1,6 @@
 <?php
 /**
- * GET /entitlements — cached quota list, never 5xx.
+ * GET /entitlements: cached quota list, never 5xx.
  *
  * @package WenPai\ChinaYes
  * @since   4.0.0

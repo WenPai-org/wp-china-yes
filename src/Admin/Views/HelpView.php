@@ -264,13 +264,15 @@ final class HelpView {
 		array $settings,
 		array $wl
 	): void {
-		$tier         = SuiteTelemetry::cloud_benefit_tier( $settings );
-		$diag_items[] = array(
-			'label' => __( '云端体验权益', 'wp-china-yes' ),
-			'value' => 'priority' === $tier
-				? __( '高速优选档（智能节点与体验额度）', 'wp-china-yes' )
-				: __( '基础档（仅本地功能与基础镜像）', 'wp-china-yes' ),
-		);
+		if ( empty( $wl['enabled'] ) ) {
+			$tier         = SuiteTelemetry::cloud_benefit_tier( $settings );
+			$diag_items[] = array(
+				'label' => __( '云端体验权益', 'wp-china-yes' ),
+				'value' => 'priority' === $tier
+					? __( '高速优选档（智能节点与体验额度）', 'wp-china-yes' )
+					: __( '基础档（仅本地功能与基础镜像）', 'wp-china-yes' ),
+			);
+		}
 
 		$chevron   = class_exists( '\Wenpai_Admin_Icons', false ) && \Wenpai_Admin_Icons::has( 'chevron-down' )
 			? \Wenpai_Admin_Icons::svg( 'chevron-down', 'wenpai-ico wenpai-fold__chevron' )
@@ -331,7 +333,7 @@ final class HelpView {
 			);
 			\Wenpai_Admin_UI::row(
 				array(
-					'icon'         => 'activity',
+					'icon'         => 'sparkle',
 					'state'        => $opted_in ? 'ok' : 'mute',
 					'title'        => __( '生态体验计划', 'wp-china-yes' ),
 					'desc_html'    => $plan_desc_html,

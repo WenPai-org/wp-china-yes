@@ -63,7 +63,7 @@ final class WorkspaceSection {
 			if ( '' !== $provider['status_page_url'] ) {
 				\Wenpai_Admin_UI::row(
 					array(
-						'icon'         => 'pulse',
+						'icon'         => 'eye',
 						'title'        => __( '站点运行状态页', 'wp-china-yes' ),
 						'tip'          => __( '查看当前站点的站外可用性监控与计划维护公告。', 'wp-china-yes' ),
 						'control_html' => \Wenpai_Admin_UI::button_html(
@@ -82,7 +82,7 @@ final class WorkspaceSection {
 			if ( '' !== $provider['ticket_url'] ) {
 				\Wenpai_Admin_UI::row(
 					array(
-						'icon'         => 'mail',
+						'icon'         => 'inbox',
 						'title'        => __( '维护支持与工单', 'wp-china-yes' ),
 						'tip'          => __( '向当前站点维护工作室提交维护需求或异常反馈。', 'wp-china-yes' ),
 						'control_html' => \Wenpai_Admin_UI::button_html(

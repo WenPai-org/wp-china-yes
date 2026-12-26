@@ -63,11 +63,17 @@ trait AgentViewHelpersToolsTrait {
 	/**
 	 * Render Snapshot Rollback & Audit Log Export card inside Diagnose -> Tools.
 	 *
-	 * @param bool $locked Whether write controls are locked.
+	 * Shown only when Agent mode is active or at least one snapshot / audit log entry exists.
+	 *
+	 * @param bool                 $locked   Whether write controls are locked.
+	 * @param array<string, mixed> $settings Optional settings snapshot.
 	 */
-	public static function render_diagnose_agent_tools( bool $locked ): void {
+	public static function render_diagnose_agent_tools( bool $locked, array $settings = array() ): void {
 		$snapshots   = AgentGovernance::list_snapshots();
 		$audit_count = count( AgentAuditLog::all() );
+		if ( ! UiMode::is_agent( $settings ) && array() === $snapshots && 0 === $audit_count ) {
+			return;
+		}
 
 		\Wenpai_Admin_UI::card_open(
 			array(
@@ -148,7 +154,13 @@ trait AgentViewHelpersToolsTrait {
 								'variant'  => 'secondary',
 								'size'     => 'sm',
 								'disabled' => $locked,
-								'attrs'    => array( 'data-wpcy-rollback-snapshot' => $snap_id ),
+								'attrs'    => array(
+									'data-wpcy-rollback-snapshot' => $snap_id,
+									'data-wenpai-confirm' => __( '恢复此快照将覆盖当前的加速与后台配置。确定回滚到该快照吗？', 'wp-china-yes' ),
+									'data-wenpai-confirm-title' => __( '恢复配置快照', 'wp-china-yes' ),
+									'data-wenpai-confirm-ok' => __( '确认恢复', 'wp-china-yes' ),
+									'data-wenpai-confirm-danger' => '1',
+								),
 							)
 						),
 						'attrs'        => array( 'data-wpcy-snapshot-row' => $snap_id ),

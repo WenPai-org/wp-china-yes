@@ -281,13 +281,13 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Forms', false ) ) {
 					. ' data-wenpai-reveal'
 					. ( '' !== $id ? ' aria-controls="' . esc_attr( $id ) . '"' : '' )
 					. ' aria-pressed="false"'
-					. ' data-show="' . esc_attr( $show_label ) . '"'
-					. ' data-hide="' . esc_attr( $hide_label ) . '"'
+					. ' data-wenpai-reveal-show="' . esc_attr( $show_label ) . '"'
+					. ' data-wenpai-reveal-hide="' . esc_attr( $hide_label ) . '"'
 					. ( $disabled ? ' disabled="disabled"' : '' )
 					. '>' . esc_html( $show_label ) . '</button>';
 			}
 
-			return '<span class="' . esc_attr( $wrap_cls ) . '" data-wenpai-secret="1">' . $input . $btn . '</span>';
+			return '<span class="' . esc_attr( $wrap_cls ) . '">' . $input . $btn . '</span>';
 		}
 
 		/**

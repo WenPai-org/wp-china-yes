@@ -4,15 +4,31 @@
 ( function ( doc, win ) {
 	'use strict';
 
-	function sourceLabel( source, has ) {
+	function isWhiteLabel( cfg ) {
+		if ( win.wpcyAdminKit && typeof win.wpcyAdminKit.isWhiteLabel === 'function' ) {
+			return !!win.wpcyAdminKit.isWhiteLabel();
+		}
+		var wl = ( cfg && cfg.siteContext && cfg.siteContext.whitelabel )
+			|| ( cfg && cfg.settings && cfg.settings.admin && cfg.settings.admin.whitelabel )
+			|| {};
+		return !!wl.enabled;
+	}
+
+	function sourceLabel( source, has, wlEnabled ) {
 		if ( ! has ) {
 			return '内置默认映射';
 		}
 		if ( source === 'primary' ) {
-			return '主渠道（updates.wenpai.net）';
+			return wlEnabled ? '主调度渠道' : '主渠道（updates.wenpai.net）';
 		}
 		if ( source === 'secondary' ) {
-			return '备用渠道（对象存储镜像）';
+			return '备用调度渠道';
+		}
+		if ( source === 'backup_wenpai' ) {
+			return '容灾备用渠道 A';
+		}
+		if ( source === 'backup_feibisi' ) {
+			return '容灾备用渠道 B';
 		}
 		return '本地最近有效缓存';
 	}
@@ -80,7 +96,7 @@
 				var card = doc.querySelector( '[data-wpcy-manifest-card]' );
 				var m = data && data.manifest;
 				if ( card && m ) {
-					updateField( card, 'active_source', sourceLabel( m.active_source, !!m.has_manifest ) );
+					updateField( card, 'active_source', sourceLabel( m.active_source, !!m.has_manifest, isWhiteLabel( cfg ) ) );
 					updateField( card, 'version', m.has_manifest ? ( '#' + m.version + ' · ' + formatIssuedAt( m.issued_at ) ) : '尚未同步（使用内置默认映射）' );
 					updateField( card, 'age', formatAge( m.age_seconds, !!m.stale_lkg ) );
 					updateField( card, 'key_id', m.key_id || '-' );

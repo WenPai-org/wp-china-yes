@@ -91,7 +91,8 @@
 			}
 
 			function setUnbindConfirmAttrs(btn, bound) {
-				if (bound && btn.getAttribute('data-wpcy-bind-mode') !== 'oem-sync') {
+				const bindMode = btn.getAttribute('data-wpcy-bind-mode') || '';
+				if (bound && bindMode !== 'oem-sync' && bindMode !== 'services-head') {
 					btn.setAttribute('data-wenpai-confirm', UNBIND_CONFIRM_TEXT);
 					btn.setAttribute('data-wenpai-confirm-title', '解除站点绑定');
 					btn.setAttribute('data-wenpai-confirm-ok', '解除绑定');
@@ -113,11 +114,17 @@
 					if (!btn.dataset.wpcyBindLabel) {
 						btn.dataset.wpcyBindLabel = btn.dataset.wpcyBound === '1' ? '绑定本站' : String(btn.textContent || '绑定本站').trim();
 					}
-					const oemSync = btn.getAttribute('data-wpcy-bind-mode') === 'oem-sync';
+					const bindMode = btn.getAttribute('data-wpcy-bind-mode') || '';
+					const oemSync = bindMode === 'oem-sync';
+					const servicesHead = bindMode === 'services-head';
 					if (isBound) {
 						btn.dataset.wpcyBound = '1';
 						if (oemSync) {
 							btn.hidden = true;
+						} else if (servicesHead) {
+							btn.textContent = '查看通行证';
+							btn.classList.remove('btn-primary');
+							btn.classList.add('btn-secondary');
 						} else {
 							btn.textContent = '解除绑定';
 							btn.classList.remove('btn-primary');
@@ -232,6 +239,13 @@
 					if (el.disabled) {
 						return;
 					}
+					if (el.dataset.wpcyBound === '1' && el.getAttribute('data-wpcy-bind-mode') === 'services-head') {
+						const licensesHref = el.getAttribute('data-wpcy-licenses-url');
+						if (licensesHref) {
+							window.location.href = licensesHref;
+						}
+						return;
+					}
 					if (el.dataset.wpcyBound === '1' && el.hasAttribute('data-wenpai-confirm') && !el.hasAttribute('data-wenpai-confirm-bypass')) {
 						return;
 					}
@@ -318,6 +332,10 @@
 					const desc = row.querySelector('.d');
 					if (desc && it.detail) {
 						desc.textContent = it.detail;
+					}
+					const tipPop = row.querySelector('.wenpai-tip__pop');
+					if (tipPop && it.detail) {
+						tipPop.textContent = it.detail;
 					}
 				});
 				if (summaryFoot) {
@@ -694,8 +712,10 @@
 					patch = { connectivity: { wordpress_org: on ? 'auto' : 'off' } };
 					nextMetric = on ? (isWl ? '国内加速镜像 · 异常自动回退' : 'WenPai.org 镜像 · 异常自动回退') : '直连 WordPress.org 官方源';
 				} else if (id === 'admincdn') {
-					patch = { connectivity: { public_assets: { scope: on ? 'both' : 'off' } } };
-					nextMetric = on ? '后台与前台同时加速' : '未开启';
+					const defaultScope = typeof kit.defaultPublicAssetsScope === 'function' ? kit.defaultPublicAssetsScope() : 'both';
+					const nextScope = on ? defaultScope : 'off';
+					patch = { connectivity: { public_assets: { scope: nextScope } } };
+					nextMetric = on ? (nextScope === 'admin' ? '仅后台加速' : '后台与前台同时加速') : '未开启';
 				} else if (id === 'cravatar') {
 					patch = { connectivity: { avatar: on ? 'cravatar_cn' : 'off' } };
 					nextMetric = on ? (isWl ? '国内加速线路' : 'Cravatar 中国线路') : '未开启（原始 Gravatar）';

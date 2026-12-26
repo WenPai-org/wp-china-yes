@@ -55,7 +55,13 @@ _HTML_ATTR_RE = re.compile(r"""\b(?:placeholder|title)\s*=\s*(?:"([^"]+)"|'([^']
 _CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
 _PURE_URL_RE = re.compile(r"^https?://\S+$", re.I)
 
-_GHOST_CLASS_RE = re.compile(r"""(?:\.(?:field-k|wenpai-card__body)(?![a-zA-Z0-9_-])|class\s*=\s*["'][^"']*\b(?:field-k|wenpai-card__body)\b)""")
+_GHOST_CLASS_RE = re.compile(r"""(?:\.(?:field-k|wenpai-empty|wenpai-seg)(?![a-zA-Z0-9_-])|class\s*=\s*["'][^"']*\b(?:field-k|wenpai-empty|wenpai-seg)\b)""")
+_BROAD_TIER_C_SEL_RE = re.compile(r"""\[data-wenpai-product\s*\^=\s*["']wei-["']\]""")
+_ICON_SVG_CALL_RE = re.compile(r"""Wenpai_Admin_Icons::svg\s*\(\s*['"]([a-z0-9_-]+)['"]""")
+_UI_HELPER_ICON_RE = re.compile(
+    r"""Wenpai_Admin_UI::(?:row|card_open|section|next|disclosure|empty_state|notice|unlock_gate|stat_hub|statbar|status_row|help_page)(?:_html)?\s*\([^;]{0,900}['"]icon['"]\s*=>\s*['"]([a-z0-9_-]+)['"]""",
+    re.S,
+)
 _LEFT_STRIPE_RE = re.compile(r"\bborder-(?:left|inline-start)\s*:\s*3px\s+solid\b", re.I)
 _VAR_WENPAI_RE = re.compile(r"var\(\s*(--wenpai-[a-z0-9-]+)")
 _INLINE_STYLE_TAG_RE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.I | re.S)
@@ -108,9 +114,11 @@ _UNLOCK_ACTIVE_NO_DESC_RE = re.compile(
     re.S,
 )
 
-# Kit self-copy violations forbidden inside wenpai-admin-ui/php/ itself (KIT-05).
+# Kit self-copy violations forbidden inside wenpai-admin-ui/php/, src/js/, and strings.json (KIT-05 / v0.19.1).
 _KIT_SELF_COPY_BANS = (
     "前往网络设置",
+    "前往快捷充值",
+    "点击复制",
     "立即启用",
     "立即结束接管",
     "无损降级预览",
@@ -161,41 +169,78 @@ def _collect_defined_wenpai_vars(kit_root: Path | None) -> set[str]:
     return defined
 
 
+def _collect_valid_icon_keys(kit_root: Path | None) -> set[str]:
+    keys: set[str] = {"feather"}
+    if kit_root is None or not kit_root.is_dir():
+        return set()
+    paths_php = kit_root / "icons" / "paths.php"
+    if paths_php.is_file():
+        for m in re.finditer(r"['\"]([a-z0-9_-]+)['\"]\s*=>\s*['\"]", paths_php.read_text(errors="replace")):
+            keys.add(m.group(1))
+    brands_php = kit_root / "php" / "data" / "brand-icons.php"
+    if brands_php.is_file():
+        for m in re.finditer(r"^\s*['\"]([a-z0-9_-]+)['\"]\s*=>\s*array\s*\(", brands_php.read_text(errors="replace"), re.M):
+            keys.add(m.group(1))
+    return keys if len(keys) > 1 else set()
+
+
 def lint_kit_self_copy(kit_root: Path) -> list[dict]:
-    """Ensure wenpai-admin-ui/php/ itself never emits banned copy (KIT-05)."""
+    """Ensure wenpai-admin-ui PHP, src/js, and strings.json never emit banned copy (KIT-05 / v0.19.1)."""
     findings: list[dict] = []
     php_dir = kit_root / "php"
-    if not php_dir.is_dir():
-        return findings
-    for path in sorted(php_dir.rglob("*.php")):
-        if not path.is_file():
-            continue
+    if php_dir.is_dir():
+        for path in sorted(php_dir.rglob("*.php")):
+            if not path.is_file():
+                continue
+            raw = path.read_text(errors="replace")
+            stripped = strip_php_comments(raw)
+            rel = path.relative_to(kit_root).as_posix()
+            for needle in _KIT_SELF_COPY_BANS:
+                idx = stripped.find(needle)
+                if idx != -1:
+                    line_no = stripped.count("\n", 0, idx) + 1
+                    findings.append(
+                        {
+                            "file": f"{rel}:{line_no}",
+                            "kind": "COPY",
+                            "rule": "kit-self-copy",
+                            "why": f"kit PHP contains banned copy '{needle}'",
+                            "needle": needle,
+                        }
+                    )
+            if path.name == "trait-wenpai-admin-ui-help-telemetry.php":
+                idx = stripped.find(">已关闭<")
+                if idx != -1:
+                    line_no = stripped.count("\n", 0, idx) + 1
+                    findings.append(
+                        {
+                            "file": f"{rel}:{line_no}",
+                            "kind": "COPY",
+                            "rule": "kit-self-copy",
+                            "why": "help-telemetry switch off-state must use '未开启', not '已关闭'",
+                        }
+                    )
+    scan_extras: list[Path] = []
+    js_dir = kit_root / "src" / "js"
+    if js_dir.is_dir():
+        scan_extras.extend(sorted(p for p in js_dir.glob("*.js") if p.is_file()))
+    strings_file = kit_root / "strings.json"
+    if strings_file.is_file():
+        scan_extras.append(strings_file)
+    for path in scan_extras:
         raw = path.read_text(errors="replace")
-        stripped = strip_php_comments(raw)
         rel = path.relative_to(kit_root).as_posix()
         for needle in _KIT_SELF_COPY_BANS:
-            idx = stripped.find(needle)
+            idx = raw.find(needle)
             if idx != -1:
-                line_no = stripped.count("\n", 0, idx) + 1
+                line_no = raw.count("\n", 0, idx) + 1
                 findings.append(
                     {
                         "file": f"{rel}:{line_no}",
                         "kind": "COPY",
                         "rule": "kit-self-copy",
-                        "why": f"kit PHP contains banned copy '{needle}'",
+                        "why": f"kit asset contains banned copy '{needle}'",
                         "needle": needle,
-                    }
-                )
-        if path.name == "trait-wenpai-admin-ui-help-telemetry.php":
-            idx = stripped.find(">已关闭<")
-            if idx != -1:
-                line_no = stripped.count("\n", 0, idx) + 1
-                findings.append(
-                    {
-                        "file": f"{rel}:{line_no}",
-                        "kind": "COPY",
-                        "rule": "kit-self-copy",
-                        "why": "help-telemetry switch off-state must use '未开启', not '已关闭'",
                     }
                 )
     return findings
@@ -258,6 +303,12 @@ def _lint_css_loopholes(plugin_root: Path, kit_root: Path | None) -> list[dict]:
             if ln not in disabled_stripe:
                 findings.append({"file": f"{rel}:{ln}", "kind": "CSS", "rule": "no-3px-left-stripe", "why": "3px left vertical color stripe is forbidden in kit UI"})
 
+        disabled_broad = _disabled_lines(raw, {"broad-tier-c-selector", "all"})
+        for m in _BROAD_TIER_C_SEL_RE.finditer(clean):
+            ln = clean.count("\n", 0, m.start()) + 1
+            if ln not in disabled_broad:
+                findings.append({"file": f"{rel}:{ln}", "kind": "CSS", "rule": "broad-tier-c-selector", "why": "broad [data-wenpai-product^=\"wei-\"] selector in product CSS leaks across sibling Tier-C plugins; scope to exact plugin slug or load kit Tier-C theme"})
+
         if defined_vars:
             local_decls = set(re.findall(r"(--wenpai-[a-z0-9-]+)\s*:", clean))
             allowed = defined_vars | local_decls
@@ -270,10 +321,11 @@ def _lint_css_loopholes(plugin_root: Path, kit_root: Path | None) -> list[dict]:
     return findings
 
 
-def _lint_php_runtime_and_contracts(plugin_root: Path, php_files: list[Path]) -> tuple[list[dict], list[dict]]:
+def _lint_php_runtime_and_contracts(plugin_root: Path, php_files: list[Path], kit_root: Path | None = None) -> tuple[list[dict], list[dict]]:
     hard: list[dict] = []
     warns: list[dict] = []
     page_set = {p.resolve() for p in iter_plugin_page_files(plugin_root)}
+    valid_icons = _collect_valid_icon_keys(kit_root)
 
     for path in php_files:
         raw = path.read_text(errors="replace")
@@ -291,7 +343,21 @@ def _lint_php_runtime_and_contracts(plugin_root: Path, php_files: list[Path]) ->
         for m in _GHOST_CLASS_RE.finditer(stripped):
             ln = stripped.count("\n", 0, m.start()) + 1
             if ln not in d_ghost:
-                hard.append({"file": f"{rel}:{ln}", "kind": "GHOST-CLASS", "rule": "ghost-class", "why": "nonexistent kit class (.field-k / .wenpai-card__body)"})
+                hard.append({"file": f"{rel}:{ln}", "kind": "GHOST-CLASS", "rule": "ghost-class", "why": f"nonexistent kit class '{m.group(0).strip()}'"})
+
+        # 1b. Unknown kit icon keys (triggers _doing_it_wrong in WP_DEBUG and falls back to 'info')
+        if valid_icons:
+            d_ico = _disabled_lines(raw, {"unknown-icon-key", "all"})
+            seen_ico: set[tuple[int, str]] = set()
+            for rx in (_ICON_SVG_CALL_RE, _UI_HELPER_ICON_RE):
+                for im in rx.finditer(stripped):
+                    ikey = im.group(1)
+                    if ikey.startswith("dashicons-") or ikey in valid_icons:
+                        continue
+                    ln = stripped.count("\n", 0, im.start(1)) + 1
+                    if ln not in d_ico and (ln, ikey) not in seen_ico:
+                        seen_ico.add((ln, ikey))
+                        hard.append({"file": f"{rel}:{ln}", "kind": "RULE", "rule": "unknown-icon-key", "why": f"unregistered kit icon key '{ikey}' (triggers _doing_it_wrong and falls back to 'info')"})
 
         # 2. Inline <style> / style= raw hex or font-weight >= 500 in admin views
         if is_view:
@@ -476,7 +542,7 @@ def lint_v019_plugin(plugin_root: Path, kit_root: Path | None = None) -> tuple[l
     warns: list[dict] = []
     php_files = _iter_plugin_php(plugin_root)
     hard.extend(_lint_css_loopholes(plugin_root, kit_root))
-    php_hard, php_warns = _lint_php_runtime_and_contracts(plugin_root, php_files)
+    php_hard, php_warns = _lint_php_runtime_and_contracts(plugin_root, php_files, kit_root)
     hard.extend(php_hard)
     warns.extend(php_warns)
     hard.extend(_lint_admin_js(plugin_root))

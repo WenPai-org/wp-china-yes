@@ -123,7 +123,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Core_Helpers', false ) ) {
 				'sortable_moved'         => '%1$s 已移到第 %2$d 位，共 %3$d 项',
 				'chart_data'             => '查看数据',
 				'statbar_empty'          => '还没有数据',
-				'copy_hint'              => '（点击复制）',
+				'copy_hint'              => '（复制）',
 			);
 		}
 

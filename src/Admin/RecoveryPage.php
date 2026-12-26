@@ -72,6 +72,20 @@ final class RecoveryPage {
 	}
 
 	/**
+	 * Resolve white-label aware page title for the standalone Recovery screen.
+	 *
+	 * @since 4.1.0
+	 */
+	private function page_title(): string {
+		$brand = WhiteLabel::brand_name( $this->actions->settings() );
+		return sprintf(
+			/* translators: %s: active brand name */
+			__( '%s · 恢复模式', 'wp-china-yes' ),
+			$brand
+		);
+	}
+
+	/**
 	 * Hidden submenu: parent options.php is not a visible menu, so the item
 	 * is unlisted. Direct URL ?page=wpcy-recovery still works.
 	 *
@@ -81,7 +95,7 @@ final class RecoveryPage {
 	 * @since 4.0.0
 	 */
 	public function add_page(): void {
-		$title = __( '文派叶子 · 恢复模式', 'wp-china-yes' );
+		$title = $this->page_title();
 
 		add_submenu_page(
 			'options.php',
@@ -174,7 +188,7 @@ final class RecoveryPage {
 		echo '<article class="card">';
 		echo '<div class="wpcy-rec-head"><div class="wpcy-rec-tile" aria-hidden="true">';
 		echo '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L20.2169 2.82598C20.6745 2.92766 21 3.33347 21 3.80217V13.7889C21 15.795 19.9974 17.6684 18.3282 18.7812L12 23L5.6718 18.7812C4.00261 17.6684 3 15.795 3 13.7889V3.80217C3 3.33347 3.32553 2.92766 3.78307 2.82598L12 1ZM12 3.04879L5 4.60434V13.7889C5 15.1263 5.6684 16.3752 6.7812 17.1171L12 20.5963L17.2188 17.1171C18.3316 16.3752 19 15.1263 19 13.7889V4.60434L12 3.04879Z"/></svg>';
-		echo '</div><div><h1 class="card-title">' . esc_html__( '文派叶子 · 恢复模式', 'wp-china-yes' ) . '</h1>';
+		echo '</div><div><h1 class="card-title">' . esc_html( $this->page_title() ) . '</h1>';
 		echo '<p class="card-sub">' . esc_html__( '此页不依赖 JavaScript，后台样式错乱或站点无法访问时也能打开', 'wp-china-yes' ) . '</p></div></div>';
 
 		if ( $in_recovery ) {

@@ -27,7 +27,16 @@
 		}
 
 		const initialCheckedProf = form ? form.querySelector('input[name="profile"]:checked') : null;
-		let savedProfile = initialCheckedProf ? initialCheckedProf.value : 'domestic';
+		let savedProfile = initialCheckedProf ? initialCheckedProf.value : (typeof kit.siteProfile === 'function' ? kit.siteProfile() : 'domestic');
+
+		function activeDefaultScope(profileOverride) {
+			const checkedProf = form ? form.querySelector('input[name="profile"]:checked') : null;
+			const prof = profileOverride || (checkedProf ? checkedProf.value : savedProfile);
+			if (typeof kit.defaultPublicAssetsScope === 'function') {
+				return kit.defaultPublicAssetsScope(prof);
+			}
+			return prof === 'crossborder' ? 'admin' : 'both';
+		}
 
 		function setSwitchState(input, checked) {
 			if (!input || input.disabled || input.hasAttribute('data-wpcy-net-locked')) return;
@@ -198,8 +207,9 @@
 					if (fontOn) nextItems.push('google_fonts');
 					if (cdnOn) nextItems.push('google_ajax', 'cdnjs', 'jsdelivr', 'emoji');
 					const sel = form && form.querySelector('select[name="public_assets_scope"]');
-					const curScope = sel ? sel.value : 'both';
-					const nextScope = nextItems.length === 0 ? 'off' : (curScope === 'off' ? 'both' : curScope);
+					const defaultScope = activeDefaultScope();
+					const curScope = sel ? sel.value : defaultScope;
+					const nextScope = nextItems.length === 0 ? 'off' : (curScope === 'off' ? defaultScope : curScope);
 					patch.connectivity = {
 						auto_recommend: false,
 						public_assets: { scope: nextScope, items: nextItems }
@@ -398,9 +408,10 @@
 			if (autoRec === true) {
 				connPatch = { auto_recommend: true };
 			} else {
+				const submitProfile = String(fd.get('profile') || savedProfile || 'domestic');
 				connPatch = {
 					wordpress_org: String(fd.get('wporg_mirror') || 'auto'),
-					public_assets: { scope: String(fd.get('public_assets_scope') || 'both') },
+					public_assets: { scope: String(fd.get('public_assets_scope') || activeDefaultScope(submitProfile)) },
 					avatar: String(fd.get('avatar_source') || 'cravatar_cn'),
 					heartbeat: fd.get('heartbeat') ? 'on' : 'off',
 					dashboard_feeds: fd.get('dashboard_feeds') ? 'block' : 'allow'

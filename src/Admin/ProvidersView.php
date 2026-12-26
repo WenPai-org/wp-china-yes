@@ -38,6 +38,8 @@ final class ProvidersView {
 			return;
 		}
 
+		$wl_on = ! empty( $wl['enabled'] );
+
 		\Wenpai_Admin_UI::card_open(
 			array(
 				'title' => __( '商业扩展授权与更新源', 'wp-china-yes' ),
@@ -52,17 +54,23 @@ final class ProvidersView {
 		self::render_provider_item(
 			Presets::WEIXIAODUO_MALL,
 			'plug',
-			__( '薇晓朵商城', 'wp-china-yes' ),
-			__( '连接商城授权密钥后，已购商业主题与插件可通过国内通道自动接收升级。', 'wp-china-yes' ),
-			$locked
+			$wl_on ? __( '商业主题与插件更新源', 'wp-china-yes' ) : __( '薇晓朵商城', 'wp-china-yes' ),
+			$wl_on
+				? __( '连接商业授权密钥后，已购主题与插件可通过国内通道自动接收升级。', 'wp-china-yes' )
+				: __( '连接商城授权密钥后，已购商业主题与插件可通过国内通道自动接收升级。', 'wp-china-yes' ),
+			$locked,
+			$wl_on
 		);
 
 		self::render_provider_item(
 			Presets::WENPAI_MARKETPLACE,
 			'sparkle',
-			__( '文派集市', 'wp-china-yes' ),
-			__( '连接文派集市授权密钥后，已购商业插件与扩展可自动接收更新升级。', 'wp-china-yes' ),
-			$locked
+			$wl_on ? __( '扩展市场更新源', 'wp-china-yes' ) : __( '文派集市', 'wp-china-yes' ),
+			$wl_on
+				? __( '连接扩展授权密钥后，已购插件与扩展可自动接收更新升级。', 'wp-china-yes' )
+				: __( '连接文派集市授权密钥后，已购商业插件与扩展可自动接收更新升级。', 'wp-china-yes' ),
+			$locked,
+			$wl_on
 		);
 
 		\Wenpai_Admin_UI::card_close();
@@ -78,9 +86,10 @@ final class ProvidersView {
 	 * @param string $title  Display name.
 	 * @param string $desc   Row description.
 	 * @param bool   $locked Whether subsite settings are network-locked.
+	 * @param bool   $wl_on  Whether white-label mode is active.
 	 * @return void
 	 */
-	private static function render_provider_item( string $id, string $icon, string $title, string $desc, bool $locked ): void {
+	private static function render_provider_item( string $id, string $icon, string $title, string $desc, bool $locked, bool $wl_on = false ): void {
 		$field_cls  = 'wenpai-field field wenpai-field--row' . ( $locked ? ' is-disabled' : '' );
 		$dis_attr   = $locked ? ' disabled' : '';
 		$email_id   = 'wpcy-prov-email-' . $id;
@@ -102,9 +111,15 @@ final class ProvidersView {
 		);
 
 		$bridge_managed = \WenPai\ChinaYes\Providers\UpdateBridge::wpbridge_manages_provider( $id );
-		$row_tip        = $bridge_managed
-			? __( '已检测到文派云桥正在管理该更新源，文派叶子已自动退让不重复检查更新；在此保存的凭据可供文派云桥自动继承。', 'wp-china-yes' ) // wenpai-lint-disable-line copy-hard-bans.
-			: __( '与文派云桥采用独立加密存储，不会互相覆盖；同时安装文派云桥时支持自动继承此处凭据并由云桥统一接管更新检查。', 'wp-china-yes' ); // wenpai-lint-disable-line copy-hard-bans.
+		if ( $wl_on ) {
+			$row_tip = $bridge_managed
+				? __( '已检测到独立更新管理插件正在管理该更新源，当前组件已自动退让不重复检查更新；在此保存的凭据可供自动继承。', 'wp-china-yes' )
+				: __( '采用独立加密存储，不会互相覆盖；同时安装独立更新管理插件时支持自动继承此处凭据并统一接管更新检查。', 'wp-china-yes' );
+		} else {
+			$row_tip = $bridge_managed
+				? __( '已检测到文派云桥正在管理该更新源，文派叶子已自动退让不重复检查更新；在此保存的凭据可供文派云桥自动继承。', 'wp-china-yes' ) // wenpai-lint-disable-line copy-hard-bans.
+				: __( '与文派云桥采用独立加密存储，不会互相覆盖；同时安装文派云桥时支持自动继承此处凭据并由云桥统一接管更新检查。', 'wp-china-yes' ); // wenpai-lint-disable-line copy-hard-bans.
+		}
 
 		\Wenpai_Admin_UI::row(
 			array(
@@ -113,7 +128,9 @@ final class ProvidersView {
 				'desc'         => $desc,
 				'tip'          => $row_tip,
 				'pill'         => array(
-					'text'  => $bridge_managed ? __( '云桥已接管', 'wp-china-yes' ) : __( '未连接', 'wp-china-yes' ),
+					'text'  => $bridge_managed
+						? ( $wl_on ? __( '已由更新组件接管', 'wp-china-yes' ) : __( '云桥已接管', 'wp-china-yes' ) )
+						: __( '未连接', 'wp-china-yes' ),
 					'state' => $bridge_managed ? 'ok' : 'mute',
 				),
 				'control_html' => '<span data-wpcy-prov-actions="' . esc_attr( $id ) . '">' . $toggle_btn . '</span>',
@@ -196,7 +213,11 @@ final class ProvidersView {
 				'class'    => 'btn-sm',
 				'disabled' => $locked,
 				'attrs'    => array(
-					'data-wpcy-prov-disconnect' => $id,
+					'data-wpcy-prov-disconnect'  => $id,
+					'data-wenpai-confirm'        => __( '断开连接后将清除本站保存的该更新源授权密钥，已购商业扩展将暂停自动更新检查。确定继续？', 'wp-china-yes' ),
+					'data-wenpai-confirm-title'  => __( '断开更新源连接', 'wp-china-yes' ),
+					'data-wenpai-confirm-ok'     => __( '断开连接', 'wp-china-yes' ),
+					'data-wenpai-confirm-danger' => '1',
 				),
 			)
 		);

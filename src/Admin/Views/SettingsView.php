@@ -279,7 +279,7 @@ final class SettingsView {
 			'admin' === $scope && $cdn_on
 		);
 		$render_core_row(
-			'type',
+			'feather',
 			$wl_active ? __( '公共字体加速', 'wp-china-yes' ) : __( 'Windfonts 字体加速', 'wp-china-yes' ),
 			$wpfonts_on
 				? ( $wl_active
@@ -638,7 +638,7 @@ final class SettingsView {
 						)
 					);
 				$agency_row = array(
-					'icon'         => 'lock',
+					'icon'         => 'shield-check',
 					'state'        => $agency_on ? 'ok' : '',
 					'title'        => __( '代理商模式', 'wp-china-yes' ),
 					'tip'          => __( '隐藏侧栏菜单，仅限专属地址访问。', 'wp-china-yes' ),

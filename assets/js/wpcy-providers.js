@@ -171,9 +171,10 @@
 			}
 
 			function applyProviderItem(item) {
+				const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
 				if (item && typeof item === 'object') {
 					lastItem = item;
-					if (item.name) {
+					if (item.name && !isWl) {
 						providerName = String(item.name);
 					}
 				}
@@ -191,7 +192,7 @@
 						pillEl.textContent = '密钥失效';
 					} else if (bridgeManaged) {
 						pillEl.className = 'pill ok';
-						pillEl.textContent = '云桥已接管';
+						pillEl.textContent = isWl ? '已由更新组件接管' : '云桥已接管';
 					} else {
 						pillEl.className = 'pill mute';
 						pillEl.textContent = '未连接';
@@ -226,7 +227,9 @@
 							? (summary + ' · 授权密钥已失效，请重新验证或检测连接。')
 							: '授权密钥验证未通过，请核对购买邮箱与授权密钥后重试。';
 					} else if (bridgeManaged) {
-						statusEl.textContent = '已由文派云桥接管该更新源；如需在本站单独保存凭据，可直接填写验证。'; // wenpai-lint-disable-line copy-hard-bans
+						statusEl.textContent = isWl
+							? '已由独立更新插件接管该更新源；如需在本站单独保存凭据，可直接填写验证。'
+							: '已由文派云桥接管该更新源；如需在本站单独保存凭据，可直接填写验证。'; // wenpai-lint-disable-line copy-hard-bans
 					} else {
 						statusEl.textContent = '输入' + providerName + '购买邮箱与订单授权密钥，密钥加密保存于本站。';
 					}
@@ -314,6 +317,9 @@
 			if (disconnectBtn) {
 				disconnectBtn.addEventListener('click', function () {
 					if (isLocked) return;
+					if (disconnectBtn.hasAttribute('data-wenpai-confirm') && !disconnectBtn.hasAttribute('data-wenpai-confirm-bypass')) {
+						return;
+					}
 					setBusy(disconnectBtn, true);
 					api('/providers/' + encodeURIComponent(providerId), { method: 'DELETE' })
 						.then(function (item) {
@@ -361,24 +367,42 @@
 	function matchQuotaNode(nodes, item) {
 		const rawName = String(item.name || item.title || '').trim();
 		const rawKey = String(item.service || item.id || '').toLowerCase();
-		const aliases = {
-			admincdn: 'adminCDN',
-			wpstatic: 'adminCDN',
-			static: 'adminCDN',
-			windfonts: '文风',
-			wpfonts: '文风',
-			fonts: '文风',
-			wpmind: '心思',
-			mind: '心思',
-			ai: '心思',
-			motucloud: '墨图',
-			wpphoto: '墨图',
-			wpsss: '智储',
-			storage: '智储',
-			cravatar: 'Cravatar',
-			wporg: 'WP.org'
+		const idAliases = {
+			admincdn: 'admincdn',
+			wpstatic: 'admincdn',
+			static: 'admincdn',
+			windfonts: 'wpfonts',
+			wpfonts: 'wpfonts',
+			fonts: 'wpfonts',
+			wpmind: 'wpmind',
+			mind: 'wpmind',
+			ai: 'wpmind',
+			motucloud: 'motucloud',
+			wpphoto: 'motucloud',
+			wpsss: 'motucloud',
+			storage: 'motucloud',
+			cravatar: 'cravatar',
+			wporg: 'cravatar'
 		};
-		const needle = aliases[rawKey] || '';
+		const canonicalId = idAliases[rawKey] || rawKey;
+
+		if (canonicalId) {
+			for (let i = 0; i < nodes.length; i++) {
+				const nodeId = String(nodes[i].getAttribute('data-wpcy-quota-id') || '').toLowerCase();
+				if (nodeId && (nodeId === canonicalId || nodeId === rawKey)) {
+					return nodes[i];
+				}
+			}
+		}
+
+		const textAliases = {
+			admincdn: ['adminCDN', '静态资源'],
+			wpfonts: ['Windfonts', '文风', '字体'],
+			wpmind: ['心思', 'AI'],
+			motucloud: ['墨图', '智储', '对象存储'],
+			cravatar: ['Cravatar', 'WP.org', '公共头像']
+		};
+		const needles = textAliases[canonicalId] || [];
 
 		for (let i = 0; i < nodes.length; i++) {
 			const nameEl = nodes[i].querySelector('.wenpai-quota-item__name');
@@ -387,8 +411,10 @@
 			if (rawName && (label === rawName || label.indexOf(rawName) !== -1 || rawName.indexOf(label) !== -1)) {
 				return nodes[i];
 			}
-			if (needle && label.indexOf(needle) !== -1) {
-				return nodes[i];
+			for (let j = 0; j < needles.length; j++) {
+				if (label.indexOf(needles[j]) !== -1) {
+					return nodes[i];
+				}
 			}
 		}
 		return null;
