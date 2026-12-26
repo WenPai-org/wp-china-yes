@@ -277,7 +277,7 @@ final class ServiceCatalog {
 				'plugin_name'   => __( '文派小蜜蜂（WPBee）', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpbee',
 				'plugin_file'   => 'wpbee/wpbee.php',
-				'plugin_admin'  => $opt_entry . 'wpbee',
+				'plugin_admin'  => $adm_entry . 'wpbee',
 				'plugin_url'    => 'https://wpbee.com',
 				'plugin_pitch'  => __( '面向代理商与多站站长，集中纳管插件更新、运行状态与告警通知。', 'wp-china-yes' ),
 				'takeover_desc' => __( '多站点集中托管与远程运维通道已由文派小蜜蜂（WPBee）接管。', 'wp-china-yes' ),

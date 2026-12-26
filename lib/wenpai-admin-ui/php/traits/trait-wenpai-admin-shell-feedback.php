@@ -331,6 +331,9 @@ if ( ! trait_exists( 'Wenpai_Admin_Shell_Feedback', false ) ) {
 					if ( array_key_exists( 'active', $wl_config ) ) {
 						$active = (bool) $wl_config['active'];
 					}
+					if ( ! empty( $wl_config['enabled'] ) ) {
+						$active = true;
+					}
 					if ( ! empty( $wl_config['hide_links'] ) ) {
 						$active = true;
 					}
@@ -344,6 +347,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Shell_Feedback', false ) ) {
 
 				$defaults = array(
 					'brand'         => '',
+					'brand_name'    => '',
 					'plugin_name'   => '',
 					'help_url'      => '',
 					'feedback_url'  => '',
@@ -357,16 +361,16 @@ if ( ! trait_exists( 'Wenpai_Admin_Shell_Feedback', false ) ) {
 					if ( ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] ) ) {
 						$active = true;
 					}
-					foreach ( array( 'brand', 'plugin_name', 'help_url', 'docs_url', 'news_feed_url' ) as $key ) {
-						if ( isset( $display[ $key ] ) && is_string( $display[ $key ] ) && '' !== trim( $display[ $key ] ) ) {
-							$active = true;
-							break;
-						}
+					if ( isset( $display['brand_name'] ) && is_string( $display['brand_name'] ) && '' !== trim( $display['brand_name'] ) ) {
+						$active = true;
 					}
 					if ( isset( $display['feedback_url'] ) && is_string( $display['feedback_url'] ) && '' !== trim( $display['feedback_url'] ) ) {
-						$active = true;
-						if ( '' === $override_url ) {
-							$override_url = trim( $display['feedback_url'] );
+						$display_feedback_url = trim( $display['feedback_url'] );
+						if ( ! self::is_default_feedback_host( $display_feedback_url ) ) {
+							$active = true;
+							if ( '' === $override_url ) {
+								$override_url = $display_feedback_url;
+							}
 						}
 					}
 				}

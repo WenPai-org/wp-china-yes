@@ -29,9 +29,10 @@ final class WorkspaceSection {
 	/**
 	 * Render the Site Workspace & Growth Cloud Services card on `?page=wpcy-services`.
 	 *
-	 * @param array<string, mixed> $settings Settings snapshot.
+	 * @param array<string, mixed> $settings             Settings snapshot.
+	 * @param array<int, string>   $rendered_service_ids Active companion service IDs already rendered in the grid.
 	 */
-	public static function render_services_card( array $settings ): void {
+	public static function render_services_card( array $settings, array $rendered_service_ids = array() ): void {
 		$provider = WorkspaceBridge::provider( $settings );
 		if ( $provider['hidden'] ) {
 			return;
@@ -56,7 +57,7 @@ final class WorkspaceSection {
 			)
 		);
 
-		self::render_workspace_row( $provider, $status );
+		self::render_workspace_row( $provider, $status, $rendered_service_ids );
 
 		if ( $is_whitelabel ) {
 			if ( '' !== $provider['status_page_url'] ) {
@@ -184,14 +185,19 @@ final class WorkspaceSection {
 	/**
 	 * Render the primary workspace row inside the Services card.
 	 *
-	 * @param array<string, mixed>      $provider Resolved provider metadata.
-	 * @param array<string, mixed>|null $status   Optional live read-only status.
+	 * @param array<string, mixed>      $provider             Resolved provider metadata.
+	 * @param array<string, mixed>|null $status               Optional live read-only status.
+	 * @param array<int, string>        $rendered_service_ids Active companion service IDs already rendered in the grid.
 	 */
-	private static function render_workspace_row( array $provider, ?array $status ): void {
+	private static function render_workspace_row( array $provider, ?array $status, array $rendered_service_ids = array() ): void {
 		$connected  = is_array( $status ) && ! empty( $status['connected'] );
 		$state      = is_array( $status ) ? (string) ( $status['state'] ?? '' ) : '';
+		$source     = is_array( $status ) ? sanitize_key( (string) ( $status['source'] ?? '' ) ) : '';
 		$target_url = self::resolve_workspace_url( $provider, $status, 'services' );
 		$manage_url = is_array( $status ) ? (string) ( $status['manage_url'] ?? '' ) : '';
+		if ( '' !== $source && in_array( $source, $rendered_service_ids, true ) ) {
+			$manage_url = '';
+		}
 
 		if ( $connected ) {
 			$pill_text  = (string) $status['state_label'];

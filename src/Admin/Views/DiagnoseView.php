@@ -662,7 +662,14 @@ final class DiagnoseView {
 				'attrs'      => array( 'data-wpcy-security-item' => $row_id ),
 			);
 			if ( ! $hide_brand ) {
-				$tool_url = OnlineToolLinks::security_tool_url( $row_id );
+				$finding_query = '';
+				foreach ( $findings as $finding ) {
+					if ( is_array( $finding ) && (string) ( $finding['category'] ?? '' ) === $row_id && '' !== trim( (string) ( $finding['target'] ?? '' ) ) ) {
+						$finding_query = trim( (string) $finding['target'] );
+						break;
+					}
+				}
+				$tool_url = OnlineToolLinks::security_tool_url( $row_id, $finding_query );
 				if ( '' !== $tool_url ) {
 					$row_args['control_html'] = \Wenpai_Admin_UI::button_html(
 						array(

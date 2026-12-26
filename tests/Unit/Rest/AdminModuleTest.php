@@ -299,4 +299,23 @@ class AdminModuleTest extends TestCase {
 		$repo->set( 'admin.whitelabel', array( 'enabled' => true ) );
 		$this->assertSame( 'default footer', $module->filter_admin_footer_text( 'default footer' ) );
 	}
+
+	/**
+	 * WordPress 7.2 fires wp_admin_page_not_found before admin_page_access_denied; register() hooks both.
+	 */
+	public function test_register_hooks_wp_admin_page_not_found_for_legacy_options_redirect() {
+		$module = new AdminModule( new Repository() );
+		$module->register();
+
+		$this->assertArrayHasKey( 'wp_admin_page_not_found', RestStore::$hooks );
+		$this->assertContains(
+			array( $module, 'redirect_legacy_options_url' ),
+			RestStore::$hooks['wp_admin_page_not_found']
+		);
+		$this->assertArrayHasKey( 'admin_page_access_denied', RestStore::$hooks );
+		$this->assertContains(
+			array( $module, 'redirect_legacy_options_url' ),
+			RestStore::$hooks['admin_page_access_denied']
+		);
+	}
 }

@@ -274,10 +274,14 @@ final class OnlineToolLinks {
 	/**
 	 * Build the WenPai Data online verification URL for a given SecurityIntel row ID.
 	 *
-	 * @param string $item_id Security check row ID (`php_eol`, `wp_eol`, `wp_integrity`, `pkg_vuln`).
+	 * Appends `?q=<filter>` (current PHP/WP branch, core file path, or package slug) so
+	 * `data.wenpai.net/examples/*` auto-filters on arrival.
+	 *
+	 * @param string      $item_id Security check row ID (`php_eol`, `wp_eol`, `wp_integrity`, `pkg_vuln`).
+	 * @param string|null $query   Optional explicit filter override (e.g. modified file path or package slug).
 	 * @return string External URL or empty string if `$item_id` is unrecognized.
 	 */
-	public static function security_tool_url( string $item_id ): string {
+	public static function security_tool_url( string $item_id, ?string $query = null ): string {
 		$map = array(
 			'php_eol'      => 'https://data.wenpai.net/examples/eol.html',
 			'wp_eol'       => 'https://data.wenpai.net/examples/eol.html',
@@ -287,10 +291,44 @@ final class OnlineToolLinks {
 		if ( ! isset( $map[ $item_id ] ) ) {
 			return '';
 		}
-		return $map[ $item_id ]
+		$filter = null !== $query ? trim( $query ) : '';
+		if ( '' === $filter ) {
+			$filter = self::default_security_tool_query( $item_id );
+		}
+		$url = $map[ $item_id ]
 			. '?utm_source=' . self::UTM_SOURCE
 			. '&utm_medium=security_audit'
 			. '&utm_content=' . rawurlencode( $item_id );
+		if ( '' !== $filter ) {
+			$url .= '&q=' . rawurlencode( $filter );
+		}
+		return $url;
+	}
+
+	/**
+	 * Derive the default `?q=` filter string for WenPai Data security tools from runtime versions.
+	 *
+	 * @param string $item_id Security check row ID.
+	 * @return string
+	 */
+	private static function default_security_tool_query( string $item_id ): string {
+		if ( 'php_eol' === $item_id ) {
+			return 'php ' . PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+		}
+		if ( 'wp_eol' === $item_id ) {
+			$wp_ver = isset( $GLOBALS['wp_version'] ) && is_string( $GLOBALS['wp_version'] ) ? $GLOBALS['wp_version'] : '';
+			if ( 1 === preg_match( '/^(\d+\.\d+)/', $wp_ver, $m ) ) {
+				return 'WordPress ' . $m[1];
+			}
+			return 'WordPress';
+		}
+		if ( 'wp_integrity' === $item_id ) {
+			return 'index.php';
+		}
+		if ( 'pkg_vuln' === $item_id ) {
+			return 'WordPress';
+		}
+		return '';
 	}
 
 	/**
