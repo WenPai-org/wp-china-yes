@@ -276,4 +276,33 @@ class WorkspaceBridgeTest extends TestCase {
 		$diagnose_html = (string) ob_get_clean();
 		$this->assertStringNotContainsString( 'account.weixiaoduo.com', $diagnose_html );
 	}
+
+	/**
+	 * When wpbee is already rendered in the Services ecosystem grid, WorkspaceSection omits the duplicate manage CTA.
+	 */
+	public function test_workspace_services_card_deduplicates_rendered_connector_cta(): void {
+		add_filter(
+			'wenpai_workspace_status',
+			static function () {
+				return array(
+					'connected'     => false,
+					'source'        => 'wpbee',
+					'state'         => 'pending',
+					'state_label'   => '待接入',
+					'summary'       => '待粘贴连接码完成站点接入',
+					'workspace_url' => 'https://account.weixiaoduo.com/sites',
+					'manage_url'    => 'http://localhost:8910/wp-admin/admin.php?page=wpbee',
+				);
+			},
+			10
+		);
+
+		$settings = Defaults::settings();
+
+		ob_start();
+		WorkspaceSection::render_services_card( $settings, array( 'wpbee' ) );
+		$dedup_html = (string) ob_get_clean();
+		$this->assertStringNotContainsString( '去连接', $dedup_html );
+		$this->assertStringContainsString( '进入工作空间', $dedup_html );
+	}
 }

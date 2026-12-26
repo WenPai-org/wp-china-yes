@@ -446,6 +446,7 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 			self::$redirect_hooked = true;
 			add_action( 'admin_init', array( __CLASS__, 'maybe_redirect_canonical' ), 1 );
 			add_action( 'admin_page_access_denied', array( __CLASS__, 'maybe_redirect_canonical' ), 1 );
+			add_action( 'wp_admin_page_not_found', array( __CLASS__, 'maybe_redirect_canonical' ), 1 );
 		}
 	}
 }

@@ -191,10 +191,35 @@
 	padding-top: 0;
 }
 
-.wenpai-app[data-wenpai-product="wpcy"] .card:not(.wenpai-card--equal) > .card-foot > .btn-ghost:last-child,
-.wenpai-app[data-wenpai-product="wpcy"] .simple-row .wenpai-row--tight > .btn-ghost:last-child,
-.wenpai-app[data-wenpai-product="wpcy"] .card-head .wenpai-row--tight > .btn-ghost:last-child {
+.wenpai-app[data-wenpai-product="wpcy"] .card:not(.wenpai-card--equal) > .card-foot > .btn-ghost:last-child {
 	margin-inline-end: calc(var(--wenpai-space-3) * -1);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .simple-row .r > .wenpai-row--tight,
+.wenpai-app[data-wenpai-product="wpcy"] .card-head .wenpai-row--tight {
+	justify-content: flex-end;
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-module-card__foot {
+	align-items: center;
+	gap: var(--wenpai-space-3);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-module-card__status {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	white-space: normal;
+	overflow: hidden;
+	overflow-wrap: break-word;
+	line-height: var(--wenpai-leading-caption);
+}
+
+.wenpai-app[data-wenpai-product="wpcy"] .wenpai-module-card__foot > .btn {
+	flex: none;
+	white-space: nowrap;
 }
 
 .wenpai-app[data-wenpai-product="wpcy"] .card:not(.wenpai-card--equal) > .card-foot > .btn-ghost:not(.btn-sm):last-child {

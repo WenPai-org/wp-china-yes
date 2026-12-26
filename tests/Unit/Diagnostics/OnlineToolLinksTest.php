@@ -232,21 +232,30 @@ class OnlineToolLinksTest extends TestCase {
 	 * Security tool URLs map all 4 SecurityIntel rows with security_audit UTM and fail closed on unknown IDs.
 	 */
 	public function test_security_tool_url_and_audit_footer_tools(): void {
+		$php_branch = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
 		$this->assertSame(
-			'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=php_eol',
+			'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=php_eol&q=' . rawurlencode( 'php ' . $php_branch ),
 			OnlineToolLinks::security_tool_url( 'php_eol' )
 		);
 		$this->assertSame(
-			'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_eol',
-			OnlineToolLinks::security_tool_url( 'wp_eol' )
+			'https://data.wenpai.net/examples/eol.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_eol&q=WordPress%207.2',
+			OnlineToolLinks::security_tool_url( 'wp_eol', 'WordPress 7.2' )
 		);
 		$this->assertSame(
-			'https://data.wenpai.net/examples/wp-integrity.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_integrity',
+			'https://data.wenpai.net/examples/wp-integrity.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_integrity&q=index.php',
 			OnlineToolLinks::security_tool_url( 'wp_integrity' )
 		);
 		$this->assertSame(
-			'https://data.wenpai.net/examples/pkg-vuln.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=pkg_vuln',
+			'https://data.wenpai.net/examples/wp-integrity.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=wp_integrity&q=wp-login.php',
+			OnlineToolLinks::security_tool_url( 'wp_integrity', 'wp-login.php' )
+		);
+		$this->assertSame(
+			'https://data.wenpai.net/examples/pkg-vuln.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=pkg_vuln&q=WordPress',
 			OnlineToolLinks::security_tool_url( 'pkg_vuln' )
+		);
+		$this->assertSame(
+			'https://data.wenpai.net/examples/pkg-vuln.html?utm_source=wpcy_plugin&utm_medium=security_audit&utm_content=pkg_vuln&q=jwt-framework',
+			OnlineToolLinks::security_tool_url( 'pkg_vuln', 'jwt-framework' )
 		);
 		$this->assertSame( '', OnlineToolLinks::security_tool_url( 'unknown_check' ) );
 

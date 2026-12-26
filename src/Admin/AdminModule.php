@@ -137,6 +137,7 @@ final class AdminModule implements Module {
 		add_action( 'admin_menu', array( $this, 'add_pages' ), 5 );
 		add_action( 'admin_menu', array( $this, 'append_legacy_suite_submenus' ), 999 );
 		add_action( 'network_admin_menu', array( $this, 'add_network_pages' ) );
+		add_action( 'wp_admin_page_not_found', array( $this, 'redirect_legacy_options_url' ), 1 );
 		add_action( 'admin_page_access_denied', array( $this, 'redirect_legacy_options_url' ) );
 		add_action( 'admin_init', array( $this, 'handle_agency_access' ), 0 );
 		add_action( 'admin_init', array( $this, 'handle_safe_mode_reset' ), 0 );

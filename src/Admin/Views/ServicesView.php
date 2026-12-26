@@ -184,10 +184,11 @@ final class ServicesView {
 			return;
 		}
 
-		$builtin_items       = array();
-		$companion_attention = array();
-		$companion_ok        = array();
-		$companion_other     = array();
+		$builtin_items        = array();
+		$companion_attention  = array();
+		$companion_ok         = array();
+		$companion_other      = array();
+		$rendered_service_ids = array();
 		foreach ( $catalog as $id => $spec ) {
 			$is_builtin   = 'builtin' === ( $spec['group'] ?? 'ext' );
 			$plugin_state = $plugin_states[ $id ];
@@ -262,13 +263,21 @@ final class ServicesView {
 				'control_html'   => $ctl_html,
 				'status'         => $metric_text,
 				'status_tone'    => $status_tone,
-				'status_attrs'   => array( 'data-wpcy-core-metric-text' => $id ),
+				'status_attrs'   => '' !== $metric_text
+					? array(
+						'data-wpcy-core-metric-text' => $id,
+						'title'                      => $metric_text,
+					)
+					: array( 'data-wpcy-core-metric-text' => $id ),
 				'action_label'   => $card_action_label,
 				'action_url'     => $card_action_url,
 				'action_variant' => 'ghost',
 				'attrs'          => array( 'data-wpcy-core-card' => $id ),
 			);
 
+			if ( ! $is_builtin && $plugin_state['active'] ) {
+				$rendered_service_ids[] = $id;
+			}
 			if ( $is_builtin ) {
 				$builtin_items[] = $card_item;
 			} elseif ( 'bad' === $pill_state || 'warn' === $pill_state ) {
@@ -371,7 +380,7 @@ final class ServicesView {
 			\Wenpai_Admin_UI::card_close();
 		}
 
-		WorkspaceSection::render_services_card( $settings );
+		WorkspaceSection::render_services_card( $settings, $rendered_service_ids );
 
 		echo '</div>';
 	}
