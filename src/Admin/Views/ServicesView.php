@@ -88,8 +88,8 @@ final class ServicesView {
 		);
 
 		$scene_recommended = array(
-			'domestic'    => array( 'compliance', 'slug', 'windfonts' ),
-			'crossborder' => array( 'converter', 'ai', 'storage' ),
+			'domestic'    => array( 'ai', 'storage', 'slug' ),
+			'crossborder' => array( 'ai', 'storage', 'converter' ),
 			'mixed'       => array( 'ai', 'storage', 'converter' ),
 		);
 		$recommended_ids   = $scene_recommended[ $profile ] ?? $scene_recommended['domestic'];
