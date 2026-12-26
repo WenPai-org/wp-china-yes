@@ -1,10 +1,10 @@
-# kit-version: 0.19.1
-# kit-ref: v0.19.1
-# kit-commit: a09a48058e4a284f756612e8bb0c43a485615dbe
+# kit-version: 0.19.2
+# kit-ref: v0.19.2
+# kit-commit: 4006f1b1fc09f46272b3b003396f4761ed829150
 # core-version: 0.4.5
 4172d0a9b12eaab638e4a098d59560b2dc388f4d86889596084a86d2b56f065b  LICENSE
 feac541b6036a5dc9f435d79e0d41fb51ef3f8f76cec156896b0bf4ba70e5635  NOTICE
-1e2014bb4df1afe535af98f048e6e3772508e5273c142f83b9fc747b40f9cf4d  VERSION
+9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4  VERSION
 8af603a7525aa777151f8e79deb3d64260186099ff58f3af91a0d9d1282a92b8  assets/SHA256SUMS
 a2193311a3f90d923190aaef1ed1dd6c536fc1394942e8a897c48f5aaadd713b  assets/cravatar-mp.webp
 ecb634cf07b1da4a062bcebb02272e72f60b7d3eeea55a949728262f8cd4fc55  core/Abilities/AbilityContract.php
@@ -45,7 +45,7 @@ fbc8b67ba8560acfd62f2650069b731ad6e08fa198af2856837c556ec52e465f  core/Wallet/Ca
 0f028f065ca9a4883d1fe1f24823837d40d379091c06d89fbfa0b3e99828b57d  core/Wallet/WalletStatusParser.php
 2793265a16cd8421ecd0e6f36b8152482a821b613f8b8c556b1cfb1862ae243a  core/load.php
 68edcb1469deadeccbf5df34d357500ebedb66e0ac01380d2fc0ce2a20d73463  core/manifest.php
-06530c027fafab7b9b70d0a5c14b458a06759353f578dbecf3ffe65f86101deb  css/wenpai-admin-wp.css
+45f7abe6866720e2bcc9bf2875b7a717d54c3a2dadc62b06829e9c75ec4fd2b4  css/wenpai-admin-wp.css
 1e5c8293c40666ccb06f8f9fcd9458f294b44b6ca61148138482b4cbf2139640  css/wenpai-admin.css
 a47e63fb5754cae0009753daef245ed8ebdf50196a193e5e847bec6bc41f45eb  css/wenpai-embed.css
 a5ec935763b1f9bdda7c089c283ab34f3327ea663f06052240c78bbcf2cada70  css/wenpai-theme-weixiaoduo.css
@@ -121,7 +121,7 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  scripts/lib/li
 c8d63d136aec30bae70152e47cd71f44f9af1daf0fe2750d022de0eb504d5bd5  scripts/lib/lint/anti_clone.py
 c2320aa2a1e9cce52e2f39499b86398b1f861ff3bed62bcda70a79bfc26e3e6e  scripts/lib/lint/copy_and_tier.py
 bb989ab9cdff775473144b7c076747065dbe54f5bfa95aa7638ec1e90c1a498b  scripts/lib/lint/css_rules.py
-b8c82102e716a9ed3b24b9091eb8b49a428669e176d7959c7d1a7ae040efb8a0  scripts/lib/lint/kit_lint.py
+5455bf5d681f7ec50b640092f4f163648393cc19c8d4460395e4d18eb9eb6fa6  scripts/lib/lint/kit_lint.py
 f27d175f605ba82e7ada557673b2eef9399c848fc4b5bbb97c3412f2e48d91ba  scripts/lib/lint/surface_checks.py
 5debd72aa1100b0c85a234148d3d800661dbef80bf3e5b3106c813417f8ec343  scripts/lib/lint/v016_rules.py
 6ba31ee85d2d9f3343154ca6518b467d0ac5df9c308fa6b15c015bd318e095f7  scripts/lib/lint/v018_rules.py

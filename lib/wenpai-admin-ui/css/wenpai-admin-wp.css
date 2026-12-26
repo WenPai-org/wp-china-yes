@@ -20,7 +20,9 @@ body.wenpai-ui-page #wpcontent {
   padding: 0;
 }
 
+/* Establish a BFC on #wpbody-content so WP/third-party .notice clear rules never drop below #adminmenuwrap. */
 body.wenpai-ui-page #wpbody-content {
+  display: flow-root;
   padding-bottom: 0;
   float: none;
   overflow-x: clip;
@@ -37,7 +39,7 @@ body.wenpai-ui-page .wenpai-app .wenpai-main > .update-nag {
   display: none !important;
 }
 
-/* WP / third-party top bars: wrap + no float (pre-relocate). JS moves them into .wenpai-main. */
+/* WP / third-party top bars: wrap + no float + never clear WP sidebar float (pre-relocate). JS moves them into .wenpai-main. */
 body.wenpai-ui-page #wpbody-content > .notice,
 body.wenpai-ui-page #wpbody-content > .updated,
 body.wenpai-ui-page #wpbody-content > .error,
@@ -48,7 +50,7 @@ body.wenpai-ui-page .wenpai-app .wenpai-main > .error,
 body.wenpai-ui-page .wenpai-app .wenpai-main > .fade {
   display: block;
   float: none;
-  clear: both;
+  clear: none;
   width: auto;
   max-width: 100%;
   box-sizing: border-box;
