@@ -86,7 +86,7 @@ trait IndexStorageTrait {
 			return '';
 		}
 
-		$response = wp_remote_get(
+		$response = wp_remote_get( // wenpai-lint-disable-line no-sync-http-on-render -- background index refresh only.
 			$this->source,
 			array(
 				'timeout'   => 10,

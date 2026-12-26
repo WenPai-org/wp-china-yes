@@ -271,7 +271,7 @@
 
 		var note = document.createElement('p');
 		note.className = 'meta';
-		note.textContent = '当前站点尚未开通该小工具所需权益，前往文派云完成开通后即可在此运行。';
+		note.textContent = '当前站点尚未开通该小工具所需权益，在通行证页完成开通后即可在此运行。';
 
 		var actions = document.createElement('div');
 		var btn = document.createElement('button');

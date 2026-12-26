@@ -143,9 +143,11 @@ final class OverviewWidgets {
 		$ms   = is_array( $probe ) && isset( $probe['latency_ms'] ) && is_numeric( $probe['latency_ms'] ) ? (int) $probe['latency_ms'] : null;
 		$res  = is_array( $probe ) && isset( $probe['result'] ) ? (string) $probe['result'] : '';
 		$warn = 'fallback' === $res || 'down' === $res;
-		$val  = null !== $ms ? (string) $ms : ( 'down' === $res ? __( '超时', 'wp-china-yes' ) : '—' );
+		$val  = null !== $ms ? (string) $ms : '—';
 		$unit = null !== $ms ? 'ms' : '';
-		$sub  = $warn ? __( '已自动回退', 'wp-china-yes' ) : $sub_ok;
+		$sub  = 'down' === $res
+			? __( '探测超时 · 已自动回退', 'wp-china-yes' )
+			: ( $warn ? __( '已自动回退', 'wp-china-yes' ) : $sub_ok );
 
 		return array(
 			'label'       => $label,
@@ -191,9 +193,8 @@ final class OverviewWidgets {
 				array(
 					'id'           => 'admincdn',
 					'name'         => $wl_on ? __( '公共静态资源加速', 'wp-china-yes' ) : __( 'adminCDN 静态资源加速', 'wp-china-yes' ),
-					'usage'        => __( '免费额度生效中', 'wp-china-yes' ),
-					'percent'      => 24,
-					'note'         => __( '超额自动切慢速通道或按需补充', 'wp-china-yes' ),
+					'usage'        => $is_bound ? __( '等待同步用量', 'wp-china-yes' ) : __( '未同步实时额度', 'wp-china-yes' ),
+					'note'         => __( '公共节点免费可用，绑定站点后可同步实时用量', 'wp-china-yes' ),
 					'action_label' => __( '查看说明', 'wp-china-yes' ),
 					'action_url'   => $svc_url,
 				),
@@ -201,7 +202,6 @@ final class OverviewWidgets {
 					'id'           => 'wpfonts',
 					'name'         => $wl_on ? __( '网页字体分片服务', 'wp-china-yes' ) : __( 'Windfonts 字体分片服务', 'wp-china-yes' ),
 					'usage'        => __( '按扩展插件同步', 'wp-china-yes' ),
-					'percent'      => 8,
 					'note'         => $wl_on ? __( '启用字体扩展后在此汇总消耗', 'wp-china-yes' ) : __( '启用文风字体后在此汇总消耗', 'wp-china-yes' ),
 					'action_label' => __( '浏览目录', 'wp-china-yes' ),
 					'action_url'   => $svc_url,
@@ -209,8 +209,7 @@ final class OverviewWidgets {
 				array(
 					'id'           => 'wpmind',
 					'name'         => $wl_on ? __( 'AI 接口服务', 'wp-china-yes' ) : __( '文派心思 AI 接口服务', 'wp-china-yes' ),
-					'usage'        => __( '按调用额度计量', 'wp-china-yes' ),
-					'percent'      => 4,
+					'usage'        => $is_bound ? __( '按调用额度计量', 'wp-china-yes' ) : __( '未连接计量账户', 'wp-china-yes' ),
 					'note'         => __( '支持自有密钥或站点绑定额度', 'wp-china-yes' ),
 					'action_label' => __( '服务目录', 'wp-china-yes' ),
 					'action_url'   => $svc_url,
@@ -223,7 +222,7 @@ final class OverviewWidgets {
 				array(
 					'id'    => 'cravatar',
 					'name'  => $wl_on ? __( '公共头像与更新镜像', 'wp-china-yes' ) : __( 'Cravatar 头像与 WP.org 镜像', 'wp-china-yes' ),
-					'usage' => __( '永久免费', 'wp-china-yes' ),
+					'usage' => __( '免费提供', 'wp-china-yes' ),
 				),
 			);
 		}
@@ -481,21 +480,21 @@ final class OverviewWidgets {
 			return array(
 				'dismissible'       => false,
 				'fleet_dismissible' => true,
-				'title'             => __( '站群方案', 'wp-china-yes' ),
+				'title'             => __( '多站点方案', 'wp-china-yes' ),
 				'attrs'             => array( 'data-wpcy-fleet-promo' => 'cluster' ),
 				'slides'            => array(
 					array(
-						'badge'      => __( '站群方案', 'wp-china-yes' ),
-						'sub'        => __( '薇晓朵站群', 'wp-china-yes' ),
+						'badge'      => __( '多站点方案', 'wp-china-yes' ),
+						'sub'        => __( '文派多站点', 'wp-china-yes' ),
 						'title'      => sprintf(
 							/* translators: %d: detected site count */
-							__( '检测到名下已有 %d 个站点，可升级站群托管', 'wp-china-yes' ),
+							__( '检测到名下已有 %d 个站点，可升级多站点托管', 'wp-china-yes' ),
 							$count
 						),
-						'desc'       => __( '了解薇晓朵站群方案与建站机构 OEM 白标，面向多站托管与批量交付。', 'wp-china-yes' ),
-						'pills'      => array( __( '站群托管', 'wp-china-yes' ), __( 'OEM 白标', 'wp-china-yes' ) ),
-						'foot_meta'  => __( '站群托管建议', 'wp-china-yes' ),
-						'cta_label'  => __( '了解薇晓朵站群 ↗', 'wp-china-yes' ),
+						'desc'       => __( '了解文派多站点托管方案与建站机构 OEM 白标，面向多站托管与批量交付。', 'wp-china-yes' ),
+						'pills'      => array( __( '多站点托管', 'wp-china-yes' ), __( 'OEM 白标', 'wp-china-yes' ) ),
+						'foot_meta'  => __( '多站点托管建议', 'wp-china-yes' ),
+						'cta_label'  => __( '了解多站点方案 ↗', 'wp-china-yes' ),
 						'cta_url'    => 'https://www.weixiaoduo.com/multisite-services',
 						'cta_target' => '_blank',
 					),
@@ -527,8 +526,8 @@ final class OverviewWidgets {
 			. '</button></div>';
 
 		$replaced = preg_replace(
-			'/<\/div><\/div><div class="wenpai-card__body">/',
-			'</div>' . $dismiss_btn . '</div><div class="wenpai-card__body">',
+			'/(<h2 class="card-title">.*?<\/h2><\/div>)(<\/div>)/s',
+			'$1' . $dismiss_btn . '$2',
 			$html,
 			1
 		);

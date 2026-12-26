@@ -261,7 +261,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Wallet', false ) ) {
 				$grace_until = isset( $level_state['grace_until'] ) && is_string( $level_state['grace_until'] ) ? trim( $level_state['grace_until'] ) : '';
 				$msg         = ( $in_grace && '' !== $grace_until )
 					? sprintf( '订阅续费暂未扣款，已进入宽限期（至 %s），期间服务照常运行。', $grace_until )
-					: '付费扩展已无损暂停，当前运行在免费基础层，历史配置与已购快照均已完整保留。';
+					: '付费扩展已暂停扣费，当前运行在免费基础层，历史配置与已购快照均已完整保留。';
 
 				$actions = '<a class="btn btn-secondary btn-sm" href="' . esc_url( $topup_url ) . '" target="_blank" rel="noopener noreferrer">快捷充值<span class="screen-reader-text">（在新标签页打开）</span></a>';
 				if ( ! empty( $status['redeem_supported'] ) ) {

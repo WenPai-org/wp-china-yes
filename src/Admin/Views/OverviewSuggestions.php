@@ -79,7 +79,7 @@ final class OverviewSuggestions {
 				'tone'      => 'warn',
 				'title'     => __( '核心与插件国内更新镜像当前已关闭', 'wp-china-yes' ),
 				'fix_kind'  => 'wporg_mirror',
-				'fix_label' => __( '一键开启', 'wp-china-yes' ),
+				'fix_label' => __( '开启优化', 'wp-china-yes' ),
 			);
 		}
 		if ( 'domestic' === $profile && 'off' === $scope && ! isset( $dismissed['sug.assets'] ) ) {
@@ -89,7 +89,7 @@ final class OverviewSuggestions {
 				'tone'      => 'warn',
 				'title'     => __( '公共静态库与慢外链加速当前未启用', 'wp-china-yes' ),
 				'fix_kind'  => 'public_assets',
-				'fix_label' => __( '一键开启', 'wp-china-yes' ),
+				'fix_label' => __( '开启优化', 'wp-china-yes' ),
 			);
 		}
 		if ( 'domestic' === $profile && 'block' !== $feeds && ! isset( $dismissed['sug.feeds'] ) ) {
@@ -99,7 +99,7 @@ final class OverviewSuggestions {
 				'tone'      => 'warn',
 				'title'     => __( 'WordPress 仪表盘默认慢速海外新闻源尚未替换', 'wp-china-yes' ),
 				'fix_kind'  => 'dashboard_feeds',
-				'fix_label' => __( '一键开启', 'wp-china-yes' ),
+				'fix_label' => __( '开启优化', 'wp-china-yes' ),
 			);
 		}
 		if ( ! KitUi::is_site_bound() && ! ( $wl['enabled'] && $wl['hide_links'] ) && ! isset( $dismissed['sug.passport'] ) ) {
@@ -140,7 +140,7 @@ final class OverviewSuggestions {
 			} elseif ( ! empty( $sug['fix_kind'] ) ) {
 				$actions .= \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => $sug['fix_label'] ?? __( '一键开启', 'wp-china-yes' ),
+						'label'   => $sug['fix_label'] ?? __( '开启优化', 'wp-china-yes' ),
 						'type'    => 'button',
 						'variant' => 'secondary',
 						'size'    => 'sm',

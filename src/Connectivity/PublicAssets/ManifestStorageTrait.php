@@ -157,7 +157,7 @@ trait ManifestStorageTrait {
 		if ( function_exists( 'apply_filters' ) ) {
 			$timeout = max( 1, min( 15, (int) apply_filters( 'wpcy_mirror_manifest_timeout', self::ENDPOINT_TIMEOUT_SECS ) ) );
 		}
-		$resp = wp_remote_get(
+		$resp = wp_remote_get( // wenpai-lint-disable-line no-sync-http-on-render -- cron/REST manifest refresh only.
 			$url,
 			array(
 				'timeout' => $timeout,

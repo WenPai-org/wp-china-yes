@@ -95,7 +95,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 			$net_url   = isset( $args['network_url'] ) ? trim( (string) $args['network_url'] ) : '';
 			$net_label = isset( $args['network_label'] ) && '' !== trim( (string) $args['network_label'] )
 				? (string) $args['network_label']
-				: '前往网络设置';
+				: '网络设置';
 
 			$class = self::classes(
 				array(
@@ -400,7 +400,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Multisite', false ) ) {
 			}
 
 			$switch  = '<span class="wenpai-switch">';
-			$switch .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $off_value ) . '" />';
+			$switch .= '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $off_value ) . '"' . ( $disabled ? ' disabled="disabled"' : '' ) . ' />';
 			$switch .= '<input type="checkbox" role="switch" class="wenpai-switch__input"'
 				. ' id="' . esc_attr( $id ) . '"'
 				. ' name="' . esc_attr( $name ) . '"'

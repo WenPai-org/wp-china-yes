@@ -271,7 +271,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Ecosystem_Services_Helpers', false ) ) {
 			}
 
 			if ( 'cravatar_media' === $item['id'] && ! $item['enabled'] ) {
-				$html .= '<div class="wenpai-ecosvc-meta__row"><dt>无损降级预览</dt><dd class="wenpai-ecosvc-preview">'
+				$html .= '<div class="wenpai-ecosvc-meta__row"><dt>降级预览</dt><dd class="wenpai-ecosvc-preview">'
 					. self::cravatar_fallback_img_html( array( 'size' => 32 ) )
 					. '<span>当前已使用随包本地默认头像，零外部图片请求</span></dd></div>';
 			}
@@ -287,7 +287,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Ecosystem_Services_Helpers', false ) ) {
 			if ( ! empty( $item['can_custom_endpoint'] ) ) {
 				$ep_id = $prefix . '-ep-' . $item['id'];
 				$html .= '<div class="wenpai-ecosvc-meta__row"><dt><label for="' . esc_attr( $ep_id ) . '">自定义端点</label></dt><dd class="wenpai-ecosvc-endpoint">';
-				$html .= '<input type="url" id="' . esc_attr( $ep_id ) . '" name="wenpai_ecosvc_endpoint[' . esc_attr( $item['id'] ) . ']" value="' . esc_attr( $item['custom_endpoint'] ) . '" placeholder="https://mirror.example.net" data-wenpai-ecosvc-endpoint-input="' . esc_attr( $item['id'] ) . '"' . disabled( ! $can_manage, true, false ) . ' />';
+				$html .= '<input type="url" id="' . esc_attr( $ep_id ) . '" name="wenpai_ecosvc_endpoint[' . esc_attr( $item['id'] ) . ']" value="' . esc_attr( $item['custom_endpoint'] ) . '" placeholder="https://mirror.your-site.tld" data-wenpai-ecosvc-endpoint-input="' . esc_attr( $item['id'] ) . '"' . disabled( ! $can_manage, true, false ) . ' />';
 				if ( '' !== $ep_act && $can_manage ) {
 					$html .= '<button type="button" class="btn btn-secondary btn-sm" data-wenpai-ecosvc-save-endpoint="' . esc_attr( $item['id'] ) . '" data-action="' . esc_attr( $ep_act ) . '" data-nonce="' . esc_attr( $nonce ) . '" data-wenpai-human-write="1">保存端点</button>';
 				}

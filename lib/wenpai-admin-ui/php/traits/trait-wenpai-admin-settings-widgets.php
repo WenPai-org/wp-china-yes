@@ -448,7 +448,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Widgets', false ) ) {
 			}
 			$out = '<span class="wenpai-switch">';
 			if ( '' !== $a['name'] ) {
-				$out .= '<input type="hidden" name="' . esc_attr( $a['name'] ) . '" value="' . esc_attr( (string) $a['off_value'] ) . '">';
+				$out .= '<input type="hidden" name="' . esc_attr( $a['name'] ) . '" value="' . esc_attr( (string) $a['off_value'] ) . '"' . disabled( (bool) $a['disabled'], true, false ) . '>';
 			}
 			$out .= '<input type="checkbox" role="switch" class="wenpai-switch__input"' . $attr . checked( (bool) $a['checked'], true, false ) . disabled( (bool) $a['disabled'], true, false ) . '>';
 			$out .= '<span class="wenpai-switch__track" aria-hidden="true"></span>';

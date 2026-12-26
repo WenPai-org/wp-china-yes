@@ -182,7 +182,7 @@ final class DiagnoseView {
 			$audit_head_actions .= \Wenpai_Admin_UI::button_html(
 				array(
 					'label'    => $fix_count > 0
-						? sprintf( /* translators: %d: fixable count */ __( '一键修复（%d 项）', 'wp-china-yes' ), $fix_count )
+						? sprintf( /* translators: %d: fixable count */ __( '自动修复（%d 项）', 'wp-china-yes' ), $fix_count )
 						: __( '已全部优化', 'wp-china-yes' ),
 					'type'     => 'button',
 					'variant'  => $fix_count > 0 ? 'primary' : 'secondary',
@@ -196,7 +196,7 @@ final class DiagnoseView {
 
 		\Wenpai_Admin_UI::card_open(
 			array(
-				'title'             => __( '国内化体检与一键修复', 'wp-china-yes' ),
+				'title'             => __( '国内化体检与自动修复', 'wp-china-yes' ),
 				'tile'              => false,
 				'head_control_html' => $audit_head_actions,
 				'attrs'             => array(
@@ -284,13 +284,11 @@ final class DiagnoseView {
 					)
 				);
 			}
-			$is_item_ok = 'ok' === $item['status'];
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => $item['icon'],
 					'title'        => $item['label'],
-					'desc'         => $is_item_ok ? '' : $item['detail'],
-					'tip'          => $is_item_ok ? $item['detail'] : '',
+					'tip'          => $item['detail'],
 					'pill'         => array(
 						'text'  => $item['pill'],
 						'state' => $item['status'],
@@ -363,7 +361,7 @@ final class DiagnoseView {
 					? ''
 					: \Wenpai_Admin_UI::button_html(
 						array(
-							'label'   => __( '一键开启去广告', 'wp-china-yes' ),
+							'label'   => __( '开启去广告', 'wp-china-yes' ),
 							'type'    => 'button',
 							'variant' => 'secondary',
 							'size'    => 'sm',
@@ -407,7 +405,7 @@ final class DiagnoseView {
 		\Wenpai_Admin_UI::card_foot(
 			array(
 				'meta'    => $fix_count > 0
-					? sprintf( /* translators: %d: count of auto-fixable items */ __( '发现 %d 项可自动优化的国内化配置，一键修复不影响第三方插件。', 'wp-china-yes' ), $fix_count )
+					? sprintf( /* translators: %d: count of auto-fixable items */ __( '发现 %d 项可自动优化的国内化配置，自动修复不影响第三方插件。', 'wp-china-yes' ), $fix_count )
 					: __( '国内化核心配置已就绪，修复动作始终可逆。', 'wp-china-yes' ),
 				'attrs'   => array( 'data-wpcy-audit-summary' => '1' ),
 				'actions' => array(
@@ -526,7 +524,7 @@ final class DiagnoseView {
 				'title'        => __( 'AI 爬虫与 llms.txt 可见度', 'wp-china-yes' ),
 				'tip'          => $hide_brand
 					? __( '核查站点根目录 llms.txt 配置状态，用于向主流 AI 检索爬虫声明可抓取内容结构。', 'wp-china-yes' )
-					: __( '核查站点根目录 llms.txt 或文派心思（WPMind）配置状态，并可检测主流 AI 爬虫抓取可见度。', 'wp-china-yes' ),
+					: __( '核查站点根目录 llms.txt 或文派心思配置状态，并可检测主流 AI 爬虫抓取可见度。', 'wp-china-yes' ),
 				'pill'         => array(
 					'text'  => $ai_ready ? __( '已就绪', 'wp-china-yes' ) : __( '未配置', 'wp-china-yes' ),
 					'state' => $ai_ready ? 'ok' : 'mute',
@@ -778,7 +776,7 @@ final class DiagnoseView {
 					: __( '清除 WordPress 更新检查缓存、文派目录缓存并重新探测核心加速节点。', 'wp-china-yes' ),
 				'control_html' => \Wenpai_Admin_UI::button_html(
 					array(
-						'label'    => __( '立即刷新', 'wp-china-yes' ),
+						'label'    => __( '刷新状态', 'wp-china-yes' ),
 						'type'     => 'button',
 						'variant'  => 'secondary',
 						'size'     => 'sm',
@@ -811,7 +809,7 @@ final class DiagnoseView {
 			array(
 				'icon'         => 'shield-check',
 				'title'        => __( '重置镜像回退锁定', 'wp-china-yes' ),
-				'tip'          => __( '立即解除因网络临时波动触发的镜像回退锁定，并重新检测镜像连通性。', 'wp-china-yes' ),
+				'tip'          => __( '解除因网络临时波动触发的镜像回退锁定，并重新检测镜像连通性。', 'wp-china-yes' ),
 				'control_html' => \Wenpai_Admin_UI::button_html(
 					array(
 						'label'    => __( '重置并重测', 'wp-china-yes' ),

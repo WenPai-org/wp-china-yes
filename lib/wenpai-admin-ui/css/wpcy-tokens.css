@@ -48,6 +48,11 @@
   --wpcy-mute-soft: #f0f0f1;
   --wpcy-surface-soft: #f6f7f9;
   --wpcy-ad-soft: #f6f8ff;
+  --wpcy-switch-on: var(--wenpai-accent);
+  --wpcy-switch-on-hover: var(--wenpai-accent-hover);
+  --wpcy-info-bg: var(--wenpai-accent-soft);
+  --wpcy-info-ink: var(--wenpai-accent-hover);
+  --wpcy-info-line: var(--wenpai-accent-line);
 
   /* focus */
   --wpcy-focus-color: var(--wpcy-accent);

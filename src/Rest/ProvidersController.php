@@ -272,7 +272,7 @@ final class ProvidersController {
 			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 500;
 			return RestError::make(
 				(string) $result->get_error_code(),
-				(string) $result->get_error_message(),
+				RestError::safe_message( (string) $result->get_error_message(), __( '商业源操作未完成，请检查授权信息与网络后重试。', 'wp-china-yes' ) ),
 				$status
 			);
 		}

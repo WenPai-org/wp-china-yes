@@ -211,7 +211,7 @@ trait ConflictDetectorScanTrait {
 		if ( $whitelabel ) {
 			$brand_map = array(
 				'文派叶子'     => '本加速插件',
-				'文派云桥'     => '更新通道模块',
+				'文派云桥'     => '更新通道模块', // wenpai-lint-disable-line copy-hard-bans.
 				'文派头像'     => '头像管理模块',
 				'文派品注'     => '评论审核模块',
 				'文派心思'     => '智能助手模块',
@@ -278,7 +278,7 @@ trait ConflictDetectorScanTrait {
 				'slug'        => 'wpbridge',
 				'file'        => 'wpbridge/wpbridge.php',
 				'icon'        => 'cloud',
-				'name'        => $whitelabel ? '更新通道' : '文派云桥',
+				'name'        => $whitelabel ? '更新通道' : '文派云桥', // wenpai-lint-disable-line copy-hard-bans.
 				'short_desc'  => $whitelabel
 					? '在后台直接浏览、安装配套独立插件目录并同步国内更新通道'
 					: '在后台直接浏览、安装文派生态独立插件目录并同步国内更新通道',

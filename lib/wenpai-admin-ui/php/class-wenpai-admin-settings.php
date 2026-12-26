@@ -261,6 +261,27 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 		private $control_exempt = false;
 
 		/**
+		 * Field ids locked read-only (e.g. multisite network locks, KIT-01).
+		 *
+		 * @var array<string, bool>
+		 */
+		private $locked_keys = array();
+
+		/**
+		 * Field provenance map: field id => source string or config array (KIT-01).
+		 *
+		 * @var array<string, mixed>
+		 */
+		private $provenance = array();
+
+		/**
+		 * Optional explicit white-label flag forwarded to inline unlock gates (KIT-04).
+		 *
+		 * @var bool|null
+		 */
+		private $whitelabel = null;
+
+		/**
 		 * Create and register a settings instance for one option.
 		 *
 		 * @param string $option Option name.
@@ -348,7 +369,18 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 			$this->group          = isset( $args['group'] ) ? $args['group'] : $option . '_group';
 			$this->plugin_slug    = isset( $args['plugin_slug'] ) && is_scalar( $args['plugin_slug'] ) ? sanitize_key( (string) $args['plugin_slug'] ) : '';
 			$this->control_exempt = ! empty( $args['control_exempt'] );
-			$raw_scope            = isset( $args['scope'] ) && is_scalar( $args['scope'] ) ? (string) $args['scope'] : 'site';
+			if ( isset( $args['locked_keys'] ) && is_array( $args['locked_keys'] ) ) {
+				foreach ( $args['locked_keys'] as $lk ) {
+					if ( is_scalar( $lk ) && '' !== trim( (string) $lk ) ) {
+						$this->locked_keys[ (string) $lk ] = true;
+					}
+				}
+			}
+			$this->provenance = isset( $args['provenance'] ) && is_array( $args['provenance'] ) ? $args['provenance'] : array();
+			if ( array_key_exists( 'whitelabel', $args ) && null !== $args['whitelabel'] ) {
+				$this->whitelabel = (bool) $args['whitelabel'];
+			}
+			$raw_scope = isset( $args['scope'] ) && is_scalar( $args['scope'] ) ? (string) $args['scope'] : 'site';
 			if ( '' === $raw_scope || 'site' === $raw_scope ) {
 				$this->scope = 'site';
 			} elseif ( 'network' === $raw_scope ) {
@@ -414,6 +446,9 @@ if ( ! class_exists( 'Wenpai_Admin_Settings' ) ) {
 						'suffix'               => '',
 						'mode'                 => '',
 						'group'                => '',
+						'disabled'             => false,
+						'locked'               => false,
+						'provenance'           => null,
 						'requires_plugin'      => '',
 						'requires_plugin_args' => array(),
 					)

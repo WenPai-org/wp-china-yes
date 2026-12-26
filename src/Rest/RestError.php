@@ -144,6 +144,36 @@ final class RestError {
 	}
 
 	/**
+	 * Sanitize an upstream WP_Error message before returning it in a REST response.
+	 *
+	 * Preserves already-localized Chinese validation messages while masking raw
+	 * cURL/HTTP/PHP exception internals into a clean fallback.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param string $raw      Raw error message.
+	 * @param string $fallback Localized safe fallback message.
+	 * @return string
+	 */
+	public static function safe_message( string $raw, string $fallback = '' ): string {
+		$msg = trim( $raw );
+		if ( '' === $fallback ) {
+			$fallback = __( '操作未完成，请稍后重试。', 'wp-china-yes' );
+		}
+		if ( '' === $msg ) {
+			return $fallback;
+		}
+		if ( 1 === preg_match( '/\b(?:cURL error|SSL|SQLSTATE|Stack trace|Fatal error|Warning:|Notice:|Exception|wp_remote_|http_request_failed)\b/i', $msg ) ) {
+			return $fallback;
+		}
+		// If message has no CJK characters and looks like a raw English exception/transport error, mask it.
+		if ( 1 !== preg_match( '/[\x{4e00}-\x{9fff}]/u', $msg ) ) {
+			return $fallback;
+		}
+		return $msg;
+	}
+
+	/**
 	 * UTC ISO 8601 timestamp.
 	 *
 	 * @since 4.0.0

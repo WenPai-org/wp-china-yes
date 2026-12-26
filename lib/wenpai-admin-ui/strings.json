@@ -10,6 +10,7 @@
     "media_empty": "未选择",
     "secret_hide": "隐藏",
     "saved": "设置已保存。",
+    "save_settings": "保存设置",
     "saving": "正在保存…",
     "partial_saved": "其余设置已保存。",
     "invalid": "暂时无法保存 %d 项设置，请按字段下的提示修改。",

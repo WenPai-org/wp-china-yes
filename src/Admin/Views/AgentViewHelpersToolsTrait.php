@@ -118,9 +118,9 @@ trait AgentViewHelpersToolsTrait {
 				array(
 					'icon'  => 'refresh',
 					'title' => __( '变更前配置快照（最多保留 5 次）', 'wp-china-yes' ),
-					'tip'   => __( '每次通过 Agent 变更配置前都会自动留存一份完整快照，便于一键回滚。', 'wp-china-yes' ),
+					'tip'   => __( '每次通过智能体变更配置前都会自动留存一份完整快照，便于随时回滚。', 'wp-china-yes' ),
 					'pill'  => array(
-						'text'  => __( '暂无快照', 'wp-china-yes' ),
+						'text'  => __( '尚无快照', 'wp-china-yes' ),
 						'state' => 'mute',
 					),
 				)
@@ -198,7 +198,7 @@ trait AgentViewHelpersToolsTrait {
 		} elseif ( $pstate['installed'] || $installable ) {
 			$ctl  = \Wenpai_Admin_UI::button_html(
 				array(
-					'label'   => $pstate['installed'] ? __( '一键启用', 'wp-china-yes' ) : __( '一键安装', 'wp-china-yes' ),
+					'label'   => $pstate['installed'] ? __( '启用插件', 'wp-china-yes' ) : __( '安装插件', 'wp-china-yes' ),
 					'type'    => 'button',
 					'variant' => 'secondary',
 					'size'    => 'sm',

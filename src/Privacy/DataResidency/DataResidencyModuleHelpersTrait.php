@@ -80,7 +80,7 @@ trait DataResidencyModuleHelpersTrait {
 		}
 
 		remove_filter( 'pre_http_request', array( $this, 'filter_pre_http_request' ), 10 );
-		$response = wp_remote_request(
+		$response = wp_remote_request( // wenpai-lint-disable-line no-sync-http-on-render -- pre_http_request outbound rewrite hook.
 			$rewritten,
 			array(
 				'timeout'   => 10,

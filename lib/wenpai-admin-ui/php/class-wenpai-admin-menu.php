@@ -422,6 +422,61 @@ if ( ! class_exists( 'Wenpai_Admin_Menu', false ) ) {
 		}
 
 		/**
+		 * Register a child submenu page under a Network Admin top-level hub with WP 7.2 route compatibility (KIT-07).
+		 *
+		 * Automatically attaches canonical/legacy redirect hooks (including `wp_admin_page_not_found`).
+		 *
+		 * @since 0.19.0
+		 *
+		 * @param array $args {
+		 *     Network hub child arguments.
+		 *
+		 *     @type string   $parent_slug  Parent network top-level menu slug (e.g. 'wpmultisite-core').
+		 *     @type string   $slug         Child page slug.
+		 *     @type string   $label        Menu label.
+		 *     @type string   $title        Page title. Defaults to $label.
+		 *     @type string   $capability   Required capability. Default 'manage_network_options'.
+		 *     @type callable $render       Render callback.
+		 *     @type string[] $legacy_slugs Optional legacy page slugs to redirect to $slug.
+		 * }
+		 * @return string|false Hook suffix.
+		 */
+		public static function register_network_hub_child( array $args ) {
+			$parent = isset( $args['parent_slug'] ) && is_scalar( $args['parent_slug'] ) ? sanitize_key( (string) $args['parent_slug'] ) : '';
+			$slug   = isset( $args['slug'] ) && is_scalar( $args['slug'] ) ? sanitize_key( (string) $args['slug'] ) : '';
+			if ( '' === $parent || '' === $slug ) {
+				return false;
+			}
+			$label = isset( $args['label'] ) && is_scalar( $args['label'] ) ? (string) $args['label'] : $slug;
+			$title = isset( $args['title'] ) && is_scalar( $args['title'] ) ? (string) $args['title'] : $label;
+			$cap   = isset( $args['capability'] ) && is_scalar( $args['capability'] ) && '' !== trim( (string) $args['capability'] )
+				? (string) $args['capability']
+				: 'manage_network_options';
+			$cb    = isset( $args['render'] ) ? $args['render'] : '__return_null';
+
+			self::$pages[ $slug ]             = true;
+			self::$network_pages[ $slug ]     = true;
+			self::$network_top_pages[ $slug ] = $cap;
+			self::$top_pages[ $slug ]         = $cap;
+			if ( ! empty( $args['legacy_slugs'] ) && is_array( $args['legacy_slugs'] ) ) {
+				foreach ( $args['legacy_slugs'] as $old ) {
+					$old_key = is_scalar( $old ) ? sanitize_key( (string) $old ) : '';
+					if ( '' !== $old_key && $old_key !== $slug ) {
+						self::$legacy_aliases[ $old_key ] = $slug;
+					}
+				}
+			}
+			self::ensure_redirect_hooks();
+			$hook = function_exists( 'add_submenu_page' )
+				? add_submenu_page( $parent, $title, $label, $cap, $slug, $cb )
+				: false;
+			if ( is_string( $hook ) && '' !== $hook ) {
+				self::$hooks[ $hook ] = true;
+			}
+			return $hook;
+		}
+
+		/**
 		 * Reset static state between unit tests.
 		 *
 		 * @internal

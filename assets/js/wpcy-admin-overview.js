@@ -246,7 +246,7 @@
 					const quotaTab = document.querySelector('[data-wenpai-tabs="wpcy-side"] [data-wenpai-tab="quota"]');
 					if (quotaTab) {
 						const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
-						quotaTab.setAttribute('data-wenpai-foot-meta', isWl ? '已关联云端账号 · 额度自动同步' : '已关联文派云通行证 · 额度自动同步');
+						quotaTab.setAttribute('data-wenpai-foot-meta', isWl ? '已关联云端账号 · 额度自动同步' : '已关联文派通行证 · 额度自动同步');
 					}
 					if (ssrSugNodes.length !== prevLen) {
 						renderEventsAndNews();

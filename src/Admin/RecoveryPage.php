@@ -133,6 +133,7 @@ final class RecoveryPage {
 			return;
 		}
 
+		// wenpai-lint-disable-next-line inline-style -- zero-kit standalone emergency recovery fallback CSS.
 		echo '<style id="wpcy-recovery-css">
 .wpcy-rec{max-width:560px;margin:44px auto 64px;font-family:-apple-system,"Noto Sans","Helvetica Neue",Helvetica,Arial,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;color:#1e1e1e;font-size:14px;line-height:22px;-webkit-font-smoothing:antialiased}
 .wpcy-rec .card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:24px 28px}

@@ -40,7 +40,7 @@ trait OverviewWidgetsToolsTrait {
 			array(
 				'label' => __( '国内化体检', 'wp-china-yes' ),
 				'icon'  => 'check',
-				'title' => __( '查看国内化体检评分并一键修复优化项', 'wp-china-yes' ),
+				'title' => __( '查看国内化体检评分并自动修复优化项', 'wp-china-yes' ),
 				'href'  => $diag_url( 'audit' ) . '#wpcy-audit',
 			),
 			array(
@@ -117,7 +117,7 @@ trait OverviewWidgetsToolsTrait {
 				array(
 					'label'  => __( '中文沙箱', 'wp-china-yes' ),
 					'icon'   => 'layout',
-					'title'  => __( '浏览器内一键体验 WordPress 中文在线沙箱', 'wp-china-yes' ),
+					'title'  => __( '浏览器内在线体验 WordPress 中文沙箱', 'wp-china-yes' ),
 					'href'   => 'https://play.wenpai.net/?utm_source=wpcy_plugin&utm_medium=overview',
 					'target' => '_blank',
 				),
@@ -199,7 +199,7 @@ trait OverviewWidgetsToolsTrait {
 			),
 			array(
 				'svc'   => 'wporg',
-				'label' => $wl_on ? __( '更新通道', 'wp-china-yes' ) : __( '文派云桥', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '更新通道', 'wp-china-yes' ) : __( '文派云桥', 'wp-china-yes' ), // wenpai-lint-disable-line copy-hard-bans.
 				'icon'  => 'cloud',
 			),
 			array(
@@ -258,7 +258,7 @@ trait OverviewWidgetsToolsTrait {
 						'icon'      => $def['icon'],
 						'icon_html' => $brand_svg,
 						'state'     => 'warn',
-						'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已安装未启用，点击一键启用', 'wp-china-yes' ), $spec['plugin_name'] ),
+						'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 已安装未启用，点击启用', 'wp-china-yes' ), $spec['plugin_name'] ),
 						'attrs'     => array(
 							'data-wpcy-suite-slug'         => $spec['plugin_slug'],
 							'data-wpcy-suite-state'        => 'installed',
@@ -292,7 +292,7 @@ trait OverviewWidgetsToolsTrait {
 					'label'     => $def['label'],
 					'icon'      => $def['icon'],
 					'icon_html' => $brand_svg,
-					'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 未安装，点击一键安装并启用', 'wp-china-yes' ), $spec['plugin_name'] ),
+					'title'     => sprintf( /* translators: %s: companion plugin full name */ __( '%s · 未安装，点击安装并启用', 'wp-china-yes' ), $spec['plugin_name'] ),
 					'attrs'     => array(
 						'data-wpcy-suite-slug'           => $spec['plugin_slug'],
 						'data-wpcy-suite-state'          => 'missing',
@@ -300,7 +300,7 @@ trait OverviewWidgetsToolsTrait {
 						'data-wpcy-provision-name'       => $spec['plugin_name'],
 						'data-wenpai-confirm-title'      => sprintf( /* translators: %s: companion plugin full name */ __( '安装%s', 'wp-china-yes' ), $spec['plugin_name'] ),
 						'data-wenpai-confirm'            => $spec['plugin_pitch'],
-						'data-wenpai-confirm-ok'         => __( '一键安装并启用', 'wp-china-yes' ),
+						'data-wenpai-confirm-ok'         => __( '安装并启用', 'wp-china-yes' ),
 						'data-wenpai-confirm-cancel'     => __( '取消', 'wp-china-yes' ),
 						'data-wenpai-confirm-primary'    => '1',
 						'data-wenpai-confirm-more-label' => __( '组件主页', 'wp-china-yes' ),

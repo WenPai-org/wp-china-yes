@@ -1,43 +1,30 @@
-/* wenpai-admin-ui standalone out-of-shell embed styles (< 3KB, scoped tokens). */
-.wenpai-embed, .wenpai-embed-pill, .wenpai-embed-btn, .wenpai-embed-meta, .wenpai-embed-notice, .wenpai-native {
-  --we-accent: #3858e9;
-  --we-ink: #1e1e1e;
-  --we-mute: #646970;
-  --we-line: #d4d7dc;
-  --we-ok: #007017;
-  --we-warn: #7a5a06;
-  --we-bad: #b32d2e;
-  --we-r: 6px;
-  --we-bg: #f6f7f9;
-  --we-card: #ffffff;
-  --we-accent-bg: #eef1fd;
-  --we-ok-bg: #edfaef;
-  --we-warn-bg: #fbf3dc;
-  --we-bad-bg: #fbe9ea;
-}
-.wenpai-embed, .wenpai-native { color: var(--we-ink); font-weight: 400; box-sizing: border-box; }
-.wenpai-embed-pill, .wenpai-embed-pill--mute, :where(.wenpai-embed, .wenpai-native) .pill {
-  display: inline-flex; align-items: center; gap: 0.35em; padding: 0.15em 0.65em; border-radius: 12px;
-  font-size: 12px; line-height: 1.5; font-weight: 400; white-space: nowrap; background: var(--we-bg); color: var(--we-mute);
-}
-.wenpai-embed-pill--ok, :where(.wenpai-embed, .wenpai-native) .pill.ok { background: var(--we-ok-bg); color: var(--we-ok); }
-.wenpai-embed-pill--warn, :where(.wenpai-embed, .wenpai-native) .pill.warn { background: var(--we-warn-bg); color: var(--we-warn); }
-.wenpai-embed-pill--bad, :where(.wenpai-embed, .wenpai-native) .pill.bad { background: var(--we-bad-bg); color: var(--we-bad); }
-.wenpai-embed-pill--accent, :where(.wenpai-embed, .wenpai-native) .pill.accent { background: var(--we-accent-bg); color: var(--we-accent); }
-.wenpai-embed-btn, .wenpai-embed-btn--secondary, :where(.wenpai-embed, .wenpai-native) .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.35em; min-height: 30px; padding: 0.25em 0.8em;
-  border: 1px solid var(--we-line); border-radius: var(--we-r); background: var(--we-card); color: var(--we-ink);
-  font-size: 13px; line-height: 1.4; font-weight: 400; text-decoration: none; cursor: pointer;
-}
-.wenpai-embed-btn--primary, :where(.wenpai-embed, .wenpai-native) .btn.btn-primary { background: var(--we-accent); border-color: var(--we-accent); color: var(--we-card); }
-.wenpai-embed-btn--ghost, :where(.wenpai-embed, .wenpai-native) .btn.btn-ghost { background: transparent; border-color: transparent; color: var(--we-accent); }
-.wenpai-embed-meta, :where(.wenpai-embed, .wenpai-native) .meta { font-size: 12px; line-height: 1.5; font-weight: 400; color: var(--we-mute); }
-.wenpai-embed-notice {
-  display: flex; align-items: center; gap: 0.5em; padding: 0.5em 0.75em; border: 1px solid var(--we-line);
-  border-radius: var(--we-r); background: var(--we-bg); color: var(--we-ink); font-size: 13px; line-height: 1.5; font-weight: 400;
-}
-.wenpai-embed-notice--ok { background: var(--we-ok-bg); color: var(--we-ok); }
-.wenpai-embed-notice--warn { background: var(--we-warn-bg); color: var(--we-warn); }
-.wenpai-embed-notice--bad { background: var(--we-bad-bg); color: var(--we-bad); }
-.wenpai-native-col, .wenpai-native-metabox { display: flex; flex-direction: column; gap: 0.45em; }
-.wenpai-native-metabox .actions { display: flex; flex-wrap: wrap; gap: 0.5em; }
+/* wenpai-admin-ui embed (<4.5KB, scoped). */
+.wenpai-embed,.wenpai-embed-pill,.wenpai-embed-btn,.wenpai-embed-meta,.wenpai-embed-notice,.wenpai-native,:where(.wenpai-app){--we-a:#3858e9;--we-i:#1e1e1e;--we-i2:#50575e;--we-m:#646970;--we-l:#d4d7dc;--we-ls:#f0f0f1;--we-ok:#007017;--we-w:#7a5a06;--we-b:#b32d2e;--we-r:6px;--we-bg:#f6f7f9;--we-c:#fff;--we-ab:#eef1fd;--we-okb:#edfaef;--we-wb:#fbf3dc;--we-bb:#fbe9ea;}
+.wenpai-embed,.wenpai-native,:where(.wenpai-app){color:var(--we-i);font-weight:400;box-sizing:border-box;}
+.wenpai-embed-pill,.wenpai-embed-pill--mute,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .pill{display:inline-flex;align-items:center;gap:.35em;padding:.15em .65em;border-radius:12px;font-size:12px;line-height:1.5;font-weight:400;white-space:nowrap;background:var(--we-bg);color:var(--we-m);}
+.wenpai-app .wenpai-micro-tag,.wenpai-app .wenpai-tag{display:inline-block;min-width:38px;padding:1px 7px;border-radius:4px;text-align:center;font-size:12px;line-height:1.5;white-space:nowrap;background:var(--we-bg);color:var(--we-i2);}
+.wenpai-embed-notice{display:flex;align-items:center;gap:.5em;padding:.5em .75em;border:1px solid var(--we-l);border-radius:var(--we-r);background:var(--we-bg);color:var(--we-i);font-size:13px;line-height:1.5;font-weight:400;}
+.wenpai-embed-pill--ok,.wenpai-embed-notice--ok,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .pill.ok,.wenpai-app .wenpai-micro-tag.is-ok{background:var(--we-okb);color:var(--we-ok);}
+.wenpai-embed-pill--warn,.wenpai-embed-notice--warn,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .pill.warn,.wenpai-app .wenpai-micro-tag.is-warn,.wenpai-app .wenpai-tag--warn{background:var(--we-wb);color:var(--we-w);}
+.wenpai-embed-pill--bad,.wenpai-embed-notice--bad,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .pill.bad,.wenpai-app .wenpai-micro-tag.is-bad{background:var(--we-bb);color:var(--we-b);}
+.wenpai-embed-pill--accent,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .pill.accent,.wenpai-app .wenpai-micro-tag.is-accent,.wenpai-app .wenpai-tag--accent{background:var(--we-ab);color:var(--we-a);}
+.wenpai-embed-btn,.wenpai-embed-btn--secondary,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .btn{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:30px;padding:.25em .8em;border:1px solid var(--we-l);border-radius:var(--we-r);background:var(--we-c);color:var(--we-i);font-size:13px;line-height:1.4;font-weight:400;text-decoration:none;cursor:pointer;white-space:nowrap;}
+.wenpai-embed-btn--primary,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .btn.btn-primary{background:var(--we-a);border-color:var(--we-a);color:var(--we-c);}
+.wenpai-embed-btn--ghost,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .btn.btn-ghost{background:transparent;border-color:transparent;color:var(--we-a);}
+:where(.wenpai-embed,.wenpai-native,.wenpai-app) .btn.btn-ghost:hover{background:var(--we-bg);}
+:where(.wenpai-embed,.wenpai-native,.wenpai-app) .btn.btn-sm{min-height:26px;padding:.15em .6em;font-size:12px;}
+.wenpai-embed-meta,:where(.wenpai-embed,.wenpai-native,.wenpai-app) .meta{font-size:12px;line-height:1.5;color:var(--we-m);}
+.wenpai-native-col,.wenpai-native-metabox{display:flex;flex-direction:column;gap:.45em;}
+.wenpai-native-metabox .actions{display:flex;flex-wrap:wrap;gap:.5em;}
+.wenpai-app .wenpai-tag-feed-scroll{max-block-size:230px;overflow-y:auto;}
+.wenpai-app .wenpai-tag-feed{list-style:none;margin:0;padding:0;}
+.wenpai-app .wenpai-tag-feed li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;margin:0;border-bottom:1px solid var(--we-ls);box-sizing:border-box;}
+.wenpai-app .wenpai-tag-feed li:last-child{border-bottom:0;}
+.wenpai-app .wenpai-tag-feed__text{font-size:13px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.wenpai-app .wenpai-tag-feed__text a{color:var(--we-i);text-decoration:none;}
+.wenpai-app .wenpai-tag-feed__text a:hover{color:var(--we-a);}
+.wenpai-app .wenpai-tag-feed__text small{color:var(--we-m);font-size:12px;margin-inline-start:6px;}
+.wenpai-app .wenpai-tag-feed__side{display:inline-flex;align-items:center;gap:6px;color:var(--we-m);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.wenpai-app .card-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--we-ls);}
+.wenpai-app .card-foot.start{justify-content:space-between;}
+.wenpai-app .card-foot>span:not(.meta){display:inline-flex;align-items:center;gap:4px;}

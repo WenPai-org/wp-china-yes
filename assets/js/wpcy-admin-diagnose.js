@@ -303,7 +303,7 @@
 				}
 				if (fixBtn) {
 					fixBtn.disabled = fixCount === 0;
-					fixBtn.textContent = fixCount > 0 ? ('一键修复（' + fixCount + ' 项）') : '已全部优化';
+					fixBtn.textContent = fixCount > 0 ? ('自动修复（' + fixCount + ' 项）') : '已全部优化';
 					fixBtn.classList.toggle('btn-primary', fixCount > 0);
 					fixBtn.classList.toggle('btn-secondary', fixCount === 0);
 				}
@@ -324,7 +324,7 @@
 					const metaEl = summaryFoot.querySelector('.meta') || summaryFoot.firstElementChild;
 					if (metaEl) {
 						metaEl.textContent = fixCount > 0
-							? ('发现 ' + fixCount + ' 项可自动优化的国内化配置，一键修复不影响第三方插件。')
+							? ('发现 ' + fixCount + ' 项可自动优化的国内化配置，自动修复不影响第三方插件。')
 							: '国内化核心配置已就绪，修复动作始终可逆。';
 					}
 				}
@@ -344,13 +344,13 @@
 							const cnt = res && typeof res.fixed_count === 'number' ? res.fixed_count : 0;
 							showToast(
 								cnt > 0
-									? ('已一键修复 ' + cnt + ' 项配置，国内化体检评分 ' + before + ' → ' + after + ' 分')
+									? ('已自动修复 ' + cnt + ' 项配置，国内化体检评分 ' + before + ' → ' + after + ' 分')
 									: '当前配置已就绪，无需额外修复',
 								'ok'
 							);
 						})
 						.catch(function (err) {
-							showToast((err && err.message) || '一键修复未完成，请稍后重试', 'bad');
+							showToast((err && err.message) || '自动修复未完成，请稍后重试', 'bad');
 							fixBtn.disabled = false;
 						})
 						.finally(function () {

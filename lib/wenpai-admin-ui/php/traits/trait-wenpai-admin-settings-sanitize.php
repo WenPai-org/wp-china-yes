@@ -99,6 +99,11 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Sanitize', false ) ) {
 					$out[ $id ] = $prev;
 					continue;
 				}
+				if ( $this->field_is_disabled( $id, $f ) ) {
+					// Disabled or network-locked field (v0.19.0 KIT-01): preserve stored value on POST.
+					$out[ $id ] = $prev;
+					continue;
+				}
 				if ( ! empty( $f['requires_plugin'] ) && $this->field_requires_plugin_locked( $f ) ) {
 					// Server-side S2 gate guard (v0.18.0): preserve stored value and reject posted mutations.
 					$out[ $id ] = $prev;

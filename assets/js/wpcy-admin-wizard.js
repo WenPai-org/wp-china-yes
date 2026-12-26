@@ -139,9 +139,9 @@
 							const isWl = typeof kit.isWhiteLabel === 'function' && kit.isWhiteLabel();
 							stashFlashToast('ok', '场景配置已生效，已启用 ' + okCount + (isWl ? ' 款配套组件' : ' 款文派组件'));
 						} else if (okCount > 0 && manualCount > 0) {
-							stashFlashToast('warn', '已启用 ' + okCount + ' 款组件；另有 ' + manualCount + ' 款请前往服务目录查看');
+							stashFlashToast('warn', '已启用 ' + okCount + ' 款组件；另有 ' + manualCount + ' 款可在服务目录查看');
 						} else if (manualCount > 0) {
-							stashFlashToast('warn', '场景配置已保存，所选组件暂需前往服务目录手动安装');
+							stashFlashToast('warn', '场景配置已保存，所选组件可在服务目录手动安装');
 						}
 					} else if (provRes && provRes.error) {
 						stashFlashToast('warn', '场景配置已保存，组件自动安装未完成：' + provRes.error);
@@ -208,7 +208,7 @@
 						btn.disabled = false;
 						btn.classList.remove('is-busy');
 						btn.removeAttribute('aria-busy');
-						toast('warn', '未能在线拉取安装包，请前往组件官网下载后上传安装。');
+						toast('warn', '未能在线拉取安装包，请从组件官网下载后上传安装。');
 					})
 					.catch(function (err) {
 						btn.disabled = false;

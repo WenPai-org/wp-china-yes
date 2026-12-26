@@ -76,7 +76,7 @@ final class OutboundView {
 		echo '<option value="exact">' . esc_html__( '精确匹配', 'wp-china-yes' ) . '</option>';
 		echo '<option value="suffix">' . esc_html__( '含子域名', 'wp-china-yes' ) . '</option>';
 		echo '</select>';
-		echo '<input type="text" data-wpcy-bl-note="1" placeholder="' . esc_attr__( '备注说明（可选）', 'wp-china-yes' ) . '"' . $dis_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute string.
+		echo '<input type="text" data-wpcy-bl-note="1" aria-label="' . esc_attr__( '备注说明', 'wp-china-yes' ) . '" placeholder="' . esc_attr__( '备注说明（选填）', 'wp-china-yes' ) . '"' . $dis_attr . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute string.
 		$add_btn = \Wenpai_Admin_UI::button_html(
 			array(
 				'label'    => __( '添加域名', 'wp-china-yes' ),
@@ -197,7 +197,7 @@ final class OutboundView {
 				'label'       => __( '已知后台慢源过滤', 'wp-china-yes' ),
 				'value'       => __( '待云端签名规则下发', 'wp-china-yes' ),
 				'state'       => '',
-				'state_label' => __( '暂无规则', 'wp-china-yes' ),
+				'state_label' => __( '未配置规则', 'wp-china-yes' ),
 			);
 		}
 

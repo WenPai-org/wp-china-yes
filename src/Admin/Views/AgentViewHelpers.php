@@ -110,7 +110,7 @@ final class AgentViewHelpers {
 				'title'   => __( '极简模式已启用', 'wp-china-yes' ),
 				'desc'    => $state['constant_locked']
 					? __( '当前由 wp-config.php 常量 WPCY_UI_MODE 锁定为极简模式，仅保留概览、设置与诊断页面。', 'wp-china-yes' )
-					: __( '当前仅保留概览、设置与诊断三项常用页面，随时可一键切回标准模式。', 'wp-china-yes' ),
+					: __( '当前仅保留概览、设置与诊断三项常用页面，随时可切回标准模式。', 'wp-china-yes' ),
 				'attrs'   => array( 'data-wpcy-minimal-bar' => '1' ),
 				'actions' => $actions,
 			)
@@ -176,7 +176,7 @@ final class AgentViewHelpers {
 		$mins    = max( 1, (int) $state['remaining_unlock_minutes'] );
 		$actions = array(
 			array(
-				'label'   => __( '立即恢复锁定', 'wp-china-yes' ),
+				'label'   => __( '恢复锁定', 'wp-china-yes' ),
 				'type'    => 'button',
 				'variant' => 'secondary',
 				'size'    => 'sm',
@@ -251,7 +251,7 @@ final class AgentViewHelpers {
 			self::render_agent_companion_row(
 				'wpmind',
 				'wpmind/wpmind.php',
-				__( '文派心思（WPMind）· 站内 AI 协同底座', 'wp-china-yes' ),
+				__( '文派心思 · 站内 AI 协同底座', 'wp-china-yes' ),
 				__( '负责站内对话式配置、内容与 SEO 协同执行。', 'wp-china-yes' ),
 				true,
 				'https://wpcy.com/mind'
@@ -290,7 +290,7 @@ final class AgentViewHelpers {
 					'title' => __( '高风险变更待审批队列', 'wp-china-yes' ),
 					'desc'  => __( '当前没有等待人工确认的高风险变更计划。', 'wp-china-yes' ),
 					'pill'  => array(
-						'text'  => __( '暂无待审', 'wp-china-yes' ),
+						'text'  => __( '无待审项', 'wp-china-yes' ),
 						'state' => 'mute',
 					),
 				)

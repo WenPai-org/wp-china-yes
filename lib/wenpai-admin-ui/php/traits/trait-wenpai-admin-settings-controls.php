@@ -57,6 +57,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Controls', false ) ) {
 						'off'         => $show_state ? ( isset( $f['off'] ) && '' !== (string) $f['off'] ? (string) $f['off'] : $this->strings['off'] ) : '',
 						'labelledby'  => $ctl['labelledby'],
 						'describedby' => $ctl['describedby'],
+						'disabled'    => $this->field_is_disabled( $id, $f ),
 						'invalid'     => $ctl['invalid'],
 					);
 					if ( null !== $pair ) {
@@ -71,7 +72,8 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Controls', false ) ) {
 						$html       = '<form method="post" action="' . esc_url( $action_url ) . '" class="wenpai-instant" data-wenpai-instant>';
 						$html      .= Wenpai_Admin_Action::fields_html( $instant );
 						$html      .= $switch;
-						$html      .= '<noscript><button type="submit" class="btn btn-secondary">' . esc_html( $this->strings['saved'] ) . '</button></noscript>';
+						$save_lbl   = isset( $this->strings['save_settings'] ) && '' !== (string) $this->strings['save_settings'] ? (string) $this->strings['save_settings'] : '保存设置';
+						$html      .= '<noscript><button type="submit" class="btn btn-secondary">' . esc_html( $save_lbl ) . '</button></noscript>';
 						return $html . '</form>';
 					}
 					return $switch;

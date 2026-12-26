@@ -73,7 +73,7 @@
 			const textWrap = document.createElement('span');
 			textWrap.className = 'wenpai-tag-feed__text';
 			const sp = document.createElement('span');
-			sp.textContent = '当前账号下暂无可同步的已购扩展记录。';
+			sp.textContent = '当前账号下没有可同步的已购扩展记录。';
 			textWrap.appendChild(sp);
 			const side = document.createElement('span');
 			side.className = 'wenpai-tag-feed__side';
@@ -226,7 +226,7 @@
 							? (summary + ' · 授权密钥已失效，请重新验证或检测连接。')
 							: '授权密钥验证未通过，请核对购买邮箱与授权密钥后重试。';
 					} else if (bridgeManaged) {
-						statusEl.textContent = '已由文派云桥接管该更新源；如需在本站单独保存凭据，可直接填写验证。';
+						statusEl.textContent = '已由文派云桥接管该更新源；如需在本站单独保存凭据，可直接填写验证。'; // wenpai-lint-disable-line copy-hard-bans
 					} else {
 						statusEl.textContent = '输入' + providerName + '购买邮箱与订单授权密钥，密钥加密保存于本站。';
 					}

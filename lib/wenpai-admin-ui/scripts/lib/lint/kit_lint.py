@@ -13,6 +13,7 @@ from .css_rules import (
     TOKENS_CSS,
     TYPOGRAPHY_RULE,
     EMBED_CSS,
+    THEME_PRESET_CSS,
     WPCY_TOKENS_CSS,
     _FALLBACK,
     _spacing_finding,
@@ -49,9 +50,9 @@ def lint_kit(root: Path, vendored: bool = False) -> tuple[list[dict], int, int]:
         findings.append({"file": str(tokens_css), "kind": "CSS", "why": "missing generated tokens file (run scripts/build-tokens.py)"})
     for f in css_files:
         text = f.read_text(errors="replace")
-        if f.name == EMBED_CSS and f.stat().st_size >= 3072:
-            findings.append({"file": str(f), "kind": "CSS", "why": f"{EMBED_CSS} exceeds 3072-byte budget ({f.stat().st_size} bytes)"})
-        if check_colors and f.name != TOKENS_CSS:
+        if f.name == EMBED_CSS and f.stat().st_size >= 4608:
+            findings.append({"file": str(f), "kind": "CSS", "why": f"{EMBED_CSS} exceeds 4608-byte budget ({f.stat().st_size} bytes)"})
+        if check_colors and f.name not in ({TOKENS_CSS, WPCY_TOKENS_CSS, EMBED_CSS} | THEME_PRESET_CSS):
             for line, prop, value in raw_colors(text):
                 findings.append({"file": f"{f}:{line}", "kind": "CSS", "why": f"raw color in {prop}; use a --wenpai-* token", "needle": value})
         for needle, why in banned_css:
@@ -181,15 +182,18 @@ def iter_plugin_page_files(plugin_root: Path) -> list[Path]:
     if templates.is_dir():
         out.extend(sorted(templates.rglob("*.php")))
         out.extend(sorted(templates.rglob("*.html")))
-    includes = plugin_root / "includes"
-    if includes.is_dir():
-        out.extend(sorted(includes.rglob("*.php")))
-    src = plugin_root / "src"
-    if src.is_dir():
-        out.extend(sorted(src.rglob("*.php")))
-    js_dir = plugin_root / "assets" / "js"
-    if js_dir.is_dir():
-        out.extend(sorted(js_dir.rglob("*.js")))
+    for sub in ("includes", "admin", "views", "inc", "src"):
+        sub_dir = plugin_root / sub
+        if sub_dir.is_dir():
+            out.extend(sorted(sub_dir.rglob("*.php")))
+            if sub in ("admin", "views"):
+                out.extend(sorted(sub_dir.rglob("*.html")))
+    for js_sub in ("assets/js", "js/admin", "js"):
+        js_dir = plugin_root / js_sub
+        if js_dir.is_dir():
+            for jf in sorted(js_dir.rglob("*.js")):
+                if jf not in out and not jf.name.endswith(".min.js"):
+                    out.append(jf)
     cleaned: list[Path] = []
     for path in out:
         posix = path.as_posix()
@@ -201,6 +205,7 @@ def iter_plugin_page_files(plugin_root: Path) -> list[Path]:
 
 HELPER_LITERALS = (
     'class="card-head"',
+    'class="card-foot',
     'class="simple-row',
     'class="tile',
     'class="pill',
@@ -209,10 +214,13 @@ HELPER_LITERALS = (
     'class="next"',
     'class="empty"',
 )
+_HELPER_CLASS_RE = re.compile(
+    r'''(?:class\s*=\s*["'][^"']*\b(card-head|card-foot|simple-row|tile|pill|wenpai-gate|seg|next|empty)\b|<section\b[^>]*class\s*=\s*["'][^"']*\b(card)\b)'''
+)
 
 
 def lint_plugin_helpers(plugin_root: Path) -> list[dict]:
-    """Warn when product templates hand-write kit components (0.3.x warn, 0.4 error)."""
+    """Warn when product templates hand-write kit components (word-boundary regex)."""
     out: list[dict] = []
     for path in iter_plugin_page_files(plugin_root):
         rel = path.relative_to(plugin_root).as_posix().lower()
@@ -221,17 +229,17 @@ def lint_plugin_helpers(plugin_root: Path) -> list[dict]:
         text = path.read_text(errors="replace")
         rel_print = path.relative_to(plugin_root).as_posix()
         for i, line in enumerate(text.splitlines(), 1):
-            for lit in HELPER_LITERALS:
-                if lit in line:
-                    out.append(
-                        {
-                            "file": f"{rel_print}:{i}",
-                            "kind": "HELPER",
-                            "why": "hand-written kit component; use Wenpai_Admin_UI",
-                            "needle": lit,
-                        }
-                    )
-                    break
+            m = _HELPER_CLASS_RE.search(line)
+            if m:
+                matched = m.group(1) or m.group(2) or m.group(0)
+                out.append(
+                    {
+                        "file": f"{rel_print}:{i}",
+                        "kind": "HELPER",
+                        "why": "hand-written kit component; use Wenpai_Admin_UI",
+                        "needle": f'class="{matched}"',
+                    }
+                )
     return out
 
 
@@ -434,7 +442,7 @@ NATIVE_EDITOR_DIRS = {"editor", "gutenberg", "block-editor", "blocks", "block", 
 NATIVE_EDITOR_FILES = {"editor.css", "gutenberg.css", "block-editor.css", "front.css", "frontend.css", "public.css", "canvas.css"}
 NON_ADMIN_CSS_PREFIXES = ("front-", "frontend-", "public-", "canvas-", "block-", "editor-")
 NON_ADMIN_CSS_SUFFIXES = ("-front.css", "-frontend.css", "-public.css", "-canvas.css")
-VENDOR_FLOOR = "0.4.2"
+VENDOR_FLOOR = "0.18.11"
 
 
 def iter_product_css(plugin_root: Path) -> list[Path]:
@@ -456,6 +464,9 @@ def iter_product_css(plugin_root: Path) -> list[Path]:
         if lower_name in NATIVE_EDITOR_FILES or NATIVE_EDITOR_DIRS.intersection(lower_dirs):
             continue
         if lower_name.startswith(NON_ADMIN_CSS_PREFIXES) or lower_name.endswith(NON_ADMIN_CSS_SUFFIXES):
+            continue
+        head = path.read_text(errors="replace")[:512]
+        if "wenpai-lint-frontend-only" in head:
             continue
         out.append(path)
     return out

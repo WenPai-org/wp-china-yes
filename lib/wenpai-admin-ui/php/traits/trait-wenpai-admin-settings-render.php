@@ -190,6 +190,13 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 			} elseif ( null !== $off ) {
 				$attrs .= ' hidden inert data-wenpai-dep-hidden';
 			}
+			if ( $this->field_is_disabled( $id, $f ) ) {
+				$inner  = self::disable_controls( $inner );
+				$attrs .= ' data-wenpai-field-disabled="1"';
+				if ( $this->field_is_locked( $id, $f ) ) {
+					$attrs .= ' data-wenpai-field-locked="1"';
+				}
+			}
 			if ( $this->field_requires_plugin_locked( $f ) ) {
 				$inner  = self::disable_controls( $inner );
 				$attrs .= ' data-wenpai-requires-plugin="' . esc_attr( (string) $f['requires_plugin'] ) . '" data-wenpai-plugin-locked="1"';
@@ -339,9 +346,20 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				$why    = null !== $off ? $off['reason'] : '';
 				$after .= '<p class="wenpai-field__reason" id="' . esc_attr( $fid . '-reason' ) . '"' . ( '' === $why ? ' hidden' : '' ) . '>' . esc_html( $why ) . '</p>';
 			}
+			$plugin_locked     = $this->field_requires_plugin_locked( $f );
+			$field_disabled    = $this->field_is_disabled( $id, $f );
+			$field_locked      = $this->field_is_locked( $id, $f );
+			$raw_gate_args     = isset( $f['requires_plugin_args'] ) && is_array( $f['requires_plugin_args'] ) ? $f['requires_plugin_args'] : array();
+			$gate_feature_desc = '';
+			if ( isset( $raw_gate_args['feature_desc'] ) && is_scalar( $raw_gate_args['feature_desc'] ) ) {
+				$gate_feature_desc = trim( (string) $raw_gate_args['feature_desc'] );
+			} elseif ( isset( $raw_gate_args['desc'] ) && is_scalar( $raw_gate_args['desc'] ) ) {
+				$gate_feature_desc = trim( (string) $raw_gate_args['desc'] );
+			}
+			$suppress_dup_desc = $plugin_locked && '' !== $gate_feature_desc && '' === $desc_html && '' !== (string) $f['desc'];
 			if ( '' !== $desc_html ) {
 				$after .= '<p class="wenpai-field__desc" id="' . esc_attr( $fid . '-desc' ) . '">' . $desc_html . '</p>';
-			} elseif ( '' !== $f['desc'] ) {
+			} elseif ( '' !== $f['desc'] && ! $suppress_dup_desc ) {
 				$after .= '<p class="wenpai-field__desc" id="' . esc_attr( $fid . '-desc' ) . '">' . esc_html( $f['desc'] ) . '</p>';
 			}
 			if ( $secret ) {
@@ -351,8 +369,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				$after .= $acts;
 			}
 
-			$plugin_locked = $this->field_requires_plugin_locked( $f );
-			$state         = '';
+			$state = '';
 			if ( null !== $off && 'exclude' === $off['mode'] ) {
 				// Hidden and not submitted (0.7): controls disabled like mode=disable, plus hidden like mode=hide.
 				$control = self::disable_controls( $control );
@@ -366,17 +383,31 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 			} elseif ( null !== $off ) {
 				$state = ' hidden inert data-wenpai-dep-hidden';
 			}
+			if ( $field_disabled ) {
+				$control = self::disable_controls( $control );
+				$after   = self::disable_controls( $after );
+				$state  .= ' data-wenpai-field-disabled="1"';
+				if ( $field_locked ) {
+					$state .= ' data-wenpai-field-locked="1"';
+				}
+			}
 			if ( $plugin_locked ) {
 				$control = self::disable_controls( $control );
 				$after   = self::disable_controls( $after );
 				$state  .= ' data-wenpai-requires-plugin="' . esc_attr( (string) $f['requires_plugin'] ) . '" data-wenpai-plugin-locked="1"';
 				self::ensure_ui();
 				if ( class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'unlock_gate_html' ) ) {
-					$gate_args                    = isset( $f['requires_plugin_args'] ) && is_array( $f['requires_plugin_args'] ) ? $f['requires_plugin_args'] : array();
+					$gate_args                    = $raw_gate_args;
 					$gate_args['requires_plugin'] = (string) $f['requires_plugin'];
 					$gate_args['active']          = false;
 					$gate_args['inline']          = true;
-					$after                       .= Wenpai_Admin_UI::unlock_gate_html( $gate_args );
+					if ( '' !== $this->plugin_slug && ! isset( $gate_args['caller_slug'] ) && ! isset( $gate_args['source_slug'] ) ) {
+						$gate_args['caller_slug'] = $this->plugin_slug;
+					}
+					if ( null !== $this->whitelabel && ! array_key_exists( 'whitelabel', $gate_args ) ) {
+						$gate_args['whitelabel'] = $this->whitelabel;
+					}
+					$after .= Wenpai_Admin_UI::unlock_gate_html( $gate_args );
 				}
 			}
 			$single_line_types = array( 'toggle', 'select', 'text', 'url', 'email', 'number', 'date', 'time', 'datetime-local', 'week', 'color', 'schedule', 'range', 'icon' );
@@ -386,7 +417,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				. ( $inline ? ' wenpai-field--inline' : '' )
 				. ( $center ? ' wenpai-field--center' : '' )
 				. ( '' !== $err ? ' is-invalid' : '' )
-				. ( $plugin_locked || ( '' !== $state && null !== $off && in_array( $off['mode'], array( 'disable', 'exclude' ), true ) ) ? ' is-disabled' : '' );
+				. ( $field_disabled || $plugin_locked || ( '' !== $state && null !== $off && in_array( $off['mode'], array( 'disable', 'exclude' ), true ) ) ? ' is-disabled' : '' );
 
 			// View rules (0.10): schema fields join the same mode/group contract
 			// as hand-written mode_attrs()/group_attrs(). Hidden stays submitted;
@@ -443,14 +474,16 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Render', false ) ) {
 				}
 			}
 
+			$prov_html = $this->field_provenance_html( $id, $f );
+
 			if ( $row ) {
 				if ( $group ) {
 					$labelled = $fid . '-label' . ( false !== strpos( $control, 'id="' . $fid . '-pill"' ) ? ' ' . $fid . '-pill' : '' );
 					$html     = $open . ' id="' . esc_attr( $fid ) . '" role="group" aria-labelledby="' . esc_attr( $labelled ) . '"' . $aria . '>';
-					$html    .= '<div class="field-label" id="' . esc_attr( $fid . '-label' ) . '">' . $lead_ico . esc_html( $f['label'] ) . $tip_html . '</div>';
+					$html    .= '<div class="field-label" id="' . esc_attr( $fid . '-label' ) . '">' . $lead_ico . esc_html( $f['label'] ) . $tip_html . $prov_html . '</div>';
 				} else {
 					$html  = $open . '>';
-					$html .= '<div class="field-label">' . $lead_ico . '<label class="wenpai-field__label" for="' . esc_attr( $fid ) . '">' . esc_html( $f['label'] ) . '</label>' . $tip_html . '</div>';
+					$html .= '<div class="field-label">' . $lead_ico . '<label class="wenpai-field__label" for="' . esc_attr( $fid ) . '">' . esc_html( $f['label'] ) . '</label>' . $tip_html . $prov_html . '</div>';
 				}
 				return $html . '<div class="field-ctl">' . $control . $after . '</div></div>';
 			}

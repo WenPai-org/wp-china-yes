@@ -33,6 +33,7 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Core_Helpers', false ) ) {
 				'media_empty'            => '未选择',
 				'secret_hide'            => '隐藏',
 				'saved'                  => '设置已保存。',
+				'save_settings'          => '保存设置',
 				'saving'                 => '正在保存…',
 				'partial_saved'          => '其余设置已保存。',
 				/* translators: %d: number of fields that were not saved. */
@@ -170,6 +171,66 @@ if ( ! trait_exists( 'Wenpai_Admin_Settings_Core_Helpers', false ) ) {
 				}
 			}
 			return false;
+		}
+
+		/**
+		 * Whether a field is disabled or locked read-only (KIT-01).
+		 *
+		 * @since 0.19.0
+		 *
+		 * @param string $id Field id.
+		 * @param array  $f  Normalized field schema.
+		 * @return bool
+		 */
+		private function field_is_disabled( $id, array $f ) {
+			return ! empty( $f['disabled'] ) || ! empty( $f['locked'] ) || isset( $this->locked_keys[ (string) $id ] );
+		}
+
+		/**
+		 * Whether a field is explicitly locked via locked_keys or field schema (KIT-01).
+		 *
+		 * @since 0.19.0
+		 *
+		 * @param string $id Field id.
+		 * @param array  $f  Normalized field schema.
+		 * @return bool
+		 */
+		private function field_is_locked( $id, array $f ) {
+			return ! empty( $f['locked'] ) || isset( $this->locked_keys[ (string) $id ] );
+		}
+
+		/**
+		 * Render provenance badge HTML for a field when configured via schema or register() args (KIT-01).
+		 *
+		 * @since 0.19.0
+		 *
+		 * @param string $id Field id.
+		 * @param array  $f  Normalized field schema.
+		 * @return string
+		 */
+		private function field_provenance_html( $id, array $f ) {
+			$prov = null;
+			if ( isset( $f['provenance'] ) && null !== $f['provenance'] && '' !== $f['provenance'] ) {
+				$prov = $f['provenance'];
+			} elseif ( isset( $this->provenance[ (string) $id ] ) ) {
+				$prov = $this->provenance[ (string) $id ];
+			}
+			if ( null === $prov || '' === $prov ) {
+				return '';
+			}
+			self::ensure_ui();
+			if ( ! class_exists( 'Wenpai_Admin_UI', false ) || ! method_exists( 'Wenpai_Admin_UI', 'field_provenance_badge_html' ) ) {
+				return '';
+			}
+			if ( is_string( $prov ) ) {
+				return Wenpai_Admin_UI::field_provenance_badge_html( $prov );
+			}
+			if ( is_array( $prov ) && ! empty( $prov['source'] ) && is_scalar( $prov['source'] ) ) {
+				$opts = isset( $prov['opts'] ) && is_array( $prov['opts'] ) ? $prov['opts'] : $prov;
+				unset( $opts['source'], $opts['opts'] );
+				return Wenpai_Admin_UI::field_provenance_badge_html( (string) $prov['source'], $opts );
+			}
+			return '';
 		}
 	}
 }

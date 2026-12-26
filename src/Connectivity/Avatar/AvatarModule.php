@@ -329,6 +329,13 @@ final class AvatarModule implements ConditionalModule {
 			return $avatar_defaults;
 		}
 
+		$cfg = method_exists( $this->config, 'all' ) ? $this->config->all() : array();
+		$wl  = \WenPai\ChinaYes\Admin\WhiteLabel::resolve( is_array( $cfg ) ? $cfg : array() );
+		if ( ! empty( $wl['enabled'] ) ) {
+			$avatar_defaults['gravatar_default'] = __( '默认头像', 'wp-china-yes' );
+			return $avatar_defaults;
+		}
+
 		$avatar_defaults['gravatar_default'] = __( 'Cravatar 默认头像', 'wp-china-yes' );
 
 		return $avatar_defaults;
@@ -340,12 +347,19 @@ final class AvatarModule implements ConditionalModule {
 	 * @since 4.0.0
 	 */
 	public function set_user_profile_picture_for_cravatar(): string {
+		$cfg = method_exists( $this->config, 'all' ) ? $this->config->all() : array();
+		$wl  = \WenPai\ChinaYes\Admin\WhiteLabel::resolve( is_array( $cfg ) ? $cfg : array() );
+		if ( ! empty( $wl['enabled'] ) && ! empty( $wl['hide_links'] ) ) {
+			return function_exists( 'esc_html__' )
+				? esc_html__( '您可以在头像服务中修改您的资料图片', 'wp-china-yes' )
+				: '您可以在头像服务中修改您的资料图片';
+		}
 		$href = function_exists( 'esc_url' ) ? esc_url( 'https://cravatar.com' ) : 'https://cravatar.com';
 		$text = function_exists( 'esc_html__' )
 			? esc_html__( '您可以在 Cravatar 修改您的资料图片', 'wp-china-yes' )
 			: '您可以在 Cravatar 修改您的资料图片';
 
-		return '<a href="' . $href . '" target="_blank">' . $text . '</a>';
+		return '<a href="' . $href . '" target="_blank" rel="noopener noreferrer">' . $text . '</a>';
 	}
 
 	/**

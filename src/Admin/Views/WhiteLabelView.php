@@ -40,7 +40,7 @@ final class WhiteLabelView {
 		$heartbeat  = 'on' === (string) ( $conn['heartbeat'] ?? 'off' );
 		$feeds      = 'block' === (string) ( $conn['dashboard_feeds'] ?? 'allow' );
 		$scope      = KitUi::conn_scope( $settings, $conn );
-		WhiteLabel::maybe_refresh_license_cache();
+		WhiteLabel::schedule_async_license_refresh();
 		$wl        = WhiteLabel::resolve( $settings );
 		$entitled  = ! empty( $wl['entitled'] );
 		$wl_locked = $locked || $wl['locked'] || ! $entitled;
@@ -216,19 +216,19 @@ final class WhiteLabelView {
 			__( '品牌图标风格', 'wp-china-yes' ),
 			__( '选择展示品牌图标或单色字体图标。', 'wp-china-yes' ),
 			array(
-				'brand' => __( '品牌图标（默认）', 'wp-china-yes' ),
+				'brand' => __( '品牌图标', 'wp-china-yes' ),
 				'font'  => __( '字体图标（单色线框）', 'wp-china-yes' ),
 			),
 			$wl['icon_style'],
 			$wl_locked
 		);
 		echo KitUi::field_row_input( 'wl_author_name', 'text', __( '全局插件作者名称', 'wp-china-yes' ), __( '留空沿用品牌名称，仅改列表显示，不影响更新。', 'wp-china-yes' ), $wl['author_name'], __( '例如：某某数字科技', 'wp-china-yes' ), 64, $wl_locked );
-		echo KitUi::field_row_input( 'wl_author_uri', 'url', __( '全局插件作者链接', 'wp-china-yes' ), __( '留空沿用产品文档地址。', 'wp-china-yes' ), $wl['author_uri'], 'https://agency.example.com', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_help_url', 'url', __( '帮助中心地址', 'wp-china-yes' ), '', $wl['help_url'], 'https://agency.example.com/help', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_feedback_url', 'url', __( '工单与反馈地址', 'wp-china-yes' ), '', $wl['feedback_url'], 'https://agency.example.com/support', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_docs_url', 'url', __( '产品文档地址', 'wp-china-yes' ), '', $wl['docs_url'], 'https://agency.example.com/docs', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_news_feed_url', 'url', __( '自定义新闻源地址', 'wp-china-yes' ), __( '概览页 HTTPS 公告列表接口地址，留空保持默认源。', 'wp-china-yes' ), $wl['news_feed_url'], 'https://agency.example.com/wp-json/agency/v1/news', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_logo_url', 'url', __( '自定义图标地址', 'wp-china-yes' ), __( '建议使用 44×44 正方形透明背景 PNG 或 SVG。', 'wp-china-yes' ), $wl['logo_url'], 'https://agency.example.com/logo.svg', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_author_uri', 'url', __( '全局插件作者链接', 'wp-china-yes' ), __( '留空沿用产品文档地址。', 'wp-china-yes' ), $wl['author_uri'], __( '输入机构官网地址', 'wp-china-yes' ), 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_help_url', 'url', __( '帮助中心地址', 'wp-china-yes' ), '', $wl['help_url'], __( '输入帮助中心地址', 'wp-china-yes' ), 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_feedback_url', 'url', __( '工单与反馈地址', 'wp-china-yes' ), '', $wl['feedback_url'], __( '输入工单或反馈地址', 'wp-china-yes' ), 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_docs_url', 'url', __( '产品文档地址', 'wp-china-yes' ), '', $wl['docs_url'], __( '输入文档中心地址', 'wp-china-yes' ), 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_news_feed_url', 'url', __( '自定义新闻源地址', 'wp-china-yes' ), __( '概览页 HTTPS 公告列表接口地址，留空保持默认源。', 'wp-china-yes' ), $wl['news_feed_url'], __( '输入公告接口 HTTPS 地址', 'wp-china-yes' ), 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_logo_url', 'url', __( '自定义图标地址', 'wp-china-yes' ), __( '建议使用 44×44 正方形透明背景 PNG 或 SVG。', 'wp-china-yes' ), $wl['logo_url'], __( '输入图标 PNG 或 SVG 地址', 'wp-china-yes' ), 300, $wl_locked );
 		echo KitUi::field_row_checkbox( 'wl_hide_logo', __( '隐藏顶栏品牌图标', 'wp-china-yes' ), __( '仅显示纯文字品牌名称', 'wp-china-yes' ), $wl['hide_logo'], $wl_locked );
 		echo KitUi::field_row_checkbox( 'wl_hide_links', __( '隐藏未安装扩展与默认外链', 'wp-china-yes' ), __( '隐藏「服务」页未安装插件推荐及未自定义地址的默认链接', 'wp-china-yes' ), $wl['hide_links'], $wl_locked );
 		echo KitUi::field_row_checkbox( 'wl_promo_hidden', __( '在概览页隐藏左侧推荐卡片', 'wp-china-yes' ), __( '概览页默认不提供关闭按钮；勾选后隐藏左下推荐位，不勾选时可作为你的代理商品牌服务推荐位。', 'wp-china-yes' ), $wl['promo_hidden'], $wl_locked );
@@ -237,18 +237,33 @@ final class WhiteLabelView {
 		echo KitUi::field_row_input( 'wl_promo_title', 'text', __( '概览推荐位标题', 'wp-china-yes' ), __( '面向客户展示你的主机续费、年度护航或定制开发信息；留空按品牌名自动生成。', 'wp-china-yes' ), $wl['promo_title'], __( '例如：云服务器续费与年度安全护航专享', 'wp-china-yes' ), 80, $wl_locked );
 		echo KitUi::field_row_input( 'wl_promo_desc', 'text', __( '概览推荐位说明', 'wp-china-yes' ), '', $wl['promo_desc'], __( '例如：含每日异地备份、SSL 续签与专属工程师支持。', 'wp-china-yes' ), 200, $wl_locked );
 		echo KitUi::field_row_input( 'wl_promo_cta_label', 'text', __( '推荐位按钮文字', 'wp-china-yes' ), '', $wl['promo_cta_label'], __( '例如：联系专属顾问 ↗', 'wp-china-yes' ), 32, $wl_locked );
-		echo KitUi::field_row_input( 'wl_promo_cta_url', 'url', __( '推荐位跳转地址', 'wp-china-yes' ), __( '留空时默认复用上方的工单或帮助中心地址。', 'wp-china-yes' ), $wl['promo_cta_url'], 'https://agency.example.com/services', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_promo_cta_url', 'url', __( '推荐位跳转地址', 'wp-china-yes' ), __( '留空时默认复用上方的工单或帮助中心地址。', 'wp-china-yes' ), $wl['promo_cta_url'], __( '输入服务介绍页地址', 'wp-china-yes' ), 300, $wl_locked );
 		echo '</div>';
 		echo KitUi::field_row_checkbox( 'wl_studio_mode', __( '启用工作室交付卡（工作空间替换）', 'wp-china-yes' ), __( '将「服务」与「诊断」页中的托管工作空间卡片替换为自有工作室入口，并隐藏官方商业云服务推荐。', 'wp-china-yes' ), $wl['studio_mode'], $wl_locked );
 		echo '<div class="wenpai-stack--xs" data-wpcy-wl-studio-fields="1"' . ( $wl['studio_mode'] ? '' : ' hidden' ) . '>';
 		echo KitUi::field_row_input( 'wl_workspace_name', 'text', __( '工作室工作空间名称', 'wp-china-yes' ), __( '留空时按上方品牌名称自动组合。', 'wp-china-yes' ), $wl['workspace_name'], __( '例如：星云建站托管工作空间', 'wp-china-yes' ), 64, $wl_locked );
-		echo KitUi::field_row_input( 'wl_workspace_url', 'url', __( '工作空间入口地址', 'wp-china-yes' ), __( '指向你的客户工作空间或运维门户。', 'wp-china-yes' ), $wl['workspace_url'], 'https://ops.example.com', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_status_page_url', 'url', __( '客户状态页地址', 'wp-china-yes' ), __( '可选，展示站外监控状态页或维护公告。', 'wp-china-yes' ), $wl['status_page_url'], 'https://status.example.com', 300, $wl_locked );
-		echo KitUi::field_row_input( 'wl_ticket_url', 'url', __( '专属工单入口地址', 'wp-china-yes' ), __( '可选，留空时复用上方工单与反馈地址。', 'wp-china-yes' ), $wl['ticket_url'], 'https://support.example.com', 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_workspace_url', 'url', __( '工作空间入口地址', 'wp-china-yes' ), __( '指向你的客户工作空间或运维门户。', 'wp-china-yes' ), $wl['workspace_url'], __( '输入工作空间 HTTPS 地址', 'wp-china-yes' ), 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_status_page_url', 'url', __( '客户状态页地址', 'wp-china-yes' ), __( '选填，展示站外监控状态页或维护公告。', 'wp-china-yes' ), $wl['status_page_url'], __( '输入状态页 HTTPS 地址', 'wp-china-yes' ), 300, $wl_locked );
+		echo KitUi::field_row_input( 'wl_ticket_url', 'url', __( '专属工单入口地址', 'wp-china-yes' ), __( '选填，留空时复用上方工单与反馈地址。', 'wp-china-yes' ), $wl['ticket_url'], __( '输入专属工单地址', 'wp-china-yes' ), 300, $wl_locked );
 		echo '</div>';
 		echo KitUi::field_row_checkbox( 'wl_agency_mode', __( '代理商模式', 'wp-china-yes' ), __( '隐藏侧栏菜单，仅限专属地址访问（解锁 12 小时有效）。', 'wp-china-yes' ), $wl['agency_mode'], $wl_locked );
 		echo '<div class="wenpai-stack--xs" data-wpcy-wl-agency-fields="1"' . ( $wl['agency_mode'] ? '' : ' hidden' ) . '>';
-		echo KitUi::field_row_input( 'wl_agency_key', 'text', __( '专属访问密钥', 'wp-china-yes' ), __( '16–24 位字母、数字、连字符或下划线；留空保存时自动生成。', 'wp-china-yes' ), $wl['agency_key'], __( '留空保存时自动生成 20 位密钥', 'wp-china-yes' ), 64, $wl_locked );
+		$has_agency_key = '' !== (string) $wl['agency_key'];
+		$key_secret_ctl = \Wenpai_Admin_UI::secret_input_html(
+			array(
+				'id'          => 'wpcy-f-wl_agency_key',
+				'name'        => 'wl_agency_key',
+				'saved'       => $has_agency_key,
+				'disabled'    => $wl_locked,
+				'placeholder' => $has_agency_key
+					? __( '留空保持当前密钥不变，输入新密钥可轮换', 'wp-china-yes' )
+					: __( '留空保存时自动生成 20 位密钥', 'wp-china-yes' ),
+				'attrs'       => array( 'maxlength' => '64' ),
+			)
+		);
+		echo '<div class="wenpai-field field wenpai-field--row wenpai-field--secret' . ( $wl_locked ? ' is-disabled' : '' ) . '">';
+		echo '<div class="field-label"><label for="wpcy-f-wl_agency_key">' . esc_html__( '专属访问密钥', 'wp-china-yes' ) . '</label></div>';
+		echo '<div class="field-ctl">' . $key_secret_ctl . '<p class="wenpai-field__desc">' . esc_html__( '16–24 位字母、数字、连字符或下划线；留空保持不变或首次自动生成。', 'wp-china-yes' ) . '</p></div></div>';
 		if ( '' !== $wl['agency_key'] ) {
 			$entry_url = AgencyMode::entry_url( $wl['agency_key'] );
 			echo '<div class="field"><div class="field-label">' . esc_html__( '专属入口地址', 'wp-china-yes' ) . '</div><div class="field-v"><div class="wpcy-agency-entry"><code>' . esc_html( $entry_url ) . '</code>'
@@ -260,7 +275,7 @@ final class WhiteLabelView {
 						'class'   => 'btn-sm',
 					)
 				)
-				. '</div><p class="section-desc">' . esc_html__( "应急恢复：在 wp-config.php 添加 define('WPCY_AGENCY_UNLOCK', true); 即可立即恢复菜单。", 'wp-china-yes' ) . '</p></div></div>';
+				. '</div><p class="section-desc">' . esc_html__( "应急恢复：在 wp-config.php 添加 define('WPCY_AGENCY_UNLOCK', true); 即可恢复菜单。", 'wp-china-yes' ) . '</p></div></div>';
 		} else {
 			echo '<div class="field"><div class="field-label">' . esc_html__( '应急恢复常量', 'wp-china-yes' ) . '</div><div class="field-v"><p class="section-desc">' . esc_html__( "保存后自动生成专属入口地址；若遗忘密钥，在 wp-config.php 添加 define('WPCY_AGENCY_UNLOCK', true); 即可恢复访问。", 'wp-china-yes' ) . '</p></div></div>';
 		}

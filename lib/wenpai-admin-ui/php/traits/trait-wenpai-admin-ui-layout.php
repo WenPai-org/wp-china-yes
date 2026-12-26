@@ -146,7 +146,10 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 			$title   = isset( $args['title'] ) ? (string) $args['title'] : '';
 			$tip     = self::item_tip_html( $args, $title );
 			$class   = self::classes( array( 'section-title', self::extra_class( $args ) ) );
-			$html    = '<h' . $heading . ' class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>' . esc_html( $title ) . $tip . '</h' . $heading . '>';
+			$ctl     = isset( $args['control_html'] ) && is_scalar( $args['control_html'] ) && '' !== trim( (string) $args['control_html'] )
+				? '<span class="section-title__ctl">' . self::kses( (string) $args['control_html'], 'control' ) . '</span>'
+				: '';
+			$html    = '<h' . $heading . ' class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>' . esc_html( $title ) . $tip . $ctl . '</h' . $heading . '>';
 			if ( isset( $args['desc_html'] ) && '' !== (string) $args['desc_html'] ) {
 				$html .= '<p class="section-desc">' . self::kses( (string) $args['desc_html'], 'post' ) . '</p>';
 			} elseif ( isset( $args['desc'] ) && '' !== (string) $args['desc'] ) {
@@ -402,7 +405,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 					? sanitize_key( (string) $args['whitelabel_icon'] )
 					: 'inbox';
 				$raw_icon   = isset( $args['icon'] ) ? (string) $args['icon'] : '';
-				$brand_keys = array( 'wpcy', 'wpmind', 'bisheng' );
+				$brand_keys = array( 'wpcy', 'wpmind', 'bisheng', 'wpbee', 'wpbridge', 'cravatar', 'windfonts', 'motucloud', 'weixiaoduo' );
 				$use_icon   = $raw_icon;
 				if ( $is_whitelabel ) {
 					if ( $has_illus_arg || in_array( $raw_icon, $brand_keys, true ) ) {
@@ -423,12 +426,26 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 					$html .= self::tile_html( $tile_args );
 				}
 			}
-			$html .= '<p>' . esc_html( isset( $args['text'] ) ? (string) $args['text'] : '' ) . '</p>';
-			if ( isset( $args['meta'] ) && '' !== (string) $args['meta'] ) {
-				$html .= '<p class="meta">' . esc_html( (string) $args['meta'] ) . '</p>';
+			$text_val = '';
+			if ( isset( $args['text'] ) && is_scalar( $args['text'] ) && '' !== (string) $args['text'] ) {
+				$text_val = (string) $args['text'];
+			} elseif ( isset( $args['title'] ) && is_scalar( $args['title'] ) && '' !== (string) $args['title'] ) {
+				$text_val = (string) $args['title'];
+			}
+			$meta_val = '';
+			if ( isset( $args['meta'] ) && is_scalar( $args['meta'] ) && '' !== (string) $args['meta'] ) {
+				$meta_val = (string) $args['meta'];
+			} elseif ( isset( $args['desc'] ) && is_scalar( $args['desc'] ) && '' !== (string) $args['desc'] ) {
+				$meta_val = (string) $args['desc'];
+			}
+			$html .= '<p>' . esc_html( $text_val ) . '</p>';
+			if ( '' !== $meta_val ) {
+				$html .= '<p class="meta">' . esc_html( $meta_val ) . '</p>';
 			}
 			if ( isset( $args['action'] ) && is_array( $args['action'] ) ) {
 				$html .= self::button_html( $args['action'] );
+			} elseif ( isset( $args['action_html'] ) && is_scalar( $args['action_html'] ) && '' !== trim( (string) $args['action_html'] ) ) {
+				$html .= self::kses( (string) $args['action_html'], 'control' );
 			}
 			return $html . '</div>';
 		}
@@ -508,11 +525,14 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Layout', false ) ) {
 		 * @return string
 		 */
 		public static function external_link_html( $url, $label, $args = array() ) {
-			$class   = isset( $args['class'] ) ? trim( (string) $args['class'] ) : '';
-			$sr_text = isset( $args['sr_text'] ) ? (string) $args['sr_text'] : '（在新标签页打开）';
+			$args    = is_array( $args ) ? $args : array();
+			$safe_u  = is_scalar( $url ) ? (string) $url : '';
+			$safe_l  = is_scalar( $label ) ? (string) $label : '';
+			$class   = isset( $args['class'] ) && is_scalar( $args['class'] ) ? trim( (string) $args['class'] ) : '';
+			$sr_text = isset( $args['sr_text'] ) && is_scalar( $args['sr_text'] ) ? (string) $args['sr_text'] : '（在新标签页打开）';
 			$attr    = '' !== $class ? ' class="' . esc_attr( $class ) . '"' : '';
-			return '<a' . $attr . ' href="' . esc_url( (string) $url ) . '" target="_blank" rel="noopener noreferrer">'
-				. esc_html( (string) $label )
+			return '<a' . $attr . ' href="' . esc_url( $safe_u ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html( $safe_l )
 				. self::external_arrow_html( $sr_text )
 				. '</a>';
 		}

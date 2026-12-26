@@ -579,7 +579,8 @@ final class SettingsView {
 					array(
 						'icon'         => 'image',
 						'title'        => __( '品牌图标风格', 'wp-china-yes' ),
-						'tip'          => __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ),
+						'desc'         => ! $icon_can_switch ? __( '开启建站机构 OEM 后可切换为极简字体图标。', 'wp-china-yes' ) : '',
+						'tip'          => $icon_can_switch ? __( '切换插件品牌图标与极简字体图标样式。', 'wp-china-yes' ) : '',
 						'control_html' => \Wenpai_Admin_UI::seg_radio_html(
 							array(
 								'name'     => 'wl_icon_style',
@@ -608,7 +609,7 @@ final class SettingsView {
 						'icon'         => 'sparkle',
 						'state'        => ! empty( $wl['enabled'] ) ? 'ok' : '',
 						'title'        => __( '建站机构 OEM', 'wp-china-yes' ),
-						'desc'         => __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' ),
+						'tip'          => __( '统一替换品牌名、图标风格、反馈/文档链接、作者信息与代理商入口。', 'wp-china-yes' ),
 						'pill'         => array(
 							'text'  => $oem_pill_txt,
 							'state' => $oem_pill_st,

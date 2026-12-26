@@ -32,6 +32,7 @@ require_once __DIR__ . '/traits/trait-wenpai-admin-ui-control-mode.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-multisite.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-multisite-pickers.php';
 require_once __DIR__ . '/traits/trait-wenpai-admin-ui-help-telemetry.php';
+require_once __DIR__ . '/traits/trait-wenpai-admin-ui-forms.php';
 
 if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 	/**
@@ -60,6 +61,7 @@ if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 		use Wenpai_Admin_UI_Multisite;
 		use Wenpai_Admin_UI_Multisite_Pickers;
 		use Wenpai_Admin_UI_Help_Telemetry;
+		use Wenpai_Admin_UI_Forms;
 
 		/**
 		 * Tile / pill / notice states from the interface.
@@ -215,6 +217,9 @@ if ( ! class_exists( 'Wenpai_Admin_UI', false ) ) {
 				return wp_kses( $html, $svg );
 			}
 			$allowed = 'svg' === $context ? $svg : array_merge( wp_kses_allowed_html( 'post' ), $svg );
+			if ( 'svg' !== $context && isset( $allowed['span'] ) && is_array( $allowed['span'] ) ) {
+				$allowed['span']['aria-hidden'] = true;
+			}
 			if ( 'control' === $context || 'pane' === $context ) {
 				$allowed = array_merge( $allowed, self::control_tags() );
 			}

@@ -103,8 +103,8 @@ final class ProvidersView {
 
 		$bridge_managed = \WenPai\ChinaYes\Providers\UpdateBridge::wpbridge_manages_provider( $id );
 		$row_tip        = $bridge_managed
-			? __( '已检测到文派云桥正在管理该更新源，文派叶子已自动退让不重复检查更新；在此保存的凭据可供文派云桥自动继承。', 'wp-china-yes' )
-			: __( '与文派云桥采用独立加密存储，不会互相覆盖；同时安装文派云桥时支持自动继承此处凭据并由云桥统一接管更新检查。', 'wp-china-yes' );
+			? __( '已检测到文派云桥正在管理该更新源，文派叶子已自动退让不重复检查更新；在此保存的凭据可供文派云桥自动继承。', 'wp-china-yes' ) // wenpai-lint-disable-line copy-hard-bans.
+			: __( '与文派云桥采用独立加密存储，不会互相覆盖；同时安装文派云桥时支持自动继承此处凭据并由云桥统一接管更新检查。', 'wp-china-yes' ); // wenpai-lint-disable-line copy-hard-bans.
 
 		\Wenpai_Admin_UI::row(
 			array(
@@ -134,7 +134,7 @@ final class ProvidersView {
 
 		echo '<div class="' . esc_attr( $field_cls ) . '">';
 		echo '<div class="field-label"><label for="' . esc_attr( $key_id ) . '">' . esc_html__( '授权密钥', 'wp-china-yes' ) . '</label></div>';
-		echo '<div class="field-ctl"><input id="' . esc_attr( $key_id ) . '" type="password" autocomplete="off" placeholder="' . esc_attr__( '输入订单授权密钥', 'wp-china-yes' ) . '" data-wpcy-prov-key="' . esc_attr( $id ) . '"' . $dis_attr . '></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static disabled attribute.
+		echo '<div class="field-ctl"><input id="' . esc_attr( $key_id ) . '" type="password" value="" autocomplete="new-password" data-wenpai-secret="1" placeholder="' . esc_attr__( '输入订单授权密钥', 'wp-china-yes' ) . '" data-wpcy-prov-key="' . esc_attr( $id ) . '"' . $dis_attr . '></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static disabled attribute.
 		echo '</div>';
 
 		echo '<div class="wenpai-row wenpai-row--tight">';

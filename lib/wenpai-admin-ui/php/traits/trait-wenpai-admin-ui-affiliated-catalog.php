@@ -38,21 +38,22 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated_Catalog', false ) ) {
 			if ( '' === $raw || 0 !== stripos( $raw, 'https://' ) || false !== stripos( $raw, 'utm_source=' ) ) {
 				return $raw;
 			}
+			$raw_slug   = is_scalar( $slug ) ? (string) $slug : '';
+			$raw_slot   = is_scalar( $slot ) ? (string) $slot : 'help';
+			$clean_slot = function_exists( 'sanitize_key' ) ? sanitize_key( $raw_slot ) : (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $raw_slot ) ) );
+			$clean_slug = function_exists( 'sanitize_key' ) ? sanitize_key( $raw_slug ) : (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( $raw_slug ) ) );
+
 			$display = is_array( $display ) ? $display : array();
 			if ( ! empty( $display['whitelabel'] ) || ! empty( $display['hide_links'] ) ) {
 				return $raw;
 			}
-			if ( ( defined( 'WPCY_WHITELABEL' ) && (bool) constant( 'WPCY_WHITELABEL' ) )
-				|| ( defined( 'WPCY_WHITELABEL_HIDE_LINKS' ) && (bool) constant( 'WPCY_WHITELABEL_HIDE_LINKS' ) ) ) {
+			$wl_args = array( 'slug' => $clean_slug );
+			if ( array_key_exists( 'whitelabel', $display ) ) {
+				$wl_args['whitelabel'] = (bool) $display['whitelabel'];
+			}
+			if ( self::whitelabel_hide_links( $wl_args ) ) {
 				return $raw;
 			}
-
-			$clean_slot = function_exists( 'sanitize_key' )
-				? sanitize_key( (string) $slot )
-				: (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( (string) $slot ) ) );
-			$clean_slug = function_exists( 'sanitize_key' )
-				? sanitize_key( (string) $slug )
-				: (string) preg_replace( '/[^a-z0-9_-]/', '', strtolower( trim( (string) $slug ) ) );
 			if ( '' === $clean_slot ) {
 				$clean_slot = 'help';
 			}

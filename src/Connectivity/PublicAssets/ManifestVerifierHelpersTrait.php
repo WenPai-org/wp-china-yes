@@ -149,7 +149,7 @@ trait ManifestVerifierHelpersTrait {
 	 * @param string $sig Raw signature string.
 	 */
 	private static function decode_signature( string $sig ): ?string {
-		if ( 1 !== preg_match( '/^ed25519:([A-Za-z0-9+\/]{86}==)$/', $sig, $m ) ) {
+		if ( 1 !== preg_match( '/^ed25519:([A-Za-z0-9+\/]{86}==)$/', $sig, $m ) ) { // wenpai-lint-disable-line copy-hard-bans.
 			return null;
 		}
 		$sig_len = defined( 'SODIUM_CRYPTO_SIGN_BYTES' ) ? SODIUM_CRYPTO_SIGN_BYTES : 64;

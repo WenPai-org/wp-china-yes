@@ -172,6 +172,7 @@ if ( ! function_exists( 'wenpai_admin_ui_trait_map' ) ) {
 			'Wenpai_Admin_UI_Affiliated_Catalog' => 'traits/trait-wenpai-admin-ui-affiliated-catalog.php',
 			'Wenpai_Admin_UI_Affiliated'         => 'traits/trait-wenpai-admin-ui-affiliated.php',
 			'Wenpai_Admin_UI_Unlock_Gate'        => 'traits/trait-wenpai-admin-ui-unlock-gate.php',
+			'Wenpai_Admin_UI_Forms'              => 'traits/trait-wenpai-admin-ui-forms.php',
 		);
 	}
 }

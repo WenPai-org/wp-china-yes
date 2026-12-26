@@ -157,7 +157,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Control_Mode', false ) ) {
 					'freeze_text'      => '全局只读冻结 · 人工与 AI 写入均已暂停',
 					'approvals_tpl'    => '%d 项待审批 ›',
 					'btn_takeover'     => '临时接管 15 分钟',
-					'btn_end_takeover' => '立即结束接管',
+					'btn_end_takeover' => '结束接管',
 					'btn_freeze'       => '冻结写入',
 					'btn_unfreeze'     => '解除冻结',
 				),
