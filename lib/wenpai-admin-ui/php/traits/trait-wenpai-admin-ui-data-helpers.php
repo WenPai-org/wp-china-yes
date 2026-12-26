@@ -609,8 +609,8 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Data_Helpers', false ) ) {
 			// 5. Optional affiliated plugins slot (KIT-07, automatically respects white-label).
 			if ( isset( $args['affiliated_plugins'] ) && is_array( $args['affiliated_plugins'] ) && array() !== $args['affiliated_plugins'] ) {
 				$aff_args = $args['affiliated_plugins'];
-				if ( '' !== $caller_slug && ! isset( $aff_args['current'] ) ) {
-					$aff_args['current'] = $caller_slug;
+				if ( '' !== $caller_slug && ! isset( $aff_args['current_slug'] ) ) {
+					$aff_args['current_slug'] = $caller_slug;
 				}
 				if ( array_key_exists( 'whitelabel', $args ) && ! array_key_exists( 'whitelabel', $aff_args ) ) {
 					$aff_args['whitelabel'] = $args['whitelabel'];

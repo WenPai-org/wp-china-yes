@@ -165,6 +165,21 @@
 			if (wl.enabled) return name || '站点加速';
 			return name || '文派叶子';
 		},
+		siteProfile: function () {
+			const p = (cfg && cfg.siteContext && cfg.siteContext.profile) || (cfg && cfg.settings && cfg.settings.profile) || 'domestic';
+			return String(p || 'domestic');
+		},
+		defaultPublicAssetsScope: function (profileOverride) {
+			if (typeof profileOverride === 'string' && profileOverride) {
+				return profileOverride === 'crossborder' ? 'admin' : 'both';
+			}
+			const localized = cfg && cfg.siteContext && cfg.siteContext.default_public_assets_scope;
+			if (localized === 'admin' || localized === 'both') {
+				return localized;
+			}
+			const p = (cfg && cfg.siteContext && cfg.siteContext.profile) || (cfg && cfg.settings && cfg.settings.profile) || 'domestic';
+			return p === 'crossborder' ? 'admin' : 'both';
+		},
 		makePill: makePill,
 		notify: notify,
 		toast: toast,

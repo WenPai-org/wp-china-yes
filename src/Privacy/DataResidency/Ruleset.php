@@ -44,7 +44,7 @@ final class Ruleset {
 	/**
 	 * Built-in L0 hosts. Always in effect; signed increments may only append.
 	 *
-	 * Cravatar both domains are suffix (统筹拍板 2026-09-06).
+	 * Cravatar both domains are suffix (统筹定案 2026-09-06).
 	 *
 	 * @since 4.0.0
 	 * @var list<array{host: string, match: string}>

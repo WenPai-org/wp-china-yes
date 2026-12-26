@@ -173,24 +173,9 @@ trait OverviewWidgetsToolsTrait {
 		$can_act     = ! function_exists( 'current_user_can' ) || current_user_can( 'activate_plugins' );
 		$defs        = array(
 			array(
-				'svc'   => 'cravatar',
-				'label' => $wl_on ? __( '头像管理', 'wp-china-yes' ) : __( '文派头像', 'wp-china-yes' ),
-				'icon'  => 'user',
-			),
-			array(
-				'svc'   => 'windfonts',
-				'label' => $wl_on ? __( '中文字库', 'wp-china-yes' ) : __( '文派字库', 'wp-china-yes' ),
-				'icon'  => 'feather',
-			),
-			array(
-				'svc'   => 'storage',
-				'label' => $wl_on ? __( '对象存储', 'wp-china-yes' ) : __( '文派智储', 'wp-china-yes' ),
-				'icon'  => 'server',
-			),
-			array(
-				'svc'   => 'slug',
-				'label' => $wl_on ? __( '别名转换', 'wp-china-yes' ) : __( '文派素格', 'wp-china-yes' ),
-				'icon'  => 'equalizer',
+				'svc'   => 'wporg',
+				'label' => $wl_on ? __( '更新通道', 'wp-china-yes' ) : __( '文派云桥', 'wp-china-yes' ), // wenpai-lint-disable-line copy-hard-bans.
+				'icon'  => 'cloud',
 			),
 			array(
 				'svc'   => 'ai',
@@ -198,29 +183,44 @@ trait OverviewWidgetsToolsTrait {
 				'icon'  => 'wpmind',
 			),
 			array(
-				'svc'   => 'wporg',
-				'label' => $wl_on ? __( '更新通道', 'wp-china-yes' ) : __( '文派云桥', 'wp-china-yes' ), // wenpai-lint-disable-line copy-hard-bans.
-				'icon'  => 'cloud',
+				'svc'   => 'storage',
+				'label' => $wl_on ? __( '对象存储', 'wp-china-yes' ) : __( '文派智储', 'wp-china-yes' ),
+				'icon'  => 'server',
 			),
 			array(
-				'svc'   => 'noise',
-				'label' => $wl_on ? __( '评论审核', 'wp-china-yes' ) : __( '文派品注', 'wp-china-yes' ),
-				'icon'  => 'feedback',
+				'svc'   => 'windfonts',
+				'label' => $wl_on ? __( '中文字库', 'wp-china-yes' ) : __( '文派字库', 'wp-china-yes' ),
+				'icon'  => 'feather',
 			),
 			array(
-				'svc'   => 'converter',
-				'label' => $wl_on ? __( '简繁转换', 'wp-china-yes' ) : __( '文派译词', 'wp-china-yes' ),
-				'icon'  => 'map',
+				'svc'   => 'bisheng',
+				'label' => $wl_on ? __( '页面编辑', 'wp-china-yes' ) : __( '笔笙编辑器', 'wp-china-yes' ),
+				'icon'  => 'bisheng',
+			),
+			array(
+				'svc'   => 'wpbee',
+				'label' => $wl_on ? __( '运维连接', 'wp-china-yes' ) : __( '文派小蜜蜂', 'wp-china-yes' ),
+				'icon'  => 'wpbee',
+			),
+			array(
+				'svc'   => 'wpcaptcha',
+				'label' => $wl_on ? __( '人机验证', 'wp-china-yes' ) : __( '文派验证', 'wp-china-yes' ),
+				'icon'  => 'shield-check',
+			),
+			array(
+				'svc'   => 'wpmultisite',
+				'label' => $wl_on ? __( '多站点管理', 'wp-china-yes' ) : __( '文派多站点', 'wp-china-yes' ),
+				'icon'  => 'layout',
+			),
+			array(
+				'svc'   => 'cravatar',
+				'label' => $wl_on ? __( '头像管理', 'wp-china-yes' ) : __( '文派头像', 'wp-china-yes' ),
+				'icon'  => 'user',
 			),
 			array(
 				'svc'   => 'motucloud',
-				'label' => $wl_on ? __( '图库素材', 'wp-china-yes' ) : __( '墨图图库', 'wp-china-yes' ),
+				'label' => $wl_on ? __( '图库素材', 'wp-china-yes' ) : __( '文派图库', 'wp-china-yes' ),
 				'icon'  => 'image',
-			),
-			array(
-				'svc'   => 'compliance',
-				'label' => $wl_on ? __( '备案公示', 'wp-china-yes' ) : __( '文派备案', 'wp-china-yes' ),
-				'icon'  => 'shield-check',
 			),
 		);
 

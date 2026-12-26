@@ -70,21 +70,19 @@ final class AgentAbilities {
 	}
 
 	/**
-	 * Count registered WPCY Abilities (live check when WP Abilities API exists, else catalog count).
+	 * Count actually registered WPCY Abilities (0 when WP Abilities API is unavailable or none registered).
 	 */
 	public static function registered_count(): int {
-		if ( function_exists( 'wp_has_ability' ) ) {
-			$count = 0;
-			foreach ( self::ALL_ABILITIES as $name ) {
-				if ( wp_has_ability( $name ) ) {
-					++$count;
-				}
-			}
-			if ( $count > 0 ) {
-				return $count;
+		if ( ! function_exists( 'wp_has_ability' ) ) {
+			return 0;
+		}
+		$count = 0;
+		foreach ( self::ALL_ABILITIES as $name ) {
+			if ( wp_has_ability( $name ) ) {
+				++$count;
 			}
 		}
-		return count( self::ALL_ABILITIES );
+		return $count;
 	}
 
 	/**

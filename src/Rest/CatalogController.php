@@ -1,6 +1,6 @@
 <?php
 /**
- * GET /catalog — cached service catalog, never 5xx.
+ * GET /catalog: cached service catalog, never 5xx.
  *
  * @package WenPai\ChinaYes
  * @since   4.0.0

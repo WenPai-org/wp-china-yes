@@ -226,18 +226,22 @@ final class AgentViewHelpers {
 		$ability_count = AgentAbilities::registered_count();
 		$pending_plans = AgentGovernance::list_pending_plans();
 
+		$ability_ready = $ability_count > 0;
+
 		\Wenpai_Admin_UI::card_open(
 			array(
 				'title'             => __( 'Agent 托管状态台', 'wp-china-yes' ),
 				'tile'              => false,
 				'head_control_html' => \Wenpai_Admin_UI::pill_html(
 					array(
-						'text'  => sprintf(
-							/* translators: %d: registered abilities count */
-							__( '已开放 %d 项能力', 'wp-china-yes' ),
-							$ability_count
-						),
-						'state' => 'ok',
+						'text'  => $ability_ready
+							? sprintf(
+								/* translators: %d: registered abilities count */
+								__( '已开放 %d 项能力', 'wp-china-yes' ),
+								$ability_count
+							)
+							: __( '需 WP 7.0+', 'wp-china-yes' ),
+						'state' => $ability_ready ? 'ok' : 'mute',
 					)
 				),
 				'attrs'             => array(
@@ -269,16 +273,20 @@ final class AgentViewHelpers {
 		\Wenpai_Admin_UI::row(
 			array(
 				'icon'  => 'sparkle',
-				'state' => 'ok',
+				'state' => $ability_ready ? 'ok' : 'mute',
 				'title' => __( 'WordPress 标准化能力接口', 'wp-china-yes' ),
-				'desc'  => __( '已向兼容 WordPress 7.0+ Abilities 的客户端开放只读画像、建议方案与受控变更接口，离线环境下只读诊断保持可用。', 'wp-china-yes' ),
+				'desc'  => $ability_ready
+					? __( '已向兼容 WordPress 7.0+ Abilities 的客户端开放只读画像、建议方案与受控变更接口，离线环境下只读诊断保持可用。', 'wp-china-yes' )
+					: __( '当前 WordPress 环境尚未提供 Abilities 注册接口，升级至 WordPress 7.0+ 后自动开放标准化只读画像与受控变更能力。', 'wp-china-yes' ),
 				'pill'  => array(
-					'text'  => sprintf(
-						/* translators: %d: registered abilities count */
-						__( '%d 项就绪', 'wp-china-yes' ),
-						$ability_count
-					),
-					'state' => 'ok',
+					'text'  => $ability_ready
+						? sprintf(
+							/* translators: %d: registered abilities count */
+							__( '%d 项就绪', 'wp-china-yes' ),
+							$ability_count
+						)
+						: __( '需 WP 7.0+', 'wp-china-yes' ),
+					'state' => $ability_ready ? 'ok' : 'mute',
 				),
 			)
 		);

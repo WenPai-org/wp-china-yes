@@ -324,13 +324,18 @@ class OwnerBatchSixItemsTest extends TestCase {
 		$this->assertStringContainsString( '品牌定制项', $wl_unentitled_html );
 		$this->assertStringNotContainsString( '白标定制项一览', $wl_unentitled_html );
 
-		// News module card & detail page are always enabled with a read-only `已开启` pill (no disable toggle).
+		// News module card & detail page reflect `admin.news_enabled` and expose the instant toggle.
 		$features_news_html = $this->render_page( 'wpcy-features', Defaults::settings() );
-		$this->assertStringNotContainsString( 'name="admin_news_enabled"', $features_news_html );
+		$this->assertStringContainsString( 'name="admin_news_enabled"', $features_news_html );
 		$news_detail_html = $this->render_page( 'wpcy-features', Defaults::settings(), array( 'module' => 'news' ) );
-		$this->assertStringNotContainsString( 'name="admin_news_enabled"', $news_detail_html );
+		$this->assertStringContainsString( 'name="admin_news_enabled"', $news_detail_html );
 		$this->assertStringContainsString( '已开启', $news_detail_html );
 		$this->assertStringContainsString( '查看建站机构 OEM', $news_detail_html );
+
+		$news_off                          = Defaults::settings();
+		$news_off['admin']['news_enabled'] = false;
+		$news_off_html                     = $this->render_page( 'wpcy-features', $news_off, array( 'module' => 'news' ) );
+		$this->assertStringContainsString( '未开启', $news_off_html );
 
 		$this->assertStringContainsString( 'wl_icon_style', $wl_html );
 		$this->assertStringContainsString( 'wl_agency_mode', $wl_html );

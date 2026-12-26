@@ -325,10 +325,23 @@ final class DiagnoseView {
 			);
 		}
 		if ( ! empty( $audit['smtp'] ) ) {
-			$smtp      = $audit['smtp'];
-			$smtp_warn = 'warn' === (string) ( $smtp['severity'] ?? '' );
-			$smtp_ctl  = ! $hide_brand
-				? \Wenpai_Admin_UI::button_html(
+			$smtp       = $audit['smtp'];
+			$smtp_warn  = 'warn' === (string) ( $smtp['severity'] ?? '' );
+			$smtp_btns  = array();
+			$smtp_act_l = (string) ( $smtp['action_label'] ?? '' );
+			$smtp_act_u = (string) ( $smtp['action_url'] ?? '' );
+			if ( ! $hide_brand && '' !== $smtp_act_l && '' !== $smtp_act_u ) {
+				$smtp_btns[] = \Wenpai_Admin_UI::button_html(
+					array(
+						'label'   => $smtp_act_l,
+						'href'    => $smtp_act_u,
+						'variant' => 'secondary',
+						'size'    => 'sm',
+					)
+				);
+			}
+			if ( ! $hide_brand ) {
+				$smtp_btns[] = \Wenpai_Admin_UI::button_html(
 					array(
 						'label'   => __( '发信检测', 'wp-china-yes' ),
 						'href'    => OnlineToolLinks::email_domain_checker_url(),
@@ -336,8 +349,11 @@ final class DiagnoseView {
 						'variant' => 'ghost',
 						'size'    => 'sm',
 					)
-				)
-				: '';
+				);
+			}
+			$smtp_ctl = count( $smtp_btns ) > 1
+				? '<div class="wenpai-row wenpai-row--tight">' . implode( '', $smtp_btns ) . '</div>'
+				: implode( '', $smtp_btns );
 			\Wenpai_Admin_UI::row(
 				array(
 					'icon'         => (string) ( $smtp['icon'] ?? 'inbox' ),
@@ -437,10 +453,11 @@ final class DiagnoseView {
 					: __( '切回 WordPress 默认直连以排查冲突，原有配置完整保留。', 'wp-china-yes' ),
 				'control_html' => \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => $recovery ? __( '恢复正常运行', 'wp-china-yes' ) : __( '进入恢复模式', 'wp-china-yes' ),
-						'variant' => $recovery ? 'secondary' : 'danger',
-						'size'    => 'sm',
-						'attrs'   => $recovery
+						'label'    => $recovery ? __( '恢复正常运行', 'wp-china-yes' ) : __( '进入恢复模式', 'wp-china-yes' ),
+						'variant'  => $recovery ? 'secondary' : 'danger',
+						'size'     => 'sm',
+						'disabled' => $locked,
+						'attrs'    => $recovery
 							? array( 'data-wpcy-action' => 'recovery-off' )
 							: array(
 								'data-wpcy-action'    => 'recovery-on',
@@ -451,8 +468,6 @@ final class DiagnoseView {
 			)
 		);
 		\Wenpai_Admin_UI::card_close();
-
-		AgentViewHelpers::render_diagnose_agent_tools( $locked );
 	}
 
 	/**
@@ -596,7 +611,7 @@ final class DiagnoseView {
 			array(
 				'compact' => true,
 				'attrs'   => array( 'data-wpcy-diag-browser' => '1' ),
-				'items'   => ProbeSnapshot::diagnose_browser_items(),
+				'items'   => ProbeSnapshot::diagnose_browser_items( $wl_enabled ),
 			)
 		);
 		\Wenpai_Admin_UI::card_close();
@@ -716,10 +731,11 @@ final class DiagnoseView {
 				if ( ! is_array( $finding ) ) {
 					continue;
 				}
-				$cat = (string) ( $finding['category'] ?? '' );
+				$cat          = (string) ( $finding['category'] ?? '' );
+				$finding_icon = 'wp_integrity' === $cat ? 'shield-check' : 'warn';
 				\Wenpai_Admin_UI::row(
 					array(
-						'icon'  => 'wp_integrity' === $cat ? 'shield-check' : 'warn',
+						'icon'  => $finding_icon,
 						'state' => 'bad',
 						'title' => (string) ( $finding['target'] ?? '' ),
 						'desc'  => (string) ( $finding['summary'] ?? '' ),
@@ -932,7 +948,7 @@ final class DiagnoseView {
 			\Wenpai_Admin_UI::card_close();
 		}
 
-		AgentViewHelpers::render_diagnose_agent_tools( $locked );
+		AgentViewHelpers::render_diagnose_agent_tools( $locked, $settings );
 	}
 
 	/**

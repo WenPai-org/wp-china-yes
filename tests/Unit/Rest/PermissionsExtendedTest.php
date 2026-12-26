@@ -216,6 +216,44 @@ class PermissionsExtendedTest extends TestCase {
 	}
 
 	/**
+	 * Recovery page title and heading reflect WhiteLabel brand name (neutral fallback or custom agency name).
+	 */
+	public function test_recovery_page_respects_whitelabel_brand_name() {
+		RestStore::$caps['manage_options'] = true;
+		set_transient(
+			EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				array(
+					'service' => 'oem',
+					'status'  => 'active',
+				),
+			),
+			3600
+		);
+
+		$repo = new Repository();
+		$repo->set( 'admin.whitelabel.enabled', true );
+		$repo->set( 'admin.whitelabel.brand_name', '' );
+
+		$page = new RecoveryPage( new RecoveryActions( $repo ) );
+		$page->add_page();
+		$this->assertSame( '站点加速 · 恢复模式', RestStore::$pages[0]['page_title'] );
+
+		ob_start();
+		$page->render();
+		$neutral_html = (string) ob_get_clean();
+		$this->assertStringContainsString( '站点加速 · 恢复模式', $neutral_html );
+		$this->assertStringNotContainsString( '文派叶子', $neutral_html );
+
+		$repo->set( 'admin.whitelabel.brand_name', '星海建站' );
+		ob_start();
+		$page->render();
+		$custom_html = (string) ob_get_clean();
+		$this->assertStringContainsString( '星海建站 · 恢复模式', $custom_html );
+		$this->assertStringNotContainsString( '文派叶子', $custom_html );
+	}
+
+	/**
 	 * In recovery mode the green notice and exit button appear.
 	 */
 	public function test_recovery_page_shows_notice_when_enabled() {

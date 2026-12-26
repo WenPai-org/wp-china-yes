@@ -290,7 +290,7 @@ final class HealthAudit {
 				'icon'    => 'server',
 				'status'  => 'warn',
 				'pill'    => __( '待测速', 'wp-china-yes' ),
-				'detail'  => __( '尚无近期节点测速缓存，点击上方「开始检测」可即时测量延迟。', 'wp-china-yes' ),
+				'detail'  => __( '尚无近期节点测速缓存，可切换至「连通性测速」标签页即时测量延迟。', 'wp-china-yes' ),
 				'fixable' => false,
 				'weight'  => 15,
 			);
@@ -316,7 +316,7 @@ final class HealthAudit {
 				'icon'    => 'server',
 				'status'  => 'warn',
 				'pill'    => sprintf( /* translators: %d: fallback channel count */ __( '%d 项波动', 'wp-china-yes' ), $issues ),
-				'detail'  => __( '部分节点近期存在波动，已由熔断机制自动回退，可点「开始检测」复测。', 'wp-china-yes' ),
+				'detail'  => __( '部分节点近期存在波动，已由熔断机制自动回退，可切换至「连通性测速」标签页复测。', 'wp-china-yes' ),
 				'fixable' => false,
 				'weight'  => 15,
 			);

@@ -136,8 +136,10 @@ class ServiceCatalogTest extends TestCase {
 
 		$this->assertStringContainsString( 'service=ai', $featured_html );
 		$this->assertStringContainsString( 'service=storage', $featured_html );
-		$this->assertStringContainsString( 'service=slug', $featured_html );
+		$this->assertStringContainsString( 'service=bisheng', $featured_html );
+		$this->assertStringNotContainsString( 'service=slug', $featured_html );
+		$this->assertStringNotContainsString( 'service=noise', $featured_html );
+		$this->assertStringNotContainsString( 'service=converter', $featured_html );
 		$this->assertStringNotContainsString( 'service=compliance', $featured_html );
-		$this->assertStringNotContainsString( 'service=windfonts', $featured_html );
 	}
 }

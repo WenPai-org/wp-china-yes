@@ -152,7 +152,8 @@ final class Plugin {
 			SuiteTelemetry::init();
 			$wl_settings = function_exists( 'get_option' ) ? ( new Repository() )->all() : array();
 			$wl          = \WenPai\ChinaYes\Admin\WhiteLabel::resolve( $wl_settings );
-			if ( ! ( $wl['enabled'] && $wl['hide_links'] ) && class_exists( '\WenPai\PluginCore\Ecosystem\InstallTab' ) ) {
+			$skip_tab    = ! empty( $wl['enabled'] ) || \WenPai\ChinaYes\Admin\UiMode::is_minimal( $wl_settings );
+			if ( ! $skip_tab && class_exists( '\WenPai\PluginCore\Ecosystem\InstallTab' ) ) {
 				\WenPai\PluginCore\Ecosystem\InstallTab::boot(
 					'wp-china-yes',
 					null,

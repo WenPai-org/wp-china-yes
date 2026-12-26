@@ -150,10 +150,12 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 					$url   = isset( $tab['url'] ) ? $tab['url'] : '';
 					$icon  = isset( $tab['icon_html'] ) ? $tab['icon_html'] : '';
 					$cls   = 'wenpai-tab';
+					$cur   = '';
 					if ( $id === $current ) {
 						$cls .= ' is-active';
+						$cur  = ' aria-current="page"';
 					}
-					echo '<a class="' . esc_attr( $cls ) . '" href="' . esc_url( $url ) . '">';
+					echo '<a class="' . esc_attr( $cls ) . '" href="' . esc_url( $url ) . '"' . $cur . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute.
 					echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- product SVG.
 					echo esc_html( $label );
 					echo '</a>';
@@ -168,28 +170,35 @@ if ( ! class_exists( 'Wenpai_Admin_Shell', false ) ) {
 				echo $args['head_right_html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- caller HTML.
 			}
 			if ( ! empty( $args['help_url'] ) ) {
-				$hl  = isset( $args['help_label'] ) ? $args['help_label'] : '帮助';
-				$hcl = 'btn btn-ghost wenpai-head-action';
+				$hl   = isset( $args['help_label'] ) ? $args['help_label'] : '帮助';
+				$hcl  = 'btn btn-ghost wenpai-head-action';
+				$hcur = '';
 				if ( 'help' === $current ) {
 					$hcl .= ' is-active';
+					$hcur = ' aria-current="page"';
 				}
 				$hicon = isset( $args['help_icon_html'] ) ? $args['help_icon_html'] : '';
-				echo '<a class="' . esc_attr( $hcl ) . '" href="' . esc_url( $args['help_url'] ) . '">';
+				echo '<a class="' . esc_attr( $hcl ) . '" href="' . esc_url( $args['help_url'] ) . '"' . $hcur . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static attribute.
 				echo $hicon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- product SVG.
 				echo '<span class="wenpai-head-label">' . esc_html( $hl ) . '</span>';
 				echo '</a>';
 			}
 			if ( ! empty( $args['feedback_url'] ) ) {
-				$furl = (string) $args['feedback_url'];
-				if ( self::is_default_feedback_host( $furl ) ) {
+				$furl          = (string) $args['feedback_url'];
+				$is_default_fb = self::is_default_feedback_host( $furl );
+				if ( $is_default_fb ) {
 					$wl = self::whitelabel_state( $args );
 					if ( $wl['active'] ) {
-						$furl = ( '' !== $wl['override_url'] && ! self::is_default_feedback_host( $wl['override_url'] ) )
+						$furl          = ( '' !== $wl['override_url'] && ! self::is_default_feedback_host( $wl['override_url'] ) )
 							? self::sanitize_http_url( $wl['override_url'] )
 							: '';
+						$is_default_fb = false;
 					}
 				}
 				if ( '' !== $furl ) {
+					if ( $is_default_fb && '' !== $slug && class_exists( 'Wenpai_Admin_UI', false ) && method_exists( 'Wenpai_Admin_UI', 'outbound_url' ) ) {
+						$furl = Wenpai_Admin_UI::outbound_url( $furl, $slug, 'topbar_feedback' );
+					}
 					self::$topbar_feedback = true;
 					$fl                    = isset( $args['feedback_label'] ) ? $args['feedback_label'] : '反馈';
 					$ficon                 = isset( $args['feedback_icon_html'] ) ? $args['feedback_icon_html'] : '';

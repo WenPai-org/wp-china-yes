@@ -92,17 +92,18 @@ final class ProbeSnapshot {
 	 *
 	 * @since 4.0.0
 	 *
+	 * @param bool $wl_enabled Whether active white-label mode neutralizes third-party brand labels.
 	 * @return list<array<string, string>>
 	 */
-	public static function diagnose_browser_items(): array {
+	public static function diagnose_browser_items( bool $wl_enabled = false ): array {
 		$probes = self::stored_probes();
 
 		return array(
-			self::diagnose_item( __( 'Cravatar 头像节点', 'wp-china-yes' ), 'cravatar.com', $probes ),
-			self::diagnose_item( __( 'adminCDN 公共前端库', 'wp-china-yes' ), 'admincdn.com', $probes ),
-			self::diagnose_item( __( 'Windfonts 中文字体源', 'wp-china-yes' ), 'windfonts.com', $probes ),
-			self::diagnose_item( __( '墨图公共静态 CDN', 'wp-china-yes' ), 'motucloud.com', $probes ),
-			self::diagnose_item( __( '无言人机验证节点', 'wp-china-yes' ), 'captcha.wenpai.net', $probes ),
+			self::diagnose_item( $wl_enabled ? __( '公共头像加速节点', 'wp-china-yes' ) : __( 'Cravatar 头像节点', 'wp-china-yes' ), 'cravatar.com', $probes ),
+			self::diagnose_item( $wl_enabled ? __( '公共前端库加速节点', 'wp-china-yes' ) : __( 'adminCDN 公共前端库', 'wp-china-yes' ), 'admincdn.com', $probes ),
+			self::diagnose_item( $wl_enabled ? __( '网页字体加速节点', 'wp-china-yes' ) : __( 'Windfonts 中文字体源', 'wp-china-yes' ), 'windfonts.com', $probes ),
+			self::diagnose_item( $wl_enabled ? __( '公共静态素材节点', 'wp-china-yes' ) : __( '墨图公共静态 CDN', 'wp-china-yes' ), 'motucloud.com', $probes ),
+			self::diagnose_item( $wl_enabled ? __( '人机验证加速节点', 'wp-china-yes' ) : __( '无言人机验证节点', 'wp-china-yes' ), 'captcha.wenpai.net', $probes ),
 		);
 	}
 

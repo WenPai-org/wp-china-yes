@@ -207,9 +207,9 @@ final class WizardView {
 						)
 					);
 				} else {
-					$rec_dom   = in_array( $slug, array( 'wpavatar', 'wpslug', 'wpbridge' ), true ) ? '1' : '0';
-					$rec_cross = in_array( $slug, array( 'wpslug', 'wp-chinese-converter' ), true ) ? '1' : '0';
-					$rec_mixed = in_array( $slug, array( 'wpavatar', 'wpslug', 'wpbridge' ), true ) ? '1' : '0';
+					$rec_dom   = in_array( $slug, array( 'wpbridge', 'wpmind', 'wpavatar' ), true ) ? '1' : '0';
+					$rec_cross = in_array( $slug, array( 'wpmind', 'wpsss' ), true ) ? '1' : '0';
+					$rec_mixed = in_array( $slug, array( 'wpbridge', 'wpmind', 'wpsss', 'wpavatar' ), true ) ? '1' : '0';
 					$checked   = $pstate['installed'] || $starter['recommended'];
 					$pill      = $pstate['installed']
 						? array(

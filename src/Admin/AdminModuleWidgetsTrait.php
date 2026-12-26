@@ -302,17 +302,22 @@ trait AdminModuleWidgetsTrait {
 
 		$settings = $this->repository->all();
 		$wl       = WhiteLabel::resolve( $settings );
+		$profile  = isset( $settings['profile'] ) && is_string( $settings['profile'] ) && '' !== $settings['profile']
+			? $settings['profile']
+			: 'domestic';
 
 		return array(
-			'site_url'       => function_exists( 'site_url' ) ? site_url() : '',
-			'wp_version'     => function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'version' ) : '',
-			'locale'         => function_exists( 'get_locale' ) ? get_locale() : 'en_US',
-			'is_multisite'   => function_exists( 'is_multisite' ) ? is_multisite() : false,
-			'user_can'       => array(
+			'site_url'                    => function_exists( 'site_url' ) ? site_url() : '',
+			'wp_version'                  => function_exists( 'get_bloginfo' ) ? (string) get_bloginfo( 'version' ) : '',
+			'locale'                      => function_exists( 'get_locale' ) ? get_locale() : 'en_US',
+			'is_multisite'                => function_exists( 'is_multisite' ) ? is_multisite() : false,
+			'profile'                     => $profile,
+			'default_public_assets_scope' => 'crossborder' === $profile ? 'admin' : 'both',
+			'user_can'                    => array(
 				'manage_options' => function_exists( 'current_user_can' ) ? current_user_can( 'manage_options' ) : false,
 			),
-			'active_plugins' => $plugins,
-			'whitelabel'     => array(
+			'active_plugins'              => $plugins,
+			'whitelabel'                  => array(
 				'enabled'    => (bool) $wl['enabled'],
 				'hide_links' => (bool) $wl['hide_links'],
 				'brand_name' => WhiteLabel::brand_name( $settings ),

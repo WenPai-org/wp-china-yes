@@ -176,7 +176,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 		 *     @type bool         $show_all_drawer  Fold remaining official catalog entries into an expandable drawer. Default `false`.
 		 *     @type bool         $show_partners    Append a separate 「生态伙伴插件」 card below. Default `false`.
 		 *     @type bool         $hide_uninstalled Hide uninstalled plugins. Default `false`.
-		 *     @type bool         $show_learn_more  Show ghost 「了解」 link on uninstalled rows when allowed. Default `false`.
+		 *     @type bool         $show_learn_more  Show ghost 「了解」 link on uninstalled rows when allowed. Default `true`.
 		 *     @type bool         $whitelabel       Explicit white-label flag. Default `false`.
 		 *     @type int          $heading          Card heading level (1-6). Default `2`.
 		 *     @type bool         $tight            Compact card style. Default `false`.
@@ -186,9 +186,10 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 		 * @return string Card HTML, or `''` when no visible items remain.
 		 */
 		public static function affiliated_plugins_html( array $args = array() ) {
-			$current_slug     = isset( $args['current_slug'] ) && is_scalar( $args['current_slug'] )
-				? sanitize_key( (string) $args['current_slug'] )
-				: '';
+			$raw_current      = isset( $args['current_slug'] ) && is_scalar( $args['current_slug'] )
+				? (string) $args['current_slug']
+				: ( isset( $args['current'] ) && is_scalar( $args['current'] ) ? (string) $args['current'] : '' );
+			$current_slug     = sanitize_key( $raw_current );
 			$title            = isset( $args['title'] ) && is_scalar( $args['title'] ) && '' !== trim( (string) $args['title'] )
 				? (string) $args['title']
 				: '文派联属插件';
@@ -198,7 +199,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Affiliated', false ) ) {
 			$show_all_drawer  = ! empty( $args['show_all_drawer'] );
 			$show_partners    = ! empty( $args['show_partners'] );
 			$hide_uninstalled = ! empty( $args['hide_uninstalled'] );
-			$show_learn_more  = ! empty( $args['show_learn_more'] );
+			$show_learn_more  = ! array_key_exists( 'show_learn_more', $args ) || ! empty( $args['show_learn_more'] );
 			$hide_links       = self::affiliated_plugins_hide_links( $current_slug, $args );
 
 			if ( $hide_links ) {

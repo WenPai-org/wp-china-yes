@@ -26,7 +26,7 @@ final class OverviewSuggestions {
 	/**
 	 * Compute active, un-dismissed actionable site suggestions merged into `近期运行记录`.
 	 *
-	 * Silent when everything is configured or dismissed — never emits filler "正常" rows.
+	 * Silent when everything is configured or dismissed: never emits filler "正常" rows.
 	 *
 	 * @param array<string, mixed> $settings Settings snapshot.
 	 * @return list<array<string, string>>

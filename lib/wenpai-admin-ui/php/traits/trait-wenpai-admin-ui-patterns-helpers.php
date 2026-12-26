@@ -341,6 +341,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Patterns_Helpers', false ) ) {
 			if ( isset( $args['body_html'] ) && '' !== (string) $args['body_html'] ) {
 				$body .= self::kses( (string) $args['body_html'], 'post' );
 			}
+			if ( isset( $args['panel_html'] ) && '' !== (string) $args['panel_html'] ) {
+				$body .= '<div class="wenpai-disclosure__panel">' . self::kses( (string) $args['panel_html'], 'control' ) . '</div>';
+			}
 			$has_ctrl = isset( $args['control_html'] ) && '' !== (string) $args['control_html'];
 			$has_note = isset( $args['note'] ) && '' !== (string) $args['note'];
 			if ( $has_ctrl || $has_note ) {

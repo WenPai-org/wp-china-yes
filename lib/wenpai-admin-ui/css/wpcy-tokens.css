@@ -19,7 +19,7 @@
   --wpcy-ink: #1e1e1e;
   --wpcy-ink-2: #50575e;
   --wpcy-ink-3: #646970;
-  --wpcy-ink-4: #b0b5bc;
+  --wpcy-ink-4: #72777c;
   --wpcy-ico-muted: #7c818a;
   --wpcy-line: #e0e0e0;
   --wpcy-line-soft: #f0f0f1;
@@ -53,6 +53,7 @@
   --wpcy-info-bg: var(--wenpai-accent-soft);
   --wpcy-info-ink: var(--wenpai-accent-hover);
   --wpcy-info-line: var(--wenpai-accent-line);
+  --wpcy-scrim: rgba(15, 17, 21, 0.48);
 
   /* focus */
   --wpcy-focus-color: var(--wpcy-accent);

@@ -373,11 +373,11 @@ class Phase1GrowthDiagnosticsAdblockTest extends TestCase {
 		$this->assertCount( 6, $audit['items'] );
 		$this->assertArrayHasKey( 'smtp', $audit );
 
-		// DiagnoseView renders ecosystem audit links, feiMail DNS checker, and 3 real local-status rows (no generic 70+ row).
+		// DiagnoseView renders ecosystem audit links, SMTP guidance button, feiMail DNS checker, and 3 real local-status rows.
 		$diag_html = $this->render_page( 'wpcy-diagnose', $settings );
 		$this->assertStringContainsString( 'data-wpcy-audit-item="smtp"', $diag_html );
 		$this->assertStringContainsString( '事务邮件发信通道', $diag_html );
-		$this->assertStringNotContainsString( '了解菲邮 SMTP', $diag_html );
+		$this->assertStringContainsString( '了解菲邮 SMTP', $diag_html );
 		$this->assertStringNotContainsString( '前往安装菲邮', $diag_html );
 		$this->assertStringContainsString( '发信检测', $diag_html );
 		$this->assertStringContainsString( 'https://feimail.com/dns/?utm_source=wpcy_plugin&amp;utm_medium=diagnostics&amp;utm_content=smtp', $diag_html );

@@ -125,6 +125,9 @@
 			btn.addEventListener('click', function () {
 				const snapId = btn.getAttribute('data-wpcy-rollback-snapshot') || '';
 				if (!snapId || btn.disabled) return;
+				if (btn.hasAttribute('data-wenpai-confirm') && !btn.hasAttribute('data-wenpai-confirm-bypass')) {
+					return;
+				}
 				btn.disabled = true;
 				btn.classList.add('is-busy');
 				api('/agent/rollback/' + encodeURIComponent(snapId), { method: 'POST' })

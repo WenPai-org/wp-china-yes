@@ -27,9 +27,11 @@ body.wenpai-ui-page.weixiaoduo-admin-page {
   --wenpai-surface-soft: #f2f2f0;
   --wenpai-ad-soft: #fdf2f0;
   --wenpai-ink: #333333;
-  --wenpai-ink-2: #666666;
-  --wenpai-ink-3: #82807a;
-  --wenpai-mute: #82807a;
+  --wenpai-ink-2: #595959;
+  --wenpai-ink-3: #6c6a64;
+  --wenpai-ink-4: #76746e;
+  --wenpai-ico-muted: #76746e;
+  --wenpai-mute: #6c6a64;
   --wenpai-mute-soft: #f2f2f0;
   --wenpai-line: #ebebeb;
   --wenpai-line-soft: #f2f2f0;
@@ -56,4 +58,54 @@ body.wenpai-ui-page.weixiaoduo-admin-page {
 
   --wenpai-focus-color: var(--wenpai-accent);
   --wenpai-focus-halo: var(--wenpai-accent-soft);
+}
+
+.wenpai-app[data-wenpai-product^="wei-"][data-wenpai-theme="dark"],
+.wenpai-native[data-wenpai-product^="wei-"][data-wenpai-theme="dark"] {
+  --wenpai-accent: #cf3526;
+  --wenpai-accent-hover: #e04a3b;
+  --wenpai-accent-soft: #361917;
+  --wenpai-accent-line: #5c2824;
+  --wenpai-on-accent: #ffffff;
+
+  --wenpai-switch-on: #5a9e2e;
+  --wenpai-switch-on-hover: #6db33f;
+  --wenpai-info-bg: #23221f;
+  --wenpai-info-ink: #c8c5be;
+  --wenpai-info-line: #3a3833;
+
+  --wenpai-bg: #141311;
+  --wenpai-card: #1c1b18;
+  --wenpai-surface-soft: #24231f;
+  --wenpai-ad-soft: #2e1b19;
+  --wenpai-ink: #f2f1ee;
+  --wenpai-ink-2: #c8c5be;
+  --wenpai-ink-3: #a39f97;
+  --wenpai-ink-4: #8e8a82;
+  --wenpai-ico-muted: #9c9890;
+  --wenpai-mute: #a39f97;
+  --wenpai-mute-soft: #24231f;
+  --wenpai-line: #312f2b;
+  --wenpai-line-soft: #272522;
+  --wenpai-line-card: #312f2b;
+  --wenpai-line-strong: #47443e;
+  --wenpai-line-hover: #68645c;
+  --wenpai-control-line: #47443e;
+  --wenpai-control-line-hover: #68645c;
+  --wenpai-track-off: #413e38;
+  --wenpai-track-locked: #2f2d29;
+
+  --wenpai-ok: #5a9e2e;
+  --wenpai-ok-soft: #1a2c12;
+  --wenpai-ok-ink: #8ad65a;
+  --wenpai-warn: #e8b93f;
+  --wenpai-warn-soft: #332810;
+  --wenpai-warn-tint: #261f0e;
+  --wenpai-warn-line: #594518;
+  --wenpai-warn-ink: #f2c96b;
+  --wenpai-bad: #f26b6d;
+  --wenpai-bad-soft: #38181a;
+  --wenpai-bad-ink: #ff8588;
+  --wenpai-bad-ink-strong: #ffb3b5;
+  --wenpai-scrim: rgba(0, 0, 0, 0.68);
 }

@@ -965,7 +965,10 @@ pre.wenpai-code code {
   -webkit-appearance: none;
   transition: color var(--wenpai-motion-fast) var(--wenpai-motion-ease), background var(--wenpai-motion-fast) var(--wenpai-motion-ease);
 }
-.wenpai-tip__btn::after { content: ""; position: absolute; inset: calc(var(--wenpai-space-0-5) * -1); }
+.wenpai-tip__btn::after { content: ""; position: absolute; inset: calc(var(--wenpai-space-1-5) * -1); }
+@media (max-width: 782px), (pointer: coarse) {
+  .wenpai-tip__btn::after { inset: calc(var(--wenpai-space-3-5) * -1); }
+}
 .wenpai-tip__btn svg { width: 14px; height: 14px; display: block; color: currentColor; }
 .wenpai-tip__btn:hover,
 .wenpai-tip__btn[aria-expanded="true"] { color: var(--wenpai-ink-2); background: var(--wenpai-mute-soft); }
@@ -1352,11 +1355,11 @@ pre.wenpai-code code {
 /* Wizard: calm focused 680px column, centered hero header above uncluttered card, spacious full-width option rows. */
 .wenpai-wizard { display: grid; gap: var(--wenpai-space-6); max-width: var(--wenpai-size-wizard, 680px); margin: 0 auto; padding: var(--wenpai-space-4) 0 var(--wenpai-space-7); }
 .wenpai-wizard .steps { margin-bottom: 0; gap: var(--wenpai-space-3); padding: 0 var(--wenpai-space-2); }
-.wenpai-wizard .steps .n { width: 24px; height: 24px; font-weight: var(--wenpai-weight-medium, 500); }
-.wenpai-wizard .steps .st.cur { font-weight: var(--wenpai-weight-medium, 500); }
+.wenpai-wizard .steps .n { width: 24px; height: 24px; font-weight: var(--wenpai-weight-regular); }
+.wenpai-wizard .steps .st.cur { font-weight: var(--wenpai-weight-regular); }
 .wenpai-wizard__hero { text-align: center; padding: var(--wenpai-space-2) var(--wenpai-space-4) 0; }
 .wenpai-wizard__hero h1,
-.wenpai-wizard__hero h2 { font-size: var(--wenpai-text-display, 1.5rem); line-height: var(--wenpai-leading-display, 1.35); font-weight: var(--wenpai-weight-medium, 500); margin: 0 0 var(--wenpai-space-2); letter-spacing: -0.015em; color: var(--wenpai-ink); }
+.wenpai-wizard__hero h2 { font-size: var(--wenpai-text-display, 1.5rem); line-height: var(--wenpai-leading-display, 1.35); font-weight: var(--wenpai-weight-regular); margin: 0 0 var(--wenpai-space-2); letter-spacing: -0.015em; color: var(--wenpai-ink); }
 .wenpai-wizard__hero p { margin: 0; font-size: var(--wenpai-text-body); line-height: var(--wenpai-leading-body); color: var(--wenpai-ink-2); }
 .wenpai-wizard .notice { margin: 0; }
 .wenpai-wizard .card { padding: var(--wenpai-space-6); }
@@ -1367,7 +1370,7 @@ pre.wenpai-code code {
 .wenpai-wizard .choice input { margin: 0; }
 .wenpai-wizard .choice__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--wenpai-space-1); }
 .wenpai-wizard .choice__title { display: inline-flex; align-items: center; gap: var(--wenpai-space-2); }
-.wenpai-wizard .choice .t { font-size: var(--wenpai-text-body); font-weight: var(--wenpai-weight-medium, 500); }
+.wenpai-wizard .choice .t { font-size: var(--wenpai-text-body); font-weight: var(--wenpai-weight-regular); }
 .wenpai-wizard .choice .d { margin-top: 0; font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); color: var(--wenpai-ink-2); }
 .wenpai-wizard .choice__meta { flex: none; margin-inline-start: auto; font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); color: var(--wenpai-ink-3); white-space: nowrap; }
 .wenpai-wizard .choice.is-on { background: var(--wenpai-accent-tint, var(--wenpai-surface-soft)); border-color: var(--wenpai-accent); }
@@ -1386,7 +1389,7 @@ pre.wenpai-code code {
 body.wenpai-ui-page .wenpai-native-bulk select { width: auto; min-width: 10em; max-width: 18em; border: 1px solid var(--wenpai-control-line); background: var(--wenpai-card); padding: 0 var(--wenpai-space-2); }
 .wenpai-native-bulk .meta { margin-inline-start: auto; white-space: nowrap; }
 .wenpai-dialog { border: 1px solid var(--wenpai-line-card); border-radius: var(--wenpai-radius-lg); background: var(--wenpai-card); color: var(--wenpai-ink); font-family: var(--wenpai-font); box-shadow: var(--wenpai-shadow); padding: var(--wenpai-space-6); min-inline-size: min(380px, 90vw); max-width: 460px; }
-.wenpai-dialog::backdrop { background: var(--wenpai-ink); opacity: 0.45; }
+.wenpai-dialog::backdrop { background: var(--wenpai-scrim); }
 .wenpai-dialog h3 { margin: 0 0 var(--wenpai-space-1-5); font-size: var(--wenpai-text-title); line-height: var(--wenpai-leading-title); font-weight: var(--wenpai-weight-regular); }
 .wenpai-dialog p { margin: 0; color: var(--wenpai-ink-3); font-size: var(--wenpai-text-meta); line-height: var(--wenpai-leading-meta); }
 .wenpai-dialog .wenpai-gate { margin-top: var(--wenpai-space-3); }
@@ -2538,6 +2541,11 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
   gap: var(--wenpai-space-4);
 }
 .wenpai-disclosure__body > :first-child { margin-top: 0; }
+.wenpai-disclosure__panel {
+  display: grid;
+  gap: var(--wenpai-space-3);
+  min-width: 0;
+}
 .wenpai-disclosure__foot {
   display: flex;
   align-items: center;
@@ -2573,7 +2581,7 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 
 .wenpai-savebar {
   position: sticky;
-  inset-block-end: var(--wenpai-space-4);
+  inset-block-end: max(var(--wenpai-space-4), env(safe-area-inset-bottom, 0px));
   z-index: var(--wenpai-z-popover);
   display: flex;
   flex-wrap: wrap;
@@ -2602,9 +2610,11 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 
 .wenpai-toast {
   position: fixed;
-  inset-block-end: var(--wenpai-space-6);
+  inset-block-end: calc(var(--wenpai-savebar-h, 0px) + var(--wenpai-space-6));
   inset-inline-end: var(--wenpai-space-6);
-  z-index: var(--wenpai-z-popover);
+  z-index: calc(var(--wenpai-z-popover) + 1);
+  max-width: calc(100vw - var(--wenpai-space-8));
+  white-space: normal;
   padding: var(--wenpai-space-2-5) var(--wenpai-space-4);
   border-radius: var(--wenpai-radius-md);
   background: var(--wenpai-card);
@@ -3824,8 +3834,8 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 }
 .wenpai-app .wenpai-mini-queue__sub {
   color: var(--wenpai-ink-2);
-  font-size: 11px;
-  line-height: 15px;
+  font-size: var(--wenpai-text-caption);
+  line-height: var(--wenpai-leading-caption);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

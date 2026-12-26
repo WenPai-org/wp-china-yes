@@ -24,20 +24,22 @@ trait ServicesViewRowsTrait {
 	private static function render_scenario_bundles_card( string $profile, array $plugin_states ): void {
 		$can_install = ! function_exists( 'current_user_can' ) || current_user_can( 'install_plugins' );
 		$slug_labels = array(
+			'wpbridge'             => __( '文派云桥', 'wp-china-yes' ), // wenpai-lint-disable-line copy-hard-bans.
+			'wpmind'               => __( '文派心思', 'wp-china-yes' ),
+			'wpsss'                => __( '文派智储', 'wp-china-yes' ),
 			'wpavatar'             => __( '文派头像', 'wp-china-yes' ),
 			'wpslug'               => __( '文派素格', 'wp-china-yes' ),
 			'wpcomments'           => __( '文派品注', 'wp-china-yes' ),
 			'wp-chinese-converter' => __( '文派译词', 'wp-china-yes' ),
-			'wpsss'                => __( '文派智储', 'wp-china-yes' ),
-			'wpmind'               => __( '文派心思', 'wp-china-yes' ),
 		);
 		$slug_to_id  = array(
+			'wpbridge'             => 'wporg',
+			'wpmind'               => 'ai',
+			'wpsss'                => 'storage',
 			'wpavatar'             => 'cravatar',
 			'wpslug'               => 'slug',
-			'wpcomments'           => 'comments',
+			'wpcomments'           => 'noise',
 			'wp-chinese-converter' => 'converter',
-			'wpsss'                => 'storage',
-			'wpmind'               => 'ai',
 		);
 
 		$bundles = array(
@@ -46,24 +48,24 @@ trait ServicesViewRowsTrait {
 				'match'   => 'domestic',
 				'icon'    => 'home',
 				'title'   => __( '国内企业与官网组合', 'wp-china-yes' ),
-				'summary' => __( '头像本地化 + 拼音别名 + 评论增强', 'wp-china-yes' ),
-				'slugs'   => array( 'wpavatar', 'wpslug', 'wpcomments' ),
+				'summary' => __( '生态更新通道 + AI 协同助手 + 头像本地化', 'wp-china-yes' ),
+				'slugs'   => array( 'wpbridge', 'wpmind', 'wpavatar' ),
 			),
 			array(
 				'id'      => 'content',
 				'match'   => 'mixed',
 				'icon'    => 'sparkle',
 				'title'   => __( '内容与社区组合', 'wp-china-yes' ),
-				'summary' => __( '头像加速 + 拼音别名 + 简繁互转 + 文派心思 AI', 'wp-china-yes' ),
-				'slugs'   => array( 'wpavatar', 'wpslug', 'wp-chinese-converter', 'wpmind' ),
+				'summary' => __( '生态更新通道 + AI 协同助手 + 对象存储 + 头像加速', 'wp-china-yes' ),
+				'slugs'   => array( 'wpbridge', 'wpmind', 'wpsss', 'wpavatar' ),
 			),
 			array(
 				'id'      => 'crossborder',
 				'match'   => 'crossborder',
 				'icon'    => 'cloud',
 				'title'   => __( '外贸与跨境组合', 'wp-china-yes' ),
-				'summary' => __( '对象存储加速 + 简繁多语 + 文派心思 AI', 'wp-china-yes' ),
-				'slugs'   => array( 'wpsss', 'wp-chinese-converter', 'wpmind' ),
+				'summary' => __( '对象存储加速 + AI 协同与 GEO 搜索优化', 'wp-china-yes' ),
+				'slugs'   => array( 'wpsss', 'wpmind' ),
 			),
 		);
 

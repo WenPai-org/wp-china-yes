@@ -19,7 +19,7 @@
   --wenpai-ink: #1e1e1e;
   --wenpai-ink-2: #50575e;
   --wenpai-ink-3: #646970;
-  --wenpai-ink-4: #b0b5bc;
+  --wenpai-ink-4: #72777c;
   --wenpai-ico-muted: #7c818a;
   --wenpai-line: #e0e0e0;
   --wenpai-line-soft: #f0f0f1;
@@ -53,6 +53,7 @@
   --wenpai-info-bg: var(--wenpai-accent-soft);
   --wenpai-info-ink: var(--wenpai-accent-hover);
   --wenpai-info-line: var(--wenpai-accent-line);
+  --wenpai-scrim: rgba(15, 17, 21, 0.48);
 
   /* focus */
   --wenpai-focus-color: var(--wenpai-accent);
@@ -150,7 +151,8 @@ body.wenpai-ui-page {
   --wenpai-bg: #f0f0f1;
 }
 
-.wenpai-app[data-wenpai-theme="dark"] {
+.wenpai-app[data-wenpai-theme="dark"],
+.wenpai-native[data-wenpai-theme="dark"] {
   --wenpai-bg: #111317;
   --wenpai-card: #181b21;
   --wenpai-surface-soft: #1f242d;
@@ -158,7 +160,7 @@ body.wenpai-ui-page {
   --wenpai-ink: #f0f2f5;
   --wenpai-ink-2: #c5cbd3;
   --wenpai-ink-3: #98a0ac;
-  --wenpai-ink-4: #6f7785;
+  --wenpai-ink-4: #8c95a3;
   --wenpai-ico-muted: #9aa3b2;
   --wenpai-line: #2d333f;
   --wenpai-line-soft: #242934;
@@ -169,8 +171,8 @@ body.wenpai-ui-page {
   --wenpai-control-line-hover: #5c677d;
   --wenpai-track-off: #3a4252;
   --wenpai-track-locked: #2b303b;
-  --wenpai-accent: #6682ff;
-  --wenpai-accent-hover: #7d95ff;
+  --wenpai-accent: #4b69f5;
+  --wenpai-accent-hover: #617df7;
   --wenpai-accent-soft: #1d2747;
   --wenpai-accent-line: #2f4178;
   --wenpai-ok-soft: #142d1c;
@@ -179,9 +181,11 @@ body.wenpai-ui-page {
   --wenpai-warn-tint: #261f0e;
   --wenpai-warn-line: #594518;
   --wenpai-warn-ink: #f2c96b;
+  --wenpai-bad: #f26b6d;
   --wenpai-bad-soft: #38181a;
   --wenpai-bad-ink: #ff8588;
   --wenpai-bad-ink-strong: #ffb3b5;
   --wenpai-mute: #9aa3b2;
   --wenpai-mute-soft: #242934;
+  --wenpai-scrim: rgba(0, 0, 0, 0.68);
 }
