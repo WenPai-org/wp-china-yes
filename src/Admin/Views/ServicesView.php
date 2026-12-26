@@ -606,7 +606,7 @@ final class ServicesView {
 				);
 				$ctl_html = \Wenpai_Admin_UI::button_html(
 					array(
-						'label'   => __( '前往启用', 'wp-china-yes' ),
+						'label'   => __( '去启用', 'wp-china-yes' ),
 						'href'    => KitUi::wp_admin_link( 'plugins.php' ),
 						'variant' => 'secondary',
 						'size'    => 'sm',

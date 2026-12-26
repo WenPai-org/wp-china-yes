@@ -72,7 +72,7 @@ final class MultisiteUi {
 				'locked_count'    => $summary['locked'],
 				'inherited_count' => $summary['inherited'],
 				'network_url'     => KitUi::page_url( AdminModule::NETWORK_SLUG, true ),
-				'network_label'   => __( '前往网络设置', 'wp-china-yes' ),
+				'network_label'   => __( '网络设置', 'wp-china-yes' ),
 			)
 		);
 	}

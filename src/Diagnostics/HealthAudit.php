@@ -261,7 +261,7 @@ final class HealthAudit {
 				'pill'    => sprintf( /* translators: %d: conflict plugin count */ __( '%d 项冲突', 'wp-china-yes' ), count( $conflicts ) ),
 				'detail'  => sprintf(
 					/* translators: %s: comma-separated conflicting plugin names */
-					__( '检测到 %s，建议前往插件页停用以避免重复改写或死链。', 'wp-china-yes' ),
+					__( '检测到 %s，建议在插件页停用以避免重复改写或死链。', 'wp-china-yes' ),
 					implode( '、', $names )
 				),
 				'fixable' => false,

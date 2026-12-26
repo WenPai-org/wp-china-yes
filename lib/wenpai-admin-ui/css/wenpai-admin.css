@@ -4308,13 +4308,14 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 		grid-template-columns: 1fr;
 	}
 }
-/* 0.18.9 S2 ecosystem unlock gate component & empty-state SVG illustration slot.
+/* 0.18.10 S2 ecosystem unlock gate component & empty-state SVG illustration slot.
  * Tokens only; pure 400 weight; zero raw colors; .wenpai-app scoped only.
  *
  * Surface geometry:
  *  - Standalone (outside .card): full .card surface rhythm (radius, line-card border, white card surface, breathing room).
  *  - Inside .card (non-inline): seamless .simple-row--bare rhythm (no nested card-in-card box, matching 17px icon column).
- *  - Inline (--inline): compact soft-tinted gate for settings fields. */
+ *  - Inside .card (--inline): calm, borderless, transparent row aligned with .simple-row--bare text column.
+ *  - Inside .field-ctl or standalone (--inline): light, borderless pill-strip with soft tint. */
 
 .wenpai-app .wenpai-unlock-gate {
 	--wenpai-row-indent: 29px;
@@ -4349,14 +4350,39 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	padding-top: var(--wenpai-space-3);
 }
 
-/* Compact inline gate for settings fields (requires_plugin). */
+/* Compact inline gate (standalone default): light borderless pill-strip on one line. */
 .wenpai-app .wenpai-unlock-gate--inline {
 	margin-top: var(--wenpai-space-2);
 	padding: var(--wenpai-space-2) var(--wenpai-space-3);
-	border: 1px solid var(--wenpai-line-soft);
-	border-radius: var(--wenpai-radius-md);
+	border: 0;
+	border-radius: var(--wenpai-radius-sm);
 	background: var(--wenpai-surface-soft);
-	flex-wrap: wrap;
+	gap: var(--wenpai-space-2-5);
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: nowrap;
+}
+
+/* Calm, lightweight inline gate inside .card (between .simple-row switches): no box border or grey fill. */
+.wenpai-app .card .wenpai-unlock-gate--inline {
+	margin-top: 0;
+	padding: 0 0 var(--wenpai-space-3) var(--wenpai-row-indent);
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	gap: var(--wenpai-space-2-5);
+	align-items: center;
+	justify-content: space-between;
+}
+
+/* Form field inline gate inside .field-ctl (e.g. requires_plugin): borderless soft pill-strip. */
+.wenpai-app .field-ctl .wenpai-unlock-gate--inline,
+.wenpai-app .card .field-ctl .wenpai-unlock-gate--inline {
+	margin-top: var(--wenpai-space-2);
+	padding: var(--wenpai-space-2) var(--wenpai-space-3);
+	border: 0;
+	border-radius: var(--wenpai-radius-sm);
+	background: var(--wenpai-surface-soft);
 }
 
 .wenpai-app .wenpai-unlock-gate__ico {
@@ -4397,6 +4423,10 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	max-width: var(--wenpai-row-desc-max, 46ch);
 }
 
+.wenpai-app .wenpai-unlock-gate--inline .wenpai-unlock-gate__desc {
+	max-width: none;
+}
+
 .wenpai-app .wenpai-unlock-gate__actions {
 	margin-inline-start: auto;
 	display: inline-flex;
@@ -4412,8 +4442,13 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	padding: 0 var(--wenpai-space-3);
 }
 
-.wenpai-app .card .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) .wenpai-unlock-gate__actions > .btn-ghost:last-of-type {
+.wenpai-app .card .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) .wenpai-unlock-gate__actions > .btn-ghost:last-of-type,
+.wenpai-app .card .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions > .btn-ghost:last-of-type {
 	margin-inline-end: calc(var(--wenpai-space-3) * -1);
+}
+
+.wenpai-app .card .field-ctl .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions > .btn-ghost:last-of-type {
+	margin-inline-end: 0;
 }
 
 .wenpai-app .wenpai-unlock-gate--inline .wenpai-unlock-gate__actions {
@@ -4428,6 +4463,11 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	.wenpai-app .wenpai-unlock-gate:not(.wenpai-unlock-gate--inline) {
 		flex-wrap: wrap;
 		align-items: flex-start;
+		row-gap: var(--wenpai-space-2);
+	}
+
+	.wenpai-app .wenpai-unlock-gate--inline {
+		flex-wrap: wrap;
 		row-gap: var(--wenpai-space-2);
 	}
 

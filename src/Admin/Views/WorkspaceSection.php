@@ -136,7 +136,7 @@ final class WorkspaceSection {
 			$pill_state = 'warn';
 			$tip_text   = '' !== (string) $status['summary']
 				? (string) $status['summary']
-				: __( '站外托管连接尚未就绪或需要重新验证，请前往连接设置完成配对。', 'wp-china-yes' );
+				: __( '站外托管连接尚未就绪或需要重新验证，请在连接设置中完成配对。', 'wp-china-yes' );
 		} else {
 			$pill_text  = __( '站外可选', 'wp-china-yes' );
 			$pill_state = 'mute';

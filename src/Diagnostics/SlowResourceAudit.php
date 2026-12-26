@@ -51,7 +51,7 @@ final class SlowResourceAudit {
 		$detail = $is_cloud
 			? sprintf(
 				/* translators: 1: ruleset version, 2: rule count */
-				function_exists( '__' ) ? __( '已启用云端签名慢资源规则 v%1$d（共 %2$d 条域名规则），可按需前往外链体检工具查看详细分析。', 'wp-china-yes' ) : '已启用云端签名慢资源规则 v%1$d（共 %2$d 条域名规则），可按需前往外链体检工具查看详细分析。',
+				function_exists( '__' ) ? __( '已启用云端签名慢资源规则 v%1$d（共 %2$d 条域名规则），可按需在外链体检工具中查看详细分析。', 'wp-china-yes' ) : '已启用云端签名慢资源规则 v%1$d（共 %2$d 条域名规则），可按需在外链体检工具中查看详细分析。',
 				$version,
 				$count
 			)

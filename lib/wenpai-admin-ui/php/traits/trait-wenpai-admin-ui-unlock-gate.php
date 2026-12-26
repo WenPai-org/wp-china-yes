@@ -90,14 +90,15 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 		 *
 		 *     @type string $requires_plugin     Target plugin slug: wp-china-yes, wpmind, or custom.
 		 *     @type string $feature_title       Optional feature title.
-		 *     @type string $feature_desc        Optional feature description.
+		 *     @type string $feature_desc        Optional feature description (locked state, or fallback when active_desc is empty).
+		 *     @type string $active_desc         Optional status description shown instead of $feature_desc when active.
 		 *     @type string $cta_label           Optional CTA button label when locked.
 		 *     @type string $cta_url             Optional CTA button URL when locked.
 		 *     @type string $cta_variant         Button variant when locked: secondary or ghost.
 		 *     @type bool   $active              Optional explicit active override.
 		 *     @type string $active_status_label Semantic green pill label when active. Default '已联动'.
 		 *     @type string $manage_url          Optional management link URL when active.
-		 *     @type string $manage_label        Optional management link label. Default '前往管理'.
+		 *     @type string $manage_label        Optional management link label. Default '打开设置'.
 		 *     @type bool   $whitelabel          Explicit white-label flag.
 		 *     @type string|false $icon          Optional leading bare icon key (defaults to target plugin icon: wpcy/wpmind/catalog/link; false or 'none' omits icon).
 		 *     @type bool   $inline              Compact inline rendering for settings fields.
@@ -135,6 +136,10 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 			$feature_desc  = isset( $args['feature_desc'] ) && is_scalar( $args['feature_desc'] )
 				? trim( (string) $args['feature_desc'] )
 				: '';
+			$active_desc   = isset( $args['active_desc'] ) && is_scalar( $args['active_desc'] )
+				? trim( (string) $args['active_desc'] )
+				: '';
+			$display_desc  = ( $is_active && '' !== $active_desc ) ? $active_desc : $feature_desc;
 
 			$classes = array(
 				'wenpai-unlock-gate',
@@ -165,7 +170,7 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 				if ( '' !== $safe_manage && ( ! $whitelabel || ! self::unlock_gate_is_official_url( $manage_url ) ) ) {
 					$manage_label = isset( $args['manage_label'] ) && is_scalar( $args['manage_label'] ) && '' !== trim( (string) $args['manage_label'] )
 						? trim( (string) $args['manage_label'] )
-						: '前往管理';
+						: '打开设置';
 					$btn_args     = array(
 						'label'   => $manage_label,
 						'href'    => $manage_url,
@@ -228,13 +233,13 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Unlock_Gate', false ) ) {
 				$html .= '<span class="wenpai-unlock-gate__ico" aria-hidden="true">' . $icon_svg . '</span>';
 			}
 
-			if ( '' !== $feature_title || '' !== $feature_desc ) {
+			if ( '' !== $feature_title || '' !== $display_desc ) {
 				$html .= '<div class="wenpai-unlock-gate__body">';
 				if ( '' !== $feature_title ) {
 					$html .= '<div class="wenpai-unlock-gate__title">' . esc_html( $feature_title ) . '</div>';
 				}
-				if ( '' !== $feature_desc ) {
-					$html .= '<div class="wenpai-unlock-gate__desc">' . esc_html( $feature_desc ) . '</div>';
+				if ( '' !== $display_desc ) {
+					$html .= '<div class="wenpai-unlock-gate__desc">' . esc_html( $display_desc ) . '</div>';
 				}
 				$html .= '</div>';
 			}
