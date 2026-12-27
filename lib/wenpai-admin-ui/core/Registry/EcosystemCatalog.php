@@ -226,7 +226,7 @@ final class EcosystemCatalog {
 			),
 			'cocobook_kb_mcp'       => array(
 				'id'              => 'cocobook_kb_mcp',
-				'label'           => '酷可在线帮助文档与知识库',
+				'label'           => '青册在线帮助文档与知识库',
 				'tier'            => 3,
 				'mode'            => 'experience',
 				'domains'         => array( 'docs.cocobook.com', 'mcp.cocobook.com' ),
