@@ -216,7 +216,7 @@ final class OverviewWidgets {
 				),
 				array(
 					'id'    => 'motucloud',
-					'name'  => $wl_on ? __( '媒体与对象存储同步', 'wp-china-yes' ) : __( '墨图图库与智储同步', 'wp-china-yes' ),
+					'name'  => $wl_on ? __( '媒体与对象存储同步', 'wp-china-yes' ) : __( '墨图拾光与智储同步', 'wp-china-yes' ),
 					'usage' => __( '当前不限额', 'wp-china-yes' ),
 				),
 				array(

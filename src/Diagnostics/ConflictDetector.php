@@ -119,12 +119,12 @@ final class ConflictDetector {
 		'wpphoto'                => array(
 			'file'        => 'wpphoto/wpphoto.php',
 			'const'       => 'WPPHOTO_VERSION',
-			'name'        => '墨图图库',
+			'name'        => '文派图库',
 			'top'         => true,
 			'pages'       => array( 'wpphoto' ),
 			'installable' => false,
 			'url'         => 'https://wpcy.com/photo',
-			'synergy'     => '矢量图标检索与免版权配图插入已由墨图图库接管。',
+			'synergy'     => '矢量图标检索与免版权配图插入已由文派图库接管。',
 		),
 		'wpicp'                  => array(
 			'file'        => 'wpicp/wpicp.php',
