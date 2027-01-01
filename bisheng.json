@@ -1,0 +1,13 @@
+{
+  "$schema": "https://bisheng.wenpai.org/schemas/plugin-v1.schema.json",
+  "schemaVersion": 1,
+  "plugin": {
+    "slug": "wp-china-yes",
+    "name": "文派叶子",
+    "version": "4.0.0",
+    "textDomain": "wp-china-yes"
+  },
+  "surfaces": {
+    "mode": "backend_only"
+  }
+}

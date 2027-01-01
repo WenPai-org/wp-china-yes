@@ -118,3 +118,13 @@ if ( ! defined( 'CHINA_YES_SKIP_BOOT' ) || ! CHINA_YES_SKIP_BOOT ) {
 		}
 	);
 }
+
+// Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
+if ( function_exists( 'add_filter' ) ) {
+	add_filter( 'bisheng_plugin_manifests', static function ( $manifests ) {
+		if ( is_array( $manifests ) ) {
+			$manifests['wp-china-yes'] = __DIR__ . '/bisheng.json';
+		}
+		return $manifests;
+	} );
+}
