@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # wp-env / Studio: recovery page form POST sets recovery_mode.
 # Usage: WP_CLI="npx wp-env run cli wp" bash tests/integration-recovery.sh
-#        WP_CLI="studio wp --path ~/Studio/wpcy-40" bash tests/integration-recovery.sh
+#        WP_CLI="studio wp --path /path/to/wp-site" bash tests/integration-recovery.sh
 set -euo pipefail
 
 WP_CLI="${WP_CLI:-npx wp-env run cli wp}"

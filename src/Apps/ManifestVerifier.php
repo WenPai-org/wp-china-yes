@@ -38,8 +38,8 @@ final class ManifestVerifier {
 	/**
 	 * Production Ed25519 public keys (Base64) by kid.
 	 *
-	 * Production keys generated 2026-11-16 on feicode-prod
-	 * (/root/license-server-keys/signing/); private halves never leave that host.
+	 * Production signing keys are managed offline in WenPai release infrastructure;
+	 * private halves never leave the offline signing environment.
 	 * Only public keys belong in this map.
 	 *
 	 * @since 4.0.0

@@ -14,7 +14,7 @@
   - 严禁修改 `lib/wenpai-admin-ui/`，保持 `VENDOR_MANIFEST.sha256` 校验完整。
   - 严禁暂存 `vendor/`、`node_modules/`、`.codegraph/`、`build/`、`dist/` 或 `__pycache__/`。
   - 多站点配置读写遵循 `MultisiteOptionStore`，子站严禁回显网络级敏感凭据。
-- 仓库专项约定：公开稳定版本号严格冻结在 `3.9.3`；官方代码仓位于 GitHub `WenPai-org/wp-china-yes`（`main` 分支），FeiCode 为自动镜像仓。
+- 仓库专项约定：当前公开稳定版本为 `4.0.0`；官方代码仓位于 GitHub `WenPai-org/wp-china-yes`（`main` 分支），feiCode 为镜像仓。
 
 ## 2. GNU GPLv3+ 代码自由与免费云端服务边界（面向 AI 编码代理）
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # wp-env / Studio: 4.0 Windfonts wp_head (family=, subset=full, no crossorigin).
 # Usage: WP_CLI="npx wp-env run cli wp" bash tests/integration-windfonts.sh
-#        WP_CLI="studio wp --path ~/Studio/wpcy-40" bash tests/integration-windfonts.sh
+#        WP_CLI="studio wp --path /path/to/wp-site" bash tests/integration-windfonts.sh
 set -euo pipefail
 
 WP_CLI="${WP_CLI:-npx wp-env run cli wp}"

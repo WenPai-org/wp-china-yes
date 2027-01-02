@@ -4,7 +4,7 @@
 
 ## 1. 定位与技术栈
 
-- **仓库定位**：文派叶子（WPCY.COM）WordPress 中国大陆连接优化与生态基础设施插件公开发布主仓（插件版本 `3.9.3`，已运行完整 4.0 模块化内核并移除旧版 3.x 框架目录），支持单站点与 WordPress Multisite 网络启用。
+- **仓库定位**：文派叶子（WPCY.COM）WordPress 中国大陆连接优化与生态基础设施插件公开发布主仓（插件版本 `4.0.0`，采用 4.0 模块化内核并移除旧版 3.x 框架目录），支持单站点与 WordPress Multisite 网络启用。
 - **后端运行环境**：PHP `>=8.0`（`.github/workflows/ci.yml` 矩阵覆盖 PHP `8.0` 至 `8.4`）、WordPress `>=4.9`（Tested up to `7.2`），使用 Composer PSR-4 自动加载（命名空间 `WenPai\ChinaYes\` 映射至 `src/`）。
 - **后台界面与开发工具链**：生产后台由内置 PHP 渲染套件 `lib/wenpai-admin-ui/php/load.php` 与轻量原生脚本 `assets/js/wpcy-admin.js` 驱动，不依赖运行时 Webpack 打包；开发校验依赖定义在 `composer.json` 与 `package.json`，包含 PHPCS（WPCS）、PHPStan、PHPUnit、Playwright 与本地 wp-env 集成环境。
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # wp-env / Studio: wp wpcy status|doctor JSON and Site Health section.
 # Usage: WP_CLI="npx wp-env run cli wp" bash tests/integration-cli.sh
-#        WP_CLI="studio wp --path ~/Studio/wpcy-40" bash tests/integration-cli.sh
+#        WP_CLI="studio wp --path /path/to/wp-site" bash tests/integration-cli.sh
 set -euo pipefail
 
 WP_CLI="${WP_CLI:-npx wp-env run cli wp}"
