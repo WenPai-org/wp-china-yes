@@ -124,7 +124,7 @@ final class DataStore {
 		$table  = $prefix . self::TABLE;
 		$like   = method_exists( $wpdb, 'esc_like' ) ? $wpdb->esc_like( $table ) : addcslashes( $table, '_%\\' );
 		$sql    = $wpdb->prepare( 'SHOW TABLES LIKE %s', $like );
-		$found  = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql built with $wpdb->prepare().
+		$found  = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Schema installation existence probe built with $wpdb->prepare().
 		return is_string( $found ) && $found === $table;
 	}
 
