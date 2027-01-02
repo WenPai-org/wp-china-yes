@@ -232,6 +232,9 @@ if ( ! trait_exists( 'Wenpai_Admin_UI_Primitives', false ) ) {
 			$state = self::state( isset( $args['state'] ) ? $args['state'] : '', self::$pill_states, '', 'Wenpai_Admin_UI::pill' );
 			$text  = isset( $args['text'] ) ? (string) $args['text'] : '';
 			$icon  = isset( $args['icon'] ) ? self::icon_svg( (string) $args['icon'] ) : '';
+			if ( '' === trim( $text ) && '' === $icon ) {
+				return '';
+			}
 			$class = self::classes( array( 'pill', $state, self::extra_class( $args ) ) );
 			return '<span class="' . esc_attr( $class ) . '"' . self::extra_attrs( $args ) . '>' . $icon . esc_html( $text ) . '</span>';
 		}

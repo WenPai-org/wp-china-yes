@@ -3465,7 +3465,7 @@ msgid "多模型 AI 网关路由、写作辅助与生成式搜索优化 · WPMin
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:136
-msgid "统一接入国内外主流大模型接口，提供故障自动切换与生成式引擎优化（GEO）。"
+msgid "统一接入国内外主流大模型接口，提供故障自动切换与 AI 搜索优化（GEO）。"
 msgstr ""
 
 #: src/Admin/Views/ServiceCatalog.php:137
@@ -4415,7 +4415,7 @@ msgid "将主题与表单插件中的 reCAPTCHA 切换为官方 recaptcha.net �
 msgstr ""
 
 #: src/Admin/Views/SettingsView.php:336
-msgid "将主题与表单插件中的 Google reCAPTCHA 切换为官方 recaptcha.net 直连通道（不做第三方反代）；推荐搭配文派验证（无言核验）实现海内外双引擎兜底。"
+msgid "将主题与表单插件中的 Google reCAPTCHA 切换为官方 recaptcha.net 直连通道（不做第三方反代）；推荐搭配文派验证（无言核验）实现海内外双通道兜底。"
 msgstr ""
 
 #: src/Admin/Views/SettingsView.php:344

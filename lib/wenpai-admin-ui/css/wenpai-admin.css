@@ -34,6 +34,8 @@
 .wenpai-mark svg { width: 16px; height: 16px; max-width: 16px; max-height: 16px; }
 .wenpai-mark:has([data-wenpai-art]) { background: transparent; }
 .wenpai-mark:has([data-wenpai-art]) svg { width: 100%; height: 100%; max-width: 100%; max-height: 100%; }
+.wenpai-mark:has([data-wenpai-brand-mark]) { background: transparent; }
+.wenpai-mark:has([data-wenpai-brand-mark]) svg { width: var(--wenpai-space-6); height: var(--wenpai-space-6); max-width: var(--wenpai-space-6); max-height: var(--wenpai-space-6); }
 .wenpai-name { font-size: var(--wenpai-text-brand); font-weight: var(--wenpai-weight-regular); letter-spacing: .01em; }
 .wenpai-head-right { margin-inline-start: auto; display: flex; align-items: center; gap: var(--wenpai-space-1); color: var(--wenpai-ink-2); flex-shrink: 0; white-space: nowrap; }
 .wenpai-head-right .btn-ghost { color: var(--wenpai-ink-2); }
@@ -367,7 +369,7 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .simple-row > .tile { flex: none; }
 .simple-row .tile { width: var(--wenpai-size-tile); height: var(--wenpai-size-tile); }
 .simple-row .t { display: inline-flex; align-items: center; flex-wrap: wrap; gap: var(--wenpai-space-1-5); font-weight: var(--wenpai-weight-regular); font-size: var(--wenpai-text-body); }
-.simple-row .d { color: var(--wenpai-ink-3); font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); margin-top: var(--wenpai-space-0-5); max-width: var(--wenpai-row-desc-max, 46ch); }
+.simple-row .d { color: var(--wenpai-ink-3); font-size: var(--wenpai-text-caption); line-height: var(--wenpai-leading-caption); margin-top: var(--wenpai-space-0-5); max-width: var(--wenpai-row-desc-max, 64ch); text-wrap: pretty; }
 .wenpai-app.wenpai-measure-wide, .wenpai-app .wenpai-measure-wide { --wenpai-row-desc-max: 64ch; }
 .simple-row .r { margin-inline-start: auto; display: flex; align-items: center; gap: var(--wenpai-space-3); flex: none; }
 .simple-row .r .btn { height: var(--wenpai-size-control-sm); font-size: var(--wenpai-text-meta); padding: 0 var(--wenpai-space-3); }
@@ -528,12 +530,13 @@ a.btn-danger:is(:hover, :active) { color: var(--wenpai-bad); }
 .notice[data-wenpai-fade].is-gone { opacity: 0; transition: opacity var(--wenpai-motion-fade) var(--wenpai-motion-ease); }
 .wenpai-app form.is-busy,
 .wenpai-app .is-busy { pointer-events: none; } /* No dimming: pair with aria-busy="true" and an in-progress line (.spin + 「正在…」). */
-.simple-row.is-action { cursor: pointer; }
+.simple-row.is-action { cursor: pointer; margin-inline: calc(var(--wenpai-space-3) * -1); padding-inline: var(--wenpai-space-3); border-radius: var(--wenpai-radius-md); transition: background var(--wenpai-motion-fast) var(--wenpai-motion-ease); }
 a.simple-row { color: inherit; }
 /* P-7 「不再提示」 (.btn-ghost) lines its text up with the referral copy above it. */
 .wenpai-referral__dismiss .btn-ghost { margin-inline-start: calc(-1 * var(--wenpai-space-4)); }
 a.simple-row:focus-visible { outline: var(--wenpai-focus-width) solid var(--wenpai-focus-color); outline-offset: calc(-1 * var(--wenpai-focus-width)); }
-.simple-row.is-action:hover { background: var(--wenpai-line-soft); }
+.simple-row.is-action:hover { background: var(--wenpai-surface-soft); border-top-color: transparent; }
+.simple-row.is-action:hover + .simple-row.is-action { border-top-color: transparent; }
 .simple-row .d.is-url { max-width: none; overflow-wrap: anywhere; word-break: break-all; }
 .field-ctl-row input[type="url"],
 .field-ctl-row input[type="search"],
@@ -2643,6 +2646,9 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 .wenpai-split--equal {
   align-items: stretch;
 }
+.wenpai-app .wenpai-split--equal > .card > .card-foot {
+  margin-block-start: auto;
+}
 .wenpai-split--studio {
   grid-template-columns: minmax(0, 1fr) 320px;
   align-items: stretch;
@@ -3965,6 +3971,7 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	justify-content: space-between;
 	gap: var(--wenpai-space-2-5);
 	flex-wrap: wrap;
+	margin: 0 0 var(--wenpai-space-4);
 	min-height: var(--wenpai-size-control);
 	padding: var(--wenpai-space-2) var(--wenpai-space-3-5);
 	border-radius: var(--wenpai-radius-md);
@@ -3975,6 +3982,10 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	line-height: var(--wenpai-leading-meta);
 	font-weight: var(--wenpai-weight-regular);
 	box-shadow: var(--wenpai-shadow-none);
+}
+
+.wenpai-app .wenpai-stack > .wenpai-ms-scope {
+	margin-bottom: 0;
 }
 
 .wenpai-app .wenpai-ms-scope.is-network {
@@ -4520,7 +4531,8 @@ div.wenpai-code code { font-family: inherit; font-size: var(--wenpai-text-captio
 	font-size: var(--wenpai-text-caption);
 	line-height: var(--wenpai-leading-caption);
 	font-weight: var(--wenpai-weight-regular);
-	max-width: var(--wenpai-row-desc-max, 46ch);
+	max-width: var(--wenpai-row-desc-max, 64ch);
+	text-wrap: pretty;
 }
 
 .wenpai-app .wenpai-unlock-gate--inline .wenpai-unlock-gate__desc {

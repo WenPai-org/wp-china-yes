@@ -132,9 +132,9 @@ if ( ! class_exists( 'Wenpai_Admin_Icons', false ) ) {
 					$inner = '<g transform="' . esc_attr( (string) $mark['transform'] ) . '">' . $inner . '</g>';
 				}
 				if ( ! empty( $mark['stroke'] ) ) {
-					return '<svg class="' . esc_attr( $class ) . '" viewBox="' . esc_attr( $view_box ) . '" fill="none" stroke="' . esc_attr( (string) $mark['stroke'] ) . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $inner . '</svg>';
+					return '<svg class="' . esc_attr( $class ) . '" data-wenpai-brand-mark="1" viewBox="' . esc_attr( $view_box ) . '" fill="none" stroke="' . esc_attr( (string) $mark['stroke'] ) . '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $inner . '</svg>';
 				}
-				return '<svg class="' . esc_attr( $class ) . '" viewBox="' . esc_attr( $view_box ) . '" fill="none" aria-hidden="true">' . $inner . '</svg>';
+				return '<svg class="' . esc_attr( $class ) . '" data-wenpai-brand-mark="1" viewBox="' . esc_attr( $view_box ) . '" fill="none" aria-hidden="true">' . $inner . '</svg>';
 			}
 			$lucide = self::lucide_paths();
 			if ( isset( $lucide[ $name ] ) ) {

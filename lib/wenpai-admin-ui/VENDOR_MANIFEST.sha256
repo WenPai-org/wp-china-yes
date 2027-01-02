@@ -1,10 +1,10 @@
-# kit-version: 0.19.2
-# kit-ref: v0.19.2
-# kit-commit: 4006f1b1fc09f46272b3b003396f4761ed829150
+# kit-version: 0.19.3
+# kit-ref: v0.19.3
+# kit-commit: 1c5e562c4e62095dd515189ea75cdecea7fdf494
 # core-version: 0.4.5
 4172d0a9b12eaab638e4a098d59560b2dc388f4d86889596084a86d2b56f065b  LICENSE
 feac541b6036a5dc9f435d79e0d41fb51ef3f8f76cec156896b0bf4ba70e5635  NOTICE
-9fc9c42fbefeb8bfb6b8af04b16b43cac75033d4a2f9383ec2ac1b33bf9034a4  VERSION
+6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650  VERSION
 8af603a7525aa777151f8e79deb3d64260186099ff58f3af91a0d9d1282a92b8  assets/SHA256SUMS
 a2193311a3f90d923190aaef1ed1dd6c536fc1394942e8a897c48f5aaadd713b  assets/cravatar-mp.webp
 ecb634cf07b1da4a062bcebb02272e72f60b7d3eeea55a949728262f8cd4fc55  core/Abilities/AbilityContract.php
@@ -46,7 +46,7 @@ fbc8b67ba8560acfd62f2650069b731ad6e08fa198af2856837c556ec52e465f  core/Wallet/Ca
 2793265a16cd8421ecd0e6f36b8152482a821b613f8b8c556b1cfb1862ae243a  core/load.php
 68edcb1469deadeccbf5df34d357500ebedb66e0ac01380d2fc0ce2a20d73463  core/manifest.php
 45f7abe6866720e2bcc9bf2875b7a717d54c3a2dadc62b06829e9c75ec4fd2b4  css/wenpai-admin-wp.css
-1e5c8293c40666ccb06f8f9fcd9458f294b44b6ca61148138482b4cbf2139640  css/wenpai-admin.css
+c127425488a8296af1d9a09d1cf8a3977b3a15cfd267d655567d908915028d1f  css/wenpai-admin.css
 a47e63fb5754cae0009753daef245ed8ebdf50196a193e5e847bec6bc41f45eb  css/wenpai-embed.css
 a5ec935763b1f9bdda7c089c283ab34f3327ea663f06052240c78bbcf2cada70  css/wenpai-theme-weixiaoduo.css
 ac9d80d9c57e4ca2845ca18cffd348dd399a27b131573a04b2fe885ef239c0b9  css/wenpai-tokens.css
@@ -59,7 +59,7 @@ f049aa506dcacbe80c0ad5a812dc0502c18be4e3b547c2d5890babb358cad8ae  icons/paths.ph
 b0d8f28e3f5781494c802d2ca34490ec215fee263bcd13c0b13e139c43e972f1  php/class-wenpai-admin-action.php
 668f264133207c542854d82b755afa7653f0977f5cf96a5e31682227a3f735f5  php/class-wenpai-admin-capability.php
 c15b03b786af4fb6bcd75cdf46560f01b09b732a9ff8e168c34db72fcb4ce932  php/class-wenpai-admin-collection.php
-b37feb074ec8fc5e47dcc432f28b5765e8b5761eea989bbe38956e83fbaaf9a6  php/class-wenpai-admin-icons.php
+afa92702228c6c52ba764dfca6dfb2902b0a70eaf1895eb65a28fec361a9ee6d  php/class-wenpai-admin-icons.php
 595c3546099a034087a26bc6f15cf64de72ca5c6da6a4021ae0897c8d71dba6c  php/class-wenpai-admin-loader.php
 45bd5f6b5effc8a90ec3702f43e5c5027f4b08fcd2769717674c165867effa07  php/class-wenpai-admin-menu.php
 4b41900078db89a2c77fcba4da437c8e34c6d96c1de14aa7c18125ecd79abd3d  php/class-wenpai-admin-settings.php
@@ -109,7 +109,7 @@ f4b4c92479cb91a3f939fe548977a8ff12e042e5645cdee28557d5f1cd113d38  php/traits/tra
 68b87aceefad4e8d7697650cd50a76dc07064091d49f7489d8a56c9a04ab4852  php/traits/trait-wenpai-admin-ui-patterns-helpers.php
 10a560fb381c87f5510104d6ef8dc384009fa7a92b76f1af8c78176a9df8b6af  php/traits/trait-wenpai-admin-ui-patterns.php
 4c7e4c3ab0e30364e952fc00edc463ad7580fa86c0e7247bbe26cb5c96d7b1d3  php/traits/trait-wenpai-admin-ui-primitives-helpers.php
-a0bd62f2d01fbbf57c80885e9a1cfd977e18bf26dceb910333ba4a6b25e15e6b  php/traits/trait-wenpai-admin-ui-primitives.php
+f314a89b3597a0ce2a1863dd974c1dc2aecf8f5efdc7c196dc74e91a86c46ac4  php/traits/trait-wenpai-admin-ui-primitives.php
 a7b10c1c6a897a55c85103a7875838d4f76c531d2c166aba35c5db29464ca54e  php/traits/trait-wenpai-admin-ui-unlock-gate.php
 34478c8531cea33744539e5d2bab6be9c49ebf2901b3ab3d763da1de6dc14ea9  php/traits/trait-wenpai-admin-ui-wallet-helpers.php
 feee45c461b7d36f5e208146f2ad8f52615053c6b6247e0bc9cb2dc023268dd8  php/traits/trait-wenpai-admin-ui-wallet.php
