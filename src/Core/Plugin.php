@@ -87,6 +87,8 @@ final class Plugin {
 		SiteBindingModule::CRON_HOOK,
 		SuiteTelemetry::CRON_HOOK,
 		InstallRegistration::CRON_HOOK,
+		EntitlementsModule::CRON_HOOK,
+		'puc_cron_check_updates-wp-china-yes',
 	);
 
 	/**

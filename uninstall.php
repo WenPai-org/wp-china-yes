@@ -54,6 +54,7 @@ function wpcy_uninstall_providers(): void {
 		delete_option( 'wpcy_secure_provider_' . $wpcy_id . '_license_key' );
 		delete_option( 'wpcy_secure_provider_' . $wpcy_id . '_instance' );
 		delete_transient( 'wpcy_provider_' . $wpcy_id . '_products' );
+		delete_transient( 'wpcy_prov_fail_' . $wpcy_id );
 	}
 }
 
@@ -183,6 +184,8 @@ function wpcy_uninstall_cron_hooks(): void {
 			'wpcy_binding_confirm',
 			'wpcy_usage_beacon',
 			'wpcy_install_register_sync',
+			'wpcy_entitlements_maybe_refresh',
+			'puc_cron_check_updates-wp-china-yes',
 		);
 
 	foreach ( $hooks as $hook ) {

@@ -26,6 +26,17 @@ define( 'CHINA_YES_PLUGIN_FILE', __FILE__ );
 define( 'CHINA_YES_PLUGIN_URL', plugin_dir_url( CHINA_YES_PLUGIN_FILE ) );
 define( 'CHINA_YES_PLUGIN_PATH', plugin_dir_path( CHINA_YES_PLUGIN_FILE ) );
 
+if ( version_compare( PHP_VERSION, '8.0.0', '<' ) ) {
+	if ( function_exists( 'add_action' ) ) {
+		$wpcy_php_notice = static function () {
+			echo '<div class="notice notice-error"><p>' . esc_html__( '文派叶子（WPCY.COM）需要 PHP 8.0 或更高版本，当前环境版本过低，插件已暂停加载。', 'wp-china-yes' ) . '</p></div>';
+		};
+		add_action( 'admin_notices', $wpcy_php_notice );
+		add_action( 'network_admin_notices', $wpcy_php_notice );
+	}
+	return;
+}
+
 if ( ! function_exists( 'wpcy_is_available' ) ) {
 	/**
 	 * Public read-only interop probe indicating WPCY.COM (wp-china-yes) is loaded.
@@ -105,6 +116,19 @@ if ( is_readable( CHINA_YES_PLUGIN_PATH . 'vendor/autoload.php' ) ) {
 	wpcy_register_fallback_autoloader();
 }
 
+// Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
+if ( function_exists( 'add_filter' ) ) {
+	add_filter(
+		'bisheng_plugin_manifests',
+		static function ( $manifests ) {
+			if ( is_array( $manifests ) ) {
+				$manifests['wp-china-yes'] = __DIR__ . '/bisheng.json';
+			}
+			return $manifests;
+		}
+	);
+}
+
 if ( ! defined( 'CHINA_YES_SKIP_BOOT' ) || ! CHINA_YES_SKIP_BOOT ) {
 	if ( class_exists( '\\WenPai\\ChinaYes\\Core\\Plugin' ) ) {
 		\WenPai\ChinaYes\Core\Plugin::boot();
@@ -117,14 +141,4 @@ if ( ! defined( 'CHINA_YES_SKIP_BOOT' ) || ! CHINA_YES_SKIP_BOOT ) {
 			echo '<div class="notice notice-error"><p>WPCY.COM: Autoloader failed to load plugin core classes.</p></div>';
 		}
 	);
-}
-
-// Bisheng Open Plugin Editable Contract v1.0 (zero lock-in; lazy path registration only).
-if ( function_exists( 'add_filter' ) ) {
-	add_filter( 'bisheng_plugin_manifests', static function ( $manifests ) {
-		if ( is_array( $manifests ) ) {
-			$manifests['wp-china-yes'] = __DIR__ . '/bisheng.json';
-		}
-		return $manifests;
-	} );
 }

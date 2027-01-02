@@ -41,6 +41,10 @@ rsync -a "$ROOT/" "$PACKAGE_DIR/" \
   --exclude 'docs/' \
   --exclude 'prototypes/' \
   --exclude 'AGENTS.md' \
+  --exclude 'ARCHITECTURE.md' \
+  --exclude 'DESIGN.md' \
+  --exclude 'SECURITY.md' \
+  --exclude 'wenpai-plugin.json' \
   --exclude '.grok-context/' \
   --exclude 'vendor/' \
   --exclude 'packages/' \
@@ -51,6 +55,8 @@ rsync -a "$ROOT/" "$PACKAGE_DIR/" \
   --exclude '.eslintignore' \
   --exclude '.prettierrc.js' \
   --exclude '.prettierignore' \
+  --exclude '.stylelintrc.json' \
+  --exclude '.stylelintignore' \
   --exclude '.editorconfig' \
   --exclude '.nvmrc' \
   --exclude 'phpcs.xml.dist' \
@@ -100,8 +106,12 @@ if ! printf '%s\n' "$CONTENTS" | grep -q '^wp-china-yes/wpcy-integrity.json$'; t
 	echo "release archive missing wp-china-yes/wpcy-integrity.json" >&2
 	exit 1
 fi
-if printf '%s\n' "$CONTENTS" | grep -Eq '(^wp-china-yes/\.git(/|$)|^wp-china-yes/\.tushuo(/|$)|^wp-china-yes/\.wordpress-org(/|$)|^wp-china-yes/\.phpunit\.result\.cache$|/tests/|/docs/|/prototypes/|/src/Admin/app/|/packages/)'; then
-	echo "release archive contains excluded paths (.git, tests/, docs/, prototypes/, src/Admin/app/, or packages/)" >&2
+if ! printf '%s\n' "$CONTENTS" | grep -q '^wp-china-yes/bisheng.json$'; then
+	echo "release archive missing wp-china-yes/bisheng.json" >&2
+	exit 1
+fi
+if printf '%s\n' "$CONTENTS" | grep -Eq '(^wp-china-yes/\.git(/|$)|^wp-china-yes/\.tushuo(/|$)|^wp-china-yes/\.wordpress-org(/|$)|^wp-china-yes/\.phpunit\.result\.cache$|^wp-china-yes/(\.stylelintrc\.json|\.stylelintignore|ARCHITECTURE\.md|DESIGN\.md|SECURITY\.md|wenpai-plugin\.json)$|/tests/|/docs/|/prototypes/|/src/Admin/app/|/packages/)'; then
+	echo "release archive contains excluded paths (.git, tests/, docs/, prototypes/, src/Admin/app/, packages/, or internal dev files)" >&2
 	exit 1
 fi
 if printf '%s\n' "$CONTENTS" | grep -Eq '(^wp-china-yes/(framework|Service|client|templates)/|^wp-china-yes/(Plugin|helpers|autoload-guard)\.php$|yahnis-elsts)'; then

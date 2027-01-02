@@ -77,7 +77,9 @@ trait ProviderServiceHelpersTrait {
 	}
 
 	/**
-	 * WC AM update payload for one managed plugin.
+	 * WC AM update payload for one managed plugin, with 6h success cache and
+	 * 15-minute provider-level failure backoff so an unreachable mall never
+	 * stalls repeated admin update checks.
 	 *
 	 * @since 4.0.0
 	 *
@@ -94,9 +96,23 @@ trait ProviderServiceHelpersTrait {
 		if ( null === $preset || ! is_string( $key ) || '' === $key ) {
 			return array();
 		}
+
+		$cache_key   = 'wpcy_prov_upd_' . md5( $id . '|' . $product_id . '|' . $version );
+		$backoff_key = 'wpcy_prov_fail_' . preg_replace( '/[^a-z0-9_-]/', '', strtolower( $id ) );
+
+		if ( function_exists( 'get_transient' ) ) {
+			$cached = get_transient( $cache_key );
+			if ( is_array( $cached ) ) {
+				return $cached;
+			}
+			if ( false !== get_transient( $backoff_key ) ) {
+				return array();
+			}
+		}
+
 		$instance = $this->store->instance( $id );
 		$client   = $this->client( $preset['api_url'] );
-		if ( ! $this->ensure_activated( $id, $product_id, $key, $instance, $client ) ) {
+		if ( ! $this->ensure_activated( $id, $product_id, $key, $instance, $client, $backoff_key ) ) {
 			return array();
 		}
 		$result = $client->update(
@@ -109,15 +125,22 @@ trait ProviderServiceHelpersTrait {
 				'version'     => $version,
 			)
 		);
+		if ( 'unreachable' === $result['kind'] ) {
+			if ( function_exists( 'set_transient' ) ) {
+				set_transient( $backoff_key, 1, 900 );
+			}
+			return array();
+		}
 		if ( 'ok' !== $result['kind'] ) {
 			return array();
 		}
-		$nested = $result['data']['data'] ?? null;
-		if ( is_array( $nested ) ) {
-			return $nested;
+		$nested  = $result['data']['data'] ?? null;
+		$payload = is_array( $nested ) ? $nested : $result['data'];
+		if ( function_exists( 'set_transient' ) ) {
+			set_transient( $cache_key, $payload, 21600 );
 		}
 
-		return $result['data'];
+		return $payload;
 	}
 
 	/**
@@ -160,14 +183,15 @@ trait ProviderServiceHelpersTrait {
 	 * Activate one product_id before update. Success is recorded on the
 	 * public item; failure does not flip connection or block other products.
 	 *
-	 * @param string     $id         Provider id.
-	 * @param string     $product_id Mall product id.
-	 * @param string     $key        License key.
-	 * @param string     $instance   UUID.
-	 * @param WcAmClient $client     Client.
+	 * @param string     $id          Provider id.
+	 * @param string     $product_id  Mall product id.
+	 * @param string     $key         License key.
+	 * @param string     $instance    UUID.
+	 * @param WcAmClient $client      Client.
+	 * @param string     $backoff_key Optional provider circuit-breaker transient key.
 	 * @return bool Whether update may proceed for this product.
 	 */
-	private function ensure_activated( string $id, string $product_id, string $key, string $instance, WcAmClient $client ): bool {
+	private function ensure_activated( string $id, string $product_id, string $key, string $instance, WcAmClient $client, string $backoff_key = '' ): bool {
 		if ( '' === $product_id ) {
 			return false;
 		}
@@ -181,6 +205,9 @@ trait ProviderServiceHelpersTrait {
 				'product_id' => $product_id,
 			)
 		);
+		if ( 'unreachable' === $result['kind'] && '' !== $backoff_key && function_exists( 'set_transient' ) ) {
+			set_transient( $backoff_key, 1, 900 );
+		}
 		if ( 'ok' !== $result['kind'] ) {
 			return false;
 		}

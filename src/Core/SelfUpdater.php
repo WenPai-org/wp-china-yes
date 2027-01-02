@@ -27,6 +27,9 @@ final class SelfUpdater {
 	public const PLUGIN_HOME_URL     = 'https://wpcy.com';
 	public const DEFAULT_PLUGIN_FILE = 'wp-china-yes/wp-china-yes.php';
 	public const DEFAULT_SLUG        = 'wp-china-yes';
+	public const HTTP_TIMEOUT        = 5;
+	public const NEG_CACHE_TTL       = 900;
+	public const NEG_CACHE_PREFIX    = 'wpcy_self_upd_neg_';
 
 	/**
 	 * Plugin basename (e.g. wp-china-yes/wp-china-yes.php).
@@ -255,14 +258,20 @@ final class SelfUpdater {
 	 * @return array<string, mixed>|\WP_Error|null
 	 */
 	private function api_request( string $endpoint, ?array $body = null ) {
-		$url  = self::API_URL . '/' . ltrim( $endpoint, '/' );
-		$args = array(
-			'timeout' => 10,
+		$neg_key = self::NEG_CACHE_PREFIX . md5( $endpoint );
+		if ( function_exists( 'get_transient' ) && false !== get_transient( $neg_key ) ) {
+			return null;
+		}
+
+		$compliance_headers = class_exists( CloudCompliance::class ) ? CloudCompliance::request_headers() : array();
+		$url                = self::API_URL . '/' . ltrim( $endpoint, '/' );
+		$args               = array(
+			'timeout' => self::HTTP_TIMEOUT,
 			'headers' => array_merge(
 				array(
 					'Accept' => 'application/json',
 				),
-				CloudCompliance::request_headers()
+				$compliance_headers
 			),
 		);
 
@@ -284,21 +293,42 @@ final class SelfUpdater {
 				return null;
 			}
 		} catch ( \Throwable $e ) {
+			$this->mark_negative_cache( $neg_key );
 			return null;
 		}
 
 		if ( self::is_error( $response ) ) {
+			$this->mark_negative_cache( $neg_key );
 			return $response;
 		}
 
-		CloudCompliance::ingest_response( $response );
+		if ( class_exists( CloudCompliance::class ) ) {
+			CloudCompliance::ingest_response( $response );
+		}
 
 		if ( 200 !== self::retrieve_code( $response ) ) {
+			$this->mark_negative_cache( $neg_key );
 			return null;
 		}
 
 		$data = json_decode( self::retrieve_body( $response ), true );
-		return is_array( $data ) ? $data : null;
+		if ( ! is_array( $data ) ) {
+			$this->mark_negative_cache( $neg_key );
+			return null;
+		}
+
+		return $data;
+	}
+
+	/**
+	 * Record a short failure backoff so unreachable endpoints do not stall repeated admin loads.
+	 *
+	 * @param string $neg_key Transient key.
+	 */
+	private function mark_negative_cache( string $neg_key ): void {
+		if ( function_exists( 'set_transient' ) ) {
+			set_transient( $neg_key, 1, self::NEG_CACHE_TTL );
+		}
 	}
 
 	/**

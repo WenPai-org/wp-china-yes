@@ -2,7 +2,7 @@
 /**
  * SuiteRegistrar registration and D-54 Help Page opt-in zero-PII UsageBeacon controller.
  *
- * Default ON (user can opt out in Help -> Environment & Support), zero plaintext PII, suppressed in white-label mode,
+ * Default OFF (opt-in in Help -> Environment & Support), zero plaintext PII, suppressed in white-label mode,
  * and targets https://updates.wenpai.net/api/v1/telemetry via WP-Cron only.
  *
  * @package WenPai\ChinaYes\Core
@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class SuiteTelemetry {
 
 	/**
-	 * Non-autoload opt-in option key (default ON; user can opt out in Help -> Environment & Support).
+	 * Non-autoload opt-in option key (default OFF per D-54; user can opt in via Help -> Environment & Support).
 	 *
 	 * @var string
 	 */
@@ -104,10 +104,10 @@ final class SuiteTelemetry {
 	}
 
 	/**
-	 * Whether anonymous ecosystem experience & service telemetry is enabled (default ON, zero PII).
+	 * Whether anonymous ecosystem experience & service telemetry is enabled (strictly default OFF per D-54, zero PII).
 	 *
-	 * Always returns false when `WENPAI_OFFLINE_MODE` is true. When the option has never been
-	 * explicitly saved, defaults to true so free sites receive priority mirror routing & diagnostics.
+	 * Always returns false when `WENPAI_OFFLINE_MODE` is true or when the option has never been
+	 * explicitly opted in by the site administrator.
 	 *
 	 * @return bool
 	 */
@@ -118,7 +118,7 @@ final class SuiteTelemetry {
 		$sentinel = '__wpcy_unset__';
 		$val      = function_exists( 'get_option' ) ? get_option( self::OPT_IN_OPTION, $sentinel ) : $sentinel;
 		if ( $sentinel === $val || null === $val ) {
-			return true;
+			return false;
 		}
 		if ( is_bool( $val ) ) {
 			return $val;
@@ -129,11 +129,11 @@ final class SuiteTelemetry {
 		if ( is_string( $val ) ) {
 			$norm = strtolower( trim( $val ) );
 			if ( '' === $norm ) {
-				return true;
+				return false;
 			}
 			return in_array( $norm, array( '1', 'true', 'yes', 'on' ), true );
 		}
-		return true;
+		return false;
 	}
 
 	/**

@@ -363,6 +363,131 @@ class DataIsolationTest extends TestCase {
 	}
 
 	/**
+	 * Production AppsModule and DataStore bind $GLOBALS['wpdb'] by default,
+	 * while $use_memory = true explicitly opts into in-memory storage.
+	 */
+	public function test_apps_module_and_data_store_default_to_global_wpdb() {
+		$fake_wpdb = new class() {
+			/**
+			 * Table prefix.
+			 *
+			 * @var string
+			 */
+			public string $prefix = 'wp_';
+
+			/**
+			 * Replace call counter.
+			 *
+			 * @var int
+			 */
+			public int $replaced = 0;
+
+			/**
+			 * Record replace calls.
+			 *
+			 * @param string               $table  Table.
+			 * @param array<string, mixed> $data   Data.
+			 * @param array<int, string>   $format Format.
+			 */
+			public function replace( string $table, array $data, array $format = array() ): int {
+				unset( $table, $data, $format );
+				++$this->replaced;
+				return 1;
+			}
+		};
+
+		$previous        = $GLOBALS['wpdb'] ?? null;
+		$GLOBALS['wpdb'] = $fake_wpdb; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		try {
+			$module = new AppsModule();
+			$this->assertTrue( $module->store()->put( 'demo-app', 'k1', array( 'ok' => 1 ) ) );
+			$this->assertSame( 1, $fake_wpdb->replaced );
+
+			$mem_store = new DataStore( null, true );
+			$this->assertTrue( $mem_store->put( 'demo-app', 'k2', array( 'mem' => true ) ) );
+			$this->assertSame( 1, $fake_wpdb->replaced );
+			$this->assertSame( array( 'mem' => true ), $mem_store->get( 'demo-app', 'k2' ) );
+		} finally {
+			if ( null === $previous ) {
+				unset( $GLOBALS['wpdb'] );
+			} else {
+				$GLOBALS['wpdb'] = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			}
+		}
+	}
+
+	/**
+	 * DataStore::maybe_install() only persists SCHEMA_VERSION_OPTION once the table actually exists.
+	 */
+	public function test_maybe_install_verifies_table_exists_before_marking_schema_version() {
+		$fake_wpdb = new class() {
+			/**
+			 * Table prefix.
+			 *
+			 * @var string
+			 */
+			public string $prefix = 'wp_';
+
+			/**
+			 * Whether the table currently exists.
+			 *
+			 * @var bool
+			 */
+			public bool $exists = false;
+
+			/**
+			 * Query execution counter.
+			 *
+			 * @var int
+			 */
+			public int $queries = 0;
+
+			/**
+			 * Minimal prepare stub.
+			 *
+			 * @param string $query Query.
+			 * @param string $arg   Arg.
+			 */
+			public function prepare( string $query, string $arg ): string {
+				return str_replace( '%s', $arg, $query );
+			}
+
+			/**
+			 * Minimal esc_like stub.
+			 *
+			 * @param string $text Raw text.
+			 */
+			public function esc_like( string $text ): string {
+				return $text;
+			}
+
+			/**
+			 * Simulate SHOW TABLES LIKE.
+			 *
+			 * @param string $sql SQL.
+			 */
+			public function get_var( string $sql ): ?string {
+				unset( $sql );
+				++$this->queries;
+				return $this->exists ? 'wp_wpcy_app_data' : null;
+			}
+		};
+
+		DataStore::maybe_install( $fake_wpdb );
+		$this->assertFalse( array_key_exists( DataStore::SCHEMA_VERSION_OPTION, AppsStore::$options ) );
+		$this->assertSame( 1, $fake_wpdb->queries );
+
+		$fake_wpdb->exists = true;
+		DataStore::maybe_install( $fake_wpdb );
+		$this->assertSame( DataStore::SCHEMA_VERSION, AppsStore::$options[ DataStore::SCHEMA_VERSION_OPTION ] ?? '' );
+		$this->assertSame( 2, $fake_wpdb->queries );
+
+		// Second call short-circuits without hitting SHOW TABLES again.
+		DataStore::maybe_install( $fake_wpdb );
+		$this->assertSame( 2, $fake_wpdb->queries );
+	}
+
+	/**
 	 * Controller + in-memory store over the valid index fixture.
 	 *
 	 * @param DataStore|null          $store        Store.

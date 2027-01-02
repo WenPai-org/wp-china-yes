@@ -19,6 +19,7 @@ use WenPai\ChinaYes\Core\Plugin;
 use WenPai\ChinaYes\Core\SuiteTelemetry;
 use WenPai\ChinaYes\Diagnostics\DiagnosticsModule;
 use WenPai\ChinaYes\Services\Catalog\PublicCatalog;
+use WenPai\ChinaYes\Services\Entitlements\EntitlementsModule;
 use WenPai\ChinaYes\Services\SiteBinding\SiteBindingModule;
 use WenPai\ChinaYes\Telemetry\TelemetryModule;
 
@@ -85,6 +86,8 @@ class PluginDeactivateTest extends TestCase {
 			'wpcy_binding_confirm',
 			'wpcy_usage_beacon',
 			'wpcy_install_register_sync',
+			'wpcy_entitlements_maybe_refresh',
+			'puc_cron_check_updates-wp-china-yes',
 		);
 
 		$this->assertSame( $expected, Plugin::CRON_HOOKS );
@@ -99,6 +102,8 @@ class PluginDeactivateTest extends TestCase {
 				SiteBindingModule::CRON_HOOK,
 				SuiteTelemetry::CRON_HOOK,
 				InstallRegistration::CRON_HOOK,
+				EntitlementsModule::CRON_HOOK,
+				'puc_cron_check_updates-wp-china-yes',
 			),
 			Plugin::CRON_HOOKS
 		);

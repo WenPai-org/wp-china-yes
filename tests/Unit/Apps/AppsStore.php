@@ -16,6 +16,13 @@ namespace WenPai\ChinaYes\Tests\Unit\Apps;
 final class AppsStore {
 
 	/**
+	 * Options.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public static $options = array();
+
+	/**
 	 * Transients.
 	 *
 	 * @var array<string, mixed>
@@ -84,6 +91,7 @@ final class AppsStore {
 	 * @return void
 	 */
 	public static function reset(): void {
+		self::$options         = array();
 		self::$transients      = array();
 		self::$routes          = array();
 		self::$transient_ttls  = array();

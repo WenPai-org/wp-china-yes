@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Outbound WC AM calls. HTTPS only, sslverify, 10s, no intranet hosts.
+ * Outbound WC AM calls. HTTPS only, sslverify, 5s, no intranet hosts.
  */
 final class WcAmClient {
 
@@ -196,7 +196,7 @@ final class WcAmClient {
 			$query,
 			array(
 				'method'    => 'GET',
-				'timeout'   => 10,
+				'timeout'   => 5,
 				'sslverify' => true,
 				'headers'   => array(
 					'Accept' => 'application/json',

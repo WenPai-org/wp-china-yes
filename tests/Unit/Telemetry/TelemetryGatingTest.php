@@ -125,10 +125,25 @@ class TelemetryGatingTest extends TestCase {
 	}
 
 	/**
+	 * Unset opt-in option strictly defaults OFF per D-54 and skips scheduling/sending.
+	 */
+	public function test_skips_when_unset_default_off(): void {
+		TelemetryStore::$site_url = 'https://site.wenpai.org';
+
+		$module = new TelemetryModule( new Repository() );
+		$module->ensure_scheduled();
+		$module->send_report();
+
+		$this->assertArrayNotHasKey( TelemetryModule::CRON_HOOK, TelemetryStore::$scheduled );
+		$this->assertSame( array(), self::$posts );
+	}
+
+	/**
 	 * Public opted-in site sends compatibility report normally.
 	 */
 	public function test_sends_when_public_and_opted_in(): void {
-		TelemetryStore::$site_url = 'https://site.wenpai.org';
+		TelemetryStore::$site_url                              = 'https://site.wenpai.org';
+		OptionStore::$options[ SuiteTelemetry::OPT_IN_OPTION ] = 1;
 
 		$module = new TelemetryModule( new Repository() );
 		$module->ensure_scheduled();

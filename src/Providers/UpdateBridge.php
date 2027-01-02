@@ -184,10 +184,8 @@ final class UpdateBridge implements Module {
 		if ( $this->in_recovery() ) {
 			return $transient;
 		}
-		if ( ! is_object( $transient ) ) {
-			$transient = (object) array(
-				'response' => array(),
-			);
+		if ( ! is_object( $transient ) || empty( $transient->checked ) ) {
+			return $transient;
 		}
 		if ( ! isset( $transient->response ) || ! is_array( $transient->response ) ) {
 			$transient->response = array();
