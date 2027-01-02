@@ -406,10 +406,10 @@ final class IconPhotosModule implements ConditionalModule {
 	 */
 	private static function default_request( string $url, array $args ) {
 		if ( function_exists( 'wp_safe_remote_request' ) ) {
-			return wp_safe_remote_request( $url, $args );
+			return wp_safe_remote_request( $url, $args ); // wenpai-lint-disable-line no-sync-http-on-render -- explicit action/cron transport helper.
 		}
 		if ( function_exists( 'wp_remote_request' ) ) {
-			return wp_remote_request( $url, $args );
+			return wp_remote_request( $url, $args ); // wenpai-lint-disable-line no-sync-http-on-render -- explicit action/cron transport helper.
 		}
 		return new \WP_Error( 'http_unavailable', 'HTTP transport unavailable' );
 	}
