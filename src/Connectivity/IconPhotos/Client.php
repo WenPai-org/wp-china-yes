@@ -57,11 +57,11 @@ final class Client {
 	 * @since 4.0.0
 	 *
 	 * @param Config        $config   Config read model.
-	 * @param callable|null $http_get Defaults to wp_remote_get().
+	 * @param callable|null $http_get Defaults to wp_safe_remote_get() (fallback wp_remote_get()).
 	 */
 	public function __construct( Config $config, $http_get = null ) {
 		$this->config   = $config;
-		$this->http_get = null !== $http_get ? $http_get : 'wp_remote_get';
+		$this->http_get = null !== $http_get ? $http_get : array( self::class, 'default_http_get' );
 	}
 
 	/**
@@ -178,8 +178,10 @@ final class Client {
 		$response = ( $this->http_get )(
 			$url,
 			array(
-				'timeout'   => $timeout,
-				'sslverify' => true,
+				'timeout'            => $timeout,
+				'sslverify'          => true,
+				'reject_unsafe_urls' => true,
+				'redirection'        => 0,
 			)
 		);
 
@@ -322,5 +324,22 @@ final class Client {
 		}
 
 		return '';
+	}
+
+	/**
+	 * Default HTTP GET transport preferring WordPress SSRF-safe API.
+	 *
+	 * @param string               $url  Request URL.
+	 * @param array<string, mixed> $args Request args.
+	 * @return mixed
+	 */
+	private static function default_http_get( string $url, array $args ) {
+		if ( function_exists( 'wp_safe_remote_get' ) ) {
+			return wp_safe_remote_get( $url, $args );
+		}
+		if ( function_exists( 'wp_remote_get' ) ) {
+			return wp_remote_get( $url, $args );
+		}
+		return new WP_Error( 'wpcy_motucloud_unavailable', 'wpcy_motucloud_unavailable' );
 	}
 }

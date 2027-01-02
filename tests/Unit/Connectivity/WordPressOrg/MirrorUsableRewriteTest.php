@@ -217,4 +217,60 @@ class MirrorUsableRewriteTest extends TestCase {
 		$this->assertTrue( $module->last_request_args()['sslverify'] );
 		$this->assertLessThanOrEqual( 10, $module->last_request_args()['timeout'] );
 	}
+
+	/**
+	 * Metadata API requests stay capped at 10s while streaming/archive downloads allow up to 120s.
+	 */
+	public function test_download_timeout_budget_distinguishes_api_and_streaming_packages(): void {
+		$this->transients[ Origins::STATE_KEY ] = 'up';
+		$captured                               = array();
+		$module                                 = new WordPressOrgModule(
+			$this->new_probe(),
+			static function ( $url, $args ) use ( &$captured ) {
+				$captured = is_array( $args ) ? $args : array();
+				return array(
+					'code' => 200,
+					'body' => $url,
+				);
+			},
+			static function () {
+				return true;
+			}
+		);
+
+		// Non-streaming API request with timeout => 30 is still clamped to 10s.
+		$module->filter_wordpress_org(
+			false,
+			array( 'timeout' => 30 ),
+			'https://api.wordpress.org/plugins/update-check/1.1/'
+		);
+		$this->assertSame( 10.0, $captured['timeout'] );
+
+		// Streaming ZIP download with stream => true, timeout => 300 keeps timeout => 120s.
+		$module->filter_wordpress_org(
+			false,
+			array(
+				'stream'  => true,
+				'timeout' => 300,
+			),
+			'https://downloads.wordpress.org/plugin/classic-editor.zip'
+		);
+		$this->assertSame( 120.0, $captured['timeout'] );
+		$this->assertSame( 120.0, $module->last_request_args()['timeout'] );
+
+		// Archive download (.tar.gz / uppercase .ZIP) gets >= 30s floor and 60s default on non-positive timeout.
+		$module->filter_wordpress_org(
+			false,
+			array( 'timeout' => 0 ),
+			'https://downloads.wordpress.org/release/wordpress-6.8.tar.gz'
+		);
+		$this->assertSame( 60.0, $captured['timeout'] );
+
+		$module->filter_wordpress_org(
+			false,
+			array( 'timeout' => 15 ),
+			'https://downloads.wordpress.org/plugin/EXAMPLE.ZIP'
+		);
+		$this->assertSame( 30.0, $captured['timeout'] );
+	}
 }

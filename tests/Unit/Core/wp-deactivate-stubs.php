@@ -45,7 +45,8 @@ if ( ! function_exists( 'get_sites' ) ) {
 		DeactivateStore::$get_sites_calls[] = $args;
 		$offset                             = isset( $args['offset'] ) ? (int) $args['offset'] : 0;
 		$number                             = isset( $args['number'] ) ? (int) $args['number'] : 100;
-		return array_slice( DeactivateStore::$sites, $offset, $number );
+		$length                             = $number > 0 ? $number : null;
+		return array_slice( DeactivateStore::$sites, $offset, $length );
 	}
 }
 
@@ -92,5 +93,42 @@ if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
 		}
 		DeactivateStore::$cleared[] = array( DeactivateStore::$blog, (string) $hook );
 		return 1;
+	}
+}
+
+if ( ! function_exists( 'get_option' ) ) {
+	/**
+	 * Read a per-blog option from DeactivateStore.
+	 *
+	 * @param string $key            Option name.
+	 * @param mixed  $fallback_value Fallback value.
+	 * @return mixed
+	 */
+	function get_option( $key, $fallback_value = false ) {
+		$blog = DeactivateStore::$blog;
+		if ( isset( DeactivateStore::$blog_options[ $blog ] ) && array_key_exists( (string) $key, DeactivateStore::$blog_options[ $blog ] ) ) {
+			return DeactivateStore::$blog_options[ $blog ][ (string) $key ];
+		}
+		return $fallback_value;
+	}
+}
+
+if ( ! function_exists( 'update_option' ) ) {
+	/**
+	 * Write a per-blog option into DeactivateStore. Throws on DeactivateStore::$throw_option_on_blog.
+	 *
+	 * @param string $key      Option name.
+	 * @param mixed  $value    Option value.
+	 * @param mixed  $autoload Unused.
+	 * @return bool
+	 * @throws RuntimeException On DeactivateStore::$throw_option_on_blog.
+	 */
+	function update_option( $key, $value, $autoload = null ) {
+		unset( $autoload );
+		if ( DeactivateStore::$throw_option_on_blog === DeactivateStore::$blog ) {
+			throw new RuntimeException( 'activation option write failed' );
+		}
+		DeactivateStore::$blog_options[ DeactivateStore::$blog ][ (string) $key ] = $value;
+		return true;
 	}
 }

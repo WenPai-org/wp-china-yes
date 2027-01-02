@@ -223,6 +223,18 @@ if ( ! function_exists( 'set_transient' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_cache_flush' ) ) {
+	/**
+	 * Record a global object-cache flush.
+	 *
+	 * @return true
+	 */
+	function wp_cache_flush() {
+		++RestStore::$cache_flushes;
+		return true;
+	}
+}
+
 if ( ! defined( 'DAY_IN_SECONDS' ) ) {
 	define( 'DAY_IN_SECONDS', 86400 );
 }

@@ -130,6 +130,8 @@ class ToolsControllerTest extends TestCase {
 
 			$this->assertSame( 200, $response->get_status() );
 			$this->assertSame( 3, $data['deleted'] );
+			$this->assertTrue( $data['flushed'] );
+			$this->assertSame( 1, RestStore::$cache_flushes );
 			$this->assertCount( 1, $fake_wpdb->queries );
 			$this->assertStringContainsString( '\\_transient\\_timeout\\_wpcy\\_', $fake_wpdb->queries[0] );
 		} finally {
@@ -227,5 +229,122 @@ class ToolsControllerTest extends TestCase {
 		$this->assertGreaterThan( 90, $fix_data['after_score'] );
 		$this->assertSame( 5, $fix_data['fixed_count'] );
 		$this->assertSame( 0, $fix_data['audit']['fixable_count'] );
+	}
+
+	/**
+	 * Multisite subsite admin cleans only current blog options and skips sitemeta + global wp_cache_flush();
+	 * network superadmin cleans both tables and flushes global cache.
+	 */
+	public function test_clear_transients_multisite_gates_sitemeta_and_cache_flush_to_network_admins(): void {
+		$prev_wpdb = $GLOBALS['wpdb'] ?? null;
+		$queries   = array();
+		$fake_wpdb = new class( $queries ) {
+			/**
+			 * Options table name.
+			 *
+			 * @var string
+			 */
+			public string $options = 'wp_2_options';
+
+			/**
+			 * Sitemeta table name.
+			 *
+			 * @var string
+			 */
+			public string $sitemeta = 'wp_sitemeta';
+
+			/**
+			 * Captured queries.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $queries;
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int, string> $queries Query log reference.
+			 */
+			public function __construct( array &$queries ) {
+				$this->queries = &$queries;
+			}
+
+			/**
+			 * Escape LIKE wildcards.
+			 *
+			 * @param string $text Raw string.
+			 * @return string
+			 */
+			public function esc_like( string $text ): string {
+				return addcslashes( $text, '_%\\' );
+			}
+
+			/**
+			 * Format SQL query with args.
+			 *
+			 * @param string $query SQL template.
+			 * @param mixed  ...$args Args.
+			 * @return string
+			 */
+			public function prepare( string $query, ...$args ): string {
+				return $query . ' | ' . implode( ',', array_map( 'strval', $args ) );
+			}
+
+			/**
+			 * Execute query and return 6 affected rows (= 3 transient pairs).
+			 *
+			 * @param string $sql SQL string.
+			 * @return int
+			 */
+			public function query( string $sql ): int {
+				$this->queries[] = $sql;
+				return 6;
+			}
+		};
+
+		try {
+			// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- isolated wpdb mock for unit test.
+			$GLOBALS['wpdb']        = $fake_wpdb;
+			OptionStore::$multisite = true;
+
+			// Subsite admin (manage_options only, no manage_network_options).
+			RestStore::$caps = array( 'manage_options' => true );
+			$controller      = new ToolsController( new Repository(), new Checker() );
+			$sub_res         = $controller->clear_transients( new WP_REST_Request( 'POST' ) );
+			$sub_data        = $sub_res->get_data();
+
+			$this->assertSame( 200, $sub_res->get_status() );
+			$this->assertSame( 3, $sub_data['deleted'] );
+			$this->assertFalse( $sub_data['flushed'] );
+			$this->assertSame( 0, RestStore::$cache_flushes );
+			$this->assertCount( 1, $fake_wpdb->queries );
+			$this->assertStringContainsString( 'wp_2_options', $fake_wpdb->queries[0] );
+			$this->assertStringNotContainsString( 'wp_sitemeta', $fake_wpdb->queries[0] );
+
+			// Network superadmin (manage_network_options granted).
+			$fake_wpdb->queries       = array();
+			RestStore::$cache_flushes = 0;
+			RestStore::$caps          = array(
+				'manage_options'         => true,
+				'manage_network_options' => true,
+			);
+			$net_res                  = $controller->clear_transients( new WP_REST_Request( 'POST' ) );
+			$net_data                 = $net_res->get_data();
+
+			$this->assertSame( 200, $net_res->get_status() );
+			$this->assertSame( 6, $net_data['deleted'] );
+			$this->assertTrue( $net_data['flushed'] );
+			$this->assertSame( 1, RestStore::$cache_flushes );
+			$this->assertCount( 2, $fake_wpdb->queries );
+			$this->assertStringContainsString( 'wp_2_options', $fake_wpdb->queries[0] );
+			$this->assertStringContainsString( 'wp_sitemeta', $fake_wpdb->queries[1] );
+		} finally {
+			if ( null === $prev_wpdb ) {
+				unset( $GLOBALS['wpdb'] );
+			} else {
+				// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restoring test state.
+				$GLOBALS['wpdb'] = $prev_wpdb;
+			}
+		}
 	}
 }

@@ -63,4 +63,18 @@ final class DeactivateStore {
 	 * @var array<int, array<string, mixed>>
 	 */
 	public static $get_sites_calls = array();
+
+	/**
+	 * Per-blog option store used by activation multisite tests.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public static $blog_options = array();
+
+	/**
+	 * Blog id on which update_option() throws, or 0 for none.
+	 *
+	 * @var int
+	 */
+	public static $throw_option_on_blog = 0;
 }

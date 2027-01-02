@@ -16,6 +16,7 @@ use WenPai\ChinaYes\Apps\ManifestVerifier;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Core\Environment;
 use WenPai\ChinaYes\Core\Module;
+use WenPai\ChinaYes\Providers\UrlGuard;
 use WenPai\ChinaYes\Rest\AnnouncementsController;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -251,7 +252,7 @@ final class AnnouncementsModule implements Module {
 	private function whitelabel_feed_url(): string {
 		$wl  = WhiteLabel::resolve( $this->config->all() );
 		$url = $wl['enabled'] ? trim( $wl['news_feed_url'] ) : '';
-		if ( '' !== $url && 0 === strpos( $url, 'https://' ) ) {
+		if ( '' !== $url && 0 === strpos( $url, 'https://' ) && UrlGuard::allows( $url ) ) {
 			return $url;
 		}
 		return '';

@@ -390,13 +390,25 @@ final class Plugin {
 
 	/**
 	 * Activation: write installed_at per site; do not write the 3.x option wp_china_yes.
+	 *
+	 * @param bool $network_wide True when WordPress activates the plugin network-wide.
 	 */
-	public static function activate(): void {
-		if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'get_sites' ) && function_exists( 'switch_to_blog' ) && function_exists( 'restore_current_blog' ) ) {
-			foreach ( get_sites( array( 'fields' => 'ids' ) ) as $id ) {
+	public static function activate( bool $network_wide = false ): void {
+		if ( $network_wide && self::can_walk_network() ) {
+			foreach (
+				get_sites(
+					array(
+						'fields' => 'ids',
+						'number' => 0,
+					)
+				) as $id
+			) {
 				switch_to_blog( (int) $id );
-				self::maybe_write_installed_at();
-				restore_current_blog();
+				try {
+					self::maybe_write_installed_at();
+				} finally {
+					restore_current_blog();
+				}
 			}
 			return;
 		}
