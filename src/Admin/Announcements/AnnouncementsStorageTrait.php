@@ -16,6 +16,7 @@ use WenPai\ChinaYes\Apps\ManifestVerifier;
 use WenPai\ChinaYes\Config\Repository;
 use WenPai\ChinaYes\Core\Environment;
 use WenPai\ChinaYes\Core\Module;
+use WenPai\ChinaYes\Providers\UrlGuard;
 use WenPai\ChinaYes\Rest\AnnouncementsController;
 
 trait AnnouncementsStorageTrait {
@@ -209,7 +210,7 @@ trait AnnouncementsStorageTrait {
 		}
 
 		if ( $is_custom ) {
-			if ( 0 !== strpos( $target, 'https://' ) ) {
+			if ( 0 !== strpos( $target, 'https://' ) || ! UrlGuard::allows( $target ) ) {
 				return '';
 			}
 			return $this->http_get_body( $target, 10 );
@@ -242,17 +243,20 @@ trait AnnouncementsStorageTrait {
 	 * @param int    $timeout Timeout seconds.
 	 */
 	private function http_get_body( string $url, int $timeout ): string {
-		if ( ! function_exists( 'wp_remote_get' ) ) {
+		$args = array(
+			'timeout'            => $timeout,
+			'sslverify'          => true,
+			'reject_unsafe_urls' => true,
+			'redirection'        => 0,
+		);
+
+		if ( function_exists( 'wp_safe_remote_get' ) ) {
+			$response = wp_safe_remote_get( $url, $args ); // wenpai-lint-disable-line no-sync-http-on-render -- cron/background fetch only.
+		} elseif ( function_exists( 'wp_remote_get' ) ) {
+			$response = wp_remote_get( $url, $args ); // wenpai-lint-disable-line no-sync-http-on-render -- cron/background fetch only.
+		} else {
 			return '';
 		}
-
-		$response = wp_remote_get( // wenpai-lint-disable-line no-sync-http-on-render -- cron/background fetch only.
-			$url,
-			array(
-				'timeout'   => $timeout,
-				'sslverify' => true,
-			)
-		);
 		if ( function_exists( 'is_wp_error' ) && is_wp_error( $response ) ) {
 			return '';
 		}

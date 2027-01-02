@@ -25,6 +25,10 @@ function delete_option( $name ) {
 	$GLOBALS['wpcy_calls'][] = array( 'delete_option', $GLOBALS['wpcy_blog'], $name );
 	return true;
 }
+function delete_site_option( $name ) {
+	$GLOBALS['wpcy_calls'][] = array( 'delete_site_option', $GLOBALS['wpcy_blog'], $name );
+	return true;
+}
 function delete_transient( $name ) {
 	$GLOBALS['wpcy_calls'][] = array( 'delete_transient', $GLOBALS['wpcy_blog'], $name );
 	return true;

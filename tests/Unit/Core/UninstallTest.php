@@ -80,6 +80,7 @@ class UninstallTest extends TestCase {
 		$cleared = $this->cleared_cron_hooks( $calls, 1 );
 
 		$this->assertContains( 'wpcy_onboarding_redirected', $deleted );
+		$this->assertContains( 'wpcy_maintenance_mode', $deleted );
 		$this->assertContains( 'wpcy_providers', $deleted );
 		$this->assertContains( 'wpcy_pending_plans', $deleted );
 		$this->assertContains( 'wpcy_agent_snapshots', $deleted );
@@ -100,6 +101,7 @@ class UninstallTest extends TestCase {
 			$deleted = $this->deleted_options( $calls, $blog );
 			$cleared = $this->cleared_cron_hooks( $calls, $blog );
 			$this->assertContains( 'wpcy_onboarding_redirected', $deleted, 'blog ' . $blog );
+			$this->assertContains( 'wpcy_maintenance_mode', $deleted, 'blog ' . $blog );
 			$this->assertContains( 'wpcy_providers', $deleted, 'blog ' . $blog );
 			$this->assertNotContains( 'wp_china_yes', $deleted, 'blog ' . $blog );
 			$this->assertNotContains( DataStore::SCHEMA_VERSION_OPTION, $deleted, 'blog ' . $blog );
@@ -111,6 +113,14 @@ class UninstallTest extends TestCase {
 				$this->assertSame( Plugin::CRON_HOOKS, $cleared, 'blog ' . $blog );
 			}
 		}
+
+		$deleted_site_options = array();
+		foreach ( $calls as $call ) {
+			if ( 'delete_site_option' === $call[0] ) {
+				$deleted_site_options[] = $call[2];
+			}
+		}
+		$this->assertContains( 'wpcy_maintenance_mode', $deleted_site_options );
 	}
 
 	/**

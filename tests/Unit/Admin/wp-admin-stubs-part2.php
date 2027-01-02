@@ -271,6 +271,20 @@ if ( ! function_exists( 'wp_remote_get' ) ) {
 	}
 }
 
+if ( ! function_exists( 'wp_safe_remote_get' ) ) {
+	/**
+	 * Record an SSRF-safe HTTP GET. Unit tests never leave the machine.
+	 *
+	 * @param string               $url  URL.
+	 * @param array<string, mixed> $args Args.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	function wp_safe_remote_get( $url, $args = array() ) {
+		++AdminStore::$safe_http_calls;
+		return wp_remote_get( $url, $args );
+	}
+}
+
 if ( ! function_exists( 'wp_remote_post' ) ) {
 	/**
 	 * Record an HTTP POST. Unit tests never leave the machine.

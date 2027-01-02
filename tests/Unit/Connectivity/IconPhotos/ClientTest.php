@@ -52,13 +52,21 @@ class ClientTest extends TestCase {
 	private $timeout = 0;
 
 	/**
+	 * Last args passed to HTTP GET.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private $last_args = array();
+
+	/**
 	 * Reset bags.
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->calls   = 0;
-		$this->urls    = array();
-		$this->by_host = array();
+		$this->calls     = 0;
+		$this->urls      = array();
+		$this->by_host   = array();
+		$this->last_args = array();
 	}
 
 	/**
@@ -152,6 +160,54 @@ class ClientTest extends TestCase {
 	}
 
 	/**
+	 * Client requests pass SSRF hardening args (reject_unsafe_urls + redirection=0).
+	 */
+	public function test_get_json_passes_ssrf_hardening_args(): void {
+		$this->by_host['motu.example'] = array(
+			'code' => 200,
+			'body' => '{"hits":[1]}',
+		);
+		$client                        = $this->client( 'https://motu.example/api' );
+
+		$out = $client->list();
+
+		$this->assertSame( array( 'hits' => array( 1 ) ), $out );
+		$this->assertTrue( $this->last_args['sslverify'] );
+		$this->assertTrue( $this->last_args['reject_unsafe_urls'] );
+		$this->assertSame( 0, $this->last_args['redirection'] );
+	}
+
+	/**
+	 * Default HTTP transport prefers wp_safe_remote_get() when WordPress provides it.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_default_transport_prefers_wp_safe_remote_get(): void {
+		require_once __DIR__ . '/wp-safe-http-stubs.php';
+
+		$config = new MapConfig(
+			array(
+				'connectivity.icon_photos' => array(
+					'enabled'         => 'on',
+					'mirrored_base'   => 'https://motu.example/m',
+					'native_api_base' => 'https://motu.example/api',
+				),
+			)
+		);
+		$client = new Client( $config );
+
+		$out = $client->list();
+
+		$this->assertSame( array( 'hits' => array( 1 ) ), $out );
+		$this->assertCount( 1, $GLOBALS['wpcy_iconphotos_http_calls'] );
+		$call = $GLOBALS['wpcy_iconphotos_http_calls'][0];
+		$this->assertSame( 'wp_safe_remote_get', $call['fn'] );
+		$this->assertTrue( $call['args']['reject_unsafe_urls'] );
+		$this->assertSame( 0, $call['args']['redirection'] );
+	}
+
+	/**
 	 * HTTP GET used by Client. Public so it is a valid callable.
 	 *
 	 * @param string               $url  Request URL.
@@ -159,8 +215,9 @@ class ClientTest extends TestCase {
 	 * @return mixed
 	 */
 	public function http_get( $url, $args ) {
-		$this->urls[]  = $url;
-		$this->timeout = isset( $args['timeout'] ) ? (int) $args['timeout'] : 0;
+		$this->urls[]    = $url;
+		$this->last_args = is_array( $args ) ? $args : array();
+		$this->timeout   = isset( $args['timeout'] ) ? (int) $args['timeout'] : 0;
 		++$this->calls;
 
 		foreach ( $this->by_host as $needle => $value ) {

@@ -66,7 +66,9 @@ final class ToolsController {
 	 */
 	public function clear_transients( WP_REST_Request $request ): WP_REST_Response {
 		unset( $request );
-		$deleted = 0;
+		$deleted          = 0;
+		$is_multisite     = function_exists( 'is_multisite' ) && is_multisite();
+		$can_network_wide = ! $is_multisite || ( function_exists( 'current_user_can' ) && current_user_can( 'manage_network_options' ) );
 
 		if ( isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) && method_exists( $GLOBALS['wpdb'], 'query' ) && method_exists( $GLOBALS['wpdb'], 'prepare' ) ) {
 			$wpdb = $GLOBALS['wpdb'];
@@ -91,7 +93,7 @@ final class ToolsController {
 				}
 			}
 
-			if ( function_exists( 'is_multisite' ) && is_multisite() && ! empty( $wpdb->sitemeta ) && is_string( $wpdb->sitemeta ) ) {
+			if ( $is_multisite && $can_network_wide && ! empty( $wpdb->sitemeta ) && is_string( $wpdb->sitemeta ) ) {
 				$st_prefix = $wpdb->esc_like( '_site_transient_timeout_' ) . '%';
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- bounded cleanup of expired site transient rows only.
 				$sres = $wpdb->query(
@@ -111,7 +113,7 @@ final class ToolsController {
 		}
 
 		$flushed = false;
-		if ( function_exists( 'wp_cache_flush' ) ) {
+		if ( $can_network_wide && function_exists( 'wp_cache_flush' ) ) {
 			$flushed = (bool) wp_cache_flush();
 		}
 

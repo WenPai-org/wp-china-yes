@@ -178,9 +178,18 @@ final class WordPressOrgModule implements ConditionalModule {
 
 		$args = is_array( $parsed_args ) ? $parsed_args : array();
 
-		$timeout = isset( $args['timeout'] ) ? (float) $args['timeout'] : 10;
-		if ( $timeout > 10 || $timeout <= 0 ) {
-			$timeout = 10;
+		$path        = $this->url_part( $mirror_url, PHP_URL_PATH );
+		$is_download = ! empty( $args['stream'] ) || (bool) preg_match( '/\.(?:zip|tar\.gz)$/i', $path );
+		$raw_timeout = isset( $args['timeout'] ) ? (float) $args['timeout'] : 0.0;
+
+		if ( $is_download ) {
+			$timeout = $raw_timeout <= 0.0
+				? 60.0
+				: min( 120.0, max( 30.0, $raw_timeout ) );
+		} else {
+			$timeout = ( $raw_timeout > 10.0 || $raw_timeout <= 0.0 )
+				? 10.0
+				: $raw_timeout;
 		}
 
 		$args['timeout']         = $timeout;

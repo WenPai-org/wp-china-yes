@@ -60,12 +60,12 @@ final class IconPhotosModule implements ConditionalModule {
 	 * @since 4.0.0
 	 *
 	 * @param Config            $config  Config read model.
-	 * @param callable|null     $request Defaults to wp_remote_request().
+	 * @param callable|null     $request Defaults to wp_safe_remote_request() (fallback wp_remote_request()).
 	 * @param MirrorHealth|null $health  Defaults to a new MirrorHealth().
 	 */
 	public function __construct( Config $config, $request = null, $health = null ) {
 		$this->config  = $config;
-		$this->request = null !== $request ? $request : 'wp_remote_request';
+		$this->request = null !== $request ? $request : array( self::class, 'default_request' );
 		$this->health  = $health instanceof MirrorHealth ? $health : new MirrorHealth();
 	}
 
@@ -166,9 +166,11 @@ final class IconPhotosModule implements ConditionalModule {
 			$timeout = Origins::TIMEOUT;
 		}
 
-		$args['timeout']        = $timeout;
-		$args['sslverify']      = true;
-		$this->last_request_url = $mirror_url;
+		$args['timeout']            = $timeout;
+		$args['sslverify']          = true;
+		$args['reject_unsafe_urls'] = true;
+		$args['redirection']        = 0;
+		$this->last_request_url     = $mirror_url;
 
 		$response = ( $this->request )( $mirror_url, $args );
 
@@ -393,5 +395,22 @@ final class IconPhotosModule implements ConditionalModule {
 		}
 
 		return parse_url( $url, $component ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- unit bootstrap has no WordPress.
+	}
+
+	/**
+	 * Default HTTP transport preferring WordPress SSRF-safe request API.
+	 *
+	 * @param string               $url  Request URL.
+	 * @param array<string, mixed> $args Request args.
+	 * @return mixed
+	 */
+	private static function default_request( string $url, array $args ) {
+		if ( function_exists( 'wp_safe_remote_request' ) ) {
+			return wp_safe_remote_request( $url, $args );
+		}
+		if ( function_exists( 'wp_remote_request' ) ) {
+			return wp_remote_request( $url, $args );
+		}
+		return new \WP_Error( 'http_unavailable', 'HTTP transport unavailable' );
 	}
 }

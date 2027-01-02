@@ -36,6 +36,13 @@ class IconPhotosModuleTest extends TestCase {
 	private $http_urls = array();
 
 	/**
+	 * Last args passed to the injected HTTP callable.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private $last_http_args = array();
+
+	/**
 	 * Canned HTTP result for the next request.
 	 *
 	 * @var mixed
@@ -49,8 +56,9 @@ class IconPhotosModuleTest extends TestCase {
 		parent::setUp();
 		HookStore::reset();
 		ScopeHarness::reset();
-		$this->http_urls = array();
-		$this->canned    = array(
+		$this->http_urls      = array();
+		$this->last_http_args = array();
+		$this->canned         = array(
 			'code' => 200,
 			'body' => '{}',
 		);
@@ -281,15 +289,73 @@ class IconPhotosModuleTest extends TestCase {
 	}
 
 	/**
+	 * Rewritten mirror requests always enforce SSRF guardrails (reject_unsafe_urls + redirection=0).
+	 */
+	public function test_filter_passes_ssrf_hardening_args(): void {
+		$module = $this->module(
+			array(
+				'enabled'       => 'on',
+				'mirrored_base' => 'https://motu.example/m',
+			)
+		);
+
+		$module->filter_pre_http_request(
+			false,
+			array(
+				'timeout'            => 5,
+				'sslverify'          => false,
+				'reject_unsafe_urls' => false,
+				'redirection'        => 5,
+			),
+			'https://api.wordpress.org/core/icons/1.0/'
+		);
+
+		$this->assertTrue( $this->last_http_args['sslverify'] );
+		$this->assertTrue( $this->last_http_args['reject_unsafe_urls'] );
+		$this->assertSame( 0, $this->last_http_args['redirection'] );
+	}
+
+	/**
+	 * Default HTTP transport prefers wp_safe_remote_request() when WordPress provides it.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 */
+	public function test_default_transport_prefers_wp_safe_remote_request(): void {
+		require_once __DIR__ . '/wp-safe-http-stubs.php';
+
+		$config = $this->config(
+			array(
+				'enabled'       => 'on',
+				'mirrored_base' => 'https://motu.example/m',
+			)
+		);
+		$module = new IconPhotosModule( $config, null, new MirrorHealth( array() ) );
+
+		$res = $module->filter_pre_http_request(
+			false,
+			array( 'timeout' => 4 ),
+			'https://api.wordpress.org/core/icons/1.0/'
+		);
+
+		$this->assertIsArray( $res );
+		$this->assertCount( 1, $GLOBALS['wpcy_iconphotos_http_calls'] );
+		$call = $GLOBALS['wpcy_iconphotos_http_calls'][0];
+		$this->assertSame( 'wp_safe_remote_request', $call['fn'] );
+		$this->assertTrue( $call['args']['reject_unsafe_urls'] );
+		$this->assertSame( 0, $call['args']['redirection'] );
+	}
+
+	/**
 	 * HTTP callable used by the module. Public so it is a valid callable.
 	 *
 	 * @param string               $url  Request URL.
-	 * @param array<string, mixed> $args Unused.
+	 * @param array<string, mixed> $args Request args.
 	 * @return mixed
 	 */
 	public function http( $url, $args ) {
-		unset( $args );
-		$this->http_urls[] = $url;
+		$this->http_urls[]    = $url;
+		$this->last_http_args = is_array( $args ) ? $args : array();
 		return $this->canned;
 	}
 

@@ -294,4 +294,96 @@ class AnnouncementsVerificationAndFeedTest extends TestCase {
 		$expanded        = $controller->get_items( $request )->get_data();
 		$this->assertCount( 7, $expanded['items'] );
 	}
+
+	/**
+	 * Entitled white-label feed URLs pointing to loopback or private targets are rejected by UrlGuard.
+	 */
+	public function test_whitelabel_feed_url_rejects_loopback_and_private_targets() {
+		set_transient(
+			\WenPai\ChinaYes\Services\Entitlements\EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				array(
+					'service' => 'oem',
+					'status'  => 'active',
+				),
+			),
+			3600
+		);
+
+		$unsafe_urls = array(
+			'https://127.0.0.1/wp-json/internal/news',
+			'https://169.254.169.254/latest/meta-data/',
+			'https://10.0.0.1/news.json',
+			'https://localhost/news.json',
+			'https://[::1]/news.json',
+		);
+
+		foreach ( $unsafe_urls as $unsafe_url ) {
+			AdminStore::$http            = array();
+			AdminStore::$safe_http_calls = 0;
+
+			$repo                                       = new Repository();
+			$settings                                   = Defaults::settings();
+			$settings['admin']['whitelabel']['enabled'] = true;
+			$settings['admin']['whitelabel']['news_feed_url'] = $unsafe_url;
+			$repo->save_option( Schema::SETTINGS, $settings );
+
+			$module = new AnnouncementsModule( $repo, '' );
+			$this->assertSame( '', $module->source(), 'Rejected unsafe URL: ' . $unsafe_url );
+			$this->assertStringNotContainsString( '_wl_', $module->cache_key() );
+			$this->assertNull( $module->refresh() );
+			$this->assertSame( array(), AdminStore::$http, 'No HTTP call for: ' . $unsafe_url );
+		}
+	}
+
+	/**
+	 * Announcement HTTP fetches use wp_safe_remote_get() with reject_unsafe_urls and redirection=0.
+	 */
+	public function test_http_fetch_uses_safe_remote_get_with_ssrf_args() {
+		set_transient(
+			\WenPai\ChinaYes\Services\Entitlements\EntitlementsModule::TRANSIENT_FRESH,
+			array(
+				array(
+					'service' => 'oem',
+					'status'  => 'active',
+				),
+			),
+			3600
+		);
+
+		$repo                                       = new Repository();
+		$settings                                   = Defaults::settings();
+		$settings['admin']['whitelabel']['enabled'] = true;
+		$settings['admin']['whitelabel']['news_feed_url'] = 'https://agency.example.com/news.json';
+		$repo->save_option( Schema::SETTINGS, $settings );
+
+		AdminStore::$http_responses[] = array(
+			'code' => 200,
+			'body' => (string) wp_json_encode(
+				array(
+					'generated_at' => '2027-01-02T00:00:00Z',
+					'items'        => array(
+						array(
+							'id'           => 'safe-1',
+							'title'        => 'Safe Notice',
+							'url'          => 'https://agency.example.com/n/1',
+							'summary'      => 'OK',
+							'published_at' => '2027-01-02T00:00:00Z',
+						),
+					),
+				)
+			),
+		);
+
+		$module = new AnnouncementsModule( $repo, AnnouncementsModule::PRODUCTION_URL );
+		$doc    = $module->refresh();
+
+		$this->assertIsArray( $doc );
+		$this->assertSame( 1, AdminStore::$safe_http_calls );
+		$this->assertCount( 1, AdminStore::$http );
+		$this->assertSame( 'https://agency.example.com/news.json', AdminStore::$http[0]['url'] );
+		$this->assertTrue( AdminStore::$http[0]['args']['sslverify'] );
+		$this->assertTrue( AdminStore::$http[0]['args']['reject_unsafe_urls'] );
+		$this->assertSame( 0, AdminStore::$http[0]['args']['redirection'] );
+	}
 }

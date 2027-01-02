@@ -135,6 +135,13 @@ final class RestStore {
 	public static $actions = array();
 
 	/**
+	 * Number of wp_cache_flush() calls recorded.
+	 *
+	 * @var int
+	 */
+	public static $cache_flushes = 0;
+
+	/**
 	 * Clear bags between tests.
 	 *
 	 * @return void
@@ -156,6 +163,7 @@ final class RestStore {
 		self::$redirect      = null;
 		self::$user_meta     = array();
 		self::$actions       = array();
+		self::$cache_flushes = 0;
 		self::$network_admin = false;
 	}
 }

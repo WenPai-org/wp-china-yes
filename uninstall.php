@@ -215,6 +215,7 @@ function wpcy_uninstall_cron_hooks(): void {
 function wpcy_uninstall_golden_extras(): void {
 	delete_option( 'wpcy_telemetry_opt_in' );
 	delete_option( 'wpcy_dismiss_fleet_promo' );
+	delete_option( 'wpcy_maintenance_mode' );
 	delete_option( 'wpcy_ms_store' );
 	delete_option( '_wpcy_demo_backup' );
 	delete_option( '_wpcy_demo_state' );
@@ -254,6 +255,7 @@ if ( function_exists( 'is_multisite' ) && is_multisite() && function_exists( 'ge
 		restore_current_blog();
 	}
 	if ( function_exists( 'delete_site_option' ) ) {
+		delete_site_option( 'wpcy_maintenance_mode' );
 		delete_site_option( 'wpcy_ms_store' );
 		delete_site_option( 'wenpai_core_hide_subsite_menu_wp-china-yes' );
 	}

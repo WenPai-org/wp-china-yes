@@ -74,6 +74,13 @@ final class AdminStore {
 	public static $http_responses = array();
 
 	/**
+	 * Count of wp_safe_remote_get() calls recorded.
+	 *
+	 * @var int
+	 */
+	public static $safe_http_calls = 0;
+
+	/**
 	 * Blog ids returned by get_sites().
 	 *
 	 * @var list<int>
@@ -122,20 +129,21 @@ final class AdminStore {
 	 * @return void
 	 */
 	public static function reset(): void {
-		self::$transients     = array();
-		self::$routes         = array();
-		self::$hooks          = array();
-		self::$caps           = array();
-		self::$nonces         = array();
-		self::$is_admin       = true;
-		self::$http           = array();
-		self::$http_responses = array();
-		self::$sites          = array( 1 );
-		self::$blog_id        = 1;
-		self::$blog_options   = array();
-		self::$blog_stack     = array();
-		self::$did_actions    = array( 'init' => 1 );
-		self::$translations   = array();
+		self::$transients      = array();
+		self::$routes          = array();
+		self::$hooks           = array();
+		self::$caps            = array();
+		self::$nonces          = array();
+		self::$is_admin        = true;
+		self::$http            = array();
+		self::$http_responses  = array();
+		self::$safe_http_calls = 0;
+		self::$sites           = array( 1 );
+		self::$blog_id         = 1;
+		self::$blog_options    = array();
+		self::$blog_stack      = array();
+		self::$did_actions     = array( 'init' => 1 );
+		self::$translations    = array();
 	}
 
 	/**
