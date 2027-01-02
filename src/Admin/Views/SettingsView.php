@@ -333,7 +333,7 @@ final class SettingsView {
 					: __( '登录与表单人机验证已由无言核验接管；下方折叠高级区仅保留停用后的回退配置。', 'wp-china-yes' ) )
 				: ( $wl_active
 					? __( '将主题与表单插件中的 reCAPTCHA 切换为官方 recaptcha.net 直连通道，保障前后端验证顺畅。', 'wp-china-yes' )
-					: __( '将主题与表单插件中的 Google reCAPTCHA 切换为官方 recaptcha.net 直连通道（不做第三方反代）；推荐搭配文派验证（无言核验）实现海内外双引擎兜底。', 'wp-china-yes' ) ),
+					: __( '将主题与表单插件中的 Google reCAPTCHA 切换为官方 recaptcha.net 直连通道（不做第三方反代）；推荐搭配文派验证（无言核验）实现海内外双通道兜底。', 'wp-china-yes' ) ),
 			'captcha_enabled',
 			'off' !== $captcha_mode,
 			$captcha_tk,

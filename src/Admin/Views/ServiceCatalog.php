@@ -133,7 +133,7 @@ final class ServiceCatalog {
 				'icon'          => 'wpmind',
 				'brand_icon'    => 'wpmind',
 				'short_desc'    => __( '多模型 AI 网关路由、写作辅助与生成式搜索优化', 'wp-china-yes' ),
-				'desc'          => __( '统一接入国内外主流大模型接口，提供故障自动切换与生成式引擎优化。', 'wp-china-yes' ),
+				'desc'          => __( '统一接入国内外主流大模型接口，提供故障自动切换与 AI 搜索优化（GEO）。', 'wp-china-yes' ),
 				'plugin_name'   => __( '文派心思', 'wp-china-yes' ),
 				'plugin_slug'   => 'wpmind',
 				'plugin_file'   => 'wpmind/wpmind.php',
