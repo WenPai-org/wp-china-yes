@@ -493,12 +493,17 @@ class OwnerBatchSixItemsTest extends TestCase {
 	}
 
 	/**
-	 * Item 6: SuiteTelemetry defaults ON, degrades free opt-out to `basic` while preserving `priority`
-	 * for commercial/white-label sites, and HelpView places 「生态体验计划」 inside `#wenpai-diagnostics`.
+	 * Item 6: SuiteTelemetry strictly defaults OFF (D-54), upgrades to `priority` on opt-in or
+	 * commercial/white-label entitlement, and HelpView places 「生态体验计划」 inside `#wenpai-diagnostics`.
 	 */
 	public function test_telemetry_default_on_cloud_benefit_tier_and_help_view(): void {
-		// Unset option defaults ON -> priority tier.
+		// Unset option strictly defaults OFF (D-54) -> basic tier.
 		AdminStore::reset();
+		$this->assertFalse( SuiteTelemetry::is_opted_in() );
+		$this->assertSame( 'basic', SuiteTelemetry::cloud_benefit_tier( Defaults::settings() ) );
+
+		// Explicit opt-in on free site -> priority tier.
+		SuiteTelemetry::set_opt_in( true );
 		$this->assertTrue( SuiteTelemetry::is_opted_in() );
 		$this->assertSame( 'priority', SuiteTelemetry::cloud_benefit_tier( Defaults::settings() ) );
 

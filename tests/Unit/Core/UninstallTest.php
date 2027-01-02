@@ -125,7 +125,7 @@ class UninstallTest extends TestCase {
 			$fn_match
 		);
 		$this->assertSame( 1, $matched );
-		preg_match_all( "/'(wpcy_[a-z0-9_]+)'/", $fn_match[1], $hook_matches );
+		preg_match_all( "/'((?:wpcy_|puc_cron_)[a-z0-9_-]+)'/", $fn_match[1], $hook_matches );
 		$this->assertSame( Plugin::CRON_HOOKS, $hook_matches[1] );
 		$this->assertStringContainsString( 'wpcy_app_data', $uninstall_src );
 		$this->assertStringContainsString( DataStore::SCHEMA_VERSION_OPTION, $uninstall_src );

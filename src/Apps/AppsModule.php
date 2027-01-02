@@ -78,7 +78,8 @@ final class AppsModule implements Module {
 			$index          = $index instanceof Index ? $index : new Index( new ManifestVerifier(), $source, null, $logger );
 			$this->registry = new Registry( $index );
 		}
-		$this->store        = $store instanceof DataStore ? $store : new DataStore();
+		$default_wpdb       = ( isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) ) ? $GLOBALS['wpdb'] : null;
+		$this->store        = $store instanceof DataStore ? $store : new DataStore( $default_wpdb );
 		$this->entitlements = $entitlements instanceof EntitlementsClient
 			? $entitlements
 			: new CachedEntitlements( null, null, $logger instanceof Logger ? $logger : null );

@@ -57,7 +57,7 @@ class UpdateBridgeTest extends TestCase {
 	public function test_injects_only_update_managed() {
 		$service = $this->connected_service();
 		$bridge  = new UpdateBridge( new Repository(), $service, 'get_plugins' );
-		$out     = $bridge->inject( (object) array( 'response' => array() ) );
+		$out     = $bridge->inject( $this->checked_transient() );
 
 		$this->assertArrayHasKey( 'demo-plugin/demo-plugin.php', $out->response );
 		$this->assertSame( '2.0.0', $out->response['demo-plugin/demo-plugin.php']->new_version );
@@ -106,7 +106,7 @@ class UpdateBridgeTest extends TestCase {
 			'{"success":true,"data":{"package":"","new_version":"2.0.0"}}'
 		);
 		$bridge  = new UpdateBridge( new Repository(), $service, 'get_plugins' );
-		$out     = $bridge->inject( (object) array( 'response' => array() ) );
+		$out     = $bridge->inject( $this->checked_transient() );
 		$this->assertArrayNotHasKey( 'demo-plugin/demo-plugin.php', $out->response );
 	}
 
@@ -118,7 +118,7 @@ class UpdateBridgeTest extends TestCase {
 			'{"success":true,"data":{"package":"https://mall.weixiaoduo.com/pkg.zip","new_version":"1.0.0"}}'
 		);
 		$bridge  = new UpdateBridge( new Repository(), $service, 'get_plugins' );
-		$out     = $bridge->inject( (object) array( 'response' => array() ) );
+		$out     = $bridge->inject( $this->checked_transient() );
 		$this->assertArrayNotHasKey( 'demo-plugin/demo-plugin.php', $out->response );
 	}
 
@@ -130,7 +130,7 @@ class UpdateBridgeTest extends TestCase {
 			'{"success":true,"data":{"package":"http://mall.weixiaoduo.com/pkg.zip","new_version":"2.0.0"}}'
 		);
 		$bridge  = new UpdateBridge( new Repository(), $service, 'get_plugins' );
-		$out     = $bridge->inject( (object) array( 'response' => array() ) );
+		$out     = $bridge->inject( $this->checked_transient() );
 		$this->assertArrayNotHasKey( 'demo-plugin/demo-plugin.php', $out->response );
 	}
 
@@ -167,7 +167,7 @@ class UpdateBridgeTest extends TestCase {
 			)
 		);
 		$bridge                       = new UpdateBridge( new Repository(), $service, 'get_plugins' );
-		$out                          = $bridge->inject( (object) array( 'response' => array() ) );
+		$out                          = $bridge->inject( $this->checked_transient() );
 		$this->assertArrayNotHasKey( 'demo-plugin/demo-plugin.php', $out->response );
 		$this->assertArrayHasKey( 'other-plugin/other.php', $out->response );
 		$this->assertSame( array( '2' ), ( new Store() )->activated_products( 'weixiaoduo-mall' ) );
@@ -177,6 +177,50 @@ class UpdateBridgeTest extends TestCase {
 		}
 		$this->assertTrue( (bool) preg_grep( '/wc_am_action=activate/', $urls ) );
 		$this->assertTrue( (bool) preg_grep( '/product_id=2/', $urls ) );
+	}
+
+	/**
+	 * Empty $transient->checked (first pass of WP update check) returns early with zero HTTP calls.
+	 */
+	public function test_skips_when_checked_is_empty(): void {
+		$service = $this->connected_service();
+		$before  = count( BindingStore::$requests );
+		$bridge  = new UpdateBridge( new Repository(), $service, 'get_plugins' );
+		$in      = (object) array( 'response' => array() );
+		$out     = $bridge->inject( $in );
+		$this->assertSame( $in, $out );
+		$this->assertSame( $before, count( BindingStore::$requests ) );
+	}
+
+	/**
+	 * Unreachable provider triggers negative cache backoff so subsequent calls make zero HTTP requests.
+	 */
+	public function test_unreachable_provider_sets_circuit_breaker_backoff(): void {
+		$service = $this->connected_service(
+			'',
+			'{"success":true,"data":{"product_list":[{"product_id":1,"slug":"demo-plugin","title":"Demo"},{"product_id":2,"slug":"other-plugin","title":"Other"}]}}',
+			array(
+				new \WP_Error( 'http_request_failed', 'timeout' ),
+			)
+		);
+		$before  = count( BindingStore::$requests );
+		$bridge  = new UpdateBridge( new Repository(), $service, 'get_plugins' );
+		$bridge->inject( $this->checked_transient() );
+		// Only 1 failed HTTP call should fire; second product is short-circuited by provider backoff.
+		$this->assertSame( $before + 1, count( BindingStore::$requests ) );
+	}
+
+	/**
+	 * Build a standard WordPress update_plugins transient with populated checked map.
+	 */
+	private function checked_transient(): \stdClass {
+		return (object) array(
+			'checked'  => array(
+				'demo-plugin/demo-plugin.php' => '1.0.0',
+				'other-plugin/other.php'      => '1.0.0',
+			),
+			'response' => array(),
+		);
 	}
 
 	/**

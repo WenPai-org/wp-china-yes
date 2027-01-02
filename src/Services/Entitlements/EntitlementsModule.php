@@ -27,6 +27,13 @@ final class EntitlementsModule implements Module {
 	use EntitlementsCacheTrait;
 
 	/**
+	 * Guarded cold-cache refresh cron hook.
+	 *
+	 * @since 4.0.0
+	 */
+	public const CRON_HOOK = 'wpcy_entitlements_maybe_refresh';
+
+	/**
 	 * Fresh cache (1h).
 	 *
 	 * @since 4.0.0
@@ -171,7 +178,7 @@ final class EntitlementsModule implements Module {
 	public function register(): void {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 		add_action( 'wpcy_site_bound', array( $this, 'on_site_bound' ) );
-		add_action( 'wpcy_entitlements_maybe_refresh', array( $this, 'on_maybe_refresh' ) );
+		add_action( self::CRON_HOOK, array( $this, 'on_maybe_refresh' ) );
 		add_filter( 'wpcy_entitlement_allows', array( $this, 'filter_allows' ), 10, 2 );
 		add_filter( 'wenpai_site_entitlements', array( $this, 'filter_suite_entitlements' ) );
 		add_filter( 'wenpai_has_entitlement', array( $this, 'filter_has_entitlement' ), 10, 2 );

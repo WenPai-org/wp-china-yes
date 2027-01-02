@@ -320,7 +320,7 @@ final class HelpView {
 				. esc_html__( '用户协议 ↗', 'wp-china-yes' )
 				. '</a>';
 
-			echo '<form method="post" action="' . esc_url( (string) $cfg['action_url'] ) . '" class="wenpai-help-service-plan" data-wpcy-service-plan="1">';
+			echo '<form method="post" action="' . esc_url( (string) $cfg['action_url'] ) . '" class="wenpai-help-service-plan" data-wpcy-service-plan="1" data-wenpai-telemetry-card="1">';
 			echo '<input type="hidden" name="action" value="wpcy_usage_beacon_save">';
 			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( (string) $cfg['nonce'] ) . '">';
 			echo '<input type="hidden" name="' . esc_attr( (string) $cfg['option_name'] ) . '" value="' . ( $opted_in ? '1' : '0' ) . '" data-wpcy-service-plan-value="1">';

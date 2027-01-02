@@ -204,15 +204,30 @@ if ( ! function_exists( 'wp_remote_retrieve_body' ) ) {
 
 if ( ! function_exists( 'get_option' ) ) {
 	/**
-	 * Missing option.
+	 * Read a test option from AppsStore::$options.
 	 *
 	 * @param string $key     Name.
 	 * @param mixed  $fallback Fallback.
 	 * @return mixed
 	 */
 	function get_option( $key, $fallback = false ) {
-		unset( $key );
-		return $fallback;
+		return array_key_exists( $key, AppsStore::$options ) ? AppsStore::$options[ $key ] : $fallback;
+	}
+}
+
+if ( ! function_exists( 'update_option' ) ) {
+	/**
+	 * Persist a test option in AppsStore::$options.
+	 *
+	 * @param string   $key      Name.
+	 * @param mixed    $value    Value.
+	 * @param bool|int $autoload Autoload flag.
+	 * @return true
+	 */
+	function update_option( $key, $value, $autoload = null ) {
+		unset( $autoload );
+		AppsStore::$options[ $key ] = $value;
+		return true;
 	}
 }
 

@@ -73,18 +73,64 @@ final class DataStore {
 	private $wpdb;
 
 	/**
+	 * Whether lazy `maybe_install()` has already been attempted for this instance.
+	 *
+	 * @var bool
+	 */
+	private bool $schema_checked = false;
+
+	/**
 	 * Constructor. Does not create the table.
+	 *
+	 * Defaults to `$GLOBALS['wpdb']` when present so production callers never
+	 * silently fall back to process memory. Pass `$use_memory = true` in tests
+	 * that intentionally run in memory without touching a database.
 	 *
 	 * @since 4.0.0
 	 *
-	 * @param object|null $wpdb wpdb or null for memory.
+	 * @param object|null $wpdb       wpdb or null to resolve `$GLOBALS['wpdb']`.
+	 * @param bool        $use_memory True to force in-memory storage even if `$GLOBALS['wpdb']` exists.
 	 */
-	public function __construct( $wpdb = null ) {
-		$this->wpdb = is_object( $wpdb ) ? $wpdb : null;
+	public function __construct( $wpdb = null, bool $use_memory = false ) {
+		if ( $use_memory ) {
+			$this->wpdb = null;
+			return;
+		}
+		if ( is_object( $wpdb ) ) {
+			$this->wpdb = $wpdb;
+		} elseif ( isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) ) {
+			$this->wpdb = $GLOBALS['wpdb'];
+		} else {
+			$this->wpdb = null;
+		}
 	}
 
 	/**
-	 * Run `install()` at most once per schema version so `admin_init` does not run `dbDelta` on every request.
+	 * Verify whether `{prefix}wpcy_app_data` exists in the database.
+	 *
+	 * @since 4.0.0
+	 *
+	 * @param object|null $wpdb Optional wpdb instance.
+	 * @return bool
+	 */
+	public static function table_exists( $wpdb = null ): bool {
+		if ( ! is_object( $wpdb ) && isset( $GLOBALS['wpdb'] ) && is_object( $GLOBALS['wpdb'] ) ) {
+			$wpdb = $GLOBALS['wpdb'];
+		}
+		if ( ! is_object( $wpdb ) || ! method_exists( $wpdb, 'get_var' ) || ! method_exists( $wpdb, 'prepare' ) ) {
+			return false;
+		}
+		$prefix = isset( $wpdb->prefix ) && is_string( $wpdb->prefix ) ? $wpdb->prefix : 'wp_';
+		$table  = $prefix . self::TABLE;
+		$like   = method_exists( $wpdb, 'esc_like' ) ? $wpdb->esc_like( $table ) : addcslashes( $table, '_%\\' );
+		$sql    = $wpdb->prepare( 'SHOW TABLES LIKE %s', $like );
+		$found  = $wpdb->get_var( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql built with $wpdb->prepare().
+		return is_string( $found ) && $found === $table;
+	}
+
+	/**
+	 * Run `install()` at most once per schema version and persist the schema
+	 * marker only after confirming the table actually exists.
 	 *
 	 * @since 4.0.0
 	 *
@@ -95,9 +141,26 @@ final class DataStore {
 			return;
 		}
 		self::install( $wpdb );
+		if ( ! self::table_exists( $wpdb ) ) {
+			return;
+		}
 		if ( function_exists( 'update_option' ) ) {
 			update_option( self::SCHEMA_VERSION_OPTION, self::SCHEMA_VERSION, false );
 		}
+	}
+
+	/**
+	 * Ensure the table is installed lazily before the first DB access so REST
+	 * calls arriving after an in-place upgrade before `admin_init` still succeed.
+	 *
+	 * @return void
+	 */
+	private function ensure_installed(): void {
+		if ( $this->schema_checked || ! is_object( $this->wpdb ) ) {
+			return;
+		}
+		$this->schema_checked = true;
+		self::maybe_install( $this->wpdb );
 	}
 
 	/**
@@ -183,6 +246,7 @@ final class DataStore {
 	 */
 	public function list_keys( string $app_id ): array {
 		if ( is_object( $this->wpdb ) && method_exists( $this->wpdb, 'get_col' ) && method_exists( $this->wpdb, 'prepare' ) ) {
+			$this->ensure_installed();
 			$table = function_exists( 'esc_sql' ) ? esc_sql( $this->table_name() ) : $this->table_name();
 			$sql   = $this->wpdb->prepare(
 				"SELECT data_key FROM {$table} WHERE app_id = %s ORDER BY data_key ASC", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from prefix + esc_sql, not user input.
@@ -279,6 +343,7 @@ final class DataStore {
 
 		$now = gmdate( 'Y-m-d H:i:s' );
 		if ( is_object( $this->wpdb ) && method_exists( $this->wpdb, 'replace' ) ) {
+			$this->ensure_installed();
 			$this->wpdb->replace(
 				$this->table_name(),
 				array(
@@ -313,6 +378,7 @@ final class DataStore {
 		}
 
 		if ( is_object( $this->wpdb ) && method_exists( $this->wpdb, 'delete' ) ) {
+			$this->ensure_installed();
 			$this->wpdb->delete(
 				$this->table_name(),
 				array(
@@ -339,6 +405,7 @@ final class DataStore {
 	 */
 	private function get_json( string $app_id, string $key ) {
 		if ( is_object( $this->wpdb ) && method_exists( $this->wpdb, 'get_var' ) && method_exists( $this->wpdb, 'prepare' ) ) {
+			$this->ensure_installed();
 			$table = function_exists( 'esc_sql' ) ? esc_sql( $this->table_name() ) : $this->table_name();
 			$sql   = $this->wpdb->prepare(
 				"SELECT data_json FROM {$table} WHERE app_id = %s AND data_key = %s", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from prefix + esc_sql, not user input.

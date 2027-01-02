@@ -55,6 +55,20 @@ if ( ! function_exists( 'apply_filters' ) ) {
 	}
 }
 
+spl_autoload_register(
+	static function ( string $class ): void {
+		$prefix = 'WenPai\\ChinaYes\\';
+		if ( 0 !== strpos( $class, $prefix ) ) {
+			return;
+		}
+		$file = dirname( __DIR__ ) . '/src/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+		if ( is_readable( $file ) ) {
+			require_once $file;
+		}
+	}
+);
+
+require_once dirname( __DIR__ ) . '/src/Core/CloudCompliance.php';
 require_once dirname( __DIR__ ) . '/src/Core/SelfUpdater.php';
 
 use WenPai\ChinaYes\Core\SelfUpdater;
@@ -81,6 +95,10 @@ wpcy_assert( false !== strpos( $main_file, 'Description: 文派叶子（WPCY.COM
 wpcy_assert( false !== strpos( $main_file, 'Update URI: https://updates.wenpai.net' ), 'Update URI declared in plugin header' );
 wpcy_assert( false !== strpos( $main_file, 'Tested up to: 7.2' ), 'Tested up to aligned to 7.2' );
 wpcy_assert( false !== strpos( $main_file, 'function wpcy_is_available(): bool' ), 'wpcy_is_available() declared in wp-china-yes.php' );
+wpcy_assert( false !== strpos( $main_file, "version_compare( PHP_VERSION, '8.0.0', '<' )" ), 'wp-china-yes.php has PHP 8.0 runtime guard' );
+$bisheng_pos = strpos( $main_file, "'bisheng_plugin_manifests'" );
+$boot_pos    = strpos( $main_file, 'Plugin::boot()' );
+wpcy_assert( false !== $bisheng_pos && false !== $boot_pos && $bisheng_pos < $boot_pos, 'bisheng_plugin_manifests registered before early Plugin::boot() return' );
 
 // 2. Ruleset.php cravatar.cn transition comment check.
 $ruleset_src = file_get_contents( dirname( __DIR__ ) . '/src/Privacy/DataResidency/Ruleset.php' );
@@ -211,6 +229,9 @@ if ( ! function_exists( 'wpcy_is_available' ) ) {
 	}
 }
 wpcy_assert( true === wpcy_is_available(), 'wpcy_is_available() returns true when CHINA_YES_VERSION is defined' );
+
+wpcy_assert( 5 === SelfUpdater::HTTP_TIMEOUT, 'SelfUpdater HTTP timeout capped at 5s' );
+wpcy_assert( 900 === SelfUpdater::NEG_CACHE_TTL, 'SelfUpdater negative cache TTL set to 900s' );
 
 echo "\nSUMMARY: pass={$pass} fail={$fail}\n";
 exit( 0 === $fail ? 0 : 1 );

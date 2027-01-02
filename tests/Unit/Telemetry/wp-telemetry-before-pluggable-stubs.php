@@ -57,6 +57,22 @@ if ( ! function_exists( 'wp_next_scheduled' ) ) {
 	}
 }
 
+if ( ! function_exists( 'get_option' ) ) {
+	/**
+	 * Opt in to telemetry so scheduling-order tests exercise the active scheduling path.
+	 *
+	 * @param string $key      Option name.
+	 * @param mixed  $fallback Fallback.
+	 * @return mixed
+	 */
+	function get_option( $key, $fallback = false ) {
+		if ( 'wpcy_telemetry_opt_in' === $key ) {
+			return 1;
+		}
+		return $fallback;
+	}
+}
+
 if ( ! function_exists( 'wp_schedule_single_event' ) ) {
 	/**
 	 * Mark a hook as scheduled.
