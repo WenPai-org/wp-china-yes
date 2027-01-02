@@ -368,8 +368,19 @@ class DataIsolationTest extends TestCase {
 	 */
 	public function test_apps_module_and_data_store_default_to_global_wpdb() {
 		$fake_wpdb = new class() {
+			/**
+			 * Table prefix.
+			 *
+			 * @var string
+			 */
 			public string $prefix = 'wp_';
-			public int $replaced  = 0;
+
+			/**
+			 * Replace call counter.
+			 *
+			 * @var int
+			 */
+			public int $replaced = 0;
 
 			/**
 			 * Record replace calls.
@@ -386,7 +397,7 @@ class DataIsolationTest extends TestCase {
 		};
 
 		$previous        = $GLOBALS['wpdb'] ?? null;
-		$GLOBALS['wpdb'] = $fake_wpdb;
+		$GLOBALS['wpdb'] = $fake_wpdb; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		try {
 			$module = new AppsModule();
 			$this->assertTrue( $module->store()->put( 'demo-app', 'k1', array( 'ok' => 1 ) ) );
@@ -400,7 +411,7 @@ class DataIsolationTest extends TestCase {
 			if ( null === $previous ) {
 				unset( $GLOBALS['wpdb'] );
 			} else {
-				$GLOBALS['wpdb'] = $previous;
+				$GLOBALS['wpdb'] = $previous; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 			}
 		}
 	}
@@ -410,9 +421,26 @@ class DataIsolationTest extends TestCase {
 	 */
 	public function test_maybe_install_verifies_table_exists_before_marking_schema_version() {
 		$fake_wpdb = new class() {
+			/**
+			 * Table prefix.
+			 *
+			 * @var string
+			 */
 			public string $prefix = 'wp_';
-			public bool $exists   = false;
-			public int $queries   = 0;
+
+			/**
+			 * Whether the table currently exists.
+			 *
+			 * @var bool
+			 */
+			public bool $exists = false;
+
+			/**
+			 * Query execution counter.
+			 *
+			 * @var int
+			 */
+			public int $queries = 0;
 
 			/**
 			 * Minimal prepare stub.
