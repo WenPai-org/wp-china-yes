@@ -40,9 +40,10 @@ class ReportFieldsTest extends TestCase {
 	 * Cron is scheduled when opted in via D-54 even if a leftover 3.x telemetry option is false.
 	 */
 	public function test_report_is_always_scheduled_regardless_of_legacy_option() {
-		TelemetryStore::$site_url                                                     = 'https://site.wenpai.org';
+		TelemetryStore::$site_url = 'https://site.wenpai.org';
+
 		OptionStore::$options[ \WenPai\ChinaYes\Core\SuiteTelemetry::OPT_IN_OPTION ] = 1;
-		OptionStore::$options['wpcy_settings']                                        = array(
+		OptionStore::$options['wpcy_settings']                                       = array(
 			'telemetry'          => false,
 			'telemetry_site_url' => false,
 			'bridge'             => false,
