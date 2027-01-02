@@ -15,7 +15,7 @@
 - **PHP**：`wenpai-admin-ui`（设置型插件壳）
 - **React**：本仓 `wpcy-admin-ui`（叶子整站后台；壳层可逐步迁入本包）
 
-设计决策见 linuxjoy ADR：`docs/design/wenpai-admin-ui/ADR-dual-stack-design-system-2026-10-24.md`  
+设计决策与 Token 规范以 `WenPai-org/wenpai-admin-ui` 为准。  
 抽取清单：`EXTRACT-from-wpcy-ui-ux-2026-10-24.md`
 
 ## 当前状态（EXTRACT CTRL P2c）
